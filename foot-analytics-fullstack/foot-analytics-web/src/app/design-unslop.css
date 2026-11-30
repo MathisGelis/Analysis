@@ -193,3 +193,5 @@ html[data-design="unslop"][data-theme="light"] .shell-sidebar {
   background-color: rgb(24 24 27);
   color: rgb(var(--ink));
 }
+/* Dans la barre laterale sombre du mode jour, le texte d'accent des badges reprend l'accent clair (et non le ton profond prevu pour fond clair). */
+html[data-design="unslop"][data-theme="light"] .shell-sidebar .badge-accent { color: rgb(var(--accent)); background: rgb(var(--accent) / .16); }
