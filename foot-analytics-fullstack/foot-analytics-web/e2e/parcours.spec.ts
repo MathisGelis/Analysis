@@ -957,7 +957,7 @@ test("accessibilite : aucune violation axe sur les pages principales, en thème 
       await page.waitForTimeout(600);
       const trouves: string[] = await page.evaluate(async () => {
         const r = await (window as any).axe.run(document, { resultTypes: ["violations"] });
-        return r.violations.map((v: any) => `${v.impact} ${v.id} x${v.nodes.length} : ${v.nodes[0].target.join(" ")}`);
+        return r.violations.map((v: any) => `${v.impact} ${v.id} x${v.nodes.length} : ${v.nodes[0].target.join(" ")} — ${v.nodes[0].any?.[0]?.message ?? ""}`);
       });
       violations.push(...trouves.map((t) => `${chemin} (${design}, ${theme}) ${t}`));
     }
