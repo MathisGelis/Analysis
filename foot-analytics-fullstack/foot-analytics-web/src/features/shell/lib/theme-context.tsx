@@ -11,25 +11,34 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 export type Theme = "dark" | "light";
+export type Design = "soiree" | "unslop";
 
 interface ThemeContextValue {
   theme: Theme;
   toggle: () => void;
   set: (t: Theme) => void;
+  /** Le design (habillage) : independant du mode sombre / clair. */
+  design: Design;
+  setDesign: (d: Design) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = "fa.theme";
 const COOKIE_NAME = "fa_theme";
+const STORAGE_DESIGN = "fa.design";
+const COOKIE_DESIGN = "fa_design";
 
 export function ThemeProvider({
   initialTheme = "dark",
+  initialDesign = "soiree",
   children,
 }: {
   initialTheme?: Theme;
+  initialDesign?: Design;
   children: React.ReactNode;
 }) {
   const [theme, setThemeState] = useState<Theme>(initialTheme);
+  const [design, setDesignState] = useState<Design>(initialDesign);
 
   // Au mount : synchronise depuis localStorage (deja pose par le
   // script anti-flash dans <head>, on recupère ici pour le state React).
@@ -38,6 +47,8 @@ export function ThemeProvider({
     if (fromStorage === "dark" || fromStorage === "light") {
       setThemeState(fromStorage);
     }
+    const designStocke = localStorage.getItem(STORAGE_DESIGN);
+    if (designStocke === "soiree" || designStocke === "unslop") setDesignState(designStocke);
   }, []);
 
   const apply = useCallback((t: Theme) => {
@@ -53,8 +64,15 @@ export function ThemeProvider({
 
   const set = useCallback((t: Theme) => apply(t), [apply]);
 
+  const setDesign = useCallback((d: Design) => {
+    document.documentElement.setAttribute("data-design", d);
+    try { localStorage.setItem(STORAGE_DESIGN, d); } catch {}
+    document.cookie = `${COOKIE_DESIGN}=${d}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+    setDesignState(d);
+  }, []);
+
   return (
-    <ThemeContext.Provider value={{ theme, toggle, set }}>
+    <ThemeContext.Provider value={{ theme, toggle, set, design, setDesign }}>
       {children}
     </ThemeContext.Provider>
   );

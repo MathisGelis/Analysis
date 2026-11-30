@@ -930,7 +930,7 @@ test("tactique : sans composition enregistrée, le dispositif de départ est cel
 });
 
 test("accessibilite : aucune violation axe sur les pages principales, en thème nuit et jour", async () => {
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const axe = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
   // Une page de rapport pre-match vise un club cree par l'import FMI : on va le chercher par l'API.
   const { token } = await (await fetch(`${API_URL}/auth/login`, {
@@ -949,19 +949,62 @@ test("accessibilite : aucune violation axe sur les pages principales, en thème 
     await page.goto(chemin);
     await page.waitForLoadState("networkidle");
     await page.evaluate(axe);
-    for (const theme of ["dark", "light"]) {
-      // Le theme ne change que les variables CSS : poser l'attribut suffit a auditer les contrastes.
-      await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    // Les deux designs (Soiree de match, Unslop), chacun en nuit et en jour.
+    for (const design of ["soiree", "unslop"]) for (const theme of ["dark", "light"]) {
+      // Le theme et le design ne changent que les variables CSS : poser les attributs suffit a auditer les contrastes.
+      await page.evaluate(([d, t]) => { document.documentElement.setAttribute("data-design", d); document.documentElement.setAttribute("data-theme", t); }, [design, theme]);
       // Les couleurs se fondent en ~250 ms : mesurees en cours de route, elles donneraient de faux contrastes.
       await page.waitForTimeout(600);
       const trouves: string[] = await page.evaluate(async () => {
         const r = await (window as any).axe.run(document, { resultTypes: ["violations"] });
         return r.violations.map((v: any) => `${v.impact} ${v.id} x${v.nodes.length} : ${v.nodes[0].target.join(" ")}`);
       });
-      violations.push(...trouves.map((t) => `${chemin} (${theme}) ${t}`));
+      violations.push(...trouves.map((t) => `${chemin} (${design}, ${theme}) ${t}`));
     }
+    await page.evaluate(() => document.documentElement.setAttribute("data-design", "soiree"));
   }
   expect(violations, "violations d'accessibilite (axe-core)").toEqual([]);
+});
+
+test("apparence : le design Unslop se choisit dans les préférences, persiste au rechargement, et l'actuel reste disponible", async () => {
+  await page.goto("/");
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-design", "soiree");               // sans choix : le design d'origine
+  await page.getByRole("button", { name: "Réglages" }).click();
+  const groupe = page.getByRole("group", { name: "Design de l'application" });
+  await expect(groupe.getByRole("button", { name: /Soirée de match/ })).toHaveAttribute("aria-pressed", "true");
+  await groupe.getByRole("button", { name: /Unslop/ }).click();
+  await expect(html).toHaveAttribute("data-design", "unslop");
+  await expect(groupe.getByRole("button", { name: /Unslop/ })).toHaveAttribute("aria-pressed", "true");
+  // Le choix est un cookie : le serveur pose le bon design des le premier rendu, sans flash.
+  await page.reload();
+  await expect(html).toHaveAttribute("data-design", "unslop");
+  // Plus d'aurore de lumiere derriere le contenu.
+  await page.goto("/matchs");
+  expect(await page.evaluate(() => getComputedStyle(document.body, "::before").display)).toBe("none");
+  // Pour regarder le resultat : E2E_CAPTURES=<dossier> enregistre quelques ecrans en Unslop, nuit et jour (jamais en CI).
+  if (process.env.E2E_CAPTURES) {
+    for (const theme of ["dark", "light"]) {
+      for (const chemin of ["/", "/classement", "/effectif", "/matchs", "/tactique", "/rapports"]) {
+        await page.goto(chemin);
+        await page.waitForLoadState("networkidle");
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        await page.waitForTimeout(700);
+        await page.screenshot({ path: path.join(process.env.E2E_CAPTURES, `unslop-${theme}-${chemin === "/" ? "accueil" : chemin.slice(1)}.png`), fullPage: false });
+      }
+    }
+    await page.getByRole("button", { name: "Réglages" }).click();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: path.join(process.env.E2E_CAPTURES, "unslop-reglages.png") });
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+  }
+  // On revient a l'habillage d'origine.
+  await page.getByRole("button", { name: "Réglages" }).click();
+  await page.getByRole("group", { name: "Design de l'application" }).getByRole("button", { name: /Soirée de match/ }).click();
+  await expect(html).toHaveAttribute("data-design", "soiree");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-design", "soiree");
 });
 
 test("accessibilité mobile : aucune violation axe, tiroir du menu fermé inerte (jamais atteignable au clavier)", async ({ browser }) => {

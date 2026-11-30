@@ -1,0 +1,147 @@
+/* ============================================================
+   DESIGN « UNSLOP » — un second habillage de l'app, choisi dans Preferences > Apparence (attribut data-design="unslop" sur <html>).
+   Le design d'origine (« Soiree de match ») reste le defaut et n'est pas touche : tout ce qui suit est derriere ce selecteur.
+
+   Direction (methode unslop, https://github.com/heydamir/unslop, CC BY 4.0, voir .claude/skills/unslop) :
+   - Produit : la console d'un staff de football amateur, qui prepare, suit et analyse ses matchs.
+   - Caractere : pose, precis, un peu chaud. Pas de vitrine : un outil que l'on lit pendant des heures.
+   - Monde : le terrain, le vestiaire, la feuille de match. Surfaces graphite neutres ; l'accent est une terre battue (orange brique).
+   - Moments : le terrain du direct, les graphiques du Data Hub, les chiffres du tableau d'affichage. Le reste est calme.
+   - Signature : les chiffres en police a chasse fixe (tabulaires), alignes a droite.
+
+   Regles appliquees : surfaces neutres, un seul accent, aucune lueur ni degrade de teinte, pas de majuscules espacees, graisses 400 a 600,
+   rayons imbriques (panneau 12, controle 10), mouvement reduit a ce qui explique. Contrastes WCAG AA verifies en nuit comme en jour.
+   ============================================================ */
+
+/* ----- Jetons : nuit --------------------------------------------------------------------------------------------- */
+html[data-design="unslop"][data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg:           17 17 19;       /* #111113 */
+  --surface:      24 24 27;       /* #18181B */
+  --surface-2:    31 31 35;       /* #1F1F23 */
+  --surface-3:    40 40 45;       /* #28282D */
+  --line:         42 42 47;       /* #2A2A2F */
+  --line-strong:  63 63 70;       /* #3F3F46 */
+
+  --ink:          236 236 238;    /* #ECECEE */
+  --muted:        161 161 170;    /* #A1A1AA */
+  --faint:        148 148 157;    /* #94949D */
+
+  /* Une seule teinte d'accent : `accent` pour le texte et les icones, `accent-strong` pour les aplats portant du texte blanc. */
+  --accent:         240 130 76;   /* #F0824C */
+  --accent-dim:     226 112 58;   /* #E2703A */
+  --accent-deep:    154 52 18;    /* #9A3412 */
+  --accent-strong:  194 65 12;    /* #C2410C */
+  --accent-2:       240 130 76;   /* meme teinte : plus de degrade d'une couleur a l'autre */
+
+  /* Series des graphiques : l'accent mene, les autres sont des gris. */
+  --chart-1:      240 130 76;
+  --chart-2:      148 148 157;
+  --chart-3:      108 114 128;
+
+  --shadow-panel: none;
+  --shadow-pop:   0 16px 40px -16px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .06);
+  --glow-accent:  0 0 0 0 transparent;
+  --glass:        rgb(24 24 27 / .96);
+  --hairline:     rgb(255 255 255 / .06);
+  --aurora-a: transparent; --aurora-b: transparent; --aurora-c: transparent;
+}
+
+/* ----- Jetons : jour --------------------------------------------------------------------------------------------- */
+html[data-design="unslop"][data-theme="light"] {
+  color-scheme: light;
+
+  --bg:           250 250 249;    /* #FAFAF9 */
+  --surface:      255 255 255;
+  --surface-2:    244 244 242;    /* #F4F4F2 */
+  --surface-3:    235 235 232;    /* #EBEBE8 */
+  --line:         228 228 224;    /* #E4E4E0 */
+  --line-strong:  207 207 201;    /* #CFCFC9 */
+
+  --ink:          24 24 27;       /* #18181B */
+  --muted:        82 82 91;       /* #52525B */
+  --faint:        100 100 108;    /* #64646C */
+
+  --accent:         180 55 8;     /* #B43708 */
+  --accent-dim:     194 65 12;    /* #C2410C */
+  --accent-deep:    124 45 18;    /* #7C2D12 */
+  --accent-strong:  180 55 8;     /* #B43708 */
+  --accent-2:       180 55 8;
+
+  --chart-1:      180 55 8;
+  --chart-2:      113 113 122;
+  --chart-3:      140 140 150;
+
+  --shadow-panel: 0 1px 2px rgb(24 24 27 / .05);
+  --shadow-pop:   0 12px 32px -16px rgb(24 24 27 / .28), 0 0 0 1px rgb(24 24 27 / .06);
+  --glow-accent:  0 0 0 0 transparent;
+  --glass:        rgb(255 255 255 / .96);
+  --hairline:     rgb(24 24 27 / .05);
+  --aurora-a: transparent; --aurora-b: transparent; --aurora-c: transparent;
+}
+
+/* ----- Fond : pas d'aurore ni de nappes de lumiere ---------------------------------------------------------------- */
+html[data-design="unslop"] body::before { display: none; }
+html[data-design="unslop"] .blur-2xl, html[data-design="unslop"] .blur-3xl { display: none; }   /* taches de couleur decoratives */
+
+/* ----- Typographie : une famille, des graisses de 400 a 600, des chiffres tabulaires ------------------------------------ */
+html[data-design="unslop"], html[data-design="unslop"] body { letter-spacing: 0; }
+html[data-design="unslop"] .font-display, html[data-design="unslop"] .stat-value {
+  font-family: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+html[data-design="unslop"] .font-bold, html[data-design="unslop"] .font-extrabold, html[data-design="unslop"] .font-black { font-weight: 600; }
+html[data-design="unslop"] .font-semibold { font-weight: 500; }
+html[data-design="unslop"] .stat-value { font-weight: 500; }
+html[data-design="unslop"] .stat-value, html[data-design="unslop"] .tabular-nums { font-variant-numeric: tabular-nums; }
+/* Plus de majuscules espacees : les libelles se lisent en casse de phrase. */
+html[data-design="unslop"] .uppercase { text-transform: none; }
+html[data-design="unslop"] .tracking-wide, html[data-design="unslop"] .tracking-wider, html[data-design="unslop"] .tracking-widest { letter-spacing: 0; }
+html[data-design="unslop"] .h-section, html[data-design="unslop"] .stat-label, html[data-design="unslop"] .table-fm thead th {
+  text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 500;
+}
+html[data-design="unslop"] .text-gradient { background-image: none; -webkit-background-clip: border-box; background-clip: border-box; color: rgb(var(--accent)); }
+
+/* ----- Surfaces : calmes, a rayons imbriques (panneau 12 > controle 10 > pastille 6) ------------------------------------ */
+html[data-design="unslop"] .panel, html[data-design="unslop"] .scoreboard { border-radius: 12px; }
+html[data-design="unslop"] .panel-pop { border-radius: 14px; }
+html[data-design="unslop"] .panel-inset, html[data-design="unslop"] .stat-tile { border-radius: 10px; }
+html[data-design="unslop"] .rounded-2xl { border-radius: 12px; }
+html[data-design="unslop"] .rounded-xl, html[data-design="unslop"] .rounded-xl2 { border-radius: 10px; }
+html[data-design="unslop"] .rounded-xl3 { border-radius: 12px; }
+html[data-design="unslop"] .rounded-xl4 { border-radius: 14px; }
+html[data-design="unslop"] .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-design="unslop"] .stat-tile:hover { border-color: rgb(var(--line-strong)); }
+html[data-design="unslop"] .scoreboard { transition: border-color 160ms ease; }
+html[data-design="unslop"] .scoreboard:hover { transform: none; border-color: rgb(var(--line-strong)); box-shadow: var(--shadow-panel); }
+html[data-design="unslop"] .scoreboard::after { display: none; }
+
+/* ----- Boutons et champs ------------------------------------------------------------------------------------------- */
+html[data-design="unslop"] .btn { border-radius: 10px; font-weight: 500; }
+html[data-design="unslop"] .btn:hover { transform: none; border-color: rgb(var(--line-strong)); }
+html[data-design="unslop"] .btn:active { transform: scale(.985); }
+html[data-design="unslop"] .btn-accent, html[data-design="unslop"] .btn-primary {
+  background-image: none; background-color: rgb(var(--accent-strong)); color: #fff; border-color: transparent; box-shadow: none;
+}
+html[data-design="unslop"] .btn-accent:hover, html[data-design="unslop"] .btn-primary:hover {
+  background-color: rgb(var(--accent-deep)); border-color: transparent; filter: none; box-shadow: none;
+}
+html[data-design="unslop"] .inp, html[data-design="unslop"] .select-fm { border-radius: 10px; }
+html[data-design="unslop"] .inp:focus, html[data-design="unslop"] .select-fm:focus { box-shadow: 0 0 0 3px rgb(var(--accent) / .22); }
+html[data-design="unslop"] .shadow-glow { box-shadow: none; }
+
+/* ----- Pastilles, badges, tableaux ----------------------------------------------------------------------------------- */
+html[data-design="unslop"] .badge { border-color: transparent; border-radius: 6px; font-weight: 500; padding: 2px 7px; }
+html[data-design="unslop"] .badge-accent { background: rgb(var(--accent) / .14); }
+html[data-design="unslop"] .badge-amber, html[data-design="unslop"] .badge-danger, html[data-design="unslop"] .badge-sky { background: rgb(var(--surface-2)); }
+html[data-design="unslop"] .pill-v, html[data-design="unslop"] .pill-n, html[data-design="unslop"] .pill-d { border-radius: 6px; box-shadow: none; font-weight: 600; }
+html[data-design="unslop"] .table-fm tbody tr:hover td { background-color: rgb(var(--surface-2)); }
+html[data-design="unslop"] .table-fm tbody tr.is-mine td { background-color: rgb(var(--accent) / .08); }
+html[data-design="unslop"] .table-fm tbody tr:hover td:first-child, html[data-design="unslop"] .table-fm tbody tr:hover td:last-child { border-radius: 0; }
+html[data-design="unslop"] .table-fm tbody td { font-variant-numeric: tabular-nums; }
+html[data-design="unslop"] .kbd { border-radius: 5px; }
+
+/* ----- Mouvement : ce qui explique reste, le reste s'arrete ------------------------------------------------------------ */
+html[data-design="unslop"] .fade-up-stagger > * { animation-delay: 0ms !important; }
+html[data-design="unslop"] .skeleton { background-image: none; animation: none; }
