@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import type { Joueur } from "@/shared/lib/types";
 import { classeBadgeMutation } from "@/features/tactique/lib/mutations";
 import { postesCompacts } from "@/features/joueurs/lib/postes";
+import { ligneDuPoste } from "@/features/tactique/lib/composition";
 import type { CleTri } from "@/features/joueurs/lib/tri-effectif";
 import { ageAu, parMatch } from "@/features/joueurs/lib/vues-effectif";
 
@@ -28,7 +29,7 @@ const vide = <span className="text-faint">—</span>;
 const nombre = (n: number | null | undefined, d = 0) => (n === null || n === undefined ? vide : n.toFixed(d));
 
 export const COLONNES: Record<string, Colonne> = {
-  poste: { label: "Poste", cle: "poste", cell: (j) => <span className="badge">{j.poste}</span> },
+  poste: { label: "Poste", cle: "poste", cell: (j) => <span className={`badge badge-poste-${(ligneDuPoste(j.poste) ?? "").toLowerCase()}`}>{j.poste}</span> },
   matchs: { label: "Mat.", titre: "Matchs joués", cle: "matchs", align: "text-center", classe: "tabular-nums", cell: (j) => j.matchs },
   titularisations: { label: "Titu", titre: "Titularisations", cle: "titularisations", align: "text-center", classe: "tabular-nums",
     masque: "hidden min-[1100px]:table-cell", cell: (j) => j.titularisations },

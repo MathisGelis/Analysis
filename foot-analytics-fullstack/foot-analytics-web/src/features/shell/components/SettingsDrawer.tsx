@@ -18,7 +18,7 @@ export function SettingsDrawer({
   open: boolean;
   onClose: () => void;
 }) {
-  const { theme, set } = useTheme();
+  const { theme, set, design, setDesign } = useTheme();
   const [partout, setPartout] = useState(false);
 
   // Echap pour fermer.
@@ -97,6 +97,30 @@ export function SettingsDrawer({
         </div>
 
         <div className="px-6 py-6 space-y-8 overflow-y-auto h-[calc(100%-80px)]">
+
+          {/* Section : Design (l'habillage ; le mode sombre / clair se choisit juste dessous) */}
+          <section>
+            <div className="h-section mb-3">Design</div>
+            <p className="text-xs text-muted mb-4 leading-relaxed">
+              L&apos;habillage de toute l&apos;application. Le mode sombre ou clair se règle juste dessous, pour les deux.
+            </p>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label="Design de l'application">
+              <DesignChoice
+                active={design === "soiree"}
+                onClick={() => setDesign("soiree")}
+                label="Soirée de match"
+                hint="Actuel"
+                apercu={["#0E1320", "#A497FF", "#141B2C"]}
+              />
+              <DesignChoice
+                active={design === "unslop"}
+                onClick={() => setDesign("unslop")}
+                label="Unslop"
+                hint="Sobre"
+                apercu={["#18181B", "#F0824C", "#1F1F23"]}
+              />
+            </div>
+          </section>
 
           {/* Section : Apparence */}
           <section>
@@ -198,6 +222,35 @@ function ThemeChoice({
         {label}
       </span>
       <span className="text-[10px] text-faint uppercase tracking-wider">{hint}</span>
+    </button>
+  );
+}
+
+/** Un design a choisir : trois pastilles de ses couleurs (fond, accent, surface), son nom et une etiquette. */
+function DesignChoice({
+  active, onClick, label, hint, apercu,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  hint: string;
+  apercu: [string, string, string];
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`flex flex-col items-start gap-2 px-3 py-3 rounded-lg border-2 text-left transition-colors cursor-pointer
+        ${active ? "border-accent/60 bg-accent/[0.08]" : "border-line hover:border-line2 bg-panel2"}`}
+    >
+      <span className="flex" aria-hidden>
+        {apercu.map((c, i) => (
+          <span key={i} className="h-5 w-5 rounded-full border border-line2 -ml-1 first:ml-0" style={{ backgroundColor: c }} />
+        ))}
+      </span>
+      <span className={`text-xs font-semibold ${active ? "text-ink" : "text-muted"}`}>{label}</span>
+      <span className="text-[10px] text-faint">{hint}</span>
     </button>
   );
 }
