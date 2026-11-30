@@ -172,8 +172,24 @@ html[data-design="unslop"] .hero-terrain {
   border-color: rgb(255 255 255 / .14);
   color: #fff;
 }
-html[data-design="unslop"] .hero-terrain .pitch-lines { display: block; background: rgb(255 255 255 / .2); }
+html[data-design="unslop"] .hero-terrain .pitch-lines { display: block; background: rgb(255 255 255 / .14); }
 html[data-design="unslop"] .hero-terrain .stat-tile { background: rgb(255 255 255 / .07); border-color: rgb(255 255 255 / .12); }
 html[data-design="unslop"] .hero-terrain .stat-tile .font-display { font-size: 48px; font-weight: 500; letter-spacing: -0.03em; }
 html[data-design="unslop"] .hero-terrain h1 a { font-size: 44px; font-weight: 600; letter-spacing: -0.025em; }
 html[data-design="unslop"] .hero-terrain .badge-accent { background: rgb(255 255 255 / .12); color: rgb(var(--accent)); }
+
+/* Le poste se lit d'un coup d'oeil : une couleur par ligne (gardien, defense, milieu, attaque). */
+html[data-design="unslop"] .badge-poste-gb  { background: rgb(var(--amber) / .16); color: rgb(var(--amber)); }
+html[data-design="unslop"] .badge-poste-def { background: rgb(var(--sky) / .16);   color: rgb(var(--sky)); }
+html[data-design="unslop"] .badge-poste-mil { background: rgb(var(--win) / .16);   color: rgb(var(--win)); }
+html[data-design="unslop"] .badge-poste-att { background: rgb(var(--accent) / .16); color: rgb(var(--accent)); }
+
+/* Mode jour : la barre laterale est le vestiaire, un graphite profond qui donne du relief au papier clair. En nuit, elle est deja sombre. */
+html[data-design="unslop"][data-theme="light"] .shell-sidebar {
+  --bg: 18 18 20; --surface: 24 24 27; --surface-2: 36 36 40; --surface-3: 46 46 52; --line: 44 44 50; --line-strong: 72 72 80;
+  --ink: 244 244 245; --muted: 183 183 191; --faint: 158 158 166;
+  --accent: 140 182 224; --accent-strong: 47 93 138; --accent-deep: 30 64 98;
+  --glass: rgb(24 24 27 / .98); --sky: 103 190 215; --amber: 251 191 36;
+  background-color: rgb(24 24 27);
+  color: rgb(var(--ink));
+}
