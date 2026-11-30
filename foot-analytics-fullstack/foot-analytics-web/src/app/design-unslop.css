@@ -134,6 +134,8 @@ html[data-design="unslop"] .shadow-glow { box-shadow: none; }
 /* ----- Pastilles, badges, tableaux ----------------------------------------------------------------------------------- */
 html[data-design="unslop"] .badge { border-color: transparent; border-radius: 6px; font-weight: 500; padding: 2px 7px; }
 html[data-design="unslop"] .badge-accent { background: rgb(var(--accent) / .14); }
+/* Texte d'accent sur sa propre teinte : en jour, un ton plus profond pour tenir 4,5:1 meme sur une surface grise. */
+html[data-design="unslop"][data-theme="light"] .badge-accent { color: rgb(var(--accent-deep)); }
 html[data-design="unslop"] .badge-amber, html[data-design="unslop"] .badge-danger, html[data-design="unslop"] .badge-sky { background: rgb(var(--surface-2)); }
 html[data-design="unslop"] .pill-v, html[data-design="unslop"] .pill-n, html[data-design="unslop"] .pill-d { border-radius: 6px; box-shadow: none; font-weight: 600; }
 html[data-design="unslop"] .table-fm tbody tr:hover td { background-color: rgb(var(--surface-2)); }
