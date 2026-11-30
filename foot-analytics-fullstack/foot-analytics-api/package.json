@@ -64,6 +64,9 @@
     "js-yaml": {
       "argparse": "^2.0.1"
     },
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "pptxgenjs": {
+      "image-size": "^2.0.3"
+    }
   }
 }
