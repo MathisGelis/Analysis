@@ -186,6 +186,9 @@ jobs:
       - run: npm ci --prefix ../foot-analytics-api
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # Les exports PDF (rapports d'avant-match et d'apres-match) passent par LibreOffice, comme en production (voir le Dockerfile de l'API).
+      - name: LibreOffice (export PDF)
+        run: sudo apt-get install -y --no-install-recommends libreoffice-impress fonts-liberation
       - name: Parcours
         run: npx playwright test
         env:
