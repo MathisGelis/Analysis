@@ -1005,6 +1005,8 @@ test("apparence : le design Unslop se choisit dans les préférences, persiste a
   await expect(html).toHaveAttribute("data-design", "soiree");
   await page.reload();
   await expect(html).toHaveAttribute("data-design", "soiree");
+  // Les parcours suivants partagent ce navigateur : ils attendent un stockage local vide (voir le parcours du calendrier).
+  await page.evaluate(() => { localStorage.removeItem("fa.design"); document.cookie = "fa_design=; path=/; max-age=0"; });
 });
 
 test("accessibilité mobile : aucune violation axe, tiroir du menu fermé inerte (jamais atteignable au clavier)", async ({ browser }) => {

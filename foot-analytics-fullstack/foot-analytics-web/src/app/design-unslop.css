@@ -83,7 +83,9 @@ html[data-design="unslop"][data-theme="light"] {
 
 /* ----- Fond : pas d'aurore ni de nappes de lumiere ---------------------------------------------------------------- */
 html[data-design="unslop"] body::before { display: none; }
-html[data-design="unslop"] .blur-2xl, html[data-design="unslop"] .blur-3xl { display: none; }   /* taches de couleur decoratives */
+/* Taches de couleur, voile degrade et lignes de terrain en filigrane : de la decoration qui ne dit rien du produit. */
+html[data-design="unslop"] .blur-2xl, html[data-design="unslop"] .blur-3xl,
+html[data-design="unslop"] .deco-wash, html[data-design="unslop"] .pitch-lines { display: none; }
 
 /* ----- Typographie : une famille, des graisses de 400 a 600, des chiffres tabulaires ------------------------------------ */
 html[data-design="unslop"], html[data-design="unslop"] body { letter-spacing: 0; }
