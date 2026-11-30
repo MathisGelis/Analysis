@@ -147,7 +147,8 @@ jobs:
   e2e:
     name: Parcours de bout en bout (Playwright, ${{ matrix.db }})
     needs: [api, api-postgres, web]
-    runs-on: ubuntu-latest
+    # Playwright ne gere pas encore Chromium sur ubuntu-latest (26.04) : on reste sur une image qu'il connait.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
