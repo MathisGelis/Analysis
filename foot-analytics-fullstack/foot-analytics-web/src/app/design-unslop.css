@@ -195,3 +195,5 @@ html[data-design="unslop"][data-theme="light"] .shell-sidebar {
 }
 /* Dans la barre laterale sombre du mode jour, le texte d'accent des badges reprend l'accent clair (et non le ton profond prevu pour fond clair). */
 html[data-design="unslop"][data-theme="light"] .shell-sidebar .badge-accent { color: rgb(var(--accent)); background: rgb(var(--accent) / .16); }
+/* Mode jour : le bleu-vert des defenseurs, un ton plus profond pour tenir 4,5:1 sur sa teinte. */
+html[data-design="unslop"][data-theme="light"] .badge-poste-def { color: rgb(8 100 124); }
