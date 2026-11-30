@@ -116,7 +116,7 @@ export default async function Dashboard() {
       {/* ============================================================
           HERO : mon club, ma saison, mon classement
           ============================================================ */}
-      <header className="panel relative overflow-hidden">
+      <header className="hero-terrain panel relative overflow-hidden">
         <div className="deco-wash pointer-events-none absolute inset-0 bg-linear-to-br from-accentstrong/[0.18] via-transparent to-accent2/[0.08]" />
         <div className="pitch-lines" />
 
