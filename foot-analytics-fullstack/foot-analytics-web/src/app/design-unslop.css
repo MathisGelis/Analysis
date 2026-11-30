@@ -5,7 +5,7 @@
    Direction (methode unslop, https://github.com/heydamir/unslop, CC BY 4.0, voir .claude/skills/unslop) :
    - Produit : la console d'un staff de football amateur, qui prepare, suit et analyse ses matchs.
    - Caractere : pose, precis, un peu chaud. Pas de vitrine : un outil que l'on lit pendant des heures.
-   - Monde : le terrain, le vestiaire, la feuille de match. Surfaces graphite neutres ; l'accent est une terre battue (orange brique).
+   - Monde : le terrain, le vestiaire, la feuille de match. Surfaces graphite neutres ; l'accent est une terre battue (orange) la nuit, un bleu ardoise le jour.
    - Moments : le terrain du direct, les graphiques du Data Hub, les chiffres du tableau d'affichage. Le reste est calme.
    - Signature : les chiffres en police a chasse fixe (tabulaires), alignes a droite.
 
@@ -63,13 +63,16 @@ html[data-design="unslop"][data-theme="light"] {
   --muted:        82 82 91;       /* #52525B */
   --faint:        100 100 108;    /* #64646C */
 
-  --accent:         180 55 8;     /* #B43708 */
-  --accent-dim:     194 65 12;    /* #C2410C */
-  --accent-deep:    124 45 18;    /* #7C2D12 */
-  --accent-strong:  180 55 8;     /* #B43708 */
-  --accent-2:       180 55 8;
+  /* En jour, l'accent est un bleu ardoise (l'orange brique, reserve au mode nuit, virait au rouge-brun sur fond clair). */
+  --accent:         47 93 138;    /* #2F5D8A */
+  --accent-dim:     62 108 155;   /* #3E6C9B */
+  --accent-deep:    30 64 98;     /* #1E4062 */
+  --accent-strong:  47 93 138;    /* #2F5D8A */
+  --accent-2:       47 93 138;
+  /* « Adversaire » reste distinct de « nous » : un bleu-vert, loin de l'ardoise. */
+  --sky:            14 116 144;   /* #0E7490 */
 
-  --chart-1:      180 55 8;
+  --chart-1:      47 93 138;
   --chart-2:      113 113 122;
   --chart-3:      140 140 150;
 
