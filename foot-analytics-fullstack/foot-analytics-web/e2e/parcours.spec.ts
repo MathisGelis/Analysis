@@ -1956,7 +1956,7 @@ test("data hub de mon club : résultats, attaque, cartes des tirs filtrables ave
 
   // Pour regarder le resultat (E2E_CAPTURES) : chaque section du Data Hub, la fiche du joueur, la fiche du match, les tableaux.
   if (process.env.E2E_CAPTURES) {
-    for (const onglet of ["Résultats", "Attaque", "Défense", "Création", "Concession", "Adversaires", "Score et rythme", "Profil"]) {
+    for (const onglet of ["Vue d'ensemble", "Création", "Concession", "Adversaires", "Score et rythme", "Profil", "Joueurs", "Match par match"]) {
       const t = hub.getByRole("tab", { name: onglet });
       if (await t.count()) { await t.click(); await page.waitForTimeout(300); await capturer(page, `hub-${onglet.toLowerCase().replace(/[^a-z]+/g, "-")}`); }
     }
