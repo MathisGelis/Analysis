@@ -63,7 +63,7 @@ export function Pitch({
   });
 
   return (
-    <div className="panel p-3">
+    <div className="panel mx-auto w-full max-w-[400px] p-3">
       {titre && (
         <div className="flex items-center justify-between mb-2">
           <div className="h-section">{titre}</div>

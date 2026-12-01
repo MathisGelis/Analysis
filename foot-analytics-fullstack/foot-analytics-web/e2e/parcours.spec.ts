@@ -51,6 +51,23 @@ async function cliquerJusquaNavigation(lien: Locator, url: RegExp) {
   }).toPass({ timeout: 20_000 });
 }
 
+/**
+ * Pour regarder des ecrans (jamais en CI) : E2E_CAPTURES=<dossier> enregistre la cible dans les designs et modes demandes ;
+ * E2E_TAG (avant, apres...) prefixe les fichiers. Rend la page a son etat d'origine (Soiree de match, nuit) ensuite.
+ */
+async function capturer(cible: Page | Locator, nom: string) {
+  const dossier = process.env.E2E_CAPTURES;
+  if (!dossier) return;
+  const tag = process.env.E2E_TAG ?? "capture";
+  for (const [design, theme] of [["soiree", "dark"], ["unslop", "dark"], ["unslop", "light"]] as const) {
+    await page.evaluate(([d, t]) => { document.documentElement.setAttribute("data-design", d); document.documentElement.setAttribute("data-theme", t); }, [design, theme]);
+    await page.waitForTimeout(500);
+    const fichier = path.join(dossier, `${tag}-${nom}-${design}-${theme}.png`);
+    if ("goto" in cible) await cible.screenshot({ path: fichier, fullPage: true }); else await cible.screenshot({ path: fichier });
+  }
+  await page.evaluate(() => { document.documentElement.setAttribute("data-design", "soiree"); document.documentElement.setAttribute("data-theme", "dark"); });
+}
+
 /** Le bouton du selecteur de saison / equipe, en bas a gauche de la barre laterale. */
 const selecteur = (page: Page) => page.locator("aside button.panel-inset, nav button.panel-inset").first();
 
@@ -1891,9 +1908,15 @@ test("data hub de mon club : résultats, attaque, cartes des tirs filtrables ave
   expect(match.id).toBeTruthy();
   await appeler(`/direct/matchs/${match.id}/chrono`, { method: "POST", body: JSON.stringify({ action: "demarrer" }) });
   const saisir = (n: number, corps: object) => appeler(`/direct/matchs/${match.id}/evenements/hub-${match.id.slice(0, 8)}-${n}-zzzzzz`, { method: "PUT", body: JSON.stringify(corps) });
-  await saisir(1, { cote: "dom", type: "tir", resultat: "but", periode: 1, minute: 12, zoneTier: 0, zoneCouloir: 2, zoneCadre: 1 });
-  await saisir(2, { cote: "dom", type: "tir", resultat: "non_cadre", periode: 1, minute: 30, zoneTier: 1, zoneCouloir: 3 });
+  // Des joueurs de l'effectif de test portent ces evenements : la fiche joueur a de quoi afficher (tireur, passeur, fautif, averti).
+  const effectif: { id: string; poste: string | null }[] = await (await appeler(`/joueurs?clubId=${fixtures.clubId}`)).json();
+  const [j1, j2, j3] = effectif.slice(0, 3);
+  await saisir(1, { cote: "dom", type: "tir", resultat: "but", periode: 1, minute: 12, zoneTier: 0, zoneCouloir: 2, zoneCadre: 1, joueurId: j1.id, joueurNumero: 9, joueurNom: "Tireur", joueur2Id: j2.id, joueur2Numero: 10, contextes: ["Attaque placée"] });
+  await saisir(2, { cote: "dom", type: "tir", resultat: "non_cadre", periode: 1, minute: 30, zoneTier: 1, zoneCouloir: 3, joueurId: j2.id, joueurNumero: 10, joueur2Id: j1.id, joueur2Numero: 9 });
   await saisir(3, { cote: "ext", type: "tir", resultat: "cadre", periode: 2, minute: 60, zoneTier: 0, zoneCouloir: 1 });
+  await saisir(4, { cote: "dom", type: "faute", periode: 1, minute: 20, joueurId: j3.id, joueurNumero: 4 });
+  await saisir(5, { cote: "dom", type: "carton_jaune", periode: 1, minute: 21, joueurId: j3.id, joueurNumero: 4 });
+  await saisir(6, { cote: "dom", type: "corner", periode: 2, minute: 70, joueurId: j2.id, joueurNumero: 10 });
   const base = `http://localhost:${WEB_PORT}`;
   const avant = (await contexte.cookies()).filter((c) => c.name === "ownSaisonId" || c.name === "ownEquipeId" || c.name === "ownSelValide");
   await contexte.addCookies([
@@ -1930,6 +1953,26 @@ test("data hub de mon club : résultats, attaque, cartes des tirs filtrables ave
   }
   await hub.getByRole("tab", { name: "Création" }).click();
   await expect(page.getByTestId("hub-creation").getByRole("img", { name: /xG créé par zone/ })).toBeVisible();
+
+  // Pour regarder le resultat (E2E_CAPTURES) : chaque section du Data Hub, la fiche du joueur, la fiche du match, les tableaux.
+  if (process.env.E2E_CAPTURES) {
+    for (const onglet of ["Vue d'ensemble", "Création", "Concession", "Adversaires", "Score et rythme", "Profil", "Joueurs", "Match par match"]) {
+      const t = hub.getByRole("tab", { name: onglet });
+      if (await t.count()) { await t.click(); await page.waitForTimeout(300); await capturer(page, `hub-${onglet.toLowerCase().replace(/[^a-z]+/g, "-")}`); }
+    }
+    await page.goto(`/joueur/${j1.id}`);
+    await page.getByRole("tab", { name: "Stats" }).click();
+    await page.waitForLoadState("networkidle");
+    await capturer(page, "fiche-joueur");
+    await page.goto(`/matchs/${match.id}`);
+    await page.waitForLoadState("networkidle");
+    await capturer(page, "fiche-match");
+    for (const [chemin, nom] of [["/effectif", "effectif"], ["/matchs", "matchs"], ["/classement", "classement"]] as const) {
+      await page.goto(chemin);
+      await page.waitForLoadState("networkidle");
+      await capturer(page, nom);
+    }
+  }
 
   await contexte.addCookies(avant.map((c) => ({ name: c.name, value: c.value, url: base })));         // la selection d'avant, pour les tests suivants
 });

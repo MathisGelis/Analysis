@@ -254,7 +254,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
       </section>
 
       {/* Timeline + heatmap */}
-      <section className="grid grid-cols-12 gap-4">
+      <section className="grid grid-cols-12 items-start gap-4">
         <div className="col-span-12 lg:col-span-7 panel p-5">
           <div className="h-section mb-3">Chronologie du match</div>
           <Timeline events={m.evenements ?? []} domNom={dom.abbr} extNom={ext.abbr}/>
@@ -264,7 +264,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
             Heatmap pression · zones du terrain
             <span className="badge badge-amber">Illustratif</span>
           </div>
-          <PitchHeatmap matrix={heatmap}/>
+          <div className="mx-auto max-w-[320px]"><PitchHeatmap matrix={heatmap}/></div>
           <p className="text-[11px] text-muted mt-2">
             Données illustratives : cette carte n'est pas calculée à partir du
             match. Elle sera dérivée des événements quand le module xT sera branche.

@@ -320,6 +320,7 @@ body::before {
     color: rgb(var(--ink));
     transition: background-color 140ms;
   }
+  .table-fm.table-compact tbody td { padding: 7px 12px; }
   .table-fm tbody tr:last-child td { border-bottom-color: transparent; }
   .table-fm tbody tr:hover td { background-color: rgb(var(--accent) / .06); }
   .table-fm tbody tr:hover td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
