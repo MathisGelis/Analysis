@@ -91,7 +91,7 @@ export function ClassementPredit({ equipeId, ownClubId }: { equipeId: string | n
           </thead>
           <tbody>
             {donnees.equipes.map((e, i) => (
-              <tr key={e.equipeId} className={e.clubId === ownClubId ? "is-mine" : ""} data-testid="ligne-predite">
+              <tr key={e.equipeId} className={e.clubId === ownClubId || e.clubIdsRegroupes?.includes(ownClubId) ? "is-mine" : ""} data-testid="ligne-predite">
                 <td className="font-mono text-muted">{i + 1}</td>
                 <td>
                   <Link href={`/club/${e.clubId}`} className="flex items-center gap-2 hover:text-accent">

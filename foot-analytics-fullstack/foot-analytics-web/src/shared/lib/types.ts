@@ -261,6 +261,8 @@ export interface LignePredite {
   ptsHaut: number;
   rangAttendu: number;
   rangProbable: number;
+  /** Les clubs regroupes sur cette ligne quand le meme club existait en deux exemplaires (sigle et nom complet). */
+  clubIdsRegroupes?: string[];
   /** Part des simulations ou l'equipe finit a chaque rang (index 0 = 1er). */
   rangs: number[];
 }

@@ -61,6 +61,22 @@ describe("ClassementService.predit", () => {
     expect(deux.equipes.filter((e) => e.clubId === c.clubs[0].id).map((e) => e.nom).sort()).toEqual(["Alpha (Seniors B)", "Alpha (Seniors)"]);
   });
 
+  it("le meme club present deux fois (sigle d'une feuille de match et nom complet du calendrier) n'apparait qu'une fois, avec tous ses matchs", async () => {
+    const c = await championnat(["SCOL", "SC Ouest Lyonnais", "FC Villefranche", "US Genas"]);
+    await c.jouer(0, 2, 2, 0, "06/09/2025");            // SCOL bat Villefranche
+    await c.jouer(3, 1, 0, 1, "13/09/2025");            // Genas perd a SC Ouest Lyonnais
+    const r = (await creer().predit(c.equipes[0].id))!;
+    expect(r.equipes).toHaveLength(3);
+    expect(r.equipes.map((e) => e.nom).sort()).toEqual(["FC Villefranche", "SC Ouest Lyonnais", "US Genas"]);
+    const scol = r.equipes.find((e) => e.nom === "SC Ouest Lyonnais")!;
+    expect(scol.actuel).toMatchObject({ joues: 2, pts: 6 });              // les matchs des deux exemplaires sont additionnes
+    expect(r.matchsRestants).toBe(4);                                      // 3 equipes : 6 matchs aller-retour, 2 joues
+    // Le rang attendu des trois equipes reste coherent : un seul 1er, un seul 2e, un seul 3e.
+    expect(r.equipes.map((e) => e.rangs.length)).toEqual([3, 3, 3]);
+    // La ligne regroupee garde les deux clubs : « mon club » (le sigle) y est reconnu.
+    expect((scol as any).clubIdsRegroupes.sort()).toEqual([c.clubs[0].id, c.clubs[1].id].sort());
+  });
+
   it("une coupe ne compte pas ; le score appris par l'IA n'est utilise que s'il est retenu", async () => {
     const c = await championnat(["Alpha", "Beta", "Gamma"]);
     await c.jouer(0, 1, 1, 0, "06/09/2025");

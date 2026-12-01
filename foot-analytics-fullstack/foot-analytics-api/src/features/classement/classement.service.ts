@@ -14,6 +14,7 @@ import { estMatchJoue } from "@/features/matchs/match-joue";
 
 import { calculerClassement } from "./calcul-classement";
 import { ClassementPredit, MatchJoue, predireClassement } from "./classement-predit";
+import { representantes } from "./doublons-equipes";
 import { LigneClassement } from "./ligne-classement.entity";
 
 /** Le club ; suivi du nom de l'equipe seulement si le club en aligne plusieurs dans ce championnat. */
@@ -59,9 +60,14 @@ export class ClassementService implements OnApplicationBootstrap {
       && (e.competitionLibelle ?? null) === (equipe.competitionLibelle ?? null) && (e.poule ?? null) === (equipe.poule ?? null);
     const championnat = (await this.equipes.find({ where: equipe.saisonId ? { saisonId: equipe.saisonId } : {} })).filter(memeChampionnat);
     const ids = new Set(championnat.map((e) => e.id));
-    const joues = (await this.matchs.find({ where: equipe.saisonId ? { saisonId: equipe.saisonId } : {} }))
+    const brutes = (await this.matchs.find({ where: equipe.saisonId ? { saisonId: equipe.saisonId } : {} }))
       .filter((m) => estMatchJoue(m) && !/\bcoupe\b/i.test(m.competition ?? "")
         && !!m.equipeDomId && !!m.equipeExtId && ids.has(m.equipeDomId) && ids.has(m.equipeExtId));
+    // Le meme club present deux fois (nom abrege d'une feuille de match et nom complet du calendrier) : on le regroupe, matchs compris.
+    const clubsDuChampionnat = new Map((await this.clubs.find({ where: { id: In([...new Set(championnat.map((e) => e.clubId))]) } })).map((c) => [c.id, c.nom]));
+    const rep = representantes(championnat.map((e) => ({ id: e.id, clubId: e.clubId, nomClub: clubsDuChampionnat.get(e.clubId) ?? e.nom })), brutes.map((m) => ({ dom: m.equipeDomId!, ext: m.equipeExtId! })));
+    const joues = brutes.map((m) => ({ ...m, equipeDomId: rep.get(m.equipeDomId!) ?? m.equipeDomId, equipeExtId: rep.get(m.equipeExtId!) ?? m.equipeExtId }));
+    const championnatFusionne = championnat.filter((e) => rep.get(e.id) === e.id);
 
     const modele = this.ia ? await this.ia.modeleActif() : null;
     const cle = `${equipeId}|${joues.length}|${modele?.id ?? "-"}|${modele?.poids.scoreRetenu ? 1 : 0}`;
@@ -70,7 +76,7 @@ export class ClassementService implements OnApplicationBootstrap {
 
     // Les matchs passes de chaque equipe, le plus recent d'abord : ce que lit le modele de score.
     const passes = new Map<string, MatchPasse[]>();
-    for (const e of championnat) {
+    for (const e of championnatFusionne) {
       const siens = joues.filter((m) => m.equipeDomId === e.id || m.equipeExtId === e.id);
       passes.set(e.id, trierChronologiquement(siens.map((m) => ({ m, date: m.date ?? null, journee: m.journee ?? null }))).map((x) => x.m).reverse().map((m) => {
         const dom = m.equipeDomId === e.id;
@@ -88,9 +94,11 @@ export class ClassementService implements OnApplicationBootstrap {
     };
     const matchsJoues: MatchJoue[] = joues.map((m) => ({ dom: m.equipeDomId!, ext: m.equipeExtId!, butsDom: m.scoreDom, butsExt: m.scoreExt }));
     // Le nom affiche est celui du club (comme au classement) : le nom d'une equipe est sa division et sa poule ("Seniors D2 Poule C").
-    const clubs = new Map((await this.clubs.find({ where: { id: In([...new Set(championnat.map((e) => e.clubId))]) } })).map((c) => [c.id, c.nom]));
-    const res = predireClassement(championnat.map((e) => ({ id: e.id, clubId: e.clubId, nom: nomAffiche(e, clubs.get(e.clubId), championnat) })), matchsJoues, attendus);
+    const clubs = clubsDuChampionnat;
+    const res = predireClassement(championnatFusionne.map((e) => ({ id: e.id, clubId: e.clubId, nom: nomAffiche(e, clubs.get(e.clubId), championnatFusionne) })), matchsJoues, attendus);
     if (!res) return null;
+    // Une ligne qui regroupe un doublon garde les clubs regroupes : l'ecran repere ainsi « mon club » meme s'il etait l'exemplaire abrege.
+    for (const l of res.equipes) (l as typeof l & { clubIdsRegroupes: string[] }).clubIdsRegroupes = championnat.filter((e) => rep.get(e.id) === l.equipeId).map((e) => e.clubId);
     const reponse = { ...res, saisonId: equipe.saisonId ?? null, source: score ? "ia" as const : "poisson" as const, modele: score ? modele!.nom : null };
     if (this.cachePredit.size > 50) this.cachePredit.clear();
     this.cachePredit.set(cle, reponse);
