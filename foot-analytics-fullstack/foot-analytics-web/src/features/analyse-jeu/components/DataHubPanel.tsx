@@ -33,7 +33,7 @@ function Bloc({ titre, children, testid }: { titre: string; children: React.Reac
 /** Un tableau « pour / contre » : le libelle, ce que fait mon equipe, ce que fait l'adversaire contre elle. */
 function Comparatif({ lignes, entetes = ["Nous", "Adversaire"] }: { lignes: { libelle: string; pour: string; contre: string; titre?: string }[]; entetes?: [string, string] | string[] }) {
   return (
-    <table className="table-fm">
+    <table className="table-fm table-compact">
       <thead><tr><th><span className="sr-only">Statistique</span></th><th className="text-right">{entetes[0]}</th><th className="text-right">{entetes[1]}</th></tr></thead>
       <tbody>
         {lignes.map((l) => (
@@ -47,9 +47,9 @@ const paire = (p: PourContre) => ({ pour: String(p.pour), contre: String(p.contr
 
 function Tuile({ libelle, valeur, detail }: { libelle: string; valeur: string | number; detail?: string }) {
   return (
-    <div className="panel-inset p-3 text-center">
-      <div className="text-[11px] uppercase tracking-wide text-muted">{libelle}</div>
-      <div className="font-display text-2xl font-bold tabular-nums text-ink">{valeur}</div>
+    <div className="panel-inset px-3 py-2.5 text-center">
+      <div className="text-[11px] text-muted">{libelle}</div>
+      <div className="font-display text-[22px] font-bold leading-tight tabular-nums text-ink">{valeur}</div>
       {detail && <div className="text-[11px] text-faint">{detail}</div>}
     </div>
   );
@@ -132,18 +132,24 @@ function Ensemble({ r }: { r: ReponseDataHub }) {
         <Bloc titre="À retenir" testid="hub-a-retenir"><Lectures constats={a.constats.slice(0, 4)} /><p className="text-[11px] text-faint">● ○ ○ : lecture indicative ; ● ● ● : échantillon solide. Les autres sections détaillent chaque lecture.</p></Bloc>
       )}
       <Resultats h={h} />
-      {h.attaque && <Attaque h={h} />}
-      {h.defense && <Defense h={h} />}
-      {h.coupsDePiedArretes && <Cpa h={h} />}
-      {h.discipline && <Discipline h={h} />}
-      {(h.tirs.pour.length > 0 || h.tirs.contre.length > 0) && (
-        <Bloc titre="Carte des tirs" testid="hub-carte-tirs"><CarteTirs nous={h.tirs.pour} eux={h.tirs.contre} /></Bloc>
-      )}
-      {h.tranches.matchsCouverts > 0 && (
-        <Bloc titre="Buts par tranche de 15 minutes">
-          <BarsChart height={200} legend={["Marqués", "Encaissés"]} data={TRANCHES.map((label, i) => ({ label, a: h.tranches.pour[i], b: h.tranches.contre[i] }))} />
-        </Bloc>
-      )}
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        {h.attaque && <Attaque h={h} />}
+        <div className="space-y-4">
+          {h.defense && <Defense h={h} />}
+          {h.coupsDePiedArretes && <Cpa h={h} />}
+          {h.discipline && <Discipline h={h} />}
+        </div>
+      </div>
+      <div className="grid items-start gap-4 xl:grid-cols-2">
+        {(h.tirs.pour.length > 0 || h.tirs.contre.length > 0) && (
+          <Bloc titre="Carte des tirs" testid="hub-carte-tirs"><CarteTirs nous={h.tirs.pour} eux={h.tirs.contre} /></Bloc>
+        )}
+        {h.tranches.matchsCouverts > 0 && (
+          <Bloc titre="Buts par tranche de 15 minutes">
+            <BarsChart height={200} legend={["Marqués", "Encaissés"]} data={TRANCHES.map((label, i) => ({ label, a: h.tranches.pour[i], b: h.tranches.contre[i] }))} />
+          </Bloc>
+        )}
+      </div>
     </>
   );
 }

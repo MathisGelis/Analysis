@@ -226,11 +226,11 @@ export default function EffectifPage() {
                 })}
                 <td className="col-fixe">
                   <div className="flex items-center gap-1 justify-end">
-                    <button className="btn !p-1.5 sm:!p-2" onClick={()=>setEdit(j)}
+                    <button className="btn !border-transparent !bg-transparent !p-1.5 text-muted hover:!bg-line/60 hover:text-ink sm:!p-2" onClick={()=>setEdit(j)}
                       aria-label={`Modifier ${j.prenom} ${j.nom}`} title="Modifier">
                       <Pencil size={13}/>
                     </button>
-                    <button className="btn !p-1.5 sm:!p-2 hover:!border-danger/50 hover:!text-danger" onClick={()=>handleDelete(j)}
+                    <button className="btn !border-transparent !bg-transparent !p-1.5 text-muted hover:!bg-line/60 hover:!text-danger sm:!p-2" onClick={()=>handleDelete(j)}
                       aria-label={`Supprimer ${j.prenom} ${j.nom}`} title="Supprimer">
                       <Trash2 size={13}/>
                     </button>
