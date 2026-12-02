@@ -6,7 +6,7 @@
 
 ## Context
 
-The global `ValidationPipe` runs with `whitelist: true` and `forbidNonWhitelisted: false`, so unknown body fields are silently stripped. Pipes declared on a route or parameter run after the global pipe and only see the already stripped body. A route-level `ValidationPipe({ forbidNonWhitelisted: true })` therefore never rejects anything (verified by the tests of issue 38).
+The global `ValidationPipe` runs with `whitelist: true` and `forbidNonWhitelisted: false`, so unknown body fields are silently stripped. Pipes declared on a route or parameter run after the global pipe and only see the already stripped body. A route-level `ValidationPipe({ forbidNonWhitelisted: true })` therefore never rejects anything.
 
 `POST /joueurs/equipe/{id}/create` needs to reject a client-supplied `id` (an existing player could be overwritten) instead of ignoring it silently.
 
