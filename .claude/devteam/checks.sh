@@ -24,7 +24,7 @@ run_step "unit tests (back)" "cd foot-analytics-fullstack/foot-analytics-api && 
 run_step "typecheck (front)" "cd foot-analytics-fullstack/foot-analytics-web && npx tsc --noEmit -p ."
 run_step "lint (front)" "cd foot-analytics-fullstack/foot-analytics-web && npm run lint"
 run_step "unit tests (front)" "cd foot-analytics-fullstack/foot-analytics-web && CI=1 npx vitest run"
-run_step "unit tests (parser)" "cd foot-analytics-fullstack/foot-analytics-api/parser && pytest tests"
+run_step "unit tests (parser)" "cd foot-analytics-fullstack/foot-analytics-api/parser && { [ -x .venv/bin/pytest ] && .venv/bin/pytest tests || pytest tests; }"
 # ----------------------------------------------------------------------------
 
 if [ -n "$FAILED" ]; then
