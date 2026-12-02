@@ -17,7 +17,17 @@ const PRIVE = {
   ol: { textes: ["gaucher, rapide", "Cheville", "Genou", "LICOL0001"], medical: ["Cheville", "Genou"] },
   mions: { textes: ["note privee de Mions", "Epaule", "LICMI0002"], medical: ["Epaule"] },
 };
-const CHAMPS_PRIVES = ["licence", "dateNaissance", "tailleCm", "poidsKg", "piedFort", "commentaire", "scoreFatigue", "fatigueDetail", "blessuresAnt"];
+const CHAMPS_PRIVES = [
+  "licence",
+  "dateNaissance",
+  "tailleCm",
+  "poidsKg",
+  "piedFort",
+  "commentaire",
+  "scoreFatigue",
+  "fatigueDetail",
+  "blessuresAnt",
+];
 
 /** Tous les objets d'une reponse (parcours en profondeur). */
 function objets(v: unknown, sortie: Record<string, unknown>[] = []): Record<string, unknown>[] {
@@ -37,13 +47,43 @@ describe("isolation entre clubs : toutes les routes, tous les roles", () => {
     t = await creerAppTest();
     m = await creerMonde(t);
     const joueurs = t.ds.getRepository(Joueur);
-    await joueurs.update(m.joueurOl.id, { licence: "LICOL0001", dateNaissance: "2001-02-03", poidsKg: 75, piedFort: "gauche", blessuresAnt: 2 });
-    await joueurs.update(m.joueurMions.id, { licence: "LICMI0002", dateNaissance: "1999-09-09", poidsKg: 80, scoreFatigue: 64, blessuresAnt: 1 });
+    await joueurs.update(m.joueurOl.id, {
+      licence: "LICOL0001",
+      dateNaissance: "2001-02-03",
+      poidsKg: 75,
+      piedFort: "gauche",
+      blessuresAnt: 2,
+    });
+    await joueurs.update(m.joueurMions.id, {
+      licence: "LICMI0002",
+      dateNaissance: "1999-09-09",
+      poidsKg: 80,
+      scoreFatigue: 64,
+      blessuresAnt: 1,
+    });
     // La feuille du match de la saison actuelle, avec les licences des deux cotes.
     const compos = t.ds.getRepository(Composition);
     await compos.save([
-      compos.create({ matchId: m.m26.id, cote: "dom", numero: 9, nom: "DURAND", prenom: "Luc", licence: "LICOL0001", titulaire: true, minutes: 90 }),
-      compos.create({ matchId: m.m26.id, cote: "ext", numero: 4, nom: "MARTIN", prenom: "Paul", licence: "LICMI0002", titulaire: true, minutes: 90 }),
+      compos.create({
+        matchId: m.m26.id,
+        cote: "dom",
+        numero: 9,
+        nom: "DURAND",
+        prenom: "Luc",
+        licence: "LICOL0001",
+        titulaire: true,
+        minutes: 90,
+      }),
+      compos.create({
+        matchId: m.m26.id,
+        cote: "ext",
+        numero: 4,
+        nom: "MARTIN",
+        prenom: "Paul",
+        licence: "LICMI0002",
+        titulaire: true,
+        minutes: 90,
+      }),
     ]);
   });
   afterAll(() => t.fermer());
@@ -55,18 +95,40 @@ describe("isolation entre clubs : toutes les routes, tous les roles", () => {
     const monEquipe = moi === "ol" ? m.sen26 : m.mionsSen26;
     const sonEquipe = moi === "ol" ? m.mionsSen26 : m.sen26;
     const chemins = [
-      `/joueurs?clubId=${autre.id}`, `/joueurs?clubId=${moi === "ol" ? m.ol.id : m.mions.id}`,
-      `/joueurs/${autreJoueur.id}`, `/joueurs/${autreJoueur.id}/historique`, `/joueurs/${autreJoueur.id}/matchs`,
+      `/joueurs?clubId=${autre.id}`,
+      `/joueurs?clubId=${moi === "ol" ? m.ol.id : m.mions.id}`,
+      `/joueurs/${autreJoueur.id}`,
+      `/joueurs/${autreJoueur.id}/historique`,
+      `/joueurs/${autreJoueur.id}/matchs`,
       `/joueurs/${autreJoueur.id}/numeros`,
-      `/joueurs/effectif?equipeId=${sonEquipe.id}`, `/joueurs/championnat?equipeId=${sonEquipe.id}`,
-      `/joueurs/effectif?equipeId=${monEquipe.id}`, `/joueurs/championnat?equipeId=${monEquipe.id}`,
-      "/matchs", `/matchs/${m.m26.id}`, `/matchs/${m.mU20.id}`,
-      `/analyse/club/${autre.id}`, `/analyse/club/${autre.id}/situation`, `/analyse/poule?equipeId=${monEquipe.id}`,
+      `/joueurs/effectif?equipeId=${sonEquipe.id}`,
+      `/joueurs/championnat?equipeId=${sonEquipe.id}`,
+      `/joueurs/effectif?equipeId=${monEquipe.id}`,
+      `/joueurs/championnat?equipeId=${monEquipe.id}`,
+      "/matchs",
+      `/matchs/${m.m26.id}`,
+      `/matchs/${m.mU20.id}`,
+      `/analyse/club/${autre.id}`,
+      `/analyse/club/${autre.id}/situation`,
+      `/analyse/poule?equipeId=${monEquipe.id}`,
       `/analyse/prematch?equipeId=${monEquipe.id}&adversaireId=${autre.id}`,
-      `/stats/bilan/${autre.id}`, `/stats/bilan/${moi === "ol" ? m.ol.id : m.mions.id}`,
-      "/classement", "/clubs", `/clubs/${autre.id}`, "/equipes", `/equipes/${sonEquipe.id}`,
-      "/scouting", `/scouting/club/${autre.id}`, "/coachs", "/arbitres", `/arbitres/match/${m.m26.id}`, `/coachs/match/${m.m26.id}`,
-      "/saisons", "/entrainements", `/entrainements?equipeId=${sonEquipe.id}`, `/tactiques?equipeId=${monEquipe.id}`,
+      `/stats/bilan/${autre.id}`,
+      `/stats/bilan/${moi === "ol" ? m.ol.id : m.mions.id}`,
+      "/classement",
+      "/clubs",
+      `/clubs/${autre.id}`,
+      "/equipes",
+      `/equipes/${sonEquipe.id}`,
+      "/scouting",
+      `/scouting/club/${autre.id}`,
+      "/coachs",
+      "/arbitres",
+      `/arbitres/match/${m.m26.id}`,
+      `/coachs/match/${m.m26.id}`,
+      "/saisons",
+      "/entrainements",
+      `/entrainements?equipeId=${sonEquipe.id}`,
+      `/tactiques?equipeId=${monEquipe.id}`,
       "/auth/me",
     ];
     return { chemins, autreJoueur, autre };
@@ -77,7 +139,12 @@ describe("isolation entre clubs : toutes les routes, tous les roles", () => {
     const equipe = club === "ol" ? m.sen26 : m.mionsSen26;
     return {
       referent: await t.compte({ login: `R${club.toUpperCase()}${Math.random().toString(36).slice(2, 6)}`, role: "referent", clubId }),
-      educateur: await t.compte({ login: `E${club.toUpperCase()}${Math.random().toString(36).slice(2, 6)}`, role: "user", clubId, equipeIds: [equipe.id] }),
+      educateur: await t.compte({
+        login: `E${club.toUpperCase()}${Math.random().toString(36).slice(2, 6)}`,
+        role: "user",
+        clubId,
+        equipeIds: [equipe.id],
+      }),
     };
   };
 
@@ -135,12 +202,19 @@ describe("isolation entre clubs : toutes les routes, tous les roles", () => {
 
   it("export PowerPoint du rapport d'avant-match : ni donnee privee de l'adversaire, ni donnee medicale", async () => {
     const { referent } = await comptes("ol");
-    const res = await fetch(`${await t.app.getUrl()}/api/analyse/prematch/export?equipeId=${m.sen26.id}&adversaireId=${m.mions.id}`.replace("[::1]", "localhost"), {
-      headers: { Authorization: `Bearer ${referent.jeton}` },
-    });
+    const res = await fetch(
+      `${await t.app.getUrl()}/api/analyse/prematch/export?equipeId=${m.sen26.id}&adversaireId=${m.mions.id}`.replace("[::1]", "localhost"),
+      {
+        headers: { Authorization: `Bearer ${referent.jeton}` },
+      },
+    );
     expect(res.status).toBe(200);
     const fichiers = unzipSync(new Uint8Array(await res.arrayBuffer()));
-    const texte = Object.entries(fichiers).filter(([nom]) => nom.endsWith(".xml")).map(([, d]) => strFromU8(d)).join("\n");
-    for (const marqueur of [...PRIVE.mions.textes, ...PRIVE.ol.medical]) expect({ marqueur, present: texte.includes(marqueur) }).toEqual({ marqueur, present: false });
+    const texte = Object.entries(fichiers)
+      .filter(([nom]) => nom.endsWith(".xml"))
+      .map(([, d]) => strFromU8(d))
+      .join("\n");
+    for (const marqueur of [...PRIVE.mions.textes, ...PRIVE.ol.medical])
+      expect({ marqueur, present: texte.includes(marqueur) }).toEqual({ marqueur, present: false });
   });
 });

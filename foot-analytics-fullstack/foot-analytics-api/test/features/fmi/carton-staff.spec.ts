@@ -1,7 +1,13 @@
 import { estCartonDuStaff } from "@/features/fmi/carton-staff";
 
-const joueurs = [{ licence: "111", nom: "REPELEN Gekavogiv" }, { licence: "222", nom: "LUDENOZ Dofufulik" }];
-const staff = [{ licence: "900", nom: "BUVORAS Nadi" }, { licence: "901", nom: "FEVUMAZ GIS LAGUREZ Vafu Philippe" }];
+const joueurs = [
+  { licence: "111", nom: "REPELEN Gekavogiv" },
+  { licence: "222", nom: "LUDENOZ Dofufulik" },
+];
+const staff = [
+  { licence: "900", nom: "BUVORAS Nadi" },
+  { licence: "901", nom: "FEVUMAZ GIS LAGUREZ Vafu Philippe" },
+];
 
 describe("estCartonDuStaff", () => {
   it("la licence d'un membre de l'encadrement : carton du staff", () => {

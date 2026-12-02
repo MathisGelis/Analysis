@@ -1,4 +1,12 @@
-import { ligneDuNumero, numeroDePoste, LIBELLE_POSTE, NUMEROS_DE_POSTE, posteDuNumero, POSTE_PAR_NUMERO, posteFiche } from "@/features/matchs/numeros-postes";
+import {
+  ligneDuNumero,
+  numeroDePoste,
+  LIBELLE_POSTE,
+  NUMEROS_DE_POSTE,
+  posteDuNumero,
+  POSTE_PAR_NUMERO,
+  posteFiche,
+} from "@/features/matchs/numeros-postes";
 
 describe("convention numero -> poste", () => {
   it("suit celle du staff : 1 GB, 2 DD, 3 DG, 4 DCD, 5 DCG, 6 MDC, 7 AG, 8 MC, 9 BU, 10 MO, 11 AD", () => {
@@ -23,12 +31,34 @@ describe("convention numero -> poste", () => {
   });
 
   it("donne la ligne : gardien, defense (2 a 5), milieu (6, 8, 10), attaque (7, 9, 11)", () => {
-    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => ligneDuNumero(n)))
-      .toEqual(["GB", "DEF", "DEF", "DEF", "DEF", "MIL", "ATT", "MIL", "ATT", "MIL", "ATT"]);
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => ligneDuNumero(n))).toEqual([
+      "GB",
+      "DEF",
+      "DEF",
+      "DEF",
+      "DEF",
+      "MIL",
+      "ATT",
+      "MIL",
+      "ATT",
+      "MIL",
+      "ATT",
+    ]);
   });
 
   it("poste de fiche, dans le vocabulaire de l'effectif (DC pour 4 et 5, MD pour 6, AT pour 9)", () => {
-    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => posteFiche(n)))
-      .toEqual(["GB", "DD", "DG", "DC", "DC", "MD", "AG", "MC", "AT", "MO", "AD"]);
+    expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((n) => posteFiche(n))).toEqual([
+      "GB",
+      "DD",
+      "DG",
+      "DC",
+      "DC",
+      "MD",
+      "AG",
+      "MC",
+      "AT",
+      "MO",
+      "AD",
+    ]);
   });
 });

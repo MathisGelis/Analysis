@@ -18,8 +18,7 @@ export const FORMATION_INVENTEE = { dom: "4-4-2", ext: "4-2-3-1" } as const;
 /** "4-2-3-1" : 2 a 5 lignes de 1 a 6 joueurs, dix joueurs de champ au total. */
 export function formationValide(formation: string | null | undefined): boolean {
   const n = (formation ?? "").split("-").map((x) => Number(x.trim()));
-  return n.length >= 2 && n.length <= 5 && n.every((x) => Number.isInteger(x) && x >= 1 && x <= 6)
-    && n.reduce((s, x) => s + x, 0) === 10;
+  return n.length >= 2 && n.length <= 5 && n.every((x) => Number.isInteger(x) && x >= 1 && x <= 6) && n.reduce((s, x) => s + x, 0) === 10;
 }
 
 /** Saisie libre -> "4-3-3" : espaces retires, vide -> null. Une valeur non valide est rendue telle quelle (a refuser). */
@@ -28,7 +27,10 @@ export function normaliserFormation(valeur: string | null | undefined): string |
   return v === "" ? null : v;
 }
 
-interface AvecFormations { formationDom?: string | null; formationExt?: string | null }
+interface AvecFormations {
+  formationDom?: string | null;
+  formationExt?: string | null;
+}
 
 /** Ce couple est celui que l'ancien import ecrivait sur chaque feuille : jamais une observation. */
 export function estFormationInventee(m: AvecFormations): boolean {
@@ -49,12 +51,13 @@ export function systemesRenseignes(m: AvecFormations): { dom: string | null; ext
  * est reserve a ceux qui gerent le match (un des deux clubs, l'equipe attribuee) et a l'administrateur : `libre`.
  * Renvoie la raison du refus, ou null si la saisie est permise.
  */
-export function refusSaisieDispositifs(
-  actuels: AvecFormations, demande: AvecFormations, libre: boolean,
-): string | null {
+export function refusSaisieDispositifs(actuels: AvecFormations, demande: AvecFormations, libre: boolean): string | null {
   if (libre) return null;
   const courants = systemesRenseignes(actuels);
-  for (const [cle, cote, equipe] of [["formationDom", "dom", "recevante"], ["formationExt", "ext", "visiteuse"]] as const) {
+  for (const [cle, cote, equipe] of [
+    ["formationDom", "dom", "recevante"],
+    ["formationExt", "ext", "visiteuse"],
+  ] as const) {
     if (demande[cle] === undefined) continue;
     const actuel = courants[cote];
     if (actuel !== null && normaliserFormation(demande[cle]) !== actuel) {
@@ -68,7 +71,10 @@ export function refusSaisieDispositifs(
 //  Prediction
 // ---------------------------------------------------------------------------
 
-export interface ObservationSysteme { date: string | null; systeme: string }
+export interface ObservationSysteme {
+  date: string | null;
+  systeme: string;
+}
 
 export interface PredictionSysteme {
   systeme: string;
@@ -100,7 +106,8 @@ export function predireSysteme(observations: ObservationSysteme[], fenetre = 8):
   const poids = new Map<string, number>();
   recentes.forEach((o, rang) => poids.set(o.systeme, (poids.get(o.systeme) ?? 0) + (n - rang)));
   const total = [...poids.values()].reduce((s, p) => s + p, 0);
-  const classes = [...poids].map(([systeme, p]) => ({ systeme, p }))
+  const classes = [...poids]
+    .map(([systeme, p]) => ({ systeme, p }))
     // Egalite : celui du match le plus recent (le premier de `recentes`).
     .sort((a, b) => b.p - a.p || recentes.findIndex((o) => o.systeme === a.systeme) - recentes.findIndex((o) => o.systeme === b.systeme));
 

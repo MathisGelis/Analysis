@@ -1,8 +1,6 @@
 // src/features/coachs/coach.entity.ts
 
-import {
-  Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToMany, PrimaryColumn, Relation,
-} from "typeorm";
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToMany, PrimaryColumn, Relation } from "typeorm";
 
 import { Club } from "@/features/clubs/club.entity";
 
@@ -17,7 +15,8 @@ export class Coach {
   // Club courant deduit : le club ou il a accompagne le plus souvent
   // sur les dernieres journees.
   @ManyToOne(() => Club, { onDelete: "SET NULL", nullable: true })
-  @JoinColumn({ name: "club_id" }) club: Relation<Club>;
+  @JoinColumn({ name: "club_id" })
+  club: Relation<Club>;
   @Index() @Column({ name: "club_id", nullable: true }) clubId: string;
   // Cumuls denormalises, recalcules par la derivation.
   @Column({ type: "int", default: 0 }) matchsPresent: number;

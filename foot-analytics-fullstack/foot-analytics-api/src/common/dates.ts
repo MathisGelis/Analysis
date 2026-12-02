@@ -27,9 +27,11 @@ export function trierChronologiquement<T extends { date: string | null; journee:
   };
   return matchs
     .map((m, i) => ({ m, i }))
-    .sort((a, b) =>
-      (parseDateFlexible(a.m.date) ?? Infinity) - (parseDateFlexible(b.m.date) ?? Infinity)
-      || numJournee(a.m.journee) - numJournee(b.m.journee)
-      || a.i - b.i)
+    .sort(
+      (a, b) =>
+        (parseDateFlexible(a.m.date) ?? Infinity) - (parseDateFlexible(b.m.date) ?? Infinity) ||
+        numJournee(a.m.journee) - numJournee(b.m.journee) ||
+        a.i - b.i,
+    )
     .map((x) => x.m);
 }

@@ -36,7 +36,11 @@ describe("statsDuMatch", () => {
   });
 
   it("cumuler additionne les compteurs", () => {
-    expect(cumuler({ buts: 1, passesDecisives: 2, cartonsJaunes: 0, cartonsRouges: 1 }, { buts: 2, passesDecisives: 0, cartonsJaunes: 1, cartonsRouges: 0 }))
-      .toEqual({ buts: 3, passesDecisives: 2, cartonsJaunes: 1, cartonsRouges: 1 });
+    expect(
+      cumuler(
+        { buts: 1, passesDecisives: 2, cartonsJaunes: 0, cartonsRouges: 1 },
+        { buts: 2, passesDecisives: 0, cartonsJaunes: 1, cartonsRouges: 0 },
+      ),
+    ).toEqual({ buts: 3, passesDecisives: 2, cartonsJaunes: 1, cartonsRouges: 1 });
   });
 });

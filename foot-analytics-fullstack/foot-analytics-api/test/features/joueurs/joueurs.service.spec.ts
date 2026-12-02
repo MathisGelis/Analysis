@@ -18,8 +18,12 @@ describe("JoueursService", () => {
   beforeEach(async () => {
     ds = await creerBaseTest();
     svc = new JoueursService(
-      ds.getRepository(Joueur), ds.getRepository(Composition), ds.getRepository(Match),
-      ds.getRepository(EvenementMatch), ds.getRepository(Equipe), ds.getRepository(Saison),
+      ds.getRepository(Joueur),
+      ds.getRepository(Composition),
+      ds.getRepository(Match),
+      ds.getRepository(EvenementMatch),
+      ds.getRepository(Equipe),
+      ds.getRepository(Saison),
       ds.getRepository(StatJoueurEquipe),
     );
     f = fabriques(ds);
@@ -45,21 +49,51 @@ describe("JoueursService", () => {
     it("suspendu : expulse (rouge, second jaune) au DERNIER match de l'equipe seulement ; le staff ne suspend personne", async () => {
       const c = await contexte();
       const joueurs = [
-        { nom: "ROUGE", prenom: "Ali", licence: "1" }, { nom: "DOUBLE", prenom: "Bob", licence: "2" },
-        { nom: "ANCIEN", prenom: "Cyr", licence: "3" }, { nom: "JAUNE", prenom: "Dan", licence: "4" },
+        { nom: "ROUGE", prenom: "Ali", licence: "1" },
+        { nom: "DOUBLE", prenom: "Bob", licence: "2" },
+        { nom: "ANCIEN", prenom: "Cyr", licence: "3" },
+        { nom: "JAUNE", prenom: "Dan", licence: "4" },
       ];
-      const m1 = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: c.seniors.id, equipeExtId: c.advEq.id, saisonId: c.saison.id, date: "07/09/2025", statut: "joue", scoreDom: 1, scoreExt: 0 });
-      const m2 = await f.match({ clubDom: c.adv.id, clubExt: c.moi.id, equipeDomId: c.advEq.id, equipeExtId: c.seniors.id, saisonId: c.saison.id, date: "14/09/2025", statut: "joue", scoreDom: 0, scoreExt: 0 });
-      await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: c.seniors.id, equipeExtId: c.advEq.id, saisonId: c.saison.id, date: "21/09/2025", statut: "prevu" });
+      const m1 = await f.match({
+        clubDom: c.moi.id,
+        clubExt: c.adv.id,
+        equipeDomId: c.seniors.id,
+        equipeExtId: c.advEq.id,
+        saisonId: c.saison.id,
+        date: "07/09/2025",
+        statut: "joue",
+        scoreDom: 1,
+        scoreExt: 0,
+      });
+      const m2 = await f.match({
+        clubDom: c.adv.id,
+        clubExt: c.moi.id,
+        equipeDomId: c.advEq.id,
+        equipeExtId: c.seniors.id,
+        saisonId: c.saison.id,
+        date: "14/09/2025",
+        statut: "joue",
+        scoreDom: 0,
+        scoreExt: 0,
+      });
+      await f.match({
+        clubDom: c.moi.id,
+        clubExt: c.adv.id,
+        equipeDomId: c.seniors.id,
+        equipeExtId: c.advEq.id,
+        saisonId: c.saison.id,
+        date: "21/09/2025",
+        statut: "prevu",
+      });
       for (const j of joueurs) {
         await f.compo({ matchId: m1.id, cote: "dom", ...j });
         await f.compo({ matchId: m2.id, cote: "ext", ...j });
       }
-      await f.evenement({ matchId: m1.id, type: "carton", sousType: "rouge", equipe: "dom", joueur: "ANCIEN Cyr" });          // match precedent : purge
+      await f.evenement({ matchId: m1.id, type: "carton", sousType: "rouge", equipe: "dom", joueur: "ANCIEN Cyr" }); // match precedent : purge
       await f.evenement({ matchId: m2.id, type: "carton", sousType: "rouge", equipe: "ext", joueur: "ROUGE Ali" });
       await f.evenement({ matchId: m2.id, type: "carton", sousType: "double_jaune", equipe: "ext", joueur: "DOUBLE Bob" });
       await f.evenement({ matchId: m2.id, type: "carton", sousType: "jaune", equipe: "ext", joueur: "JAUNE Dan" });
-      await f.evenement({ matchId: m2.id, type: "carton_staff", sousType: "rouge", equipe: "ext", joueur: "ROUGE Ali" });    // jamais compte
+      await f.evenement({ matchId: m2.id, type: "carton_staff", sousType: "rouge", equipe: "ext", joueur: "ROUGE Ali" }); // jamais compte
 
       const rows = await svc.effectif(c.seniors.id);
       const suspendu = (nom: string) => rows.find((r) => r.nom === nom)!.suspendu;
@@ -73,9 +107,27 @@ describe("JoueursService", () => {
     it("compte les stats UNIQUEMENT sur les matchs de cette equipe", async () => {
       const c = await contexte();
       const j = { nom: "MARCON", prenom: "Leo", licence: "111" };
-      const mSeniors1 = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: c.seniors.id, equipeExtId: c.advEq.id, saisonId: c.saison.id });
-      const mSeniors2 = await f.match({ clubDom: c.adv.id, clubExt: c.moi.id, equipeDomId: c.advEq.id, equipeExtId: c.seniors.id, saisonId: c.saison.id });
-      const mU20 = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: c.u20.id, equipeExtId: c.advEq.id, saisonId: c.saison.id });
+      const mSeniors1 = await f.match({
+        clubDom: c.moi.id,
+        clubExt: c.adv.id,
+        equipeDomId: c.seniors.id,
+        equipeExtId: c.advEq.id,
+        saisonId: c.saison.id,
+      });
+      const mSeniors2 = await f.match({
+        clubDom: c.adv.id,
+        clubExt: c.moi.id,
+        equipeDomId: c.advEq.id,
+        equipeExtId: c.seniors.id,
+        saisonId: c.saison.id,
+      });
+      const mU20 = await f.match({
+        clubDom: c.moi.id,
+        clubExt: c.adv.id,
+        equipeDomId: c.u20.id,
+        equipeExtId: c.advEq.id,
+        saisonId: c.saison.id,
+      });
       await f.compo({ matchId: mSeniors1.id, cote: "dom", ...j, minutes: 90 });
       await f.compo({ matchId: mSeniors2.id, cote: "ext", ...j, minutes: 60 });
       await f.compo({ matchId: mU20.id, cote: "dom", ...j, minutes: 90 });
@@ -90,7 +142,13 @@ describe("JoueursService", () => {
 
     it("ignore les compositions de l'adversaire", async () => {
       const c = await contexte();
-      const m = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: c.seniors.id, equipeExtId: c.advEq.id, saisonId: c.saison.id });
+      const m = await f.match({
+        clubDom: c.moi.id,
+        clubExt: c.adv.id,
+        equipeDomId: c.seniors.id,
+        equipeExtId: c.advEq.id,
+        saisonId: c.saison.id,
+      });
       await f.compo({ matchId: m.id, cote: "dom", nom: "AMI", prenom: "Paul" });
       await f.compo({ matchId: m.id, cote: "ext", nom: "ADVERSAIRE", prenom: "Marc" });
 
@@ -102,7 +160,13 @@ describe("JoueursService", () => {
     it("distingue deux equipes d'un MEME club dans un match de coupe", async () => {
       const c = await contexte();
       const seniors2 = await f.equipe({ clubId: c.moi.id, nom: "Seniors 2", categorie: "Seniors", saisonId: c.saison.id });
-      const derby = await f.match({ clubDom: c.moi.id, clubExt: c.moi.id, equipeDomId: c.seniors.id, equipeExtId: seniors2.id, saisonId: c.saison.id });
+      const derby = await f.match({
+        clubDom: c.moi.id,
+        clubExt: c.moi.id,
+        equipeDomId: c.seniors.id,
+        equipeExtId: seniors2.id,
+        saisonId: c.saison.id,
+      });
       await f.compo({ matchId: derby.id, cote: "dom", nom: "PREMIER", prenom: "A" });
       await f.compo({ matchId: derby.id, cote: "ext", nom: "SECOND", prenom: "B" });
 
@@ -112,7 +176,13 @@ describe("JoueursService", () => {
 
     it("attribue buts, passes et cartons de son cote seulement", async () => {
       const c = await contexte();
-      const m = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: c.seniors.id, equipeExtId: c.advEq.id, saisonId: c.saison.id });
+      const m = await f.match({
+        clubDom: c.moi.id,
+        clubExt: c.adv.id,
+        equipeDomId: c.seniors.id,
+        equipeExtId: c.advEq.id,
+        saisonId: c.saison.id,
+      });
       await f.compo({ matchId: m.id, cote: "dom", nom: "BUTEUR", prenom: "Ali" });
       await f.compo({ matchId: m.id, cote: "dom", nom: "PASSEUR", prenom: "Bob", numero: 2 });
       await f.evenement({ matchId: m.id, type: "but", equipe: "dom", joueur: "BUTEUR Ali", joueur2: "PASSEUR Bob", minute: 10 });
@@ -130,7 +200,13 @@ describe("JoueursService", () => {
 
     it("un remplacant non entre en jeu apparait avec 0 match ; entre a la 70e, il compte 20 min", async () => {
       const c = await contexte();
-      const m = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: c.seniors.id, equipeExtId: c.advEq.id, saisonId: c.saison.id });
+      const m = await f.match({
+        clubDom: c.moi.id,
+        clubExt: c.adv.id,
+        equipeDomId: c.seniors.id,
+        equipeExtId: c.advEq.id,
+        saisonId: c.saison.id,
+      });
       await f.compo({ matchId: m.id, cote: "dom", nom: "BANC", prenom: "X", titulaire: false, minutes: 0 });
       await f.compo({ matchId: m.id, cote: "dom", nom: "ENTRANT", prenom: "Y", titulaire: false, minutes: 0, numero: 14 });
       await f.evenement({ matchId: m.id, type: "remplacement", equipe: "dom", joueur: "SORTANT Z", joueur2: "ENTRANT Y", minute: 70 });
@@ -152,13 +228,24 @@ describe("JoueursService", () => {
 
       expect(rows).toHaveLength(1);
       expect(rows[0]).toMatchObject({
-        id: attache.id, nom: "ATTACHE", matchs: 0, minutes: 0, cartonsJaunes: 0, equipeId: eq26.id,
+        id: attache.id,
+        nom: "ATTACHE",
+        matchs: 0,
+        minutes: 0,
+        cartonsJaunes: 0,
+        equipeId: eq26.id,
       });
     });
 
     it("un joueur attache ET deja aligne n'est pas duplique", async () => {
       const c = await contexte();
-      const m = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: c.seniors.id, equipeExtId: c.advEq.id, saisonId: c.saison.id });
+      const m = await f.match({
+        clubDom: c.moi.id,
+        clubExt: c.adv.id,
+        equipeDomId: c.seniors.id,
+        equipeExtId: c.advEq.id,
+        saisonId: c.saison.id,
+      });
       await f.joueur({ nom: "DOUBLE", prenom: "Dan", clubId: c.moi.id, equipesAttachees: [c.seniors.id] });
       await f.compo({ matchId: m.id, cote: "dom", nom: "DOUBLE", prenom: "Dan" });
 
@@ -186,8 +273,20 @@ describe("JoueursService", () => {
       const autre = await f.club("Autre club");
       const autreEq = await f.equipe({ clubId: autre.id, nom: "Autre Seniors", categorie: "Seniors", saisonId: c.saison.id });
       const j = await f.joueur({ nom: "MUTE", prenom: "Tom", licence: "999", clubId: autre.id });
-      const m1 = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: c.seniors.id, equipeExtId: c.advEq.id, saisonId: c.saison.id });
-      const m2 = await f.match({ clubDom: autre.id, clubExt: c.adv.id, equipeDomId: autreEq.id, equipeExtId: c.advEq.id, saisonId: c.saison.id });
+      const m1 = await f.match({
+        clubDom: c.moi.id,
+        clubExt: c.adv.id,
+        equipeDomId: c.seniors.id,
+        equipeExtId: c.advEq.id,
+        saisonId: c.saison.id,
+      });
+      const m2 = await f.match({
+        clubDom: autre.id,
+        clubExt: c.adv.id,
+        equipeDomId: autreEq.id,
+        equipeExtId: c.advEq.id,
+        saisonId: c.saison.id,
+      });
       await f.compo({ matchId: m1.id, cote: "dom", nom: "MUTE", prenom: "Tom", licence: "999", minutes: 90 });
       await f.compo({ matchId: m2.id, cote: "dom", nom: "MUTE", prenom: "Tom", licence: "999", minutes: 45, titulaire: false });
 
@@ -287,7 +386,13 @@ describe("JoueursService", () => {
     const adv24 = await f.equipe({ clubId: c.adv.id, nom: "Adverse Seniors", categorie: "Seniors", saisonId: s24.id });
     const j = await f.joueur({ nom: "MARCON", prenom: "Leo", licence: "111", clubId: c.moi.id });
     const m24 = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: eq24.id, equipeExtId: adv24.id, saisonId: s24.id });
-    const m25 = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: c.seniors.id, equipeExtId: c.advEq.id, saisonId: c.saison.id });
+    const m25 = await f.match({
+      clubDom: c.moi.id,
+      clubExt: c.adv.id,
+      equipeDomId: c.seniors.id,
+      equipeExtId: c.advEq.id,
+      saisonId: c.saison.id,
+    });
     for (const m of [m24, m25]) await f.compo({ matchId: m.id, cote: "dom", nom: "MARCON", prenom: "Leo", licence: "111", numero: 9 });
     await f.compo({ matchId: m25.id, cote: "dom", nom: "AMI", prenom: "Paul", licence: "222", numero: 7 });
     await f.evenement({ matchId: m24.id, type: "but", equipe: "dom", joueur: "MARCON Leo", minute: 5 });
@@ -323,17 +428,33 @@ describe("JoueursService", () => {
 
     it("matchsJoues : restreint a la saison, feuille personnelle, plus recent d'abord (dates jj/mm/aaaa)", async () => {
       const { c, j } = await joueurSurDeuxSaisons();
-      const match = (date: string, journee: string, dom: boolean) => f.match({
-        clubDom: dom ? c.moi.id : c.adv.id, clubExt: dom ? c.adv.id : c.moi.id,
-        equipeDomId: dom ? c.seniors.id : c.advEq.id, equipeExtId: dom ? c.advEq.id : c.seniors.id,
-        saisonId: c.saison.id, date, journee, scoreDom: dom ? 2 : 1, scoreExt: dom ? 0 : 3,
-      });
+      const match = (date: string, journee: string, dom: boolean) =>
+        f.match({
+          clubDom: dom ? c.moi.id : c.adv.id,
+          clubExt: dom ? c.adv.id : c.moi.id,
+          equipeDomId: dom ? c.seniors.id : c.advEq.id,
+          equipeExtId: dom ? c.advEq.id : c.seniors.id,
+          saisonId: c.saison.id,
+          date,
+          journee,
+          scoreDom: dom ? 2 : 1,
+          scoreExt: dom ? 0 : 3,
+        });
       const ancien = await match("27/09/2025", "1", false);
       const recent = await match("15/03/2026", "2", true);
       const banc = await match("10/01/2026", "3", true);
       await f.compo({ matchId: ancien.id, cote: "ext", nom: "MARCON", prenom: "Leo", licence: "111", numero: 9 });
       await f.compo({ matchId: recent.id, cote: "dom", nom: "MARCON", prenom: "Leo", licence: "111", minutes: 80, numero: 9 });
-      await f.compo({ matchId: banc.id, cote: "dom", nom: "MARCON", prenom: "Leo", licence: "111", titulaire: false, minutes: 0, numero: 14 });
+      await f.compo({
+        matchId: banc.id,
+        cote: "dom",
+        nom: "MARCON",
+        prenom: "Leo",
+        licence: "111",
+        titulaire: false,
+        minutes: 0,
+        numero: 14,
+      });
       await f.evenement({ matchId: recent.id, type: "but", equipe: "dom", joueur: "MARCON Leo", minute: 12 });
 
       const lignes = await svc.matchsJoues(j.id, c.saison.id);
@@ -341,7 +462,16 @@ describe("JoueursService", () => {
       // "15/03/2026" est plus recent que "27/09/2025" bien qu'inferieur comme chaine ; le banc est ignore ;
       // le match sans date (fabrique de contexte) ferme la marche ; ceux de 24-25 sont exclus.
       expect(lignes.map((l) => l.journee)).toEqual(["2", "1", null]);
-      expect(lignes[0]).toMatchObject({ matchId: recent.id, domicile: true, scoreEquipe: 2, scoreAdversaire: 0, titulaire: true, minutes: 80, buts: 1, adversaireId: c.adv.id });
+      expect(lignes[0]).toMatchObject({
+        matchId: recent.id,
+        domicile: true,
+        scoreEquipe: 2,
+        scoreAdversaire: 0,
+        titulaire: true,
+        minutes: 80,
+        buts: 1,
+        adversaireId: c.adv.id,
+      });
       expect(lignes[1]).toMatchObject({ domicile: false, scoreEquipe: 3, scoreAdversaire: 1 });
       expect((await svc.matchsJoues(j.id)).length).toBe(4);
       expect(await svc.matchsJoues(j.id, c.saison.id, 1)).toHaveLength(1);
@@ -385,7 +515,7 @@ describe("JoueursService", () => {
 
       await svc.definirStatEquipe(j.id, c.seniors.id, { buts: 5, passesDecisives: 2 });
       await svc.definirStatEquipe(j.id, c.seniors.id, { buts: null });
-      expect(await total()).toMatchObject({ buts: 2, passesDecisives: 2 });   // buts = calcul feuilles, passes saisies gardees
+      expect(await total()).toMatchObject({ buts: 2, passesDecisives: 2 }); // buts = calcul feuilles, passes saisies gardees
 
       await svc.definirStatEquipe(j.id, c.seniors.id, { passesDecisives: null });
       expect(await total()).toMatchObject({ buts: 2, passesDecisives: 1 });
@@ -472,9 +602,23 @@ describe("JoueursService", () => {
       const equipeMions = await f.equipe({ clubId: mions.id, nom: "Seniors", categorie: "Seniors", saisonId: c.saison.id });
       const seniors26 = await f.equipe({ clubId: c.moi.id, nom: "Seniors", categorie: "Seniors", saisonId: s26.id });
       const fiche = await f.joueur({ nom: "ZIBUSO", prenom: "Matteo", licence: "9971972503", clubId: mions.id, poste: "DC" });
-      const m25 = await f.match({ clubDom: mions.id, clubExt: c.adv.id, equipeDomId: equipeMions.id, equipeExtId: c.advEq.id, saisonId: c.saison.id, date: "07/12/2025" });
+      const m25 = await f.match({
+        clubDom: mions.id,
+        clubExt: c.adv.id,
+        equipeDomId: equipeMions.id,
+        equipeExtId: c.advEq.id,
+        saisonId: c.saison.id,
+        date: "07/12/2025",
+      });
       await f.compo({ matchId: m25.id, cote: "dom", nom: "ZIBUSO", prenom: "Matteo", licence: "9971972503" });
-      const m26 = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: seniors26.id, equipeExtId: c.advEq.id, saisonId: s26.id, date: "06/09/2026" });
+      const m26 = await f.match({
+        clubDom: c.moi.id,
+        clubExt: c.adv.id,
+        equipeDomId: seniors26.id,
+        equipeExtId: c.advEq.id,
+        saisonId: s26.id,
+        date: "06/09/2026",
+      });
       await f.compo({ matchId: m26.id, cote: "dom", nom: "ZIBUSO", prenom: "Matteo", licence: "9971972503" });
       return { c, fiche, seniors26, equipeMions };
     }
@@ -519,7 +663,14 @@ describe("JoueursService", () => {
       const paul = await f.joueur({ nom: "MARTIN", prenom: "Paul", clubId: c.moi.id, poste: "AT" });
       // Un homonyme exact dans un AUTRE club ne doit pas etre retenu.
       await f.joueur({ nom: "MARTIN", prenom: "Paul", clubId: c.adv.id, poste: "GB" });
-      const m = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: c.seniors.id, equipeExtId: c.advEq.id, saisonId: c.saison.id, date: "10/01/2026" });
+      const m = await f.match({
+        clubDom: c.moi.id,
+        clubExt: c.adv.id,
+        equipeDomId: c.seniors.id,
+        equipeExtId: c.advEq.id,
+        saisonId: c.saison.id,
+        date: "10/01/2026",
+      });
       await f.compo({ matchId: m.id, cote: "dom", nom: "MARTIN", prenom: "Paul", licence: undefined, numero: 9 });
       await f.compo({ matchId: m.id, cote: "dom", nom: "MARTIN", prenom: "Luc", licence: undefined, numero: 5 });
 
@@ -529,28 +680,59 @@ describe("JoueursService", () => {
       expect(lignes.find((l) => l.prenom === "Luc")).toMatchObject({ id: luc.id, poste: "DC" });
     });
 
-    it.each([["ancienne puis recente", false], ["recente puis ancienne", true]])(
+    it.each([
+      ["ancienne puis recente", false],
+      ["recente puis ancienne", true],
+    ])(
       "joueur passe d'un club a l'autre du championnat : range dans le plus recent, feuilles importees %s",
       async (_ordre, recentEnPremier) => {
         const c = await contexte();
         const feuilleRecente = async () => {
-          const m = await f.match({ clubDom: c.adv.id, clubExt: c.moi.id, equipeDomId: c.advEq.id, equipeExtId: c.seniors.id, saisonId: c.saison.id, date: "15/03/2026" });
+          const m = await f.match({
+            clubDom: c.adv.id,
+            clubExt: c.moi.id,
+            equipeDomId: c.advEq.id,
+            equipeExtId: c.seniors.id,
+            saisonId: c.saison.id,
+            date: "15/03/2026",
+          });
           await f.compo({ matchId: m.id, cote: "dom", nom: "NOMADE", prenom: "Ali", licence: "L-NOMADE" });
         };
         const feuilleAncienne = async () => {
-          const m = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: c.seniors.id, equipeExtId: c.advEq.id, saisonId: c.saison.id, date: "20/09/2025" });
+          const m = await f.match({
+            clubDom: c.moi.id,
+            clubExt: c.adv.id,
+            equipeDomId: c.seniors.id,
+            equipeExtId: c.advEq.id,
+            saisonId: c.saison.id,
+            date: "20/09/2025",
+          });
           await f.compo({ matchId: m.id, cote: "dom", nom: "NOMADE", prenom: "Ali", licence: "L-NOMADE" });
         };
-        if (recentEnPremier) { await feuilleRecente(); await feuilleAncienne(); } else { await feuilleAncienne(); await feuilleRecente(); }
+        if (recentEnPremier) {
+          await feuilleRecente();
+          await feuilleAncienne();
+        } else {
+          await feuilleAncienne();
+          await feuilleRecente();
+        }
 
         const ligne = (await svc.championnat(c.seniors.id)).find((l) => l.nom === "NOMADE")!;
 
         expect(ligne).toMatchObject({ clubId: c.adv.id, equipeId: c.advEq.id, matchs: 2 });
-      });
+      },
+    );
 
     it("joueur absent de la base : ligne conservee, sans identifiant", async () => {
       const c = await contexte();
-      const m = await f.match({ clubDom: c.moi.id, clubExt: c.adv.id, equipeDomId: c.seniors.id, equipeExtId: c.advEq.id, saisonId: c.saison.id, date: "10/01/2026" });
+      const m = await f.match({
+        clubDom: c.moi.id,
+        clubExt: c.adv.id,
+        equipeDomId: c.seniors.id,
+        equipeExtId: c.advEq.id,
+        saisonId: c.saison.id,
+        date: "10/01/2026",
+      });
       await f.compo({ matchId: m.id, cote: "dom", nom: "INCONNU", prenom: "Zed", licence: undefined });
 
       const lignes = await svc.championnat(c.seniors.id);
@@ -603,7 +785,12 @@ describe("JoueursService", () => {
         const mions = await f.club("Mions");
         const ol = await f.club("OL Sud");
         const adv = await f.club("Adverse");
-        const jouer = async (club: { id: string }, saison: { id: string }, date: string, compo: { nom: string; prenom?: string; licence?: string }) => {
+        const jouer = async (
+          club: { id: string },
+          saison: { id: string },
+          date: string,
+          compo: { nom: string; prenom?: string; licence?: string },
+        ) => {
           const m = await f.match({ clubDom: club.id, clubExt: adv.id, saisonId: saison.id, date });
           await f.compo({ matchId: m.id, cote: "dom", ...compo });
         };
@@ -673,7 +860,7 @@ describe("JoueursService", () => {
         const c = await parcours();
         await f.joueur({ nom: "MARTIN", prenom: "Luc", clubId: c.ol.id });
         await c.jouer(c.ol, c.s25, "06/09/2025", { nom: "MARTIN", prenom: "Luc" });
-        await c.jouer(c.mions, c.s24, "07/12/2024", { nom: "MARTIN", prenom: "Luc" });   // homonyme d'un autre club
+        await c.jouer(c.mions, c.s24, "07/12/2024", { nom: "MARTIN", prenom: "Luc" }); // homonyme d'un autre club
 
         const [r] = await svc.search("martin");
 

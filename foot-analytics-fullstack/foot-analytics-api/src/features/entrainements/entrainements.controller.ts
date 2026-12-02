@@ -13,7 +13,10 @@ import { EntrainementsService } from "./entrainements.service";
 
 @Controller("entrainements")
 export class EntrainementsController {
-  constructor(private svc: EntrainementsService, private acces: AccesService) {}
+  constructor(
+    private svc: EntrainementsService,
+    private acces: AccesService,
+  ) {}
 
   /** Une seance est privee a l'equipe : seul le compte qui gere cette equipe (de son club, saison ouverte) y touche. */
   private async exigerEquipe(ctx: ContexteAcces, equipeId: string | null | undefined) {
@@ -44,7 +47,7 @@ export class EntrainementsController {
   }
   @Patch(":id") async update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: CreateEntrainementDto) {
     await this.exigerEquipe(ctx, (await this.svc.findOne(id)).equipeId);
-    if (dto.equipeId !== undefined) await this.exigerEquipe(ctx, dto.equipeId);             // pas de transfert vers une autre equipe
+    if (dto.equipeId !== undefined) await this.exigerEquipe(ctx, dto.equipeId); // pas de transfert vers une autre equipe
     return this.svc.update(id, dto);
   }
   @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {

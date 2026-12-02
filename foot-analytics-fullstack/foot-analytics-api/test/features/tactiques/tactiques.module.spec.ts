@@ -7,10 +7,7 @@ import { TactiquesModule } from "@/features/tactiques/tactiques.module";
 import { TactiquesService } from "@/features/tactiques/tactiques.service";
 
 @Module({
-  imports: [
-    TypeOrmModule.forRoot({ type: "sqljs", ...OPTIONS_ENTITES, synchronize: true, dropSchema: true }),
-    TactiquesModule,
-  ],
+  imports: [TypeOrmModule.forRoot({ type: "sqljs", ...OPTIONS_ENTITES, synchronize: true, dropSchema: true }), TactiquesModule],
 })
 class RacineTest {}
 

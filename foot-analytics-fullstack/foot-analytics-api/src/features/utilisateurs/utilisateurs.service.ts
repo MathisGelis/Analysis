@@ -9,9 +9,7 @@
 // sert qu'a choisir un nouveau mot de passe (voir AccesGuard). Un compte desactive (inactivite, ou decision d'un
 // gestionnaire) ne peut plus se connecter tant qu'il n'est pas reactive.
 
-import {
-  BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException,
-} from "@nestjs/common";
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, IsNull, Repository } from "typeorm";
 
@@ -23,14 +21,17 @@ import { Session } from "@/features/auth/session.entity";
 import { JournalAuditService } from "@/features/audit/journal-audit.service";
 
 import { Utilisateur } from "./utilisateur.entity";
-import {
-  Acteur, dansPerimetre, equipesHorsPerimetre, estRole, roleAvecClub, rolesAttribuables,
-} from "./droits-comptes";
+import { Acteur, dansPerimetre, equipesHorsPerimetre, estRole, roleAvecClub, rolesAttribuables } from "./droits-comptes";
 import { accesSaisonsResultant, saisonsInconnues } from "./acces-saisons";
 import { CreateUserDto, UpdateUserDto } from "./utilisateurs.dto";
 
 /** Compte qui a cree un autre compte, tel qu'on l'affiche. */
-export interface CreateurCompte { id: string; login: string; prenom: string; nom: string }
+export interface CreateurCompte {
+  id: string;
+  login: string;
+  prenom: string;
+  nom: string;
+}
 
 /**
  * Le compte sans son hash ni ses compteurs internes, avec ses saisons en clair et son createur (null : inconnu ;
@@ -38,7 +39,7 @@ export interface CreateurCompte { id: string; login: string; prenom: string; nom
  */
 function sortie(u: Utilisateur, createurs: Map<string, CreateurCompte>) {
   const { passwordHash, versionJeton, echecsConnexion, ...rest } = u;
-  const createur = u.createdById ? createurs.get(u.createdById) ?? null : null;
+  const createur = u.createdById ? (createurs.get(u.createdById) ?? null) : null;
   return {
     ...rest,
     actif: !u.desactiveLe,
@@ -99,9 +100,10 @@ export class UtilisateursService {
   }
 
   async findAll(acteur: Acteur) {
-    const users = acteur.role === "admin"
-      ? await this.repo.find({ order: { login: "ASC" } })
-      : await this.repo.find({ where: { clubId: acteur.clubId as string, role: "user" }, order: { login: "ASC" } });
+    const users =
+      acteur.role === "admin"
+        ? await this.repo.find({ order: { login: "ASC" } })
+        : await this.repo.find({ where: { clubId: acteur.clubId as string, role: "user" }, order: { login: "ASC" } });
     // Ne jamais leak le passwordHash en sortie.
     return this.avecCreateurs(users);
   }
@@ -143,21 +145,26 @@ export class UtilisateursService {
 
     const login = buildLogin(dto.prenom, dto.nom);
     if (await this.repo.findOne({ where: { login } })) {
-      throw new ConflictException(
-        `Un compte existe deja avec le login ${login}. Verifie le prenom/nom ou utilise une variante.`,
-      );
+      throw new ConflictException(`Un compte existe deja avec le login ${login}. Verifie le prenom/nom ou utilise une variante.`);
     }
     const initialPassword = motDePasseTemporaire();
     const passwordHash = await AuthService.hash(initialPassword);
-    const saved = await this.repo.save(this.repo.create({
-      login, prenom: dto.prenom.trim(), nom: dto.nom.trim(), role,
-      clubId: clubId as any,
-      equipeIds: role === "admin" ? [] : (dto.equipeIds ?? []),
-      toutesSaisons: acces.toutesSaisons, saisonIds: acces.toutesSaisons ? null : acces.saisonIds,
-      createdById: acteur.id,
-      passwordHash, mustChangePassword: true,
-      derniereActivite: new Date().toISOString(),
-    }));
+    const saved = await this.repo.save(
+      this.repo.create({
+        login,
+        prenom: dto.prenom.trim(),
+        nom: dto.nom.trim(),
+        role,
+        clubId: clubId as any,
+        equipeIds: role === "admin" ? [] : (dto.equipeIds ?? []),
+        toutesSaisons: acces.toutesSaisons,
+        saisonIds: acces.toutesSaisons ? null : acces.saisonIds,
+        createdById: acteur.id,
+        passwordHash,
+        mustChangePassword: true,
+        derniereActivite: new Date().toISOString(),
+      }),
+    );
     await this.journal.noter("compte.creation", { acteur, cible: `utilisateur:${saved.id}`, cibleClubId: saved.clubId, details: { role } });
     return {
       ...(await this.avecCreateur(saved)),
@@ -178,9 +185,10 @@ export class UtilisateursService {
     const clubNew = roleAvecClub(roleNew) ? (dto.clubId !== undefined ? dto.clubId : u.clubId) : null;
     if (roleAvecClub(roleNew) && !clubNew) throw new BadRequestException("Ce compte doit etre associe a un club.");
     if (dto.equipeIds !== undefined) await this.verifierEquipes(acteur, dto.equipeIds);
-    const acces = roleNew === "user"
-      ? accesSaisonsResultant(dto, { toutesSaisons: u.toutesSaisons !== false, saisonIds: u.saisonIds ?? [] })
-      : { toutesSaisons: true, saisonIds: [] as string[] };
+    const acces =
+      roleNew === "user"
+        ? accesSaisonsResultant(dto, { toutesSaisons: u.toutesSaisons !== false, saisonIds: u.saisonIds ?? [] })
+        : { toutesSaisons: true, saisonIds: [] as string[] };
     await this.verifierSaisons(acces.saisonIds);
 
     // Si le prenom ou nom change, on regenere le login en consequence.
@@ -247,14 +255,17 @@ export class UtilisateursService {
     if (u.role === "admin") {
       const nbAdmins = await this.repo.count({ where: { role: "admin" } });
       if (nbAdmins <= 1) {
-        throw new BadRequestException(
-          "Impossible de supprimer le dernier compte administrateur.",
-        );
+        throw new BadRequestException("Impossible de supprimer le dernier compte administrateur.");
       }
     }
     await this.sessions.delete({ utilisateurId: u.id });
     await this.repo.remove(u);
-    await this.journal.noter("compte.suppression", { acteur, cible: `utilisateur:${id}`, cibleClubId: u.clubId, details: { role: u.role } });
+    await this.journal.noter("compte.suppression", {
+      acteur,
+      cible: `utilisateur:${id}`,
+      cibleClubId: u.clubId,
+      details: { role: u.role },
+    });
     return { ok: true, id };
   }
 }

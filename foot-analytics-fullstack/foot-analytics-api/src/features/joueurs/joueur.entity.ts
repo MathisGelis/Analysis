@@ -1,8 +1,6 @@
 // src/features/joueurs/joueur.entity.ts
 
-import {
-  AfterLoad, Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, Relation,
-} from "typeorm";
+import { AfterLoad, Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, Relation } from "typeorm";
 
 import { Club } from "@/features/clubs/club.entity";
 
@@ -15,7 +13,8 @@ export class Joueur {
   @Column() nom: string;
   @Column({ nullable: true }) prenom: string;
   @ManyToOne(() => Club, (c) => c.joueurs, { onDelete: "SET NULL", nullable: true })
-  @JoinColumn({ name: "club_id" }) club: Relation<Club>;
+  @JoinColumn({ name: "club_id" })
+  club: Relation<Club>;
   @Index() @Column({ name: "club_id", nullable: true }) clubId: string;
   // Equipes auxquelles le joueur est explicitement attache (en plus
   // des matchs joues). Permet de constituer l'effectif d'une saison

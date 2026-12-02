@@ -18,12 +18,17 @@ import { ArbitresService } from "./arbitres.service";
  * les matchs arbitres. Les totaux de carriere, denormalises, ne se decoupent pas par saison et restent.
  */
 function sansSaisonsFermees<T extends { participations?: unknown; liensMatchs?: { match?: { saisonId?: string | null } }[] }>(
-  a: T, ctx: ContexteAcces,
+  a: T,
+  ctx: ContexteAcces,
 ): T {
   if (!ctx.saisonsRestreintes) return a;
   const brut = a.participations;
   let liste: { saisonId?: string | null }[] = [];
-  try { liste = typeof brut === "string" ? JSON.parse(brut) : Array.isArray(brut) ? brut : []; } catch { liste = []; }
+  try {
+    liste = typeof brut === "string" ? JSON.parse(brut) : Array.isArray(brut) ? brut : [];
+  } catch {
+    liste = [];
+  }
   const gardees = liste.filter((p) => ctx.voitSaison(p.saisonId));
   const participations = typeof brut === "string" ? (gardees.length ? JSON.stringify(gardees) : null) : gardees;
   const copie: T = { ...a, participations };
@@ -33,7 +38,10 @@ function sansSaisonsFermees<T extends { participations?: unknown; liensMatchs?: 
 
 @Controller("arbitres")
 export class ArbitresController {
-  constructor(private svc: ArbitresService, private acces: AccesService) {}
+  constructor(
+    private svc: ArbitresService,
+    private acces: AccesService,
+  ) {}
 
   // Les arbitres sont une donnee de championnat : lisibles par tous, hors saisons fermees au compte.
   @Get() async find(@Acces() ctx: ContexteAcces, @Query("q") q?: string) {
@@ -43,7 +51,9 @@ export class ArbitresController {
     return sansSaisonsFermees(await this.svc.findOne(id), ctx);
   }
   // Un arbitre se cree depuis la fiche d'un match (tout compte) ; le renommer ou le supprimer touche tous les clubs : admin.
-  @Post() create(@Body() dto: CreateArbitreDto) { return this.svc.create(dto); }
+  @Post() create(@Body() dto: CreateArbitreDto) {
+    return this.svc.create(dto);
+  }
   @Patch(":id") update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: UpdateArbitreDto) {
     this.acces.exigerAdmin(ctx);
     return this.svc.update(id, dto);
@@ -54,7 +64,9 @@ export class ArbitresController {
   }
 
   // Maintenance (admin) : simulation par defaut, ?appliquer=true pour supprimer.
-  @ApiCreatedResponse({ type: ResultatLibreDto }) @Post("maintenance/delegues") @UseGuards(AdminGuard)
+  @ApiCreatedResponse({ type: ResultatLibreDto })
+  @Post("maintenance/delegues")
+  @UseGuards(AdminGuard)
   nettoyerDelegues(@Query("appliquer") appliquer?: string) {
     return this.svc.nettoyerDelegues(appliquer === "true");
   }

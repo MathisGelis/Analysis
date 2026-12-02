@@ -16,7 +16,11 @@ sur("migrations Postgres", () => {
   /** Le schema est choisi par le search_path de la connexion : les migrations ecrivent des noms non qualifies. */
   async function connecter() {
     return new DataSource({
-      type: "postgres", url: URL_PG!, ...OPTIONS_ENTITES, synchronize: false, migrations: MIGRATIONS,
+      type: "postgres",
+      url: URL_PG!,
+      ...OPTIONS_ENTITES,
+      synchronize: false,
+      migrations: MIGRATIONS,
       extra: { max: 2, options: `-c search_path=${schema}` },
     }).initialize();
   }
@@ -57,7 +61,9 @@ sur("migrations Postgres", () => {
 
     const tables: { relname: string; relrowsecurity: boolean }[] = await ds.query(
       `SELECT c.relname, c.relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-       WHERE n.nspname = $1 AND c.relkind = 'r'`, [schema]);
+       WHERE n.nspname = $1 AND c.relkind = 'r'`,
+      [schema],
+    );
     expect(tables.length).toBeGreaterThanOrEqual(18);
     expect(tables.filter((t) => !t.relrowsecurity).map((t) => t.relname)).toEqual([]);
 
@@ -65,7 +71,9 @@ sur("migrations Postgres", () => {
       `SELECT c.relname, r.rolname AS role FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
        CROSS JOIN (VALUES ('anon'), ('authenticated')) AS r(rolname)
        WHERE n.nspname = $1 AND c.relkind = 'r'
-         AND has_table_privilege(r.rolname, format('%I.%I', n.nspname, c.relname), 'SELECT,INSERT,UPDATE,DELETE')`, [schema]);
+         AND has_table_privilege(r.rolname, format('%I.%I', n.nspname, c.relname), 'SELECT,INSERT,UPDATE,DELETE')`,
+      [schema],
+    );
     expect(ouvertes).toEqual([]);
   });
 
@@ -80,10 +88,9 @@ sur("migrations Postgres", () => {
 
   it("reversible : annuler toutes les migrations ne laisse que la table de suivi", async () => {
     await ds.runMigrations();
-    for (const _ of ds.migrations) await ds.undoLastMigration();            // toutes, quel qu'en soit le nombre
+    for (const _ of ds.migrations) await ds.undoLastMigration(); // toutes, quel qu'en soit le nombre
 
-    const restantes: { tablename: string }[] = await ds.query(
-      `SELECT tablename FROM pg_tables WHERE schemaname = $1 ORDER BY 1`, [schema]);
+    const restantes: { tablename: string }[] = await ds.query(`SELECT tablename FROM pg_tables WHERE schemaname = $1 ORDER BY 1`, [schema]);
 
     expect(restantes.map((t) => t.tablename)).toEqual(["migrations"]);
   });

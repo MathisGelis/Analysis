@@ -42,10 +42,12 @@ describe("ArbitresService.nettoyerDelegues", () => {
     const r = await svc.nettoyerDelegues();
 
     expect(r).toMatchObject({ appliquer: false, liensAutre: 3, arbitresConcernes: 2, arbitresSupprimes: 1 });
-    expect(r.exemples).toEqual(expect.arrayContaining([
-      { arbitre: "Segupivat ZUPADAG", liensAutre: 2, supprime: true },
-      { arbitre: "Dumus DUBILOT", liensAutre: 1, supprime: false },
-    ]));
+    expect(r.exemples).toEqual(
+      expect.arrayContaining([
+        { arbitre: "Segupivat ZUPADAG", liensAutre: 2, supprime: true },
+        { arbitre: "Dumus DUBILOT", liensAutre: 1, supprime: false },
+      ]),
+    );
     expect(await nbLiens()).toBe(6);
     expect(await ds.getRepository(Arbitre).count()).toBe(3);
   });
@@ -60,8 +62,7 @@ describe("ArbitresService.nettoyerDelegues", () => {
     const restants = (await ds.getRepository(Arbitre).find()).map((a) => a.id).sort();
     expect(restants).toEqual([vrai.id, mixte.id].sort());
     expect(restants).not.toContain(delegue.id);
-    expect((await ds.getRepository(ArbitreMatch).find({ where: { arbitreId: mixte.id } })).map((l) => l.role))
-      .toEqual(["assistant1"]);
+    expect((await ds.getRepository(ArbitreMatch).find({ where: { arbitreId: mixte.id } })).map((l) => l.role)).toEqual(["assistant1"]);
   });
 
   it("idempotent : un second passage ne trouve plus rien", async () => {

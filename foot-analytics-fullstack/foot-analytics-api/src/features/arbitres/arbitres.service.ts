@@ -39,12 +39,14 @@ export class ArbitresService {
     let parChampionnat: any[] = [];
     try {
       parChampionnat = a.participations ? JSON.parse(a.participations) : [];
-    } catch { parChampionnat = []; }
+    } catch {
+      parChampionnat = [];
+    }
     return {
       ...a,
       liensMatchs: a.participationsLies,
       participationsLies: undefined,
-      participations: parChampionnat,   // [] | [{saisonNom, profil, ...}]
+      participations: parChampionnat, // [] | [{saisonNom, profil, ...}]
     };
   }
   /** Lookup interne minimal pour update/remove (sans relations ni
@@ -89,8 +91,7 @@ export class ArbitresService {
     const parts = cleaned.split(" ");
     let nom: string;
     let prenom: string | undefined;
-    const isPureUpper = (p: string) =>
-      p === p.toUpperCase() && p !== p.toLowerCase();
+    const isPureUpper = (p: string) => p === p.toUpperCase() && p !== p.toLowerCase();
     if (parts.some(isPureUpper)) {
       // Cas FMI standard : nom en MAJ, prenom en Pascal.
       const nomParts: string[] = [];
@@ -110,8 +111,7 @@ export class ArbitresService {
 
     // Lookup INSENSIBLE A LA CASSE pour dedupliquer les variantes
     // d'ecriture entre FMI ("Perier" vs "PERIER", "Cedric" vs "CEDRIC").
-    const qb = this.repo.createQueryBuilder("a")
-      .where("UPPER(a.nom) = UPPER(:nom)", { nom });
+    const qb = this.repo.createQueryBuilder("a").where("UPPER(a.nom) = UPPER(:nom)", { nom });
     if (prenom) qb.andWhere("UPPER(COALESCE(a.prenom, '')) = UPPER(:prenom)", { prenom });
     else qb.andWhere("(a.prenom IS NULL OR a.prenom = '')");
     let a = await qb.getOne();
@@ -121,11 +121,11 @@ export class ArbitresService {
     // FMI canonique, et le prenom en Pascal Case (1ere majuscule).
     const prenomCanon = prenom
       ? prenom
-        .split(/\s+/)
-        .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
-        .join(" ")
+          .split(/\s+/)
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+          .join(" ")
       : undefined;
-    a = this.repo.create({ nom, prenom: prenomCanon ?? null as any });
+    a = this.repo.create({ nom, prenom: prenomCanon ?? (null as any) });
     return this.repo.save(a);
   }
 
@@ -174,19 +174,17 @@ export class ArbitresService {
     for (const id of parArbitre.keys()) {
       totalParArbitre.set(id, await this.joinRepo.count({ where: { arbitreId: id } }));
     }
-    const aSupprimer = [...parArbitre.keys()].filter(
-      (id) => totalParArbitre.get(id) === parArbitre.get(id),
-    );
-    const noms = new Map(
-      (await this.repo.find()).map((a) => [a.id, `${a.prenom ?? ""} ${a.nom}`.trim()]),
-    );
+    const aSupprimer = [...parArbitre.keys()].filter((id) => totalParArbitre.get(id) === parArbitre.get(id));
+    const noms = new Map((await this.repo.find()).map((a) => [a.id, `${a.prenom ?? ""} ${a.nom}`.trim()]));
     const rapport = {
       appliquer,
       liensAutre: liensAutre.length,
       arbitresConcernes: parArbitre.size,
       arbitresSupprimes: aSupprimer.length,
       exemples: [...parArbitre.entries()].slice(0, 10).map(([id, n]) => ({
-        arbitre: noms.get(id) ?? id, liensAutre: n, supprime: aSupprimer.includes(id),
+        arbitre: noms.get(id) ?? id,
+        liensAutre: n,
+        supprime: aSupprimer.includes(id),
       })),
       suite: appliquer
         ? "Lance POST /api/derivation/rebuild pour recalculer les statistiques d'arbitres."

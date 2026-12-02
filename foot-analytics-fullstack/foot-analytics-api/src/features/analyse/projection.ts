@@ -7,11 +7,17 @@
 //
 // Fonction pure.
 
-export interface EquipeProjection { matchs: number; bpm: number; bcm: number }
+export interface EquipeProjection {
+  matchs: number;
+  bpm: number;
+  bcm: number;
+}
 
 export interface Projection {
   /** Probabilites en %, entieres, de somme 100 (victoire, nul, defaite de MON equipe). */
-  pV: number; pN: number; pD: number;
+  pV: number;
+  pN: number;
+  pD: number;
   /** Buts attendus de chaque equipe (une decimale). */
   buts: { moi: number; adv: number };
   /** Score exact le plus probable et sa probabilite en %. */
@@ -36,12 +42,17 @@ function arrondirA100(valeurs: number[]): number[] {
   const brut = valeurs.map((v) => (v / somme) * 100);
   const res = brut.map(Math.floor);
   let reste = 100 - res.reduce((s, v) => s + v, 0);
-  [...brut.keys()].sort((a, b) => (brut[b] - res[b]) - (brut[a] - res[a])).forEach((i) => { if (reste-- > 0) res[i]++; });
+  [...brut.keys()]
+    .sort((a, b) => brut[b] - res[b] - (brut[a] - res[a]))
+    .forEach((i) => {
+      if (reste-- > 0) res[i]++;
+    });
   return res;
 }
 
 export function projectionResultat(
-  e: { moi: EquipeProjection; adv: EquipeProjection; domicileMoi: boolean | null }, matchsMin = 5,
+  e: { moi: EquipeProjection; adv: EquipeProjection; domicileMoi: boolean | null },
+  matchsMin = 5,
 ): Projection | null {
   const matchs = Math.min(e.moi.matchs, e.adv.matchs);
   if (matchs < matchsMin) return null;
@@ -52,19 +63,25 @@ export function projectionResultat(
   const pMoi = poisson(lMoi);
   const pAdv = poisson(lAdv);
 
-  let v = 0, n = 0, d = 0;
+  let v = 0,
+    n = 0,
+    d = 0;
   let meilleur = { moi: 0, adv: 0, p: -1 };
   for (let i = 0; i <= BUTS_MAX; i++) {
     for (let j = 0; j <= BUTS_MAX; j++) {
       const p = pMoi[i] * pAdv[j];
-      if (i > j) v += p; else if (i === j) n += p; else d += p;
+      if (i > j) v += p;
+      else if (i === j) n += p;
+      else d += p;
       if (p > meilleur.p) meilleur = { moi: i, adv: j, p };
     }
   }
   const total = v + n + d;
   const [pV, pN, pD] = arrondirA100([v, n, d]);
   return {
-    pV, pN, pD,
+    pV,
+    pN,
+    pD,
     buts: { moi: +lMoi.toFixed(1), adv: +lAdv.toFixed(1) },
     scoreProbable: { moi: meilleur.moi, adv: meilleur.adv, proba: Math.round((meilleur.p / total) * 100) },
     matchs,

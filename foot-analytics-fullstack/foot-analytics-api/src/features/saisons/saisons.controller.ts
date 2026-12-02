@@ -14,7 +14,10 @@ import { SaisonsService } from "./saisons.service";
 
 @Controller("saisons")
 export class SaisonsController {
-  constructor(private svc: SaisonsService, private acces: AccesService) {}
+  constructor(
+    private svc: SaisonsService,
+    private acces: AccesService,
+  ) {}
 
   // Lecture : un educateur restreint ne voit que les saisons qui lui sont ouvertes.
   @Get() async findAll(@Acces() ctx: ContexteAcces) {
@@ -51,12 +54,9 @@ export class SaisonsController {
    * Idempotent : ne re-cree pas ce qui existe deja. Un compte non admin ne clone que pour SON club
    * (sans `clubId`, c'est son club ; l'administrateur, lui, peut cloner pour tous).
    */
-  @ApiCreatedResponse({ type: ResultatLibreDto }) @Post(":id/auto-clone")
-  async autoClone(
-    @Acces() ctx: ContexteAcces,
-    @Param("id") id: string,
-    @Query("clubId") clubId?: string,
-  ) {
+  @ApiCreatedResponse({ type: ResultatLibreDto })
+  @Post(":id/auto-clone")
+  async autoClone(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Query("clubId") clubId?: string) {
     const s = await this.svc.findOne(id);
     if (!ctx.voitSaison(s.id)) throw new NotFoundException(`Saison ${id} introuvable`);
     if (!ctx.admin) {

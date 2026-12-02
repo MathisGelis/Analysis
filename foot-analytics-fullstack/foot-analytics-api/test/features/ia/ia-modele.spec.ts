@@ -1,8 +1,21 @@
 import { construireJeuDonnees, FeuilleEquipe } from "@/features/ia/ia-donnees";
 import {
-  alignerPoids, CARACTERISTIQUES_NUMERO, CARACTERISTIQUES_SYSTEME, CARACTERISTIQUES_TITULAIRE, compterSysteme, exemplesNumeros, exemplesTitularisation,
-  frequencesVides, numerosDeFeuilleExploitables, poidsInitiaux, predireOnze, predireSysteme, preparerCandidats, preparerSysteme,
-  probaTitulaire, structureDuSysteme,
+  alignerPoids,
+  CARACTERISTIQUES_NUMERO,
+  CARACTERISTIQUES_SYSTEME,
+  CARACTERISTIQUES_TITULAIRE,
+  compterSysteme,
+  exemplesNumeros,
+  exemplesTitularisation,
+  frequencesVides,
+  numerosDeFeuilleExploitables,
+  poidsInitiaux,
+  predireOnze,
+  predireSysteme,
+  preparerCandidats,
+  preparerSysteme,
+  probaTitulaire,
+  structureDuSysteme,
 } from "@/features/ia/ia-modele";
 import { ligue } from "./ligue";
 
@@ -45,7 +58,7 @@ describe("preparerCandidats", () => {
     expect(titulaire.x[idx("tauxPondere")]).toBeCloseTo(1, 9);
     expect(titulaire.x[idx("titDernier")]).toBe(1);
     expect(titulaire.x[idx("jamaisTitulaire")]).toBe(0);
-    expect(titulaire.numeros[0]).toBeCloseTo(1, 9);         // toujours le numero 1
+    expect(titulaire.numeros[0]).toBeCloseTo(1, 9); // toujours le numero 1
     expect(titulaire.dernierNumero).toBe(1);
     expect(banc.x[idx("tauxPondere")]).toBe(0);
     expect(banc.x[idx("jamaisTitulaire")]).toBe(1);
@@ -59,8 +72,12 @@ describe("preparerCandidats", () => {
   it("les matchs recents pesent plus, et la fenetre limite l'historique", () => {
     const h = historique(0, { absence: 0 });
     // Le joueur 3 ne joue que le match le plus ancien de la fenetre de 4.
-    const ancien = h.slice(0, 4).map((f, i) => ({ ...f, lignes: f.lignes.map((l) => (l.nom === "P3 JOUEUR0X3" ? { ...l, titulaire: i === 3 } : l)) }));
-    const recent = h.slice(0, 4).map((f, i) => ({ ...f, lignes: f.lignes.map((l) => (l.nom === "P3 JOUEUR0X3" ? { ...l, titulaire: i === 0 } : l)) }));
+    const ancien = h
+      .slice(0, 4)
+      .map((f, i) => ({ ...f, lignes: f.lignes.map((l) => (l.nom === "P3 JOUEUR0X3" ? { ...l, titulaire: i === 3 } : l)) }));
+    const recent = h
+      .slice(0, 4)
+      .map((f, i) => ({ ...f, lignes: f.lignes.map((l) => (l.nom === "P3 JOUEUR0X3" ? { ...l, titulaire: i === 0 } : l)) }));
     const pa = preparerCandidats(ancien, "s25", 4).candidats.find((c) => c.nom === "P3 JOUEUR0X3")!;
     const pr = preparerCandidats(recent, "s25", 4).candidats.find((c) => c.nom === "P3 JOUEUR0X3")!;
     expect(pr.x[idx("tauxPondere")]).toBeGreaterThan(pa.x[idx("tauxPondere")]);
@@ -99,7 +116,8 @@ describe("poste habituel", () => {
     const h = historique(0, { absence: 0 }).slice(0, 8);
     // Le joueur 14 remplace un absent different a chaque match (numeros 2 a 9), qui perd sa place.
     const volant = h.map((f, i) => ({
-      ...f, lignes: f.lignes.map((l) => {
+      ...f,
+      lignes: f.lignes.map((l) => {
         const numeroTrou = 2 + i;
         if (l.nom === "P14 JOUEUR0X14") return { ...l, titulaire: true, numero: numeroTrou, minutes: 90 };
         if (l.numero === numeroTrou && l.titulaire) return { ...l, titulaire: false, minutes: 0 };
@@ -108,7 +126,7 @@ describe("poste habituel", () => {
     }));
     const c = preparerCandidats(volant, "s25", 10).candidats.find((x) => x.nom === "P14 JOUEUR0X14")!;
     expect(c.titularisations).toBe(8);
-    expect(c.x[idx("tauxAuPoste")]).toBeLessThan(0.3);       // jamais plus d'un match au meme numero
+    expect(c.x[idx("tauxAuPoste")]).toBeLessThan(0.3); // jamais plus d'un match au meme numero
     expect(c.x[idx("titulaireDuPoste")]).toBe(0);
   });
 });
@@ -152,7 +170,16 @@ describe("predireOnze (poids de depart)", () => {
   it("un titulaire absent au dernier match est moins probable : le remplacant qui l'a remplace passe devant", () => {
     const h = historique(0, { absence: 0 });
     // Au dernier match, le 9 est parti et le remplacant 12 l'a remplace.
-    const dernier = { ...h[0], lignes: h[0].lignes.map((l) => (l.nom === "P9 JOUEUR0X9" ? { ...l, titulaire: false, minutes: 0 } : l.nom === "P12 JOUEUR0X12" ? { ...l, titulaire: true, numero: 9, minutes: 90 } : l)) };
+    const dernier = {
+      ...h[0],
+      lignes: h[0].lignes.map((l) =>
+        l.nom === "P9 JOUEUR0X9"
+          ? { ...l, titulaire: false, minutes: 0 }
+          : l.nom === "P12 JOUEUR0X12"
+            ? { ...l, titulaire: true, numero: 9, minutes: 90 }
+            : l,
+      ),
+    };
     const pred = predireOnze(poidsInitiaux(), preparerCandidats([dernier, ...h.slice(1)], "s25", 10))!;
     expect(pred.probas.get(dernier.lignes.find((l) => l.nom === "P9 JOUEUR0X9")!.joueur)!).toBeLessThan(0.99);
     // Neuf matchs de titularisations pesent plus qu'une absence : le 9 reste titulaire, le 12 est le premier remplacant.
@@ -196,7 +223,7 @@ describe("exemples d'apprentissage", () => {
     const prep = preparerCandidats(h, "s25", 10);
     const reels = prep.candidats.slice(0, 11).map((c, i) => ({ joueur: c.joueur, numero: i + 1 }));
     const ex = exemplesNumeros(prep, [...reels, { joueur: "inconnu", numero: 12 }]);
-    expect(ex).toHaveLength(11);                       // le joueur inconnu de l'equipe n'apporte rien
+    expect(ex).toHaveLength(11); // le joueur inconnu de l'equipe n'apporte rien
     expect(ex.map((e) => e.vrai)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(ex[0].phi).toHaveLength(11);
   });
@@ -204,9 +231,9 @@ describe("exemples d'apprentissage", () => {
   it("numerosDeFeuilleExploitables : les onze numeros de 1 a 11, une fois chacun", () => {
     const onze = Array.from({ length: 11 }, (_, i) => ({ numero: i + 1 }));
     expect(numerosDeFeuilleExploitables(onze)).toBe(true);
-    expect(numerosDeFeuilleExploitables([...onze.slice(1), { numero: 5 }])).toBe(false);       // doublon
-    expect(numerosDeFeuilleExploitables([...onze.slice(1), { numero: 14 }])).toBe(false);      // hors 1-11
-    expect(numerosDeFeuilleExploitables(onze.slice(1))).toBe(false);                           // dix titulaires
+    expect(numerosDeFeuilleExploitables([...onze.slice(1), { numero: 5 }])).toBe(false); // doublon
+    expect(numerosDeFeuilleExploitables([...onze.slice(1), { numero: 14 }])).toBe(false); // hors 1-11
+    expect(numerosDeFeuilleExploitables(onze.slice(1))).toBe(false); // dix titulaires
   });
 });
 

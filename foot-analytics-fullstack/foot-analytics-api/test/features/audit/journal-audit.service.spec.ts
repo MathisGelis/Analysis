@@ -25,7 +25,13 @@ describe("JournalAuditService", () => {
     const r = await journal.lister({});
     expect(r.total).toBe(2);
     expect(r.items.map((x) => x.action)).toEqual(["compte.creation", "medical.lecture"]);
-    expect(r.items[1]).toMatchObject({ utilisateurId: "compte-educ", role: "user", clubId: "club-a", cible: "joueur:j1", cibleClubId: "club-a" });
+    expect(r.items[1]).toMatchObject({
+      utilisateurId: "compte-educ",
+      role: "user",
+      clubId: "club-a",
+      cible: "joueur:j1",
+      cibleClubId: "club-a",
+    });
     expect(r.items[0].details).toEqual({ role: "user" });
   });
 

@@ -12,20 +12,43 @@ import { formationValide } from "@/features/matchs/systeme";
 export type Disposition = number[][];
 
 const DISPOSITIONS: Readonly<Record<string, Disposition>> = {
-  "4-4-2": [[2, 4, 5, 3], [7, 6, 8, 11], [9, 10]],
-  "4-3-3": [[2, 4, 5, 3], [6, 8, 10], [7, 9, 11]],
+  "4-4-2": [
+    [2, 4, 5, 3],
+    [7, 6, 8, 11],
+    [9, 10],
+  ],
+  "4-3-3": [
+    [2, 4, 5, 3],
+    [6, 8, 10],
+    [7, 9, 11],
+  ],
   "4-2-3-1": [[2, 4, 5, 3], [6, 8], [7, 10, 11], [9]],
   "4-1-4-1": [[2, 4, 5, 3], [6], [7, 8, 10, 11], [9]],
   "4-5-1": [[2, 4, 5, 3], [7, 6, 8, 10, 11], [9]],
   "4-4-1-1": [[2, 4, 5, 3], [7, 6, 8, 11], [10], [9]],
-  "3-5-2": [[4, 6, 5], [2, 7, 8, 11, 3], [9, 10]],
-  "3-4-3": [[4, 6, 5], [2, 8, 10, 3], [7, 9, 11]],
-  "5-3-2": [[2, 4, 6, 5, 3], [7, 8, 11], [9, 10]],
+  "3-5-2": [
+    [4, 6, 5],
+    [2, 7, 8, 11, 3],
+    [9, 10],
+  ],
+  "3-4-3": [
+    [4, 6, 5],
+    [2, 8, 10, 3],
+    [7, 9, 11],
+  ],
+  "5-3-2": [
+    [2, 4, 6, 5, 3],
+    [7, 8, 11],
+    [9, 10],
+  ],
   "5-4-1": [[2, 4, 6, 5, 3], [7, 8, 10, 11], [9]],
 };
 
 const DEFENSES: Readonly<Record<number, number[]>> = {
-  2: [4, 5], 3: [4, 6, 5], 4: [2, 4, 5, 3], 5: [2, 4, 6, 5, 3],
+  2: [4, 5],
+  3: [4, 6, 5],
+  4: [2, 4, 5, 3],
+  5: [2, 4, 6, 5, 3],
 };
 
 /** Du fond vers l'avant : l'ordre dans lequel les numeros qui restent remplissent les lignes d'un dispositif inhabituel. */
@@ -59,7 +82,12 @@ export function ordreTerrain(formation: string | null | undefined): number[] {
 }
 
 /** Un numero sur le terrain : sa ligne (0 = gardien), son rang dans la ligne et la taille de la ligne. */
-export interface PlaceOnze { numero: number; ligne: number; rang: number; effectif: number }
+export interface PlaceOnze {
+  numero: number;
+  ligne: number;
+  rang: number;
+  effectif: number;
+}
 
 export function placesDe(formation: string | null | undefined): PlaceOnze[] {
   return [

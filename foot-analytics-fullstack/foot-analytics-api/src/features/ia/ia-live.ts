@@ -13,14 +13,35 @@ import { systemesRenseignes } from "@/features/matchs/systeme";
 import type { FeuilleEquipe } from "./ia-donnees";
 import { HISTORIQUE_MAX } from "./ia-entrainement";
 import {
-  alignerPoids, CARACTERISTIQUES_SYSTEME, FrequencesSysteme, PoidsIa, predireOnze, predireSysteme, preparerCandidats, preparerSysteme,
+  alignerPoids,
+  CARACTERISTIQUES_SYSTEME,
+  FrequencesSysteme,
+  PoidsIa,
+  predireOnze,
+  predireSysteme,
+  preparerCandidats,
+  preparerSysteme,
 } from "./ia-modele";
 
 /** Un match joue d'une equipe, tel que le rapport d'equipe le connait. */
 export interface MatchDeLEquipe {
-  m: { id: string; date?: string | null; journee?: string | null; saisonId?: string | null; formationDom?: string | null; formationExt?: string | null };
+  m: {
+    id: string;
+    date?: string | null;
+    journee?: string | null;
+    saisonId?: string | null;
+    formationDom?: string | null;
+    formationExt?: string | null;
+  };
   dom: boolean;
-  titulaires: { nom: string; prenom?: string | null; licence?: string | null; numero: number; titulaire: boolean; minutes?: number | null }[];
+  titulaires: {
+    nom: string;
+    prenom?: string | null;
+    licence?: string | null;
+    numero: number;
+    titulaire: boolean;
+    minutes?: number | null;
+  }[];
   bancs: { nom: string; prenom?: string | null; licence?: string | null; numero: number; titulaire: boolean; minutes?: number | null }[];
 }
 
@@ -41,8 +62,16 @@ export function feuillesDeLEquipe(matchs: readonly MatchDeLEquipe[]): FeuilleEqu
     });
     const dispositifs = systemesRenseignes(i.m);
     feuilles.push({
-      matchId: i.m.id, equipe: "direct", libelleEquipe: "", adversaire: "", date: i.m.date ?? "", temps: parseDateFlexible(i.m.date) ?? 0,
-      journee: i.m.journee ?? null, saisonId: i.m.saisonId ?? null, domicile: i.dom, lignes,
+      matchId: i.m.id,
+      equipe: "direct",
+      libelleEquipe: "",
+      adversaire: "",
+      date: i.m.date ?? "",
+      temps: parseDateFlexible(i.m.date) ?? 0,
+      journee: i.m.journee ?? null,
+      saisonId: i.m.saisonId ?? null,
+      domicile: i.dom,
+      lignes,
       // Le dispositif SAISI par le staff pour cette equipe sur ce match (jamais une valeur par defaut), comme a l'entrainement.
       formation: i.dom ? dispositifs.dom : dispositifs.ext,
     });
@@ -60,15 +89,25 @@ export interface CompoProbableModele {
 }
 
 /** La compo probable d'apres le modele, ou null si l'equipe n'a aucune feuille avec onze. */
-export function compoProbableDuModele(poids: PoidsIa, matchs: readonly MatchDeLEquipe[], saisonId: string | null): CompoProbableModele | null {
+export function compoProbableDuModele(
+  poids: PoidsIa,
+  matchs: readonly MatchDeLEquipe[],
+  saisonId: string | null,
+): CompoProbableModele | null {
   const feuilles = feuillesDeLEquipe(matchs);
   const prep = preparerCandidats([...feuilles].reverse().slice(0, HISTORIQUE_MAX), saisonId, poids.hyper.fenetre);
   const pred = predireOnze(poids, prep);
   if (!pred) return null;
   const titularisations = new Map(prep.candidats.map((c) => [c.joueur, c.titularisations]));
   return {
-    titulaires: pred.titulaires.map((t) => ({ nom: t.nom, numero: t.numero, proba: +t.proba.toFixed(3), titularisations: titularisations.get(t.joueur) ?? 0 })),
-    confiance: +pred.confiance.toFixed(3), sur: prep.n,
+    titulaires: pred.titulaires.map((t) => ({
+      nom: t.nom,
+      numero: t.numero,
+      proba: +t.proba.toFixed(3),
+      titularisations: titularisations.get(t.joueur) ?? 0,
+    })),
+    confiance: +pred.confiance.toFixed(3),
+    sur: prep.n,
   };
 }
 
@@ -107,11 +146,16 @@ const pourcent = (p: number) => Math.round(p * 100);
  */
 export function avecAvisDuModele(base: SystemeProbable | null, modele: SystemeDuModele | null, nomModele: string): SystemeProbable | null {
   if (!base || !modele) return base;
-  const alternatives = modele.classement.slice(1).map((c) => ({ systeme: c.systeme, poids: pourcent(c.proba) })).filter((a) => a.poids > 0);
+  const alternatives = modele.classement
+    .slice(1)
+    .map((c) => ({ systeme: c.systeme, poids: pourcent(c.proba) }))
+    .filter((a) => a.poids > 0);
   const confiance = pourcent(modele.proba);
   return {
     ...base,
-    systeme: modele.systeme, confiance, alternatives,
+    systeme: modele.systeme,
+    confiance,
+    alternatives,
     indices: [`Choisi par le modele ${nomModele} : ${modele.systeme} (${confiance} %).`, ...base.indices],
     structure: structureDe({ distribution: [{ systeme: modele.systeme, poids: confiance }, ...alternatives] }),
     disposition: dispositionDe(modele.systeme),

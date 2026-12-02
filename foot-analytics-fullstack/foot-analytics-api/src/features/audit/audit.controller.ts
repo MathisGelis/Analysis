@@ -16,16 +16,23 @@ import { JournalAuditService } from "./journal-audit.service";
 export class AuditController {
   constructor(private journal: JournalAuditService) {}
 
-  @ApiOkResponse({ type: ResultatLibreDto }) @Get()
+  @ApiOkResponse({ type: ResultatLibreDto })
+  @Get()
   lister(
-    @Query("action") action?: string, @Query("utilisateurId") utilisateurId?: string,
-    @Query("depuis") depuis?: string, @Query("jusqua") jusqua?: string,
-    @Query("page") page?: string, @Query("parPage") parPage?: string,
+    @Query("action") action?: string,
+    @Query("utilisateurId") utilisateurId?: string,
+    @Query("depuis") depuis?: string,
+    @Query("jusqua") jusqua?: string,
+    @Query("page") page?: string,
+    @Query("parPage") parPage?: string,
   ) {
     return this.journal.lister({
-      action: action || undefined, utilisateurId: utilisateurId || undefined,
-      depuis: depuis || undefined, jusqua: jusqua || undefined,
-      page: page ? Number(page) : undefined, parPage: parPage ? Number(parPage) : undefined,
+      action: action || undefined,
+      utilisateurId: utilisateurId || undefined,
+      depuis: depuis || undefined,
+      jusqua: jusqua || undefined,
+      page: page ? Number(page) : undefined,
+      parPage: parPage ? Number(parPage) : undefined,
     });
   }
 }

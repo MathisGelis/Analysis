@@ -43,9 +43,9 @@ describe("API : acces", () => {
   async function profils() {
     const admin = await t.compte({ login: "AADMIN", role: "admin" });
     const referent = await t.compte({ login: "RDUPONT", role: "referent", clubId: m.ol.id });
-    const libre = await t.compte({ login: "LLIBRE", role: "user", clubId: m.ol.id });                       // toutes saisons, toutes equipes
+    const libre = await t.compte({ login: "LLIBRE", role: "user", clubId: m.ol.id }); // toutes saisons, toutes equipes
     const restreint = await t.compte({ login: "RRESTR", role: "user", clubId: m.ol.id, toutesSaisons: false, saisonIds: [m.s25.id] });
-    const seniors = await t.compte({ login: "SSENIOR", role: "user", clubId: m.ol.id, equipeIds: [m.sen26.id] });   // equipe attribuee : Seniors D2
+    const seniors = await t.compte({ login: "SSENIOR", role: "user", clubId: m.ol.id, equipeIds: [m.sen26.id] }); // equipe attribuee : Seniors D2
     const courant = await t.compte({ login: "CCOURANT", role: "user", clubId: m.ol.id, toutesSaisons: false, saisonIds: [] });
     return { admin, referent, libre, restreint, seniors, courant };
   }
@@ -87,7 +87,7 @@ describe("API : acces", () => {
       const p = await profils();
       const a = t.appel(p.libre);
       expect((await a("POST", `/saisons/${m.s26.id}/auto-clone?clubId=${m.mions.id}`)).statut).toBe(403);
-      expect((await a("POST", `/saisons/${m.s26.id}/auto-clone`)).statut).toBe(201);                // sans clubId : SON club
+      expect((await a("POST", `/saisons/${m.s26.id}/auto-clone`)).statut).toBe(201); // sans clubId : SON club
       expect((await t.appel(p.courant)("POST", `/saisons/${m.s24.id}/auto-clone`)).statut).toBe(404);
     });
   });
@@ -96,12 +96,12 @@ describe("API : acces", () => {
     it("liste : saisons fermees et equipes non attribuees masquees ; les equipes adverses restent visibles (scouting)", async () => {
       const p = await profils();
       const toutes = await t.appel(p.libre)("GET", "/equipes");
-      expect(ids(toutes)).toContain(m.sen24.id);                                             // sans restriction : tout
+      expect(ids(toutes)).toContain(m.sen24.id); // sans restriction : tout
       const seniors = ids(await t.appel(p.seniors)("GET", "/equipes"));
       expect(seniors).toContain(m.sen26.id);
-      expect(seniors).toContain(m.sen25.id);                                                 // meme niveau (Seniors D2), autre saison, autre poule
-      expect(seniors).not.toContain(m.u20.id);                                               // U20 : pas attribuee
-      expect(seniors).toContain(m.mionsSen26.id);                                            // equipe d'un autre club : visible
+      expect(seniors).toContain(m.sen25.id); // meme niveau (Seniors D2), autre saison, autre poule
+      expect(seniors).not.toContain(m.u20.id); // U20 : pas attribuee
+      expect(seniors).toContain(m.mionsSen26.id); // equipe d'un autre club : visible
       const courant = ids(await t.appel(p.courant)("GET", "/equipes"));
       expect(courant).toContain(m.sen26.id);
       expect(courant).toContain(m.u20.id);
@@ -126,7 +126,7 @@ describe("API : acces", () => {
       expect(creee.statut).toBe(201);
       expect((await t.appel(p.libre)("PATCH", `/equipes/${creee.corps.id}`, { nom: "x", clubId: m.ol.id })).statut).toBe(403);
       expect((await t.appel(p.referent)("PATCH", `/equipes/${m.mionsSen26.id}`, { nom: "x", clubId: m.mions.id })).statut).toBe(403);
-      expect((await t.appel(p.referent)("PATCH", `/equipes/${creee.corps.id}`, { nom: "U17 R1", clubId: m.mions.id })).statut).toBe(403);   // pas de transfert
+      expect((await t.appel(p.referent)("PATCH", `/equipes/${creee.corps.id}`, { nom: "U17 R1", clubId: m.mions.id })).statut).toBe(403); // pas de transfert
       expect((await t.appel(p.referent)("DELETE", `/equipes/${creee.corps.id}`)).statut).toBe(200);
       expect((await t.appel(p.admin)("DELETE", `/equipes/${m.mionsSen25.id}`)).statut).toBe(200);
     });
@@ -150,7 +150,8 @@ describe("API : acces", () => {
 
     it("classement : les lignes des saisons fermees ne sont pas renvoyees", async () => {
       const p = await profils();
-      const saisons = async (c: { jeton: string }) => [...new Set((await t.appel(c)("GET", "/classement")).corps.map((l: any) => l.saisonId))].sort();
+      const saisons = async (c: { jeton: string }) =>
+        [...new Set((await t.appel(c)("GET", "/classement")).corps.map((l: any) => l.saisonId))].sort();
       expect(await saisons(p.libre)).toEqual([m.s24.id, m.s25.id, m.s26.id].sort());
       expect(await saisons(p.restreint)).toEqual([m.s25.id, m.s26.id].sort());
       expect(await saisons(p.courant)).toEqual([m.s26.id]);
@@ -159,10 +160,19 @@ describe("API : acces", () => {
     it("programmer un match : un des clubs est le mien ; jamais un match entre deux autres clubs ni dans une saison fermee", async () => {
       const p = await profils();
       const autre = await t.f.club("Bron");
-      const base = { clubDom: m.ol.id, clubExt: m.mions.id, equipeDomId: m.sen26.id, saisonId: m.s26.id, date: "2026-11-15", statut: "prevu" };
-      expect((await t.appel(p.libre)("POST", "/matchs", { ...base, clubDom: m.mions.id, clubExt: autre.id, equipeDomId: undefined })).statut).toBe(403);
+      const base = {
+        clubDom: m.ol.id,
+        clubExt: m.mions.id,
+        equipeDomId: m.sen26.id,
+        saisonId: m.s26.id,
+        date: "2026-11-15",
+        statut: "prevu",
+      };
+      expect(
+        (await t.appel(p.libre)("POST", "/matchs", { ...base, clubDom: m.mions.id, clubExt: autre.id, equipeDomId: undefined })).statut,
+      ).toBe(403);
       expect((await t.appel(p.courant)("POST", "/matchs", { ...base, saisonId: m.s24.id })).statut).toBe(404);
-      expect((await t.appel(p.courant)("POST", "/matchs", { ...base, saisonId: undefined, date: "2024-12-01" })).statut).toBe(404);   // date d'une saison fermee
+      expect((await t.appel(p.courant)("POST", "/matchs", { ...base, saisonId: undefined, date: "2024-12-01" })).statut).toBe(404); // date d'une saison fermee
       expect((await t.appel(p.libre)("POST", "/matchs", base)).statut).toBe(201);
     });
 
@@ -179,18 +189,25 @@ describe("API : acces", () => {
     it("modifier ou supprimer : seulement un match de mon club ; une modification ne le fait pas changer de club", async () => {
       const p = await profils();
       const autre = await t.f.club("Bron");
-      const etranger = await t.f.match({ clubDom: m.mions.id, clubExt: autre.id, saisonId: m.s26.id, date: "2026-10-18", statut: "prevu" } as any);
+      const etranger = await t.f.match({
+        clubDom: m.mions.id,
+        clubExt: autre.id,
+        saisonId: m.s26.id,
+        date: "2026-10-18",
+        statut: "prevu",
+      } as any);
       expect((await t.appel(p.libre)("PATCH", `/matchs/${etranger.id}`, { heure: "15:00" })).statut).toBe(403);
       expect((await t.appel(p.libre)("DELETE", `/matchs/${etranger.id}`)).statut).toBe(403);
       expect((await t.appel(p.libre)("PATCH", `/matchs/${m.m26.id}`, { clubDom: m.mions.id, clubExt: autre.id })).statut).toBe(403);
-      expect((await t.appel(p.courant)("PATCH", `/matchs/${m.m24.id}`, { heure: "15:00" })).statut).toBe(404);          // saison fermee
+      expect((await t.appel(p.courant)("PATCH", `/matchs/${m.m24.id}`, { heure: "15:00" })).statut).toBe(404); // saison fermee
       expect((await t.appel(p.admin)("PATCH", `/matchs/${etranger.id}`, { heure: "15:00" })).statut).toBe(200);
       expect((await t.appel(p.libre)("DELETE", `/matchs/${m.m26.id}`)).statut).toBe(200);
     });
   });
 
   describe("dispositifs (systeme de jeu)", () => {
-    const dispositifs = (c: { jeton: string }, id: string, corps: Record<string, string>) => t.appel(c)("PATCH", `/matchs/${id}/dispositifs`, corps);
+    const dispositifs = (c: { jeton: string }, id: string, corps: Record<string, string>) =>
+      t.appel(c)("PATCH", `/matchs/${id}/dispositifs`, corps);
     async function matchEtranger(extra: Record<string, unknown> = {}) {
       const autre = await t.f.club("Bron");
       return t.f.match({ clubDom: m.mions.id, clubExt: autre.id, saisonId: m.s26.id, date: "2026-10-18", statut: "joue", ...extra } as any);
@@ -199,20 +216,26 @@ describe("API : acces", () => {
     it("mon match : renseigner, corriger et effacer, sans limite", async () => {
       const p = await profils();
       const a = t.appel(p.libre);
-      expect((await dispositifs(p.libre, m.m26.id, { formationDom: "4-3-3", formationExt: "4-4-2" })).corps).toMatchObject({ formationDom: "4-3-3", formationExt: "4-4-2" });
+      expect((await dispositifs(p.libre, m.m26.id, { formationDom: "4-3-3", formationExt: "4-4-2" })).corps).toMatchObject({
+        formationDom: "4-3-3",
+        formationExt: "4-4-2",
+      });
       expect((await dispositifs(p.libre, m.m26.id, { formationDom: "3-5-2" })).corps.formationDom).toBe("3-5-2");
       expect((await dispositifs(p.libre, m.m26.id, { formationExt: "" })).corps.formationExt).toBeNull();
-      expect((await a("GET", `/matchs/${m.m26.id}`)).corps).toMatchObject({ formationDom: "3-5-2", droits: { modifier: true, dispositifs: "libre" } });
+      expect((await a("GET", `/matchs/${m.m26.id}`)).corps).toMatchObject({
+        formationDom: "3-5-2",
+        droits: { modifier: true, dispositifs: "libre" },
+      });
     });
 
     it("le match d'un autre club : on renseigne un dispositif vide (releve d'un adversaire), jamais une correction", async () => {
       const p = await profils();
       const etranger = await matchEtranger();
       expect((await dispositifs(p.libre, etranger.id, { formationDom: "4-3-3" })).statut).toBe(200);
-      expect((await dispositifs(p.libre, etranger.id, { formationDom: "4-3-3", formationExt: "5-3-2" })).statut).toBe(200);      // meme valeur + un cote vide
+      expect((await dispositifs(p.libre, etranger.id, { formationDom: "4-3-3", formationExt: "5-3-2" })).statut).toBe(200); // meme valeur + un cote vide
       const corrige = await dispositifs(p.libre, etranger.id, { formationDom: "4-4-2" });
       expect(corrige.statut).toBe(403);
-      expect(corrige.corps.message).toMatch(/deja renseigne \(4-3-3\)/);                                                     // une raison, pas un 403 muet
+      expect(corrige.corps.message).toMatch(/deja renseigne \(4-3-3\)/); // une raison, pas un 403 muet
       expect((await dispositifs(p.libre, etranger.id, { formationDom: "" })).statut).toBe(403);
       expect((await t.appel(p.libre)("GET", `/matchs/${etranger.id}`)).corps.formationDom).toBe("4-3-3");
       // L'admin, lui, corrige.
@@ -224,8 +247,14 @@ describe("API : acces", () => {
       const etranger = await matchEtranger();
       expect((await t.appel(p.libre)("PATCH", `/matchs/${etranger.id}`, { formationDom: "4-3-3" })).statut).toBe(403);
       // Rien d'autre que les dispositifs ne passe par cette route : un score glisse dans la requete est ignore.
-      expect((await dispositifs(p.libre, etranger.id, { formationDom: "4-3-3", scoreDom: 9 } as any)).corps).toMatchObject({ formationDom: "4-3-3", scoreDom: etranger.scoreDom });
-      expect((await t.appel(p.libre)("GET", `/matchs/${etranger.id}`)).corps.droits).toEqual({ modifier: false, dispositifs: "renseigner" });
+      expect((await dispositifs(p.libre, etranger.id, { formationDom: "4-3-3", scoreDom: 9 } as any)).corps).toMatchObject({
+        formationDom: "4-3-3",
+        scoreDom: etranger.scoreDom,
+      });
+      expect((await t.appel(p.libre)("GET", `/matchs/${etranger.id}`)).corps.droits).toEqual({
+        modifier: false,
+        dispositifs: "renseigner",
+      });
     });
 
     it("un educateur limite a Seniors D2 : sur l'equipe U20 de son club, il renseigne mais ne corrige pas", async () => {
@@ -234,7 +263,7 @@ describe("API : acces", () => {
       expect((await dispositifs(p.seniors, m.mU20.id, { formationDom: "4-4-2" })).statut).toBe(403);
       expect((await t.appel(p.seniors)("GET", `/matchs/${m.mU20.id}`)).corps.droits.modifier).toBe(false);
       expect((await t.appel(p.seniors)("GET", `/matchs/${m.m26.id}`)).corps.droits.modifier).toBe(true);
-      expect((await dispositifs(p.referent, m.mU20.id, { formationDom: "4-4-2" })).statut).toBe(200);                      // referent : toutes les equipes
+      expect((await dispositifs(p.referent, m.mU20.id, { formationDom: "4-4-2" })).statut).toBe(200); // referent : toutes les equipes
     });
 
     it("saison fermee : introuvable (404) ; dispositif impossible : 400 avec la raison", async () => {
@@ -266,9 +295,11 @@ describe("API : acces", () => {
     it("fiches : les champs prives (commentaire, fatigue, morphologie) ne sortent que pour mon club ; l'admin voit tout", async () => {
       const p = await profils();
       // Un club a la fois (anti-extraction) : la liste de chaque club, mise bout a bout.
-      const liste = async (c: { jeton: string }) => [
-        ...(await t.appel(c)("GET", `/joueurs?clubId=${m.ol.id}`)).corps, ...(await t.appel(c)("GET", `/joueurs?clubId=${m.mions.id}`)).corps,
-      ] as any[];
+      const liste = async (c: { jeton: string }) =>
+        [
+          ...(await t.appel(c)("GET", `/joueurs?clubId=${m.ol.id}`)).corps,
+          ...(await t.appel(c)("GET", `/joueurs?clubId=${m.mions.id}`)).corps,
+        ] as any[];
       const mien = (l: any[]) => l.find((j) => j.id === m.joueurOl.id);
       const adverse = (l: any[]) => l.find((j) => j.id === m.joueurMions.id);
 
@@ -277,7 +308,7 @@ describe("API : acces", () => {
       expect(adverse(vuParLibre)).toMatchObject({ nom: "MARTIN", buts: 2, commentaire: null, tailleCm: null, scoreFatigue: null });
       expect(adverse(await liste(p.admin))).toMatchObject({ commentaire: "note privee de Mions", tailleCm: 178 });
 
-      expect((await t.appel(p.libre)("GET", "/joueurs")).statut).toBe(400);                    // toute la base d'un coup : non
+      expect((await t.appel(p.libre)("GET", "/joueurs")).statut).toBe(400); // toute la base d'un coup : non
       expect((await t.appel(p.admin)("GET", "/joueurs")).statut).toBe(200);
       expect((await t.appel(p.libre)("GET", `/joueurs/${m.joueurMions.id}`)).corps.commentaire).toBeNull();
       expect((await t.appel(p.libre)("GET", `/joueurs/${m.joueurOl.id}`)).corps.commentaire).toBe("gaucher, rapide");
@@ -302,11 +333,13 @@ describe("API : acces", () => {
       const p = await profils();
       await t.f.compo({ matchId: m.m24.id, cote: "dom", nom: "DURAND", prenom: "Luc" } as any);
       await t.f.compo({ matchId: m.m26.id, cote: "dom", nom: "DURAND", prenom: "Luc" } as any);
-      const saisonsDe = async (c: { jeton: string }) => ((await t.appel(c)("GET", `/joueurs/${m.joueurOl.id}/historique`)).corps as any[]).map((h) => h.saisonId).sort();
+      const saisonsDe = async (c: { jeton: string }) =>
+        ((await t.appel(c)("GET", `/joueurs/${m.joueurOl.id}/historique`)).corps as any[]).map((h) => h.saisonId).sort();
       expect(await saisonsDe(p.libre)).toEqual([m.s24.id, m.s26.id].sort());
       expect(await saisonsDe(p.courant)).toEqual([m.s26.id]);
 
-      const matchsDe = async (c: { jeton: string }, q = "") => ((await t.appel(c)("GET", `/joueurs/${m.joueurOl.id}/matchs${q}`)).corps as any[]).map((x) => x.matchId).sort();
+      const matchsDe = async (c: { jeton: string }, q = "") =>
+        ((await t.appel(c)("GET", `/joueurs/${m.joueurOl.id}/matchs${q}`)).corps as any[]).map((x) => x.matchId).sort();
       expect(await matchsDe(p.libre)).toEqual([m.m24.id, m.m26.id].sort());
       expect(await matchsDe(p.courant)).toEqual([m.m26.id]);
       expect(await matchsDe(p.courant, `?saisonId=${m.s24.id}`)).toEqual([]);
@@ -367,7 +400,7 @@ describe("API : acces", () => {
       expect((await t.appel(p.libre)("PATCH", `/blessures/${creee.corps.id}`, { ...neuve, joueurId: m.joueurMions.id })).statut).toBe(403);
       expect((await t.appel(p.libre)("PATCH", `/blessures/${m.blessureMions.id}`, { ...neuve, details: "x" })).statut).toBe(404);
       expect((await t.appel(p.libre)("DELETE", `/blessures/${m.blessureMions.id}`)).statut).toBe(404);
-      expect(creee.corps.clubId).toBe(m.ol.id);                                    // propriete du club qui l'a saisie
+      expect(creee.corps.clubId).toBe(m.ol.id); // propriete du club qui l'a saisie
       expect((await t.appel(p.libre)("DELETE", `/blessures/${creee.corps.id}`)).statut).toBe(200);
     });
 
@@ -393,7 +426,7 @@ describe("API : acces", () => {
       const l = async (c: { jeton: string }, q = "") => ids(await t.appel(c)("GET", `/entrainements${q}`));
       expect(await l(p.admin)).toEqual([m.seanceSen26.id, m.seanceU20.id, m.seanceSen25.id, m.seanceMions.id].sort());
       expect(await l(p.libre)).toEqual([m.seanceSen26.id, m.seanceU20.id, m.seanceSen25.id].sort());
-      expect(await l(p.seniors)).toEqual([m.seanceSen26.id, m.seanceSen25.id].sort());              // Seniors D2, aussi sur la saison precedente
+      expect(await l(p.seniors)).toEqual([m.seanceSen26.id, m.seanceSen25.id].sort()); // Seniors D2, aussi sur la saison precedente
       expect(await l(p.courant)).toEqual([m.seanceSen26.id, m.seanceU20.id].sort());
       expect((await t.appel(p.libre)("GET", `/entrainements?equipeId=${m.mionsSen26.id}`)).statut).toBe(403);
       expect((await t.appel(p.seniors)("GET", `/entrainements?equipeId=${m.u20.id}`)).statut).toBe(403);
@@ -408,7 +441,7 @@ describe("API : acces", () => {
       const seance = { equipeId: m.sen26.id, date: "2026-10-05", type: "Tactique", dureeMin: 90, intensite: 5 };
       expect((await t.appel(p.seniors)("POST", "/entrainements", { ...seance, equipeId: m.u20.id })).statut).toBe(403);
       expect((await t.appel(p.libre)("POST", "/entrainements", { ...seance, equipeId: m.mionsSen26.id })).statut).toBe(403);
-      expect((await t.appel(p.libre)("POST", "/entrainements", { date: "2026-10-05" })).statut).toBe(400);               // equipeId obligatoire
+      expect((await t.appel(p.libre)("POST", "/entrainements", { date: "2026-10-05" })).statut).toBe(400); // equipeId obligatoire
       const creee = await t.appel(p.seniors)("POST", "/entrainements", seance);
       expect(creee.statut).toBe(201);
       expect((await t.appel(p.seniors)("PATCH", `/entrainements/${creee.corps.id}`, { equipeId: m.u20.id })).statut).toBe(403);
@@ -427,7 +460,7 @@ describe("API : acces", () => {
       expect((await t.appel(p.courant)("GET", `/tactiques?equipeId=${m.sen25.id}`)).statut).toBe(404);
       expect((await t.appel(p.libre)("GET", `/tactiques/comparaison?equipeId=${m.mionsSen26.id}`)).statut).toBe(403);
       expect((await t.appel(p.libre)("GET", `/tactiques?equipeId=${m.sen26.id}&matchId=${m.m24.id}`)).statut).toBe(200);
-      expect((await t.appel(p.courant)("GET", `/tactiques?equipeId=${m.sen26.id}&matchId=${m.m24.id}`)).statut).toBe(404);   // match d'une saison fermee
+      expect((await t.appel(p.courant)("GET", `/tactiques?equipeId=${m.sen26.id}&matchId=${m.m24.id}`)).statut).toBe(404); // match d'une saison fermee
       expect((await t.appel(p.seniors)("PUT", "/tactiques", plan(m.u20.id))).statut).toBe(403);
       expect((await t.appel(p.libre)("PUT", "/tactiques", plan(m.mionsSen26.id))).statut).toBe(403);
       expect((await t.appel(p.libre)("DELETE", `/tactiques?equipeId=${m.mionsSen26.id}`)).statut).toBe(403);
@@ -447,17 +480,21 @@ describe("API : acces", () => {
       expect((await t.appel(p.courant)("GET", `/scouting/${recent.id}`)).statut).toBe(200);
       expect((await t.appel(p.courant)("GET", `/scouting?saisonId=${m.s24.id}`)).corps).toEqual([]);
       expect((await t.appel(p.courant)("GET", `/scouting/club/${m.mions.id}`)).corps.id).toBe(recent.id);
-      expect((await t.appel(p.courant)("POST", "/scouting", { clubId: m.mions.id, equipeNom: "Mions", date: "2024-11-01" })).statut).toBe(404);
-      expect((await t.appel(p.courant)("PATCH", `/scouting/${vieux.id}`, { clubId: m.mions.id, equipeNom: "Mions", bilan: "x" })).statut).toBe(404);
+      expect((await t.appel(p.courant)("POST", "/scouting", { clubId: m.mions.id, equipeNom: "Mions", date: "2024-11-01" })).statut).toBe(
+        404,
+      );
+      expect(
+        (await t.appel(p.courant)("PATCH", `/scouting/${vieux.id}`, { clubId: m.mions.id, equipeNom: "Mions", bilan: "x" })).statut,
+      ).toBe(404);
       expect((await t.appel(p.courant)("DELETE", `/scouting/${vieux.id}`)).statut).toBe(404);
     });
 
     it("bilan d'un club : saison fermee ou equipe non attribuee = 404 ; sans precision, un compte restreint n'a que la saison actuelle", async () => {
       const p = await profils();
       const joues = async (c: { jeton: string }, q = "") => (await t.appel(c)("GET", `/stats/bilan/${m.ol.id}${q}`)).corps.joues;
-      expect(await joues(p.libre)).toBe(3);                                       // 3 saisons melangees
-      expect(await joues(p.courant)).toBe(1);                                     // la saison actuelle seulement
-      expect(await joues(p.restreint, `?saisonId=${m.s25.id}`)).toBe(1);          // une saison cochee se demande
+      expect(await joues(p.libre)).toBe(3); // 3 saisons melangees
+      expect(await joues(p.courant)).toBe(1); // la saison actuelle seulement
+      expect(await joues(p.restreint, `?saisonId=${m.s25.id}`)).toBe(1); // une saison cochee se demande
       expect((await t.appel(p.courant)("GET", `/stats/bilan/${m.ol.id}?saisonId=${m.s24.id}`)).statut).toBe(404);
       expect((await t.appel(p.courant)("GET", `/stats/bilan/${m.ol.id}?equipeId=${m.sen25.id}`)).statut).toBe(404);
       expect((await t.appel(p.seniors)("GET", `/stats/bilan/${m.ol.id}?equipeId=${m.u20.id}`)).statut).toBe(404);
@@ -484,9 +521,24 @@ describe("API : acces", () => {
       expect((await t.appel()("GET", `${export_}?equipeId=${m.sen26.id}&adversaireId=${m.mions.id}`)).statut).toBe(401);
       const pptx = await c("GET", `${export_}?equipeId=${m.sen26.id}&adversaireId=${m.mions.id}&pages=couverture,cles`);
       expect(pptx.statut).toBe(200);
-      expect(String(pptx.corps).startsWith("PK")).toBe(true);                    // une archive zip (.pptx)
-      expect((await c("GET", "/analyse/prematch/pages")).corps.map((x: any) => x.id)).toEqual(
-        ["couverture", "match", "saison", "comparatif", "forme", "forces", "pistes", "dispositif", "systeme", "onze", "polyvalence", "joueurs", "face", "ambiance", "cles"]);
+      expect(String(pptx.corps).startsWith("PK")).toBe(true); // une archive zip (.pptx)
+      expect((await c("GET", "/analyse/prematch/pages")).corps.map((x: any) => x.id)).toEqual([
+        "couverture",
+        "match",
+        "saison",
+        "comparatif",
+        "forme",
+        "forces",
+        "pistes",
+        "dispositif",
+        "systeme",
+        "onze",
+        "polyvalence",
+        "joueurs",
+        "face",
+        "ambiance",
+        "cles",
+      ]);
       expect((await t.appel(p.seniors)("GET", `/analyse/poule?equipeId=${m.u20.id}`)).statut).toBe(404);
       expect((await t.appel(p.libre)("GET", `/analyse/club/${m.mions.id}?saisonId=${m.s24.id}`)).statut).toBe(200);
     });
@@ -496,8 +548,20 @@ describe("API : acces", () => {
     it("arbitre : detail par saison et matchs arbitres des saisons fermees retires (liste et fiche)", async () => {
       const p = await profils();
       const repo = t.ds.getRepository(Arbitre);
-      const part = (saison: { id: string; nom: string }, annee: number) => ({ saisonId: saison.id, saisonNom: saison.nom, anneeDebut: annee, matchsOfficies: 1 });
-      const arbitre = await repo.save(repo.create({ nom: "BLANC", prenom: "Eric", matchsOfficies: 2, participations: JSON.stringify([part(m.s26, 2026), part(m.s24, 2024)]) }));
+      const part = (saison: { id: string; nom: string }, annee: number) => ({
+        saisonId: saison.id,
+        saisonNom: saison.nom,
+        anneeDebut: annee,
+        matchsOfficies: 1,
+      });
+      const arbitre = await repo.save(
+        repo.create({
+          nom: "BLANC",
+          prenom: "Eric",
+          matchsOfficies: 2,
+          participations: JSON.stringify([part(m.s26, 2026), part(m.s24, 2024)]),
+        }),
+      );
       const liens = t.ds.getRepository(ArbitreMatch);
       for (const match of [m.m24, m.m26]) await liens.save(liens.create({ matchId: match.id, arbitreId: arbitre.id, role: "principal" }));
 
@@ -507,7 +571,7 @@ describe("API : acces", () => {
       const restreinte = await fiche(p.courant);
       expect(restreinte.participations.map((x: any) => x.saisonId)).toEqual([m.s26.id]);
       expect(restreinte.liensMatchs.map((l: any) => l.matchId)).toEqual([m.m26.id]);
-      expect(restreinte.matchsOfficies).toBe(2);                                 // total de carriere : non decoupable, conserve
+      expect(restreinte.matchsOfficies).toBe(2); // total de carriere : non decoupable, conserve
       const liste = (await t.appel(p.courant)("GET", "/arbitres")).corps.find((a: any) => a.id === arbitre.id);
       expect(JSON.parse(liste.participations).map((x: any) => x.saisonId)).toEqual([m.s26.id]);
     });
@@ -520,7 +584,13 @@ describe("API : acces", () => {
       expect((await t.appel(p.libre)("DELETE", `/arbitres/${cree.corps.id}`)).statut).toBe(403);
 
       const autre = await t.f.club("Bron");
-      const etranger = await t.f.match({ clubDom: m.mions.id, clubExt: autre.id, saisonId: m.s26.id, date: "2026-10-18", statut: "prevu" } as any);
+      const etranger = await t.f.match({
+        clubDom: m.mions.id,
+        clubExt: autre.id,
+        saisonId: m.s26.id,
+        date: "2026-10-18",
+        statut: "prevu",
+      } as any);
       const lien = { arbitreId: cree.corps.id, role: "principal" };
       expect((await t.appel(p.libre)("POST", "/arbitres/link", { ...lien, matchId: etranger.id })).statut).toBe(403);
       expect((await t.appel(p.courant)("POST", "/arbitres/link", { ...lien, matchId: m.m24.id })).statut).toBe(404);
@@ -539,7 +609,8 @@ describe("API : acces", () => {
       const coach = await coachs.save(coachs.create({ nom: "LEROY", prenom: "Marc", clubId: m.ol.id }));
       const adverse = await coachs.save(coachs.create({ nom: "GRIS", prenom: "Tom", clubId: m.mions.id }));
       const staff = t.ds.getRepository(StaffMatch);
-      for (const match of [m.m24, m.m26]) await staff.save(staff.create({ matchId: match.id, coachId: coach.id, cote: "dom", fonctions: "E" }));
+      for (const match of [m.m24, m.m26])
+        await staff.save(staff.create({ matchId: match.id, coachId: coach.id, cote: "dom", fonctions: "E" }));
 
       const fiche = async (c: { jeton: string }) => (await t.appel(c)("GET", `/coachs/${coach.id}/fiche`)).corps;
       expect((await fiche(p.libre)).matchs).toHaveLength(2);
@@ -574,20 +645,33 @@ describe("API : acces", () => {
     it("IA (entrainement, modeles) : administrateur seulement ; l'admin entraine, suit, active puis retire un modele par l'API", async () => {
       const p = await profils();
       const routes: [string, string][] = [
-        ["GET", "/ia/etat"], ["GET", "/ia/entrainements"], ["POST", "/ia/entrainements"], ["GET", "/ia/entrainements/x"],
-        ["GET", "/ia/entrainements/x/resume"], ["POST", "/ia/entrainements/x/annuler"], ["GET", "/ia/modeles"],
-        ["POST", "/ia/modeles/desactiver"], ["POST", "/ia/modeles/x/activer"], ["DELETE", "/ia/modeles/x"],
+        ["GET", "/ia/etat"],
+        ["GET", "/ia/entrainements"],
+        ["POST", "/ia/entrainements"],
+        ["GET", "/ia/entrainements/x"],
+        ["GET", "/ia/entrainements/x/resume"],
+        ["POST", "/ia/entrainements/x/annuler"],
+        ["GET", "/ia/modeles"],
+        ["POST", "/ia/modeles/desactiver"],
+        ["POST", "/ia/modeles/x/activer"],
+        ["DELETE", "/ia/modeles/x"],
       ];
       for (const [methode, chemin] of routes) {
-        for (const c of [p.referent, p.libre, p.restreint, p.seniors]) expect([methode, chemin, (await t.appel(c)(methode, chemin)).statut]).toEqual([methode, chemin, 403]);
+        for (const c of [p.referent, p.libre, p.restreint, p.seniors])
+          expect([methode, chemin, (await t.appel(c)(methode, chemin)).statut]).toEqual([methode, chemin, 403]);
         expect([methode, chemin, (await t.appel(undefined)(methode, chemin)).statut]).toEqual([methode, chemin, 401]);
       }
 
       const admin = t.appel(p.admin);
-      expect((await admin("GET", "/ia/etat")).corps).toMatchObject({ actif: null, enCours: null, dernier: null, donnees: { matchsJoues: expect.any(Number) } });
+      expect((await admin("GET", "/ia/etat")).corps).toMatchObject({
+        actif: null,
+        enCours: null,
+        dernier: null,
+        donnees: { matchsJoues: expect.any(Number) },
+      });
       expect((await admin("GET", "/ia/entrainements/inconnu")).statut).toBe(404);
       expect((await admin("POST", "/ia/modeles/inconnu/activer")).statut).toBe(404);
-      expect((await admin("POST", "/ia/entrainements", { optimiser: "oui" })).statut).toBe(400);          // validation du corps
+      expect((await admin("POST", "/ia/entrainements", { optimiser: "oui" })).statut).toBe(400); // validation du corps
 
       // Le monde du test compte peu de matchs : l'entrainement se termine en echec explique (donnees insuffisantes).
       const lance = await admin("POST", "/ia/entrainements", { optimiser: false });
@@ -600,7 +684,11 @@ describe("API : acces", () => {
       }
       expect(resume.statut).toBe("echec");
       expect(resume.message).toMatch(/au moins deux semaines/);
-      expect((await admin("GET", `/ia/entrainements/${lance.corps.id}`)).corps).toMatchObject({ statut: "echec", resultat: null, catalogue: { titularisation: expect.any(Array) } });
+      expect((await admin("GET", `/ia/entrainements/${lance.corps.id}`)).corps).toMatchObject({
+        statut: "echec",
+        resultat: null,
+        catalogue: { titularisation: expect.any(Array) },
+      });
       expect((await admin("GET", "/ia/entrainements")).corps.map((e: { id: string }) => e.id)).toEqual([lance.corps.id]);
       expect((await admin("GET", "/ia/modeles")).corps).toEqual([]);
       expect((await admin("POST", "/ia/modeles/desactiver")).statut).toBe(204);

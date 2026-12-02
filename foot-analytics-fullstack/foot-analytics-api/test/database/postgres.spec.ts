@@ -36,8 +36,9 @@ describe("optionsSsl / lireCertificat", () => {
   });
 
   it("certificat en clair (retours a la ligne echappes d'une variable d'hebergeur) ou lu depuis un fichier", () => {
-    expect(lireCertificat("-----BEGIN CERTIFICATE-----\\nABC\\n-----END CERTIFICATE-----"))
-      .toBe("-----BEGIN CERTIFICATE-----\nABC\n-----END CERTIFICATE-----");
+    expect(lireCertificat("-----BEGIN CERTIFICATE-----\\nABC\\n-----END CERTIFICATE-----")).toBe(
+      "-----BEGIN CERTIFICATE-----\nABC\n-----END CERTIFICATE-----",
+    );
     expect(lireCertificat("/etc/ssl/supabase.crt", (chemin) => `contenu de ${chemin}`)).toBe("contenu de /etc/ssl/supabase.crt");
     expect(lireCertificat("   ")).toBeUndefined();
     expect(lireCertificat(undefined)).toBeUndefined();

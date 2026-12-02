@@ -44,7 +44,11 @@ import { RapportEquipe, ImpactJoueur, Faiblesse, Partnership, DynamiqueEquipe } 
 import { expulseDansLeMatch } from "@/features/matchs/suspensions";
 
 function norm(s?: string): string {
-  return (s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  return (s ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
 }
 function avg(arr: number[]): number {
   return arr.length ? arr.reduce((s, x) => s + x, 0) / arr.length : 0;
@@ -85,7 +89,9 @@ export class AnalyseService {
    * n'entre dans le rapport : pas de fatigue (elle mele seances et blessures du club), voir acces/visibilite.ts.
    */
   async rapportClub(
-    clubId: string, portee: { equipeId?: string; saisonId?: string } = {}, options: { donneesPrivees?: boolean } = {},
+    clubId: string,
+    portee: { equipeId?: string; saisonId?: string } = {},
+    options: { donneesPrivees?: boolean } = {},
   ): Promise<RapportEquipe> {
     const club = await this.clubs.findOne({ where: { id: clubId } });
     if (!club) throw new NotFoundException(`Club ${clubId} introuvable`);
@@ -93,13 +99,16 @@ export class AnalyseService {
     // Uniquement les matchs du club (et de la saison demandee), pas toute la base.
     const filtreSaison = portee.saisonId ? { saisonId: portee.saisonId } : {};
     const matchsDuClub = await this.matchs.find({
-      where: [{ ...filtreSaison, clubDom: clubId }, { ...filtreSaison, clubExt: clubId }],
+      where: [
+        { ...filtreSaison, clubDom: clubId },
+        { ...filtreSaison, clubExt: clubId },
+      ],
     });
-    const dansPortee = (m: Match) => !portee.equipeId
-      || m.equipeDomId === portee.equipeId || m.equipeExtId === portee.equipeId;
+    const dansPortee = (m: Match) => !portee.equipeId || m.equipeDomId === portee.equipeId || m.equipeExtId === portee.equipeId;
     // Compositions et evenements des seuls matchs retenus, en deux requetes a plat (features/matchs/details-matchs.ts).
     const matchsClub = await chargerDetailsMatchs(
-      matchsDuClub.filter((m) => dansPortee(m) && estMatchJoue(m)), this.matchs.manager,
+      matchsDuClub.filter((m) => dansPortee(m) && estMatchJoue(m)),
+      this.matchs.manager,
     );
     const joueurs = await this.joueurs.find({ where: { clubId } });
 
@@ -108,8 +117,8 @@ export class AnalyseService {
     type MatchInfo = {
       m: Match;
       dom: boolean;
-      pts: number;          // 0 / 1 / 3
-      diff: number;         // bp - bc cote club
+      pts: number; // 0 / 1 / 3
+      diff: number; // bp - bc cote club
       titulaires: Composition[];
       bancs: Composition[];
       issue: "victoire" | "nul" | "defaite";
@@ -122,7 +131,10 @@ export class AnalyseService {
       const issue = bp > bc ? "victoire" : bp === bc ? "nul" : "defaite";
       const all = (m.compositions ?? []).filter((c) => (c as any).cote === (dom ? "dom" : "ext"));
       return {
-        m, dom, pts, diff: bp - bc,
+        m,
+        dom,
+        pts,
+        diff: bp - bc,
         titulaires: all.filter((c) => c.titulaire),
         bancs: all.filter((c) => !c.titulaire),
         issue,
@@ -132,27 +144,32 @@ export class AnalyseService {
     /* ============ Contexte : equipe, saison, poule, classement ============ */
     // Valeur la plus frequente ; a egalite, la plus recente (xs est en ordre chronologique). Jamais l'ordre de
     // lecture de la base : il differe d'un moteur a l'autre et changeait l'equipe de reference.
-    const plusFrequent = <T,>(xs: (T | null | undefined)[]): T | null => {
+    const plusFrequent = <T>(xs: (T | null | undefined)[]): T | null => {
       const c = new Map<T, { n: number; dernier: number }>();
       xs.forEach((x, i) => {
         if (x == null) return;
         const e = c.get(x) ?? { n: 0, dernier: i };
-        e.n++; e.dernier = i;
+        e.n++;
+        e.dernier = i;
         c.set(x, e);
       });
       return [...c.entries()].sort((a, b) => b[1].n - a[1].n || b[1].dernier - a[1].dernier)[0]?.[0] ?? null;
     };
-    const infosParDate = trierChronologiquement(infos.map((i) => ({ i, date: i.m.date ?? null, journee: i.m.journee ?? null }))).map((x) => x.i);
-    const equipeRefId = portee.equipeId
-      ?? plusFrequent(infosParDate.map((i) => (i.dom ? i.m.equipeDomId : i.m.equipeExtId)));
+    const infosParDate = trierChronologiquement(infos.map((i) => ({ i, date: i.m.date ?? null, journee: i.m.journee ?? null }))).map(
+      (x) => x.i,
+    );
+    const equipeRefId = portee.equipeId ?? plusFrequent(infosParDate.map((i) => (i.dom ? i.m.equipeDomId : i.m.equipeExtId)));
     const equipeRef = equipeRefId ? await this.equipesRepo.findOne({ where: { id: equipeRefId } }) : null;
     const saisonId = portee.saisonId ?? equipeRef?.saisonId ?? plusFrequent(infosParDate.map((i) => i.m.saisonId));
     const saison = saisonId ? await this.saisonsRepo.findOne({ where: { id: saisonId } }) : null;
     // Rang de chaque equipe du championnat (pour situer les adversaires : haut / milieu / bas).
     const equipesPoule = equipeRef ? await this.equipesDuChampionnat(equipeRef) : [];
-    const lignesPoule = equipesPoule.length === 0 ? [] : await this.classementRepo.find({
-      where: { equipeId: In(equipesPoule.map((e) => e.id)) },
-    });
+    const lignesPoule =
+      equipesPoule.length === 0
+        ? []
+        : await this.classementRepo.find({
+            where: { equipeId: In(equipesPoule.map((e) => e.id)) },
+          });
     const rangParEquipe = new Map(lignesPoule.map((l) => [l.equipeId, l.rang]));
     const rangParClub = new Map(lignesPoule.map((l) => [l.clubId, l.rang]));
 
@@ -166,8 +183,7 @@ export class AnalyseService {
       let titu = 0;
       for (const info of infos) {
         const present = [...info.titulaires, ...info.bancs].some(
-          (c) => norm(c.nom) === norm(j.nom) &&
-            (c.prenom ? norm(c.prenom) === norm(j.prenom) : true),
+          (c) => norm(c.nom) === norm(j.nom) && (c.prenom ? norm(c.prenom) === norm(j.prenom) : true),
         );
         if (present) {
           matchsAvec.push(info);
@@ -190,8 +206,12 @@ export class AnalyseService {
       const participation = totalMatchs > 0 ? matchsAvec.length / totalMatchs : 0;
       const impactPondere = +(delta * conf * Math.sqrt(participation) * 10).toFixed(2);
       return {
-        joueurId: j.id, nom: j.nom, prenom: j.prenom, poste: j.poste,
-        matchsAvec: matchsAvec.length, matchsSans: matchsSans.length,
+        joueurId: j.id,
+        nom: j.nom,
+        prenom: j.prenom,
+        poste: j.poste,
+        matchsAvec: matchsAvec.length,
+        matchsSans: matchsSans.length,
         pointsParMatchAvec: +ppmA.toFixed(2),
         pointsParMatchSans: +ppmS.toFixed(2),
         delta: +delta.toFixed(2),
@@ -232,16 +252,15 @@ export class AnalyseService {
     // d'un match a l'autre.
     let prevTitu: Record<string, Set<string>> | null = null;
     // Dates en jj/mm/aaaa : trier les chaines melangeait les mois (15/03 avant 27/09).
-    const infosChrono = trierChronologiquement(infos.map((i) => ({ i, date: i.m.date ?? null, journee: i.m.journee ?? null })))
-      .map((x) => x.i);
+    const infosChrono = trierChronologiquement(infos.map((i) => ({ i, date: i.m.date ?? null, journee: i.m.journee ?? null }))).map(
+      (x) => x.i,
+    );
     for (const info of infosChrono) {
       const titParLigne: Record<string, Set<string>> = { GB: new Set(), DEF: new Set(), MIL: new Set(), ATT: new Set() };
       for (const c of info.titulaires) {
         const k = norm(`${c.nom} ${c.prenom ?? ""}`);
         // On essaie de remonter au joueur officiel via le nom pour avoir son poste.
-        const joueur = joueurs.find(
-          (j) => norm(j.nom) === norm(c.nom) && (c.prenom ? norm(j.prenom) === norm(c.prenom) : true),
-        );
+        const joueur = joueurs.find((j) => norm(j.nom) === norm(c.nom) && (c.prenom ? norm(j.prenom) === norm(c.prenom) : true));
         const lig = ligneOf(joueur?.poste);
         titParLigne[lig].add(k);
         groupes[lig].add(k);
@@ -264,15 +283,16 @@ export class AnalyseService {
       //
       // Le nombre maximal de "nouvelles faces" possibles = postes par ligne
       // × (matchs - 1) — c'est le pire cas absolu. On compare a ca.
-      const postesParLigne =
-        lig === "GB" ? 1 : lig === "ATT" ? 3 : lig === "DEF" ? 4 : 4;
+      const postesParLigne = lig === "GB" ? 1 : lig === "ATT" ? 3 : lig === "DEF" ? 4 : 4;
       const maxRotations = postesParLigne * Math.max(1, totalTitMatchs - 1);
       const tauxRotation = maxRotations > 0 ? totalRot / maxRotations : 0;
       // Stabilite : 100 = jamais aucun changement. On utilise une echelle
       // douce : taux 0% -> 100, taux 30% -> 60, taux 60% -> 20.
       const stabilite = clamp(100 - tauxRotation * 130, 0, 100);
       return {
-        ligne: lig, effectifUtilise: nbDistincts, rotations: totalRot,
+        ligne: lig,
+        effectifUtilise: nbDistincts,
+        rotations: totalRot,
         stabilite: Math.round(stabilite),
       };
     });
@@ -310,9 +330,7 @@ export class AnalyseService {
       });
     }
     // 3) Surdependance a un joueur (delta tres eleve)
-    const dependance = impacts.find(
-      (i) => i.matchsSans >= 2 && i.matchsAvec >= 3 && i.delta >= 1.5,
-    );
+    const dependance = impacts.find((i) => i.matchsSans >= 2 && i.matchsAvec >= 3 && i.delta >= 1.5);
     if (dependance) {
       faiblesses.push({
         niveau: "alerte",
@@ -321,8 +339,8 @@ export class AnalyseService {
       });
     }
     // 4) Faible attaque / defense
-    const bpAvg = avg(matchsClub.map((m) => m.clubDom === clubId ? m.scoreDom : m.scoreExt));
-    const bcAvg = avg(matchsClub.map((m) => m.clubDom === clubId ? m.scoreExt : m.scoreDom));
+    const bpAvg = avg(matchsClub.map((m) => (m.clubDom === clubId ? m.scoreDom : m.scoreExt)));
+    const bcAvg = avg(matchsClub.map((m) => (m.clubDom === clubId ? m.scoreExt : m.scoreDom)));
     if (totalTitMatchs >= 3 && bpAvg < 1.0) {
       faiblesses.push({
         niveau: "alerte",
@@ -348,21 +366,26 @@ export class AnalyseService {
       }
     }
     const seuilDossard = Math.max(2, Math.ceil(totalTitMatchs / 4));
-    const dossardsInstables = totalTitMatchs >= 4
-      ? Object.entries(dossardOccup)
-          .map(([num, set]) => ({ num: Number(num), joueurs: set.size }))
-          .filter((d) => d.joueurs >= seuilDossard)
-          .sort((a, b) => b.joueurs - a.joueurs || a.num - b.num)
-      : [];
+    const dossardsInstables =
+      totalTitMatchs >= 4
+        ? Object.entries(dossardOccup)
+            .map(([num, set]) => ({ num: Number(num), joueurs: set.size }))
+            .filter((d) => d.joueurs >= seuilDossard)
+            .sort((a, b) => b.joueurs - a.joueurs || a.num - b.num)
+        : [];
     // Une seule ligne pour tous les numeros concernes : une ligne par numero noyait le rapport.
     if (dossardsInstables.length > 0) {
-      const liste = dossardsInstables.slice(0, 6).map((d) => `${d.num} (${d.joueurs} joueurs)`).join(", ");
+      const liste = dossardsInstables
+        .slice(0, 6)
+        .map((d) => `${d.num} (${d.joueurs} joueurs)`)
+        .join(", ");
       const reste = dossardsInstables.length - 6;
       faiblesses.push({
         niveau: "info",
-        titre: dossardsInstables.length === 1
-          ? `Numero ${dossardsInstables[0].num} : pas de titulaire fixe`
-          : `${dossardsInstables.length} numeros sans titulaire fixe`,
+        titre:
+          dossardsInstables.length === 1
+            ? `Numero ${dossardsInstables[0].num} : pas de titulaire fixe`
+            : `${dossardsInstables.length} numeros sans titulaire fixe`,
         detail: `Numeros portes par plusieurs titulaires sur ${totalTitMatchs} matchs : ${liste}${reste > 0 ? ` et ${reste} autre${reste > 1 ? "s" : ""}` : ""} — peut-etre des zones d'incertitude.`,
       });
     }
@@ -399,25 +422,28 @@ export class AnalyseService {
     if (parModele) {
       compoProbable = parModele.titulaires.map((t) => ({
         poste: posteDuNumero(t.numero) ?? joueurs.find((j) => norm(`${j.prenom ?? ""} ${j.nom}`.trim()) === norm(t.nom))?.poste ?? "MIL",
-        numero: t.numero ?? undefined, nom: t.nom, matchsJoues: t.titularisations, proba: t.proba,
+        numero: t.numero ?? undefined,
+        nom: t.nom,
+        matchsJoues: t.titularisations,
+        proba: t.proba,
       }));
       compoProbableSur = parModele.sur;
     } else if (numeros.fiabilite.exploitable) {
       const titu = new Map(numerosCompo.profils.map((p) => [p.joueur, p.titularisations]));
-      compoProbable = numerosCompo.onze.flatMap((p) => p.joueur && p.nom
-        ? [{ poste: p.poste, numero: p.numero, nom: p.nom, matchsJoues: titu.get(p.joueur) ?? 0 }] : []);
+      compoProbable = numerosCompo.onze.flatMap((p) =>
+        p.joueur && p.nom ? [{ poste: p.poste, numero: p.numero, nom: p.nom, matchsJoues: titu.get(p.joueur) ?? 0 }] : [],
+      );
       compoProbableSur = numeros.matchs;
     } else {
       const titsParJoueur = new Map<string, { poste: string; numero?: number; nom: string; titularisations: number }>();
       for (const info of infosCompo) {
         for (const c of info.titulaires) {
           const k = norm(`${c.nom}-${c.prenom ?? ""}`);
-          const j = joueurs.find(
-            (j) => norm(j.nom) === norm(c.nom) && (c.prenom ? norm(j.prenom) === norm(c.prenom) : true),
-          );
+          const j = joueurs.find((j) => norm(j.nom) === norm(c.nom) && (c.prenom ? norm(j.prenom) === norm(c.prenom) : true));
           const cur = titsParJoueur.get(k) ?? {
             poste: j?.poste ?? "MIL",
-            numero: j?.numeroFavori ?? c.numero, nom: `${c.prenom ?? ""} ${c.nom}`.trim(),
+            numero: j?.numeroFavori ?? c.numero,
+            nom: `${c.prenom ?? ""} ${c.nom}`.trim(),
             titularisations: 0,
           };
           cur.titularisations++;
@@ -436,7 +462,8 @@ export class AnalyseService {
     // Les buts marques par l'equipe (hors contre son camp), par joueur ; le nom est celui de la feuille ("Prenom NOM").
     const nomFeuille = new Map<string, string>();
     for (const info of infos) {
-      for (const c of [...info.titulaires, ...info.bancs]) nomFeuille.set(norm(`${c.nom} ${c.prenom ?? ""}`), `${c.prenom ?? ""} ${c.nom}`.trim());
+      for (const c of [...info.titulaires, ...info.bancs])
+        nomFeuille.set(norm(`${c.nom} ${c.prenom ?? ""}`), `${c.prenom ?? ""} ${c.nom}`.trim());
     }
     const butsParJoueur = new Map<string, { nom: string; buts: number }>();
     for (const info of infos) {
@@ -453,7 +480,16 @@ export class AnalyseService {
     /* ============ Partnerships ============ */
     // Pour chaque match, on identifie un trio defense (3 DEF), un duo
     // milieu axial, une attaque. On agrege les resultats des trios.
-    type Combo = { type: "defense" | "milieu" | "attaque"; key: string; noms: string[]; v: number; n: number; d: number; bp: number; bc: number };
+    type Combo = {
+      type: "defense" | "milieu" | "attaque";
+      key: string;
+      noms: string[];
+      v: number;
+      n: number;
+      d: number;
+      bp: number;
+      bc: number;
+    };
     const combos = new Map<string, Combo>();
     function add(type: Combo["type"], noms: string[], info: MatchInfo) {
       if (noms.length < 2) return;
@@ -481,15 +517,25 @@ export class AnalyseService {
       .map((c) => {
         const total = c.v + c.n + c.d;
         return {
-          type: c.type, joueurs: c.noms,
-          matchsEnsemble: total, v: c.v, n: c.n, d: c.d,
-          bp: c.bp, bc: c.bc,
+          type: c.type,
+          joueurs: c.noms,
+          matchsEnsemble: total,
+          v: c.v,
+          n: c.n,
+          d: c.d,
+          bp: c.bp,
+          bc: c.bc,
           txReussite: total ? Math.round((c.v / total) * 100) : 0,
         };
       })
       .filter((p) => p.matchsEnsemble >= 2)
-      .sort((a, b) => b.txReussite - a.txReussite || b.matchsEnsemble - a.matchsEnsemble
-        || a.type.localeCompare(b.type) || a.joueurs.join("|").localeCompare(b.joueurs.join("|")))
+      .sort(
+        (a, b) =>
+          b.txReussite - a.txReussite ||
+          b.matchsEnsemble - a.matchsEnsemble ||
+          a.type.localeCompare(b.type) ||
+          a.joueurs.join("|").localeCompare(b.joueurs.join("|")),
+      )
       .slice(0, 12);
 
     /* ============ Minute moyenne des changements ============ */
@@ -521,30 +567,30 @@ export class AnalyseService {
     /* ============ Score de danger ============ */
     // Combinaison de : buts marques, stabilite, fraicheur des titulaires types.
     const titulairesPresumes = compoProbable
-      .map((c) => joueurs.find((j) =>
-        norm(`${j.prenom ?? ""} ${j.nom}`.trim()) === norm(c.nom),
-      ))
+      .map((c) => joueurs.find((j) => norm(`${j.prenom ?? ""} ${j.nom}`.trim()) === norm(c.nom)))
       .filter(Boolean) as Joueur[];
     // La fatigue (charge d'entrainement + de match) est une mesure du moment : sur une saison passee ou a
     // venir elle n'a pas de sens, on ne la montre pas et elle ne pese pas dans le score de danger. Les
     // joueurs sans donnee ne comptent pas (jamais un 50 invente).
-    const fatigues = titulairesPresumes
-      .map((j) => j.scoreFatigue)
-      .filter((f): f is number => typeof f === "number");
+    const fatigues = titulairesPresumes.map((j) => j.scoreFatigue).filter((f): f is number => typeof f === "number");
     const fatigueMoy = options.donneesPrivees && saison?.actif && fatigues.length > 0 ? +avg(fatigues).toFixed(0) : null;
-    const scoreDanger = Math.round(clamp(
-      40
-      + bpAvg * 15            // attaque qui marque
-      + (stabGlobal - 50) * 0.3
-      + (50 - (fatigueMoy ?? 50)) * 0.2   // une equipe fatiguee est moins dangereuse
-      - bcAvg * 5              // defense qui encaisse penalise
-      + matchsClub.filter((m) => {
-          const bp = m.clubDom === clubId ? m.scoreDom : m.scoreExt;
-          const bc = m.clubDom === clubId ? m.scoreExt : m.scoreDom;
-          return bp > bc;
-        }).length * 2,
-      0, 100,
-    ));
+    const scoreDanger = Math.round(
+      clamp(
+        40 +
+          bpAvg * 15 + // attaque qui marque
+          (stabGlobal - 50) * 0.3 +
+          (50 - (fatigueMoy ?? 50)) * 0.2 - // une equipe fatiguee est moins dangereuse
+          bcAvg * 5 + // defense qui encaisse penalise
+          matchsClub.filter((m) => {
+            const bp = m.clubDom === clubId ? m.scoreDom : m.scoreExt;
+            const bc = m.clubDom === clubId ? m.scoreExt : m.scoreDom;
+            return bp > bc;
+          }).length *
+            2,
+        0,
+        100,
+      ),
+    );
 
     /* ============ Score de chaos ============ */
     // Toutes les composantes sont desormais ramenees a une echelle 0..100
@@ -558,52 +604,64 @@ export class AnalyseService {
     const composanteInstabilite = 100 - stabGlobal;
     // Changements precoces : ratio sur le total des changements (et non
     // sur les matchs, qui faisait exploser le score).
-    const totalChgts = matchsClub.reduce(
-      (s, m) => s + (m.evenements ?? []).filter((e) => e.type === "remplacement").length, 0,
+    const totalChgts = matchsClub.reduce((s, m) => s + (m.evenements ?? []).filter((e) => e.type === "remplacement").length, 0);
+    const composanteChangementsTot = totalChgts > 0 ? clamp((changementsMoy.nbChangementsAvant60 / totalChgts) * 100, 0, 100) : 0;
+    const scoreChaos = Math.round(
+      clamp(composanteInstabilite * 0.45 + composanteIrregularite * 0.35 + composanteChangementsTot * 0.2, 0, 100),
     );
-    const composanteChangementsTot = totalChgts > 0
-      ? clamp((changementsMoy.nbChangementsAvant60 / totalChgts) * 100, 0, 100)
-      : 0;
-    const scoreChaos = Math.round(clamp(
-      composanteInstabilite * 0.45
-      + composanteIrregularite * 0.35
-      + composanteChangementsTot * 0.20,
-      0, 100,
-    ));
 
     /* ============ Stats coachs ============ */
     // On charge les staff_matchs pour les matchs du club, et on agrege par
     // coach les V/N/D et fonctions.
     const matchIds = new Set(matchsClub.map((m) => m.id));
-    const allStaffMatchs = matchIds.size === 0 ? [] : await this.staffMatchsRepo.find({
-      where: { matchId: In([...matchIds]) }, relations: ["coach"],
-    });
+    const allStaffMatchs =
+      matchIds.size === 0
+        ? []
+        : await this.staffMatchsRepo.find({
+            where: { matchId: In([...matchIds]) },
+            relations: ["coach"],
+          });
     type CoachAcc = {
-      coachId: string; nom: string; prenom?: string; licence?: string;
-      matchsPresent: number; v: number; n: number; d: number;
-      cartonsJaunes: number; cartonsRouges: number;
-      fonctionsCounts: Record<string, number>; categorie: string | null;
-      premierMatch: string | null; dernierMatch: string | null;
+      coachId: string;
+      nom: string;
+      prenom?: string;
+      licence?: string;
+      matchsPresent: number;
+      v: number;
+      n: number;
+      d: number;
+      cartonsJaunes: number;
+      cartonsRouges: number;
+      fonctionsCounts: Record<string, number>;
+      categorie: string | null;
+      premierMatch: string | null;
+      dernierMatch: string | null;
     };
     const coachsAcc = new Map<string, CoachAcc>();
     for (const sm of allStaffMatchs) {
       if (!matchIds.has(sm.matchId)) continue;
       const m = matchsClub.find((x) => x.id === sm.matchId);
       if (!m) continue;
-      const isThisClub = (sm.cote === "dom" && m.clubDom === clubId)
-        || (sm.cote === "ext" && m.clubExt === clubId);
+      const isThisClub = (sm.cote === "dom" && m.clubDom === clubId) || (sm.cote === "ext" && m.clubExt === clubId);
       if (!isThisClub) continue;
       const fonctions = (sm.fonctions ?? "").split("/").map((f) => f.trim().toUpperCase());
       const fctValides = fonctions.filter((f) => f && f !== "DR");
       if (fctValides.length === 0) continue;
       const cur = coachsAcc.get(sm.coachId) ?? {
         coachId: sm.coachId,
-        nom: sm.coach?.nom ?? "", prenom: sm.coach?.prenom, licence: sm.coach?.licence,
-        matchsPresent: 0, v: 0, n: 0, d: 0,
+        nom: sm.coach?.nom ?? "",
+        prenom: sm.coach?.prenom,
+        licence: sm.coach?.licence,
+        matchsPresent: 0,
+        v: 0,
+        n: 0,
+        d: 0,
         cartonsJaunes: sm.coach?.cartonsJaunes ?? 0,
         cartonsRouges: sm.coach?.cartonsRouges ?? 0,
-        fonctionsCounts: {}, categorie: sm.coach?.categorie ?? null,
-        premierMatch: null, dernierMatch: null,
+        fonctionsCounts: {},
+        categorie: sm.coach?.categorie ?? null,
+        premierMatch: null,
+        dernierMatch: null,
       };
       cur.matchsPresent++;
       for (const f of fctValides) {
@@ -622,31 +680,44 @@ export class AnalyseService {
       }
       coachsAcc.set(sm.coachId, cur);
     }
-    const coachsStats = [...coachsAcc.values()].map((c) => {
-      const total = c.v + c.n + c.d;
-      const parFrequence = Object.entries(c.fonctionsCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-      const fctMaj = parFrequence[0]?.[0];
-      const fctLabel: Record<string, string> = {
-        E: "Entraineur", A: "Adjoint", M: "Medecin", D: "Dirigeant",
-      };
-      return {
-        coachId: c.coachId, nom: c.nom, prenom: c.prenom, licence: c.licence,
-        matchsPresent: c.matchsPresent, v: c.v, n: c.n, d: c.d,
-        txReussite: total ? Math.round((c.v / total) * 100) : 0,
-        cartonsJaunes: c.cartonsJaunes, cartonsRouges: c.cartonsRouges,
-        fonctions: parFrequence.map(([f, n]) => `${f} (${n})`).join(" · "),
-        fonctionPrincipale: fctMaj ? (fctLabel[fctMaj] ?? fctMaj) : null,
-        premierMatch: c.premierMatch, dernierMatch: c.dernierMatch,
-      };
-    }).sort((a, b) => b.matchsPresent - a.matchsPresent || a.nom.localeCompare(b.nom));
+    const coachsStats = [...coachsAcc.values()]
+      .map((c) => {
+        const total = c.v + c.n + c.d;
+        const parFrequence = Object.entries(c.fonctionsCounts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+        const fctMaj = parFrequence[0]?.[0];
+        const fctLabel: Record<string, string> = {
+          E: "Entraineur",
+          A: "Adjoint",
+          M: "Medecin",
+          D: "Dirigeant",
+        };
+        return {
+          coachId: c.coachId,
+          nom: c.nom,
+          prenom: c.prenom,
+          licence: c.licence,
+          matchsPresent: c.matchsPresent,
+          v: c.v,
+          n: c.n,
+          d: c.d,
+          txReussite: total ? Math.round((c.v / total) * 100) : 0,
+          cartonsJaunes: c.cartonsJaunes,
+          cartonsRouges: c.cartonsRouges,
+          fonctions: parFrequence.map(([f, n]) => `${f} (${n})`).join(" · "),
+          fonctionPrincipale: fctMaj ? (fctLabel[fctMaj] ?? fctMaj) : null,
+          premierMatch: c.premierMatch,
+          dernierMatch: c.dernierMatch,
+        };
+      })
+      .sort((a, b) => b.matchsPresent - a.matchsPresent || a.nom.localeCompare(b.nom));
 
     // Detection des changements de coach E sur ce club, par ordre chrono.
     // Un changement est confirme UNIQUEMENT si le nouveau coach reste au
     // moins 2 matchs consecutifs (sinon : absence ponctuelle = pas un
     // changement, par exemple s'il etait suspendu ou absent ce jour-la).
-    const matchsChrono = trierChronologiquement(
-      matchsClub.map((m) => ({ m, date: m.date ?? null, journee: m.journee ?? null })),
-    ).map((x) => x.m);
+    const matchsChrono = trierChronologiquement(matchsClub.map((m) => ({ m, date: m.date ?? null, journee: m.journee ?? null }))).map(
+      (x) => x.m,
+    );
     const staffByMatch = new Map<string, StaffMatch[]>();
     for (const sm of allStaffMatchs) {
       if (!staffByMatch.has(sm.matchId)) staffByMatch.set(sm.matchId, []);
@@ -657,11 +728,12 @@ export class AnalyseService {
       const cote: "dom" | "ext" = m.clubDom === clubId ? "dom" : "ext";
       const staff = (staffByMatch.get(m.id) ?? []).filter((sm) => sm.cote === cote);
       const principal = staff.find((sm) =>
-        (sm.fonctions ?? "").split("/").map((s) => s.trim().toUpperCase()).includes("E"),
+        (sm.fonctions ?? "")
+          .split("/")
+          .map((s) => s.trim().toUpperCase())
+          .includes("E"),
       );
-      const nom = principal
-        ? `${principal.coach?.prenom ?? ""} ${principal.coach?.nom ?? ""}`.trim()
-        : null;
+      const nom = principal ? `${principal.coach?.prenom ?? ""} ${principal.coach?.nom ?? ""}`.trim() : null;
       return { match: m, coach: nom };
     });
 
@@ -679,14 +751,16 @@ export class AnalyseService {
         let consecutifs = 1;
         for (let j = i + 1; j < coachsEParMatch.length; j++) {
           const next = coachsEParMatch[j].coach;
-          if (next == null) continue;             // donnee manquante, on saute
+          if (next == null) continue; // donnee manquante, on saute
           if (next === coach) consecutifs++;
-          break;                                  // on s'arrete au 1er coach E identifie suivant
+          break; // on s'arrete au 1er coach E identifie suivant
         }
         if (consecutifs >= 2) {
           changementsCoach.push({
-            date: match.date ?? "—", journee: match.journee ?? undefined,
-            avant: prevCoachE, apres: coach,
+            date: match.date ?? "—",
+            journee: match.journee ?? undefined,
+            avant: prevCoachE,
+            apres: coach,
           });
           prevCoachE = coach;
         }
@@ -709,7 +783,9 @@ export class AnalyseService {
       const minutesDes = (liste: EvenementMatch[]) => liste.filter((e) => e.minute != null).map((e) => e.minute);
       const butsDe = (cote: string) => evts.filter((e) => e.type === "but" && e.sousType !== "csc" && (e as any).equipe === cote);
       return {
-        matchId: m.id, date: m.date ?? null, journee: m.journee ?? null,
+        matchId: m.id,
+        date: m.date ?? null,
+        journee: m.journee ?? null,
         domicile: info.dom,
         adversaireId: info.dom ? m.clubExt : m.clubDom,
         adversaireEquipeId: (info.dom ? m.equipeExtId : m.equipeDomId) ?? null,
@@ -727,31 +803,42 @@ export class AnalyseService {
     const cartonsParNom = new Map<string, { nom: string; jaunes: number; rouges: number }>();
     for (const info of infos) {
       const moi = info.dom ? "dom" : "ext";
-      for (const e of (info.m.evenements ?? [])) {
+      for (const e of info.m.evenements ?? []) {
         if (e.type !== "carton" || (e as any).equipe !== moi || !e.joueur) continue;
         const cle = norm(e.joueur);
         const c = cartonsParNom.get(cle) ?? { nom: e.joueur.trim(), jaunes: 0, rouges: 0 };
-        if (e.sousType === "rouge" || e.sousType === "double_jaune") c.rouges++; else c.jaunes++;
+        if (e.sousType === "rouge" || e.sousType === "double_jaune") c.rouges++;
+        else c.jaunes++;
         cartonsParNom.set(cle, c);
       }
     }
     const avertis = [...cartonsParNom.values()]
-      .sort((a, b) => (b.jaunes + b.rouges * 3) - (a.jaunes + a.rouges * 3) || a.nom.localeCompare(b.nom))
+      .sort((a, b) => b.jaunes + b.rouges * 3 - (a.jaunes + a.rouges * 3) || a.nom.localeCompare(b.nom))
       .slice(0, 5);
 
     const tendances = calculerTendances(matchsTendance, {
       nbEquipes: lignesPoule.length,
-      rangDe: (m) => (m.adversaireEquipeId ? rangParEquipe.get(m.adversaireEquipeId) : undefined)
-        ?? (m.adversaireId ? rangParClub.get(m.adversaireId) : undefined) ?? null,
+      rangDe: (m) =>
+        (m.adversaireEquipeId ? rangParEquipe.get(m.adversaireEquipeId) : undefined) ??
+        (m.adversaireId ? rangParClub.get(m.adversaireId) : undefined) ??
+        null,
     });
 
     return {
-      clubId, clubNom: club.nom, matchsAnalyses: totalTitMatchs,
-      scoreDanger, scoreChaos, fatigueMoy,
+      clubId,
+      clubNom: club.nom,
+      matchsAnalyses: totalTitMatchs,
+      scoreDanger,
+      scoreChaos,
+      fatigueMoy,
       perimetre: {
-        equipeId: equipeRef?.id ?? null, equipeNom: equipeRef?.nom ?? null,
-        saisonId: saison?.id ?? null, saisonNom: saison?.nom ?? null, saisonActive: !!saison?.actif,
-        competition: equipeRef?.competitionLibelle ?? null, poule: equipeRef?.poule ?? null,
+        equipeId: equipeRef?.id ?? null,
+        equipeNom: equipeRef?.nom ?? null,
+        saisonId: saison?.id ?? null,
+        saisonNom: saison?.nom ?? null,
+        saisonActive: !!saison?.actif,
+        competition: equipeRef?.competitionLibelle ?? null,
+        poule: equipeRef?.poule ?? null,
       },
       tendances,
       impacts: impacts.slice(0, 30),
@@ -814,10 +901,20 @@ export class AnalyseService {
         .map((m): MatchTendance => {
           const dom = m.equipeDomId === eq.id;
           return {
-            matchId: m.id, date: m.date ?? null, journee: m.journee ?? null, domicile: dom,
-            adversaireId: dom ? m.clubExt : m.clubDom, adversaireEquipeId: dom ? m.equipeExtId : m.equipeDomId,
-            bp: dom ? m.scoreDom : m.scoreExt, bc: dom ? m.scoreExt : m.scoreDom,
-            cartonsJaunes: 0, cartonsRouges: 0, minutesCartons: [], minutesButsPour: [], minutesButsContre: [], titulaires: null,
+            matchId: m.id,
+            date: m.date ?? null,
+            journee: m.journee ?? null,
+            domicile: dom,
+            adversaireId: dom ? m.clubExt : m.clubDom,
+            adversaireEquipeId: dom ? m.equipeExtId : m.equipeDomId,
+            bp: dom ? m.scoreDom : m.scoreExt,
+            bc: dom ? m.scoreExt : m.scoreDom,
+            cartonsJaunes: 0,
+            cartonsRouges: 0,
+            minutesCartons: [],
+            minutesButsPour: [],
+            minutesButsContre: [],
+            titulaires: null,
           };
         });
       if (siens.length === 0) continue;
@@ -827,28 +924,36 @@ export class AnalyseService {
       const s = seriesDe(ordonnes).enCours.find((x) => x.longueur >= 3);
       const l = ligneDe.get(eq.id);
       lignesSortie.push({
-        equipeId: eq.id, clubId: eq.clubId, nom: nomClub.get(eq.clubId) ?? eq.nom,
-        rang: l?.rang ?? null, pts: l?.pts ?? null, joues: ordonnes.length,
+        equipeId: eq.id,
+        clubId: eq.clubId,
+        nom: nomClub.get(eq.clubId) ?? eq.nom,
+        rang: l?.rang ?? null,
+        pts: l?.pts ?? null,
+        joues: ordonnes.length,
         formeRecente: ordonnes.slice(-5).map((m) => issueDe(m.bp, m.bc)),
-        ppmSaison: f.saison.ppm, ppmRecent: f.sens === "insuffisant" ? f.saison.ppm : f.recente.ppm,
-        ecartPpm: f.ecartPpm, sens: f.sens, attaque: f.attaque, defense: f.defense,
-        score: f.score, libelle: f.libelle,
+        ppmSaison: f.saison.ppm,
+        ppmRecent: f.sens === "insuffisant" ? f.saison.ppm : f.recente.ppm,
+        ecartPpm: f.ecartPpm,
+        sens: f.sens,
+        attaque: f.attaque,
+        defense: f.defense,
+        score: f.score,
+        libelle: f.libelle,
         serie: s ? { type: s.type, longueur: s.longueur } : null,
       });
     }
     // Classement d'abord, puis les equipes sans rang par points par match.
     lignesSortie.sort((a, b) => (a.rang ?? 99) - (b.rang ?? 99) || b.ppmSaison - a.ppmSaison);
     return {
-      equipeId: ref.id, saisonId: ref.saisonId ?? null,
-      competition: ref.competitionLibelle ?? null, poule: ref.poule ?? null,
+      equipeId: ref.id,
+      saisonId: ref.saisonId ?? null,
+      competition: ref.competitionLibelle ?? null,
+      poule: ref.poule ?? null,
       equipes: lignesSortie,
     };
   }
 }
 
 function labelLigne(l: string): string {
-  return l === "GB" ? "gardiens"
-    : l === "DEF" ? "defensive"
-    : l === "MIL" ? "milieu"
-    : "offensive";
+  return l === "GB" ? "gardiens" : l === "DEF" ? "defensive" : l === "MIL" ? "milieu" : "offensive";
 }

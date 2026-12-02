@@ -11,20 +11,24 @@ export interface RapportEquipe {
   clubNom: string;
   matchsAnalyses: number;
   // KPI haut de page
-  scoreDanger: number;        // 0-100, plus haut = equipe dangereuse
-  scoreChaos: number;         // 0-100, plus haut = equipe instable
-  fatigueMoy: number | null;  // fatigue moyenne des titulaires types (0-100, haut = fatigue) ; null hors saison active ou sans donnee
+  scoreDanger: number; // 0-100, plus haut = equipe dangereuse
+  scoreChaos: number; // 0-100, plus haut = equipe instable
+  fatigueMoy: number | null; // fatigue moyenne des titulaires types (0-100, haut = fatigue) ; null hors saison active ou sans donnee
   // Ce que le rapport couvre (equipe, saison, poule) : la page l'affiche en en-tete.
   perimetre: {
-    equipeId: string | null; equipeNom: string | null;
-    saisonId: string | null; saisonNom: string | null; saisonActive: boolean;
-    competition: string | null; poule: string | null;
+    equipeId: string | null;
+    equipeNom: string | null;
+    saisonId: string | null;
+    saisonNom: string | null;
+    saisonActive: boolean;
+    competition: string | null;
+    poule: string | null;
   };
   // Tendances : dynamique recente, series, lieux, profil, discipline, rotation, constats.
   tendances: Tendances;
   // Impact / joueurs cles
-  impacts: ImpactJoueur[];    // un par joueur, trie par impact decroissant
-  joueursCles: ImpactJoueur[];// top par impactPondere, min 50% des matchs
+  impacts: ImpactJoueur[]; // un par joueur, trie par impact decroissant
+  joueursCles: ImpactJoueur[]; // top par impactPondere, min 50% des matchs
   impactsFaibles: ImpactJoueur[]; // joueurs reguliers a faible impact
   // Stabilite par ligne et global
   stabilite: {
@@ -71,12 +75,14 @@ interface CoachStat {
   prenom?: string;
   licence?: string;
   matchsPresent: number;
-  v: number; n: number; d: number;
+  v: number;
+  n: number;
+  d: number;
   txReussite: number;
   cartonsJaunes: number;
   cartonsRouges: number;
-  fonctions: string;             // "E (5) · D (1)"
-  fonctionPrincipale: string | null;  // "Entraineur", "Adjoint", "Medecin", "Dirigeant"
+  fonctions: string; // "E (5) · D (1)"
+  fonctionPrincipale: string | null; // "Entraineur", "Adjoint", "Medecin", "Dirigeant"
   premierMatch: string | null;
   dernierMatch: string | null;
 }
@@ -89,7 +95,7 @@ export interface ImpactJoueur {
   matchsSans: number;
   pointsParMatchAvec: number;
   pointsParMatchSans: number;
-  delta: number;           // ppm avec - ppm sans
+  delta: number; // ppm avec - ppm sans
   // Impact pondere par le nombre de matchs joues : ainsi un joueur qui
   // n'a joue qu'un seul match victorieux ne ressort pas comme "cle" alors
   // qu'il a un delta enorme mais sur 1 seul echantillon.
@@ -107,9 +113,12 @@ export interface Partnership {
   type: "defense" | "milieu" | "attaque";
   joueurs: string[];
   matchsEnsemble: number;
-  v: number; n: number; d: number;
-  txReussite: number;       // % victoires
-  bp: number; bc: number;
+  v: number;
+  n: number;
+  d: number;
+  txReussite: number; // % victoires
+  bp: number;
+  bc: number;
 }
 
 /** Une ligne de la dynamique de poule. */

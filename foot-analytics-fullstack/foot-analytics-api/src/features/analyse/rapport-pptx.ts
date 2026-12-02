@@ -10,8 +10,26 @@ import { join } from "node:path";
 
 import { placesDe } from "./disposition-onze";
 import {
-  ajouterDiapositive, ecrireCellule, ecrireTexte, couleurDe, colorer, dupliquer, ecrire, fermerPaquet, forme, lire, modifierForme,
-  ordonnerDiapositives, ouvrirPaquet, Paquet, positionner, purgerImages, retirerDiapositive, retirerForme, ajouterForme, echapper,
+  ajouterDiapositive,
+  ecrireCellule,
+  ecrireTexte,
+  couleurDe,
+  colorer,
+  dupliquer,
+  ecrire,
+  fermerPaquet,
+  forme,
+  lire,
+  modifierForme,
+  ordonnerDiapositives,
+  ouvrirPaquet,
+  Paquet,
+  positionner,
+  purgerImages,
+  retirerDiapositive,
+  retirerForme,
+  ajouterForme,
+  echapper,
 } from "./pptx-xml";
 import { ContenuRapport, estPageModele, PAGES_MODELE, PAGES_RAPPORT, PageModele, PageRapport } from "./rapport-pptx-contenu";
 import { construirePageAnalyse } from "./rapport-pptx-pages";
@@ -26,13 +44,22 @@ export function lireModele(): Uint8Array {
 
 /** Numero de la diapositive du modele pour chaque page. */
 const DIAPOSITIVE: Readonly<Record<PageModele, number>> = {
-  couverture: 1, match: 2, saison: 3, forces: 4, dispositif: 5, ambiance: 6, cles: 7,
+  couverture: 1,
+  match: 2,
+  saison: 3,
+  forces: 4,
+  dispositif: 5,
+  ambiance: 6,
+  cles: 7,
 };
 
 /** Formes du pied de page (equipe, numero de page) des diapositives qui en ont un. */
 const PIED: Readonly<Partial<Record<PageModele, { libelle: number; numero: number }>>> = {
-  match: { libelle: 71, numero: 72 }, saison: { libelle: 119, numero: 120 }, forces: { libelle: 142, numero: 143 },
-  dispositif: { libelle: 197, numero: 198 }, ambiance: { libelle: 228, numero: 229 },
+  match: { libelle: 71, numero: 72 },
+  saison: { libelle: 119, numero: 120 },
+  forces: { libelle: 142, numero: 143 },
+  dispositif: { libelle: 197, numero: 198 },
+  ambiance: { libelle: 228, numero: 229 },
 };
 
 const chemin = (page: PageModele) => `ppt/slides/slide${DIAPOSITIVE[page]}.xml`;
@@ -41,39 +68,53 @@ const chemin = (page: PageModele) => `ppt/slides/slide${DIAPOSITIVE[page]}.xml`;
 
 /** Rond et numero (deux formes) de chaque numero de maillot sur le terrain du modele. */
 const CERCLES: Readonly<Record<number, [number, number]>> = {
-  1: [159, 160], 2: [161, 162], 4: [163, 164], 5: [165, 166], 3: [167, 168], 7: [169, 170],
-  6: [171, 172], 8: [173, 174], 11: [175, 176], 9: [177, 178], 10: [179, 180],
+  1: [159, 160],
+  2: [161, 162],
+  4: [163, 164],
+  5: [165, 166],
+  3: [167, 168],
+  7: [169, 170],
+  6: [171, 172],
+  8: [173, 174],
+  11: [175, 176],
+  9: [177, 178],
+  10: [179, 180],
 };
 
 // Geometrie du terrain du modele (EMU) : le jeu va de gauche a droite, le gardien est a gauche.
 const DIAMETRE = 384048;
-const GARDIEN_X = 722376;          // bord gauche du rond du gardien
-const LIGNE_X0 = 1591056;          // bord gauche du rond de la premiere ligne (la defense)
-const LIGNE_X1 = 4059936;          // et de la derniere (l'attaque)
-const CENTRE_Y = 2834640;          // axe horizontal du terrain
-const ETENDUE_Y = 2377440;         // ecart entre les ronds extremes d'une ligne a quatre ou plus
+const GARDIEN_X = 722376; // bord gauche du rond du gardien
+const LIGNE_X0 = 1591056; // bord gauche du rond de la premiere ligne (la defense)
+const LIGNE_X1 = 4059936; // et de la derniere (l'attaque)
+const CENTRE_Y = 2834640; // axe horizontal du terrain
+const ETENDUE_Y = 2377440; // ecart entre les ronds extremes d'une ligne a quatre ou plus
 const NOM_HAUTEUR = 140000;
-const NOM_ID0 = 1001;              // identifiants des noms ajoutes (le modele s'arrete a 247)
+const NOM_ID0 = 1001; // identifiants des noms ajoutes (le modele s'arrete a 247)
 
 /** Raccourcit un nom pour qu'il tienne sous son rond : "VIGUSAGUZ KILOV" -> "VIGUSAGUZ K.". */
 function abreger(nom: string, max: number): string {
   if (nom.length <= max) return nom;
   const mots = nom.split(" ");
   if (mots.length > 1) {
-    const court = `${mots[0]} ${mots.slice(1).map((m) => `${m[0]}.`).join(" ")}`;
+    const court = `${mots[0]} ${mots
+      .slice(1)
+      .map((m) => `${m[0]}.`)
+      .join(" ")}`;
     if (court.length <= max) return court;
   }
   return `${nom.slice(0, Math.max(1, max - 1))}.`;
 }
 
 function formeNom(id: number, nom: string, x: number, y: number, cx: number): string {
-  return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Nom joueur ${id - NOM_ID0 + 1}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>`
-    + `<p:spPr><a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(cx)}" cy="${NOM_HAUTEUR}"/></a:xfrm>`
-    + `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr>`
-    + `<p:txBody><a:bodyPr anchorCtr="0" anchor="t" bIns="0" lIns="0" spcFirstLastPara="1" rIns="0" wrap="square" tIns="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>`
-    + `<a:p><a:pPr indent="0" lvl="0" marL="0" marR="0" rtl="0" algn="ctr"><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft><a:buNone/></a:pPr>`
-    + `<a:r><a:rPr b="1" i="0" lang="fr-FR" sz="800" u="none" cap="none" strike="noStrike"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>`
-    + `<a:latin typeface="Arial"/><a:ea typeface="Arial"/><a:cs typeface="Arial"/><a:sym typeface="Arial"/></a:rPr><a:t>${echapper(nom)}</a:t></a:r></a:p></p:txBody></p:sp>`;
+  return (
+    `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Nom joueur ${id - NOM_ID0 + 1}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>` +
+    `<p:spPr><a:xfrm><a:off x="${Math.round(x)}" y="${Math.round(y)}"/><a:ext cx="${Math.round(cx)}" cy="${NOM_HAUTEUR}"/></a:xfrm>` +
+    `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr>` +
+    `<p:txBody><a:bodyPr anchorCtr="0" anchor="t" bIns="0" lIns="0" spcFirstLastPara="1" rIns="0" wrap="square" tIns="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>` +
+    `<a:p><a:pPr indent="0" lvl="0" marL="0" marR="0" rtl="0" algn="ctr"><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft><a:buNone/></a:pPr>` +
+    `<a:r><a:rPr b="1" i="0" lang="fr-FR" sz="800" u="none" cap="none" strike="noStrike"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill>` +
+    `<a:latin typeface="Arial"/><a:ea typeface="Arial"/><a:cs typeface="Arial"/><a:sym typeface="Arial"/></a:rPr><a:t>${echapper(nom)}</a:t></a:r></a:p></p:txBody></p:sp>`
+  );
 }
 
 /** Place les onze ronds selon le dispositif, et ecrit le nom du joueur probable sous chaque numero. */
@@ -91,7 +132,16 @@ function placerOnze(xml: string, systeme: string, noms: Record<number, string>):
     const nom = noms[p.numero];
     if (nom) {
       const largeur = p.ligne === 0 || pasX === 0 ? 1000000 : Math.min(1000000, pasX - 40000);
-      r = ajouterForme(r, formeNom(suivant++, abreger(nom, Math.floor(largeur / 12700 / 5.6)), gauche + DIAMETRE / 2 - largeur / 2, haut + DIAMETRE + 25000, largeur));
+      r = ajouterForme(
+        r,
+        formeNom(
+          suivant++,
+          abreger(nom, Math.floor(largeur / 12700 / 5.6)),
+          gauche + DIAMETRE / 2 - largeur / 2,
+          haut + DIAMETRE + 25000,
+          largeur,
+        ),
+      );
     }
   }
   return r;
@@ -112,7 +162,16 @@ function couverture(xml: string, c: ContenuRapport["couverture"]): string {
 
 function match(xml: string, c: ContenuRapport["match"]): string {
   let r = xml;
-  for (const [id, texte] of [[45, c.jour], [50, c.convocation], [55, c.adresse], [60, c.enjeu], [64, c.surface], [66, c.dimensions], [68, c.etat], [70, c.aSavoir]] as const) {
+  for (const [id, texte] of [
+    [45, c.jour],
+    [50, c.convocation],
+    [55, c.adresse],
+    [60, c.enjeu],
+    [64, c.surface],
+    [66, c.dimensions],
+    [68, c.etat],
+    [70, c.aSavoir],
+  ] as const) {
     r = ecrireTexte(r, id, [texte]);
   }
   return r;
@@ -129,7 +188,14 @@ function saison(xml: string, c: ContenuRapport["saison"]): string {
   // Les couleurs V / N / D sont celles des trois ronds du modele.
   const couleurs = { V: couleurDe(forme(xml, 98)), N: couleurDe(forme(xml, 103)), D: couleurDe(forme(xml, 108)) };
   let r = xml;
-  for (const [id, texte] of [[83, c.classement], [86, c.points], [89, c.vnd], [92, c.bp], [95, c.bc]] as const) r = ecrireTexte(r, id, [texte]);
+  for (const [id, texte] of [
+    [83, c.classement],
+    [86, c.points],
+    [89, c.vnd],
+    [92, c.bp],
+    [95, c.bc],
+  ] as const)
+    r = ecrireTexte(r, id, [texte]);
 
   LIGNES_MATCHS.forEach((l, i) => {
     const m = c.derniers[i];
@@ -147,8 +213,12 @@ function saison(xml: string, c: ContenuRapport["saison"]): string {
     if (l.trait !== null && !c.derniers[i + 1]) r = retirerForme(r, l.trait);
   });
 
-  c.domicile.forEach((t, col) => { r = ecrireCellule(r, 113, 1, col + 1, t); });
-  c.exterieur.forEach((t, col) => { r = ecrireCellule(r, 113, 2, col + 1, t); });
+  c.domicile.forEach((t, col) => {
+    r = ecrireCellule(r, 113, 1, col + 1, t);
+  });
+  c.exterieur.forEach((t, col) => {
+    r = ecrireCellule(r, 113, 2, col + 1, t);
+  });
   r = ecrireTexte(r, 115, [c.jaunes]);
   r = ecrireTexte(r, 117, [c.rouges]);
   return ecrireTexte(r, 118, [["Meilleur buteur : ", c.buteur]]);
@@ -164,7 +234,9 @@ function forces(xml: string, c: ContenuRapport["forces"]): string {
 
 /** Les trois joueurs a surveiller du modele : rond + numero, "Nom — Poste", description. */
 const SURVEILLER = [
-  { numero: 184, titre: 185, detail: 186 }, { numero: 188, titre: 189, detail: 190 }, { numero: 192, titre: 193, detail: 194 },
+  { numero: 184, titre: 185, detail: 186 },
+  { numero: 188, titre: 189, detail: 190 },
+  { numero: 192, titre: 193, detail: 194 },
 ] as const;
 
 function dispositif(xml: string, c: ContenuRapport["dispositif"]): string {
@@ -176,7 +248,8 @@ function dispositif(xml: string, c: ContenuRapport["dispositif"]): string {
     // Comment lire le dispositif : d'ou il vient et avec quelle confiance (a gauche, en face de "Sens de leur attaque").
     if (c.source) {
       const legende = dupliquer(r, 181, NOM_ID0 + 20, "Origine du dispositif")
-        .replace('algn="r"', 'algn="l"').replace('<a:t>Sens de leur attaque  →</a:t>', `<a:t>${echapper(c.source)}</a:t>`);
+        .replace('algn="r"', 'algn="l"')
+        .replace("<a:t>Sens de leur attaque  →</a:t>", `<a:t>${echapper(c.source)}</a:t>`);
       r = ajouterForme(r, positionner(legende, { cx: 3300000 }));
     }
   }
@@ -186,7 +259,11 @@ function dispositif(xml: string, c: ContenuRapport["dispositif"]): string {
     r = ecrireTexte(r, s.titre, [j?.titre ?? ""]);
     r = ecrireTexte(r, s.detail, [j?.detail ?? ""]);
   });
-  return ecrireTexte(r, 196, [["Style : ", ""], ["Bloc : ", ""], ["Relance : ", ""]]);
+  return ecrireTexte(r, 196, [
+    ["Style : ", ""],
+    ["Bloc : ", ""],
+    ["Relance : ", ""],
+  ]);
 }
 
 function ambiance(xml: string, c: ContenuRapport["ambiance"]): string {
@@ -198,7 +275,9 @@ function ambiance(xml: string, c: ContenuRapport["ambiance"]): string {
 
 function cles(xml: string, c: ContenuRapport["cles"]): string {
   let r = xml;
-  c.cles.forEach((texte, i) => { r = ecrireTexte(r, [240, 243, 246][i], [texte], { taille: c.taille }); });
+  c.cles.forEach((texte, i) => {
+    r = ecrireTexte(r, [240, 243, 246][i], [texte], { taille: c.taille });
+  });
   return ecrireTexte(r, 247, [c.message]);
 }
 

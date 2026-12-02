@@ -21,9 +21,7 @@ import { createHash } from "node:crypto";
 
 import { trierChronologiquement } from "@/common/dates";
 import { normaliser } from "@/common/fuzzy";
-import {
-  CodePoste, ligneDuNumero, LignePoste, NUMEROS_DE_POSTE, numeroDePoste, posteDuNumero,
-} from "@/features/matchs/numeros-postes";
+import { CodePoste, ligneDuNumero, LignePoste, NUMEROS_DE_POSTE, numeroDePoste, posteDuNumero } from "@/features/matchs/numeros-postes";
 
 /** Une ligne de feuille de match, du cote de l'equipe etudiee. */
 export interface LigneFeuille {
@@ -52,9 +50,13 @@ export function lignesDeFeuille(
   compositions: { nom: string; prenom?: string | null; licence?: string | null; numero: number; titulaire: boolean }[],
 ): LigneFeuille[] {
   return compositions.map((c) => ({
-    matchId: match.id, date: match.date ?? null, journee: match.journee ?? null,
+    matchId: match.id,
+    date: match.date ?? null,
+    journee: match.journee ?? null,
     joueur: c.licence ? `lic:${empreinteLicence(c.licence)}` : `nom:${normaliser(`${c.nom} ${c.prenom ?? ""}`)}`,
-    nom: `${c.prenom ?? ""} ${c.nom}`.trim(), numero: c.numero, titulaire: !!c.titulaire,
+    nom: `${c.prenom ?? ""} ${c.nom}`.trim(),
+    numero: c.numero,
+    titulaire: !!c.titulaire,
   }));
 }
 
@@ -82,47 +84,78 @@ interface Regle {
 
 const REGLES: readonly Regle[] = [
   {
-    id: "lateral-axe", paires: [[2, 4], [2, 5], [3, 4], [3, 5]],
+    id: "lateral-axe",
+    paires: [
+      [2, 4],
+      [2, 5],
+      [3, 4],
+      [3, 5],
+    ],
     votes: { "4-4-2": 1, "4-3-3": 1, "4-2-3-1": 1 },
     lecture: "un lateral qui passe dans l'axe (DD/DG vers DC) : defense a 4",
   },
   {
-    id: "axial-pivot", paires: [[4, 6], [5, 6]],
+    id: "axial-pivot",
+    paires: [
+      [4, 6],
+      [5, 6],
+    ],
     votes: { "3-5-2": 0.5, "3-4-3": 0.5, "5-3-2": 0.5 },
     lecture: "un defenseur central qui s'avance au milieu defensif : defense a 3 ou a 5 possible",
   },
   {
-    id: "lateral-piston", paires: [[2, 7], [2, 11], [3, 7], [3, 11]],
+    id: "lateral-piston",
+    paires: [
+      [2, 7],
+      [2, 11],
+      [3, 7],
+      [3, 11],
+    ],
     votes: { "3-5-2": 1, "3-4-3": 1, "5-3-2": 1, "5-4-1": 1 },
     lecture: "un lateral qui monte sur l'aile : piston d'une defense a 3 ou a 5",
   },
   {
-    id: "deux-attaquants", paires: [[9, 10]],
+    id: "deux-attaquants",
+    paires: [[9, 10]],
     votes: { "4-4-2": 1, "3-5-2": 1, "5-3-2": 1 },
     lecture: "un attaquant tantot BU tantot MO : deux attaquants",
   },
   {
-    id: "trois-attaquants", paires: [[7, 9], [9, 11]],
+    id: "trois-attaquants",
+    paires: [
+      [7, 9],
+      [9, 11],
+    ],
     votes: { "4-3-3": 1, "3-4-3": 1 },
     lecture: "un avant-centre qui alterne avec un ailier : trois attaquants",
   },
   {
-    id: "trio-offensif", paires: [[7, 10], [10, 11]],
+    id: "trio-offensif",
+    paires: [
+      [7, 10],
+      [10, 11],
+    ],
     votes: { "4-2-3-1": 1, "4-3-3": 0.5 },
     lecture: "un meneur qui alterne avec un ailier : trois offensifs derriere un seul attaquant",
   },
   {
-    id: "trois-milieux", paires: [[8, 10]],
+    id: "trois-milieux",
+    paires: [[8, 10]],
     votes: { "4-3-3": 1, "5-3-2": 0.5, "3-5-2": 0.5 },
     lecture: "un milieu central qui alterne avec le MO : trois milieux axiaux",
   },
   {
-    id: "double-pivot", paires: [[6, 8]],
+    id: "double-pivot",
+    paires: [[6, 8]],
     votes: { "4-2-3-1": 0.5, "4-4-2": 0.5 },
     lecture: "deux milieux axiaux interchangeables : milieu axial a deux",
   },
   {
-    id: "milieu-large", paires: [[7, 8], [8, 11]],
+    id: "milieu-large",
+    paires: [
+      [7, 8],
+      [8, 11],
+    ],
     votes: { "4-4-2": 1, "4-2-3-1": 0.5 },
     lecture: "un milieu axial qui passe sur le cote : milieu a quatre en ligne",
   },
@@ -219,7 +252,10 @@ export interface AnalyseNumeros {
 
 /* ----------------------------------------- calcul ----------------------------------------- */
 
-interface Feuille { matchId: string; titulaires: LigneFeuille[] }
+interface Feuille {
+  matchId: string;
+  titulaires: LigneFeuille[];
+}
 
 /** Les `fenetre` feuilles les plus recentes ayant un onze, la plus recente d'abord. */
 function feuilles(lignes: LigneFeuille[], fenetre: number): Feuille[] {
@@ -229,12 +265,17 @@ function feuilles(lignes: LigneFeuille[], fenetre: number): Feuille[] {
     if (l.titulaire) f.titulaires.push(l);
   }
   const avecOnze = [...parMatch].filter(([, f]) => f.titulaires.length > 0).map(([matchId, f]) => ({ matchId, ...f }));
-  return trierChronologiquement(avecOnze).reverse().slice(0, fenetre)
+  return trierChronologiquement(avecOnze)
+    .reverse()
+    .slice(0, fenetre)
     .map(({ matchId, titulaires }) => ({ matchId, titulaires }));
 }
 
 interface Cumul {
-  joueur: string; nom: string; titularisations: number; poidsTotal: number;
+  joueur: string;
+  nom: string;
+  titularisations: number;
+  poidsTotal: number;
   parNumero: Map<number, { fois: number; poids: number }>;
 }
 
@@ -248,14 +289,26 @@ export function analyserNumeros(lignes: LigneFeuille[], fenetre = FENETRE_NUMERO
   const dansLesOnze = titulaires.filter((l) => ligneDuNumero(l.numero) !== null).length;
   const part = titulaires.length ? dansLesOnze / titulaires.length : 0;
   const fiabilite: FiabiliteNumeros = {
-    titulaires: titulaires.length, dansLesOnze, part: +part.toFixed(3), exploitable: n > 0 && part >= SEUIL_NUMEROS_FIABLES,
+    titulaires: titulaires.length,
+    dansLesOnze,
+    part: +part.toFixed(3),
+    exploitable: n > 0 && part >= SEUIL_NUMEROS_FIABLES,
   };
   const vide = (notes: string[]): AnalyseNumeros => ({
-    matchs: n, fiabilite, profils: [], onze: [], indices: [], systeme: null, structure: { defense: null, attaque: null }, notes,
+    matchs: n,
+    fiabilite,
+    profils: [],
+    onze: [],
+    indices: [],
+    systeme: null,
+    structure: { defense: null, attaque: null },
+    notes,
   });
   if (n === 0) return vide(["Aucune feuille de match avec onze : rien a lire dans les numeros."]);
   if (!fiabilite.exploitable) {
-    return vide([`Numeros peu fiables : ${Math.round((1 - part) * 100)} % des titulaires portent un numero hors 1-11 (numeros de saison ?). Ni postes ni systeme deduits des numeros.`]);
+    return vide([
+      `Numeros peu fiables : ${Math.round((1 - part) * 100)} % des titulaires portent un numero hors 1-11 (numeros de saison ?). Ni postes ni systeme deduits des numeros.`,
+    ]);
   }
 
   // Cumul par joueur : le match le plus recent pese 1, le plus ancien 1/n.
@@ -263,42 +316,62 @@ export function analyserNumeros(lignes: LigneFeuille[], fenetre = FENETRE_NUMERO
   fs.forEach((f, rang) => {
     const poids = (n - rang) / n;
     for (const l of f.titulaires) {
-      const c = cumuls.get(l.joueur) ?? cumuls.set(l.joueur, { joueur: l.joueur, nom: l.nom, titularisations: 0, poidsTotal: 0, parNumero: new Map() }).get(l.joueur)!;
-      c.titularisations++; c.poidsTotal += poids;
-      if (!posteDuNumero(l.numero)) continue;      // un titulaire en 14 n'a pas de poste lisible
-      const no = numeroDePoste(l.numero);          // le 16 est un gardien : il occupe le poste du 1
+      const c =
+        cumuls.get(l.joueur) ??
+        cumuls.set(l.joueur, { joueur: l.joueur, nom: l.nom, titularisations: 0, poidsTotal: 0, parNumero: new Map() }).get(l.joueur)!;
+      c.titularisations++;
+      c.poidsTotal += poids;
+      if (!posteDuNumero(l.numero)) continue; // un titulaire en 14 n'a pas de poste lisible
+      const no = numeroDePoste(l.numero); // le 16 est un gardien : il occupe le poste du 1
       const k = c.parNumero.get(no) ?? c.parNumero.set(no, { fois: 0, poids: 0 }).get(no)!;
-      k.fois++; k.poids += poids;
+      k.fois++;
+      k.poids += poids;
     }
   });
 
-  const profils = [...cumuls.values()].map((c): ProfilJoueurNumeros => {
-    const numeros = [...c.parNumero].map(([numero, k]) => ({ numero, poste: posteDuNumero(numero)!, fois: k.fois, poids: k.poids }))
-      .sort((a, b) => b.poids - a.poids || b.fois - a.fois || a.numero - b.numero);
-    return {
-      joueur: c.joueur, nom: c.nom, titularisations: c.titularisations,
-      numeros: numeros.map(({ numero, poste, fois }) => ({ numero, poste, fois })),
-      principal: numeros[0]?.poste ?? null, polyvalent: numeros.length >= 2,
-    };
-  }).sort((a, b) => b.titularisations - a.titularisations || a.nom.localeCompare(b.nom));
+  const profils = [...cumuls.values()]
+    .map((c): ProfilJoueurNumeros => {
+      const numeros = [...c.parNumero]
+        .map(([numero, k]) => ({ numero, poste: posteDuNumero(numero)!, fois: k.fois, poids: k.poids }))
+        .sort((a, b) => b.poids - a.poids || b.fois - a.fois || a.numero - b.numero);
+      return {
+        joueur: c.joueur,
+        nom: c.nom,
+        titularisations: c.titularisations,
+        numeros: numeros.map(({ numero, poste, fois }) => ({ numero, poste, fois })),
+        principal: numeros[0]?.poste ?? null,
+        polyvalent: numeros.length >= 2,
+      };
+    })
+    .sort((a, b) => b.titularisations - a.titularisations || a.nom.localeCompare(b.nom));
 
   const notes: string[] = [];
   const { indices, scores, preuves } = evaluerRegles(cumuls);
   const systeme = estimerSysteme(scores, preuves);
   const structure = structureDe(preuves >= PREUVES_MINIMALES ? { distribution: distributionDe(scores) } : null);
   if (indices.length === 0) {
-    notes.push(n < 2
-      ? "Une seule feuille : aucun changement de numero a observer, le systeme ne peut pas etre deduit des numeros."
-      : "Aucun changement de numero chez les titulaires : les numeros donnent les postes, pas le systeme.");
+    notes.push(
+      n < 2
+        ? "Une seule feuille : aucun changement de numero a observer, le systeme ne peut pas etre deduit des numeros."
+        : "Aucun changement de numero chez les titulaires : les numeros donnent les postes, pas le systeme.",
+    );
   } else if (!systeme) {
-    notes.push(preuves < PREUVES_MINIMALES
-      ? "Peu de changements de numero (surtout isoles) : pas assez pour en deduire un systeme."
-      : "Les changements de numero se contredisent ou ne tranchent pas : aucun systeme n'en est deduit.");
+    notes.push(
+      preuves < PREUVES_MINIMALES
+        ? "Peu de changements de numero (surtout isoles) : pas assez pour en deduire un systeme."
+        : "Les changements de numero se contredisent ou ne tranchent pas : aucun systeme n'en est deduit.",
+    );
   }
 
   return {
-    matchs: n, fiabilite, profils, onze: onzeParPoste(cumuls), indices: indices.slice(0, 6),
-    systeme, structure, notes,
+    matchs: n,
+    fiabilite,
+    profils,
+    onze: onzeParPoste(cumuls),
+    indices: indices.slice(0, 6),
+    systeme,
+    structure,
+    notes,
   };
 }
 
@@ -308,7 +381,8 @@ export function analyserNumeros(lignes: LigneFeuille[], fenetre = FENETRE_NUMERO
 function onzeParPoste(cumuls: Map<string, Cumul>): PosteProbable[] {
   type Couple = { joueur: string; nom: string; numero: number; fois: number; poids: number };
   const couples: Couple[] = [...cumuls.values()].flatMap((c) =>
-    [...c.parNumero].map(([numero, k]) => ({ joueur: c.joueur, nom: c.nom, numero, fois: k.fois, poids: k.poids })));
+    [...c.parNumero].map(([numero, k]) => ({ joueur: c.joueur, nom: c.nom, numero, fois: k.fois, poids: k.poids })),
+  );
   const parNumero = new Map<number, Couple[]>();
   for (const c of couples) (parNumero.get(c.numero) ?? parNumero.set(c.numero, []).get(c.numero)!).push(c);
   const ordre = (a: Couple, b: Couple) => b.poids - a.poids || b.fois - a.fois || a.nom.localeCompare(b.nom);
@@ -317,11 +391,13 @@ function onzeParPoste(cumuls: Map<string, Cumul>): PosteProbable[] {
   const utilises = new Set<string>();
   for (const c of [...couples].sort(ordre)) {
     if (pris.has(c.numero) || utilises.has(c.joueur)) continue;
-    pris.set(c.numero, c); utilises.add(c.joueur);
+    pris.set(c.numero, c);
+    utilises.add(c.joueur);
   }
 
   // A defaut : un titulaire pas encore place, de la meme ligne que le poste (son poste principal), le plus utilise.
-  const libres = [...cumuls.values()].filter((c) => !utilises.has(c.joueur) && c.parNumero.size > 0)
+  const libres = [...cumuls.values()]
+    .filter((c) => !utilises.has(c.joueur) && c.parNumero.size > 0)
     .sort((a, b) => b.poidsTotal - a.poidsTotal || a.nom.localeCompare(b.nom));
   const ligneDe = (c: Cumul): LignePoste | null => {
     const [numero] = [...c.parNumero].sort((x, y) => y[1].poids - x[1].poids || x[0] - y[0])[0];
@@ -334,14 +410,27 @@ function onzeParPoste(cumuls: Map<string, Cumul>): PosteProbable[] {
     const choisi = pris.get(numero);
     if (choisi) {
       return {
-        numero, poste, joueur: choisi.joueur, nom: choisi.nom, fois: choisi.fois, origine: "numero",
+        numero,
+        poste,
+        joueur: choisi.joueur,
+        nom: choisi.nom,
+        fois: choisi.fois,
+        origine: "numero",
         autres: autres.filter((a) => a.joueur !== choisi.joueur).map((a) => ({ nom: a.nom, fois: a.fois })),
       };
     }
     const i = libres.findIndex((c) => ligneDe(c) === ligneDuNumero(numero));
     if (i >= 0) {
       const [c] = libres.splice(i, 1);
-      return { numero, poste, joueur: c.joueur, nom: c.nom, fois: 0, origine: "ligne", autres: autres.map((a) => ({ nom: a.nom, fois: a.fois })) };
+      return {
+        numero,
+        poste,
+        joueur: c.joueur,
+        nom: c.nom,
+        fois: 0,
+        origine: "ligne",
+        autres: autres.map((a) => ({ nom: a.nom, fois: a.fois })),
+      };
     }
     return { numero, poste, joueur: null, nom: null, fois: 0, origine: null, autres: autres.map((a) => ({ nom: a.nom, fois: a.fois })) };
   });
@@ -350,23 +439,35 @@ function onzeParPoste(cumuls: Map<string, Cumul>): PosteProbable[] {
 /* ----------------------------------- systeme : les indices ----------------------------------- */
 
 function evaluerRegles(cumuls: Map<string, Cumul>): {
-  indices: IndiceNumeros[]; scores: Map<FormationNumeros, number>; preuves: number;
+  indices: IndiceNumeros[];
+  scores: Map<FormationNumeros, number>;
+  preuves: number;
 } {
   const brut: (IndiceNumeros & { regleRef: Regle })[] = [];
   for (const c of cumuls.values()) {
     for (const regle of REGLES) {
-      const paires = regle.paires.map(([a, b]) => {
-        const pa = c.parNumero.get(a), pb = c.parNumero.get(b);
-        // Un changement qui se repete (chaque numero porte au moins deux fois) compte plein ; un changement isole, moitie.
-        const regulier = pa && pb && Math.min(pa.fois, pb.fois) >= 2;
-        return pa && pb ? { a, b, pa, pb, force: Math.min(pa.poids, pb.poids) * (regulier ? 1 : FACTEUR_CHANGEMENT_ISOLE) } : null;
-      }).filter((p): p is NonNullable<typeof p> => p !== null);
+      const paires = regle.paires
+        .map(([a, b]) => {
+          const pa = c.parNumero.get(a),
+            pb = c.parNumero.get(b);
+          // Un changement qui se repete (chaque numero porte au moins deux fois) compte plein ; un changement isole, moitie.
+          const regulier = pa && pb && Math.min(pa.fois, pb.fois) >= 2;
+          return pa && pb ? { a, b, pa, pb, force: Math.min(pa.poids, pb.poids) * (regulier ? 1 : FACTEUR_CHANGEMENT_ISOLE) } : null;
+        })
+        .filter((p): p is NonNullable<typeof p> => p !== null);
       if (paires.length === 0) continue;
-      const force = Math.min(FORCE_MAX_JOUEUR, paires.reduce((s, p) => s + p.force, 0));
+      const force = Math.min(
+        FORCE_MAX_JOUEUR,
+        paires.reduce((s, p) => s + p.force, 0),
+      );
       const meilleure = [...paires].sort((x, y) => y.force - x.force || x.a - y.a)[0];
       brut.push({
-        regle: regle.id, regleRef: regle, nom: c.nom, numeros: [meilleure.a, meilleure.b],
-        fois: [meilleure.pa.fois, meilleure.pb.fois], force: +force.toFixed(2),
+        regle: regle.id,
+        regleRef: regle,
+        nom: c.nom,
+        numeros: [meilleure.a, meilleure.b],
+        fois: [meilleure.pa.fois, meilleure.pb.fois],
+        force: +force.toFixed(2),
         texte: `${c.nom} porte le ${meilleure.a} (${pluriel(meilleure.pa.fois)}) et le ${meilleure.b} (${pluriel(meilleure.pb.fois)}) : ${regle.lecture}.`,
       });
     }
@@ -421,7 +522,8 @@ function estimerSysteme(scores: Map<FormationNumeros, number>, preuves: number):
     systeme: classes[0].systeme,
     confiance: Math.round(PLAFOND_CONFIANCE_NUMEROS * (premier / (premier + second)) * preuves),
     fiabilite: preuves >= 1 && avance >= 0.5 ? "moyenne" : "faible",
-    distribution: distributionDe(scores), preuves: +preuves.toFixed(2),
+    distribution: distributionDe(scores),
+    preuves: +preuves.toFixed(2),
   };
 }
 

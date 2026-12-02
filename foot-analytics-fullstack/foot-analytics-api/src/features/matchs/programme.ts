@@ -26,7 +26,9 @@ export interface MatchProgramme {
  * (on prefere un doublon visible a une fusion hasardeuse).
  */
 export function choisirProgramme<T extends MatchProgramme>(
-  candidats: T[], dateFeuille: string | null | undefined, ecartMaxJours = 45,
+  candidats: T[],
+  dateFeuille: string | null | undefined,
+  ecartMaxJours = 45,
 ): T | null {
   const cible = parseDateFlexible(dateFeuille);
   if (cible === null) return null;
@@ -104,9 +106,12 @@ export function doublonsProgrammes<T extends MatchDoublonnable>(matchs: T[]): { 
 
 /** Un match programme identique (memes clubs, meme sens, meme jour) existe-t-il deja ? */
 export function programmeIdentique<T extends MatchDoublonnable>(
-  existants: T[], nouveau: { clubDom: string; clubExt: string; date?: string | null },
+  existants: T[],
+  nouveau: { clubDom: string; clubExt: string; date?: string | null },
 ): T | undefined {
   const jour = jourDe(nouveau.date);
   if (!jour) return undefined;
-  return existants.find((m) => estProgrammePur(m) && m.clubDom === nouveau.clubDom && m.clubExt === nouveau.clubExt && jourDe(m.date) === jour);
+  return existants.find(
+    (m) => estProgrammePur(m) && m.clubDom === nouveau.clubDom && m.clubExt === nouveau.clubExt && jourDe(m.date) === jour,
+  );
 }

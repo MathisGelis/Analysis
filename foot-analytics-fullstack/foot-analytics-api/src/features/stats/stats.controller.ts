@@ -12,7 +12,10 @@ import { StatsService } from "./stats.service";
 
 @Controller("stats")
 export class StatsController {
-  constructor(private svc: StatsService, private acces: AccesService) {}
+  constructor(
+    private svc: StatsService,
+    private acces: AccesService,
+  ) {}
   // Equipe consultable et saison ouverte ; sans precision, un compte aux saisons restreintes obtient la saison actuelle.
   @ApiOkResponse({ type: ResultatLibreDto }) @Get("bilan/:clubId") async bilan(
     @Acces() ctx: ContexteAcces,

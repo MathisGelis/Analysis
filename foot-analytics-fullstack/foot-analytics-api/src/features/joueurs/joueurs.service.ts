@@ -20,14 +20,27 @@ import { StatJoueurEquipe } from "./stat-joueur-equipe.entity";
 import { CreateJoueurDto, RechercheAvanceeDto, StatEquipeDto, UpdateJoueurDto } from "./joueurs.dto";
 import { noteIndicative } from "./indicateurs";
 import {
-  Apparition, apparitionsDesEquipes, changementDeClub, derniereApparition, derniereSaison, saisonCourte, SaisonRef,
-  statutMutationDeduit, statutSaisi,
+  Apparition,
+  apparitionsDesEquipes,
+  changementDeClub,
+  derniereApparition,
+  derniereSaison,
+  saisonCourte,
+  SaisonRef,
+  statutMutationDeduit,
+  statutSaisi,
 } from "./parcours-joueur";
 import { dernierMatchJoue, expulseDansLeMatch } from "@/features/matchs/suspensions";
 import { saisonActuelle } from "@/features/acces/contexte-acces";
 
 import {
-  CriteresRecherche, EquipeRef, EvenementFeuille, LigneFeuille, rechercherJoueurs, ResultatRecherche, StatutSituation,
+  CriteresRecherche,
+  EquipeRef,
+  EvenementFeuille,
+  LigneFeuille,
+  rechercherJoueurs,
+  ResultatRecherche,
+  StatutSituation,
 } from "./recherche-avancee";
 
 /** Score minimal (0-1) pour qu'un joueur apparaisse dans la recherche. */
@@ -84,8 +97,7 @@ export class JoueursService {
     // - Si NON (saison passee ou future) : on n'affiche PAS la fatigue,
     //   car elle est par definition une mesure du moment present.
     const saisonActive = await this.saisonsRepo.findOne({ where: { actif: true } });
-    const equipeDansSaisonActive = !!saisonActive
-      && equipe.saisonId === saisonActive.id;
+    const equipeDansSaisonActive = !!saisonActive && equipe.saisonId === saisonActive.id;
 
     // Matchs ou cette equipe est impliquee (cote dom ou ext).
     const matchs = await this.matchsRepo.find({
@@ -98,12 +110,8 @@ export class JoueursService {
     // selon le club de l'equipe pour chaque match. Si pas de match,
     // on saute cette partie (les joueurs attaches manuellement seront
     // ajoutes plus bas).
-    const compos = matchIds.length > 0
-      ? await this.compos
-          .createQueryBuilder("c")
-          .where("c.match_id IN (:...ids)", { ids: matchIds })
-          .getMany()
-      : [];
+    const compos =
+      matchIds.length > 0 ? await this.compos.createQueryBuilder("c").where("c.match_id IN (:...ids)", { ids: matchIds }).getMany() : [];
     const composPourEquipe = compos.filter((c) => {
       const m = matchById.get(c.matchId);
       return !!m && isEquipeSurCote(m, equipe, c.cote);
@@ -119,20 +127,15 @@ export class JoueursService {
       licences.length ? this.repo.find({ where: { licence: In(licences) } }) : Promise.resolve([] as Joueur[]),
     ]);
     const joueursParNomCle = new Map<string, Joueur>();
-    const cleNom = (nom: string, prenom?: string | null) =>
-      `${(nom ?? "").toLowerCase().trim()}|${(prenom ?? "").toLowerCase().trim()}`;
+    const cleNom = (nom: string, prenom?: string | null) => `${(nom ?? "").toLowerCase().trim()}|${(prenom ?? "").toLowerCase().trim()}`;
     for (const j of joueursClub) {
       joueursParNomCle.set(cleNom(j.nom, j.prenom), j);
     }
     const ficheParLicence = new Map(joueursParLicence.map((j) => [j.licence, j]));
 
     // Evenements des matchs : minutes (remplacements), buts, passes, cartons.
-    const evtsAll = matchIds.length > 0
-      ? await this.evtsRepo
-          .createQueryBuilder("e")
-          .where("e.match_id IN (:...ids)", { ids: matchIds })
-          .getMany()
-      : [];
+    const evtsAll =
+      matchIds.length > 0 ? await this.evtsRepo.createQueryBuilder("e").where("e.match_id IN (:...ids)", { ids: matchIds }).getMany() : [];
     const evtsByMatch = new Map<string, EvenementMatch[]>();
     for (const e of evtsAll) {
       const arr = evtsByMatch.get(e.matchId) ?? [];
@@ -143,8 +146,12 @@ export class JoueursService {
     // cartons DANS LE CADRE de cette equipe (donc de sa saison).
     type Acc = {
       joueur: Joueur | null;
-      nom: string; prenom?: string; licence?: string;
-      matchs: number; titularisations: number; minutes: number;
+      nom: string;
+      prenom?: string;
+      licence?: string;
+      matchs: number;
+      titularisations: number;
+      minutes: number;
       stats: StatsMatch;
       numeros: Record<number, number>;
     };
@@ -155,10 +162,14 @@ export class JoueursService {
       if (!a) {
         a = {
           joueur: (c.licence ? ficheParLicence.get(c.licence) : undefined) ?? joueursParNomCle.get(key) ?? null,
-          nom: c.nom, prenom: c.prenom ?? undefined,
+          nom: c.nom,
+          prenom: c.prenom ?? undefined,
           licence: c.licence ?? undefined,
-          matchs: 0, titularisations: 0, minutes: 0,
-          stats: { ...STATS_MATCH_VIDES }, numeros: {},
+          matchs: 0,
+          titularisations: 0,
+          minutes: 0,
+          stats: { ...STATS_MATCH_VIDES },
+          numeros: {},
         };
         acc.set(key, a);
       }
@@ -189,44 +200,49 @@ export class JoueursService {
     }
 
     // Resultat : on prend le joueur global si dispo, sinon on bricole.
-    const rows = [...acc.values()].map((a) => {
-      const saisie = a.joueur ? saisies.get(a.joueur.id) : undefined;
-      // Numeros portes DANS CETTE equipe : le numero favori et les "postes
-      // joues" d'un joueur n'ont pas le meme sens en Seniors et en U20.
-      const numeros = Object.entries(a.numeros).sort((x, y) => y[1] - x[1]);
-      return {
-        id: a.joueur?.id ?? null,
-        nom: a.nom, prenom: a.prenom, licence: a.licence,
-        poste: a.joueur?.poste ?? null,
-        numeroFavori: numeros.length ? +numeros[0][0] : (a.joueur?.numeroFavori ?? null),
-        statut: a.joueur?.statutMutation ?? null,
-        statutMutation: a.joueur?.statutMutation ?? null,
-        scoreFatigue: equipeDansSaisonActive ? (a.joueur?.scoreFatigue ?? null) : null,
-        fatigueDetail: equipeDansSaisonActive ? (a.joueur?.fatigueDetail ?? null) : null,
-        acwr: equipeDansSaisonActive ? (a.joueur?.acwr ?? null) : null,
-        chargeAcute7j: equipeDansSaisonActive ? (a.joueur?.chargeAcute7j ?? null) : null,
-        chargeChronic28j: equipeDansSaisonActive ? (a.joueur?.chargeChronic28j ?? null) : null,
-        // Stats specifiques a CETTE equipe :
-        matchs: a.matchs,
-        titularisations: a.titularisations,
-        minutes: a.minutes,
-        buts: saisie?.buts ?? a.stats.buts,
-        passesDecisives: saisie?.passesDecisives ?? a.stats.passesDecisives,
-        cartonsJaunes: a.stats.cartonsJaunes,
-        cartonsRouges: a.stats.cartonsRouges,
-        /** Expulse au dernier match : suspendu au moins un match. */
-        suspendu: suspendus.has(cleNom(a.nom, a.prenom)),
-        noteMoyenne: a.matchs > 0 ? noteIndicative(a.matchs, a.stats.cartonsRouges) : null,
-        postes: numeros.length ? numeros.map(([n, k]) => `${n} (${k})`).join(" / ") : null,
-        typeDiscipline: a.joueur?.typeDiscipline ?? null,
-        tailleCm: a.joueur?.tailleCm ?? null,
-        poidsKg: a.joueur?.poidsKg ?? null,
-        piedFort: a.joueur?.piedFort ?? null,
-        blessuresAnt: a.joueur?.blessuresAnt ?? null,
-        clubId: equipe.clubId,
-        equipeId, equipeNom: equipe.nom,
-      };
-    }).sort((a, b) => b.matchs - a.matchs);
+    const rows = [...acc.values()]
+      .map((a) => {
+        const saisie = a.joueur ? saisies.get(a.joueur.id) : undefined;
+        // Numeros portes DANS CETTE equipe : le numero favori et les "postes
+        // joues" d'un joueur n'ont pas le meme sens en Seniors et en U20.
+        const numeros = Object.entries(a.numeros).sort((x, y) => y[1] - x[1]);
+        return {
+          id: a.joueur?.id ?? null,
+          nom: a.nom,
+          prenom: a.prenom,
+          licence: a.licence,
+          poste: a.joueur?.poste ?? null,
+          numeroFavori: numeros.length ? +numeros[0][0] : (a.joueur?.numeroFavori ?? null),
+          statut: a.joueur?.statutMutation ?? null,
+          statutMutation: a.joueur?.statutMutation ?? null,
+          scoreFatigue: equipeDansSaisonActive ? (a.joueur?.scoreFatigue ?? null) : null,
+          fatigueDetail: equipeDansSaisonActive ? (a.joueur?.fatigueDetail ?? null) : null,
+          acwr: equipeDansSaisonActive ? (a.joueur?.acwr ?? null) : null,
+          chargeAcute7j: equipeDansSaisonActive ? (a.joueur?.chargeAcute7j ?? null) : null,
+          chargeChronic28j: equipeDansSaisonActive ? (a.joueur?.chargeChronic28j ?? null) : null,
+          // Stats specifiques a CETTE equipe :
+          matchs: a.matchs,
+          titularisations: a.titularisations,
+          minutes: a.minutes,
+          buts: saisie?.buts ?? a.stats.buts,
+          passesDecisives: saisie?.passesDecisives ?? a.stats.passesDecisives,
+          cartonsJaunes: a.stats.cartonsJaunes,
+          cartonsRouges: a.stats.cartonsRouges,
+          /** Expulse au dernier match : suspendu au moins un match. */
+          suspendu: suspendus.has(cleNom(a.nom, a.prenom)),
+          noteMoyenne: a.matchs > 0 ? noteIndicative(a.matchs, a.stats.cartonsRouges) : null,
+          postes: numeros.length ? numeros.map(([n, k]) => `${n} (${k})`).join(" / ") : null,
+          typeDiscipline: a.joueur?.typeDiscipline ?? null,
+          tailleCm: a.joueur?.tailleCm ?? null,
+          poidsKg: a.joueur?.poidsKg ?? null,
+          piedFort: a.joueur?.piedFort ?? null,
+          blessuresAnt: a.joueur?.blessuresAnt ?? null,
+          clubId: equipe.clubId,
+          equipeId,
+          equipeNom: equipe.nom,
+        };
+      })
+      .sort((a, b) => b.matchs - a.matchs);
 
     // -- Joueurs attaches manuellement (en plus de ceux ayant joue) --
     // Permet de constituer l'effectif d'une saison future quand aucun
@@ -244,26 +260,41 @@ export class JoueursService {
       // une sous-chaine, ex. id1=abc1 et id2=abc12).
       .filter((j) => (j.equipesAttachees ?? []).includes(equipeId))
       .map((j) => ({
-        id: j.id, nom: j.nom, prenom: j.prenom,
-        licence: j.licence, dateNaissance: j.dateNaissance,
-        poste: j.poste, postes: j.poste ? `${j.poste} (0)` : null,
-        numeroFavori: j.numeroFavori, statutMutation: j.statutMutation,
+        id: j.id,
+        nom: j.nom,
+        prenom: j.prenom,
+        licence: j.licence,
+        dateNaissance: j.dateNaissance,
+        poste: j.poste,
+        postes: j.poste ? `${j.poste} (0)` : null,
+        numeroFavori: j.numeroFavori,
+        statutMutation: j.statutMutation,
         scoreFatigue: equipeDansSaisonActive ? j.scoreFatigue : null,
         fatigueDetail: equipeDansSaisonActive ? j.fatigueDetail : null,
         acwr: equipeDansSaisonActive ? j.acwr : null,
         chargeAcute7j: equipeDansSaisonActive ? j.chargeAcute7j : null,
         chargeChronic28j: equipeDansSaisonActive ? j.chargeChronic28j : null,
         noteMoyenne: null,
-        matchs: 0, titularisations: 0, minutes: 0,
-        buts: saisies.get(j.id)?.buts ?? 0, passesDecisives: saisies.get(j.id)?.passesDecisives ?? 0,
-        cartonsJaunes: 0, cartonsRouges: 0, suspendu: false,
+        matchs: 0,
+        titularisations: 0,
+        minutes: 0,
+        buts: saisies.get(j.id)?.buts ?? 0,
+        passesDecisives: saisies.get(j.id)?.passesDecisives ?? 0,
+        cartonsJaunes: 0,
+        cartonsRouges: 0,
+        suspendu: false,
         typeDiscipline: j.typeDiscipline ?? null,
-        tailleCm: j.tailleCm, poidsKg: j.poidsKg, piedFort: j.piedFort,
+        tailleCm: j.tailleCm,
+        poidsKg: j.poidsKg,
+        piedFort: j.piedFort,
         blessuresAnt: j.blessuresAnt ?? null,
         clubId: j.clubId ?? equipe!.clubId,
-        equipeId, equipeNom: equipe!.nom,
+        equipeId,
+        equipeNom: equipe!.nom,
       }));
-    this.log.debug(`[effectif] equipe=${equipe.nom} (${equipeId}) : ${rows.length} via matchs + ${rowsAttaches.length} attaches manuels = ${rows.length + rowsAttaches.length} total`);
+    this.log.debug(
+      `[effectif] equipe=${equipe.nom} (${equipeId}) : ${rows.length} via matchs + ${rowsAttaches.length} attaches manuels = ${rows.length + rowsAttaches.length} total`,
+    );
     return [...rows, ...rowsAttaches];
   }
 
@@ -294,24 +325,19 @@ export class JoueursService {
 
     // Matchs ou au moins une de ces equipes joue.
     const matchs = await this.matchsRepo.find({
-      where: [
-        ...[...equipeIds].map((id) => ({ equipeDomId: id })),
-        ...[...equipeIds].map((id) => ({ equipeExtId: id })),
-      ],
+      where: [...[...equipeIds].map((id) => ({ equipeDomId: id })), ...[...equipeIds].map((id) => ({ equipeExtId: id }))],
     });
     if (matchs.length === 0) return [];
     const matchById = new Map(matchs.map((m) => [m.id, m]));
     const matchIds = matchs.map((m) => m.id);
 
     // Compositions de ces matchs.
-    const compos = matchIds.length === 0 ? [] : await this.compos
-      .createQueryBuilder("c")
-      .where("c.match_id IN (:...ids)", { ids: matchIds })
-      .getMany();
-    const evts = matchIds.length === 0 ? [] : await this.evtsRepo
-      .createQueryBuilder("e")
-      .where("e.match_id IN (:...ids)", { ids: matchIds })
-      .getMany();
+    const compos =
+      matchIds.length === 0 ? [] : await this.compos.createQueryBuilder("c").where("c.match_id IN (:...ids)", { ids: matchIds }).getMany();
+    const evts =
+      matchIds.length === 0
+        ? []
+        : await this.evtsRepo.createQueryBuilder("e").where("e.match_id IN (:...ids)", { ids: matchIds }).getMany();
     const evtsByMatch = new Map<string, EvenementMatch[]>();
     for (const e of evts) {
       const arr = evtsByMatch.get(e.matchId) ?? [];
@@ -320,14 +346,18 @@ export class JoueursService {
     }
     // Agreg par joueur (cle = licence si dispo, sinon nom+prenom).
     type Acc = {
-      licence: string | null; nom: string; prenom: string | null;
-      clubId: string; equipeId: string;
-      matchs: number; titularisations: number; minutes: number;
+      licence: string | null;
+      nom: string;
+      prenom: string | null;
+      clubId: string;
+      equipeId: string;
+      matchs: number;
+      titularisations: number;
+      minutes: number;
       stats: StatsMatch;
     };
     const accByKey = new Map<string, Acc>();
-    const keyOf = (lic: string | null, nom: string, prenom: string | null) =>
-      lic ? `lic:${lic}` : `name:${nom}|${prenom ?? ""}`;
+    const keyOf = (lic: string | null, nom: string, prenom: string | null) => (lic ? `lic:${lic}` : `name:${nom}|${prenom ?? ""}`);
 
     // Dans l'ordre des dates : un joueur passe d'un club a l'autre du meme championnat est range dans le plus
     // recent (le dernier lu), et non dans celui que la base rend en premier (ordre propre a chaque moteur).
@@ -347,8 +377,15 @@ export class JoueursService {
       let a = accByKey.get(k);
       if (!a) {
         a = {
-          licence: c.licence, nom: c.nom, prenom: c.prenom, clubId, equipeId: equipeIdComp,
-          matchs: 0, titularisations: 0, minutes: 0, stats: { ...STATS_MATCH_VIDES },
+          licence: c.licence,
+          nom: c.nom,
+          prenom: c.prenom,
+          clubId,
+          equipeId: equipeIdComp,
+          matchs: 0,
+          titularisations: 0,
+          minutes: 0,
+          stats: { ...STATS_MATCH_VIDES },
         };
         accByKey.set(k, a);
       }
@@ -370,11 +407,14 @@ export class JoueursService {
     // ... et les fiches portant la licence d'un joueur du championnat, meme rattachees a un autre club
     // aujourd'hui (joueur arrive depuis : il jouait ici la saison consideree).
     const licencesChamp = [...new Set([...accByKey.values()].map((a) => a.licence).filter((l): l is string => !!l))];
-    const joueursTous = clubIds.length === 0 ? [] : await this.repo
-      .createQueryBuilder("j")
-      .where("j.clubId IN (:...ids)", { ids: clubIds })
-      .orWhere(licencesChamp.length ? "j.licence IN (:...lics)" : "1 = 0", { lics: licencesChamp })
-      .getMany();
+    const joueursTous =
+      clubIds.length === 0
+        ? []
+        : await this.repo
+            .createQueryBuilder("j")
+            .where("j.clubId IN (:...ids)", { ids: clubIds })
+            .orWhere(licencesChamp.length ? "j.licence IN (:...lics)" : "1 = 0", { lics: licencesChamp })
+            .getMany();
     const byLicence = new Map(joueursTous.filter((j) => j.licence).map((j) => [j.licence, j]));
     // Index club + nom (ordre de la base conserve) : un balayage complet de la liste pour chacun des
     // ~500 joueurs du championnat coutait l'essentiel de la requete.
@@ -382,46 +422,62 @@ export class JoueursService {
     for (const j of joueursTous) {
       const cle = `${j.clubId}|${norm(j.nom)}`;
       const liste = parClubEtNom.get(cle);
-      if (liste) liste.push(j); else parClubEtNom.set(cle, [j]);
+      if (liste) liste.push(j);
+      else parClubEtNom.set(cle, [j]);
     }
     const findJoueurEnBase = (a: Acc): Joueur | null => {
       if (a.licence && byLicence.has(a.licence)) return byLicence.get(a.licence)!;
       const pn = norm(a.prenom);
-      return parClubEtNom.get(`${a.clubId}|${norm(a.nom)}`)?.find((j) =>
-        pn === "" || norm(j.prenom).startsWith(pn[0]),
-      ) ?? null;
+      return parClubEtNom.get(`${a.clubId}|${norm(a.nom)}`)?.find((j) => pn === "" || norm(j.prenom).startsWith(pn[0])) ?? null;
     };
 
     // Saisies manuelles (buts / passes) de chaque equipe du championnat.
     const saisiesParEquipe = new Map<string, Map<string, { buts: number | null; passesDecisives: number | null }>>();
-    await Promise.all([...equipeIds].map(async (eid) => { saisiesParEquipe.set(eid, await this.saisiesEquipe(eid)); }));
+    await Promise.all(
+      [...equipeIds].map(async (eid) => {
+        saisiesParEquipe.set(eid, await this.saisiesEquipe(eid));
+      }),
+    );
 
-    return [...accByKey.values()]
-      .filter((a) => a.matchs > 0)
-      .map((a) => {
-        const j = findJoueurEnBase(a);
-        const saisie = j ? saisiesParEquipe.get(a.equipeId)?.get(j.id) : undefined;
-        const buts = saisie?.buts ?? a.stats.buts;
-        return {
-          id: j?.id ?? null,
-          licence: a.licence, nom: a.nom, prenom: a.prenom,
-          clubId: a.clubId, equipeId: a.equipeId,
-          matchs: a.matchs, titularisations: a.titularisations,
-          minutes: a.minutes,
-          buts, butsMarques: buts,
-          passesDecisives: saisie?.passesDecisives ?? a.stats.passesDecisives,
-          cartonsJaunes: a.stats.cartonsJaunes, cartonsRouges: a.stats.cartonsRouges,
-          // Profil persistant (poste, numero) ; pas de compteur global.
-          poste: j?.poste ?? null,
-          numeroFavori: j?.numeroFavori ?? null,
-          scoreFatigue: null,
-          fatigueDetail: null,
-          noteMoyenne: noteIndicative(a.matchs, a.stats.cartonsRouges),
-        };
-      })
-      // A egalite de matchs : ordre alphabetique, jamais l'ordre de lecture de la base.
-      .sort((a, b) => b.matchs - a.matchs || a.nom.localeCompare(b.nom)
-        || (a.prenom ?? "").localeCompare(b.prenom ?? "") || a.clubId.localeCompare(b.clubId));
+    return (
+      [...accByKey.values()]
+        .filter((a) => a.matchs > 0)
+        .map((a) => {
+          const j = findJoueurEnBase(a);
+          const saisie = j ? saisiesParEquipe.get(a.equipeId)?.get(j.id) : undefined;
+          const buts = saisie?.buts ?? a.stats.buts;
+          return {
+            id: j?.id ?? null,
+            licence: a.licence,
+            nom: a.nom,
+            prenom: a.prenom,
+            clubId: a.clubId,
+            equipeId: a.equipeId,
+            matchs: a.matchs,
+            titularisations: a.titularisations,
+            minutes: a.minutes,
+            buts,
+            butsMarques: buts,
+            passesDecisives: saisie?.passesDecisives ?? a.stats.passesDecisives,
+            cartonsJaunes: a.stats.cartonsJaunes,
+            cartonsRouges: a.stats.cartonsRouges,
+            // Profil persistant (poste, numero) ; pas de compteur global.
+            poste: j?.poste ?? null,
+            numeroFavori: j?.numeroFavori ?? null,
+            scoreFatigue: null,
+            fatigueDetail: null,
+            noteMoyenne: noteIndicative(a.matchs, a.stats.cartonsRouges),
+          };
+        })
+        // A egalite de matchs : ordre alphabetique, jamais l'ordre de lecture de la base.
+        .sort(
+          (a, b) =>
+            b.matchs - a.matchs ||
+            a.nom.localeCompare(b.nom) ||
+            (a.prenom ?? "").localeCompare(b.prenom ?? "") ||
+            a.clubId.localeCompare(b.clubId),
+        )
+    );
   }
 
   /**
@@ -442,8 +498,9 @@ export class JoueursService {
     await this.findOne(joueurId);
     const eq = await this.equipesRepo.findOne({ where: { id: equipeId } });
     if (!eq) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
-    const ligne = await this.statsEquipeRepo.findOne({ where: { joueurId, equipeId } })
-      ?? this.statsEquipeRepo.create({ joueurId, equipeId, buts: null, passesDecisives: null });
+    const ligne =
+      (await this.statsEquipeRepo.findOne({ where: { joueurId, equipeId } })) ??
+      this.statsEquipeRepo.create({ joueurId, equipeId, buts: null, passesDecisives: null });
     if (dto.buts !== undefined) ligne.buts = dto.buts;
     if (dto.passesDecisives !== undefined) ligne.passesDecisives = dto.passesDecisives;
     if (ligne.buts == null && ligne.passesDecisives == null) {
@@ -477,7 +534,9 @@ export class JoueursService {
       .map((j) => ({
         j,
         score: parLicence
-          ? ((j.licence ?? "").startsWith(needle) ? 1 : 0)
+          ? (j.licence ?? "").startsWith(needle)
+            ? 1
+            : 0
           : scoreRecherche(needle, [`${j.nom} ${j.prenom ?? ""}`, `${j.prenom ?? ""} ${j.nom}`]),
       }))
       .filter((x) => x.score >= SEUIL_RECHERCHE)
@@ -505,27 +564,47 @@ export class JoueursService {
     };
     const saisonIds = [...new Set([criteres.saisonId, criteres.situation?.saisonId].filter((id): id is string => !!id))];
 
-    const lignes: LigneFeuille[] = (await this.compos.createQueryBuilder("c")
-      .innerJoin(Match, "m", "m.id = c.match_id")
-      .select(['c.match_id AS "matchId"', 'c.cote AS "cote"', 'c.licence AS "licence"', 'c.nom AS "nom"',
-        'c.prenom AS "prenom"', 'c.numero AS "numero"', 'c.titulaire AS "titulaire"', 'c.minutes AS "minutes"',
-        'm.saison_id AS "saisonId"', 'm.date AS "date"', 'm.club_dom AS "clubDom"', 'm.club_ext AS "clubExt"',
-        'm.equipe_dom AS "equipeDom"', 'm.equipe_ext AS "equipeExt"'])
-      .where("m.saison_id IN (:...saisonIds)", { saisonIds })
-      .getRawMany())
-      .map((l: any) => ({
-        matchId: l.matchId, saisonId: l.saisonId ?? null, date: l.date ?? null, cote: l.cote,
-        clubId: l.cote === "dom" ? l.clubDom : l.clubExt,
-        equipeId: (l.cote === "dom" ? l.equipeDom : l.equipeExt) ?? null,
-        licence: l.licence ?? null, nom: l.nom, prenom: l.prenom ?? null,
-        numero: l.numero === null || l.numero === undefined ? null : Number(l.numero),
-        // SQLite rend les booleens en 0/1.
-        titulaire: l.titulaire === true || l.titulaire === 1 || l.titulaire === "1",
-        minutes: Number(l.minutes) || 0,
-      }));
+    const lignes: LigneFeuille[] = (
+      await this.compos
+        .createQueryBuilder("c")
+        .innerJoin(Match, "m", "m.id = c.match_id")
+        .select([
+          'c.match_id AS "matchId"',
+          'c.cote AS "cote"',
+          'c.licence AS "licence"',
+          'c.nom AS "nom"',
+          'c.prenom AS "prenom"',
+          'c.numero AS "numero"',
+          'c.titulaire AS "titulaire"',
+          'c.minutes AS "minutes"',
+          'm.saison_id AS "saisonId"',
+          'm.date AS "date"',
+          'm.club_dom AS "clubDom"',
+          'm.club_ext AS "clubExt"',
+          'm.equipe_dom AS "equipeDom"',
+          'm.equipe_ext AS "equipeExt"',
+        ])
+        .where("m.saison_id IN (:...saisonIds)", { saisonIds })
+        .getRawMany()
+    ).map((l: any) => ({
+      matchId: l.matchId,
+      saisonId: l.saisonId ?? null,
+      date: l.date ?? null,
+      cote: l.cote,
+      clubId: l.cote === "dom" ? l.clubDom : l.clubExt,
+      equipeId: (l.cote === "dom" ? l.equipeDom : l.equipeExt) ?? null,
+      licence: l.licence ?? null,
+      nom: l.nom,
+      prenom: l.prenom ?? null,
+      numero: l.numero === null || l.numero === undefined ? null : Number(l.numero),
+      // SQLite rend les booleens en 0/1.
+      titulaire: l.titulaire === true || l.titulaire === 1 || l.titulaire === "1",
+      minutes: Number(l.minutes) || 0,
+    }));
 
     // Evenements de la periode seulement : la saison cible ne sert qu'a la presence sur une feuille.
-    const evts = await this.evtsRepo.createQueryBuilder("e")
+    const evts = await this.evtsRepo
+      .createQueryBuilder("e")
       .innerJoin(Match, "m", "m.id = e.match_id")
       .where("m.saison_id = :saisonId", { saisonId: criteres.saisonId })
       .andWhere("e.type IN (:...types)", { types: ["remplacement", "but"] })
@@ -533,15 +612,30 @@ export class JoueursService {
     const evenements = new Map<string, EvenementFeuille[]>();
     for (const e of evts) (evenements.get(e.matchId) ?? evenements.set(e.matchId, []).get(e.matchId)!).push(e);
 
-    const equipes = new Map<string, EquipeRef>((await this.equipesRepo.find({ where: { saisonId: In(saisonIds) } }))
-      .map((e) => [e.id, {
-        id: e.id, clubId: e.clubId, nom: e.nom, categorie: e.categorie ?? null, division: e.division ?? null, saisonId: e.saisonId ?? null,
-      }]));
-    const fiches = (await this.repo.find({ select: ["id", "nom", "prenom", "licence", "clubId", "poste", "equipesAttachees"] }))
-      .map((j) => ({
-        id: j.id, nom: j.nom, prenom: j.prenom ?? null, licence: j.licence ?? null, clubId: j.clubId ?? null,
-        poste: j.poste ?? null, equipesAttachees: j.equipesAttachees ?? null,
-      }));
+    const equipes = new Map<string, EquipeRef>(
+      (await this.equipesRepo.find({ where: { saisonId: In(saisonIds) } })).map((e) => [
+        e.id,
+        {
+          id: e.id,
+          clubId: e.clubId,
+          nom: e.nom,
+          categorie: e.categorie ?? null,
+          division: e.division ?? null,
+          saisonId: e.saisonId ?? null,
+        },
+      ]),
+    );
+    const fiches = (await this.repo.find({ select: ["id", "nom", "prenom", "licence", "clubId", "poste", "equipesAttachees"] })).map(
+      (j) => ({
+        id: j.id,
+        nom: j.nom,
+        prenom: j.prenom ?? null,
+        licence: j.licence ?? null,
+        clubId: j.clubId ?? null,
+        poste: j.poste ?? null,
+        equipesAttachees: j.equipesAttachees ?? null,
+      }),
+    );
 
     return rechercherJoueurs(criteres, { lignes, evenements, equipes, fiches }, limite);
   }
@@ -552,10 +646,9 @@ export class JoueursService {
    * (« a joue » : la saison precedant l'actuelle ; situation : l'actuelle).
    */
   async optionsRecherche(voitSaison: (saisonId: string) => boolean) {
-    const saisons = (await this.saisonsRepo.find()).filter((s) => voitSaison(s.id))
-      .sort((a, b) => b.anneeDebut - a.anneeDebut);
+    const saisons = (await this.saisonsRepo.find()).filter((s) => voitSaison(s.id)).sort((a, b) => b.anneeDebut - a.anneeDebut);
     const actuelle = saisonActuelle(saisons);
-    const precedente = actuelle ? saisons.find((s) => s.anneeDebut === actuelle.anneeDebut - 1) ?? null : null;
+    const precedente = actuelle ? (saisons.find((s) => s.anneeDebut === actuelle.anneeDebut - 1) ?? null) : null;
     const niveaux = new Map<string, { saisonId: string; categorie: string; division: string | null }>();
     const ouvertes = new Set(saisons.map((s) => s.id));
     for (const e of await this.equipesRepo.find({ select: ["saisonId", "categorie", "division"] })) {
@@ -565,7 +658,9 @@ export class JoueursService {
     }
     return {
       saisons: saisons.map((s) => ({ id: s.id, nom: s.nom, anneeDebut: s.anneeDebut, actuelle: s.id === actuelle?.id })),
-      niveaux: [...niveaux.values()].sort((a, b) => a.categorie.localeCompare(b.categorie) || (a.division ?? "").localeCompare(b.division ?? "")),
+      niveaux: [...niveaux.values()].sort(
+        (a, b) => a.categorie.localeCompare(b.categorie) || (a.division ?? "").localeCompare(b.division ?? ""),
+      ),
       defauts: { saisonId: precedente?.id ?? actuelle?.id ?? null, situationSaisonId: precedente && actuelle ? actuelle.id : null },
     };
   }
@@ -604,27 +699,48 @@ export class JoueursService {
    * fiche) et ses rattachements manuels a une equipe. `courante` : la saison active, sinon la plus recente de la base.
    */
   private async parcoursDe(joueurs: Joueur[]): Promise<{
-    saisons: Map<string, SaisonRef>; courante: Saison | null; apps: Map<string, Apparition[]>;
+    saisons: Map<string, SaisonRef>;
+    courante: Saison | null;
+    apps: Map<string, Apparition[]>;
   }> {
     const saisonsBase = await this.saisonsRepo.find();
     const saisons = new Map<string, SaisonRef>(saisonsBase.map((s) => [s.id, { id: s.id, nom: s.nom, anneeDebut: s.anneeDebut }]));
-    const courante = saisonsBase.find((s) => s.actif)
-      ?? [...saisonsBase].sort((a, b) => b.anneeDebut - a.anneeDebut)[0] ?? null;
+    const courante = saisonsBase.find((s) => s.actif) ?? [...saisonsBase].sort((a, b) => b.anneeDebut - a.anneeDebut)[0] ?? null;
 
     const licences = [...new Set(joueurs.map((j) => j.licence).filter((l): l is string => !!l))];
     const sansLicence = joueurs.filter((j) => !j.licence);
-    const qb = this.compos.createQueryBuilder("c")
+    const qb = this.compos
+      .createQueryBuilder("c")
       .innerJoin(Match, "m", "m.id = c.match_id")
       // Alias entre guillemets : Postgres met en minuscules les alias non cites (saisonid), SQLite non.
-      .select(['c.licence AS "licence"', 'c.nom AS "nom"', 'c.prenom AS "prenom"', 'c.cote AS "cote"',
-        'm.date AS "date"', 'm.saison_id AS "saisonId"', 'm.club_dom AS "clubDom"', 'm.club_ext AS "clubExt"',
-        'm.equipe_dom AS "equipeDom"', 'm.equipe_ext AS "equipeExt"']);
+      .select([
+        'c.licence AS "licence"',
+        'c.nom AS "nom"',
+        'c.prenom AS "prenom"',
+        'c.cote AS "cote"',
+        'm.date AS "date"',
+        'm.saison_id AS "saisonId"',
+        'm.club_dom AS "clubDom"',
+        'm.club_ext AS "clubExt"',
+        'm.equipe_dom AS "equipeDom"',
+        'm.equipe_ext AS "equipeExt"',
+      ]);
     if (licences.length) qb.where("c.licence IN (:...licences)", { licences });
     if (sansLicence.length) {
       qb.orWhere("c.nom IN (:...noms)", { noms: [...new Set(sansLicence.map((j) => j.nom))] });
     }
-    const lignes: { licence: string | null; nom: string; prenom: string | null; cote: string; date: string | null;
-      saisonId: string | null; clubDom: string; clubExt: string; equipeDom: string | null; equipeExt: string | null }[] = licences.length || sansLicence.length ? await qb.getRawMany() : [];
+    const lignes: {
+      licence: string | null;
+      nom: string;
+      prenom: string | null;
+      cote: string;
+      date: string | null;
+      saisonId: string | null;
+      clubDom: string;
+      clubExt: string;
+      equipeDom: string | null;
+      equipeExt: string | null;
+    }[] = licences.length || sansLicence.length ? await qb.getRawMany() : [];
 
     const equipeIds = [...new Set(joueurs.flatMap((j) => j.equipesAttachees ?? []))];
     const equipes = equipeIds.length ? await this.equipesRepo.find({ where: { id: In(equipeIds) } }) : [];
@@ -639,7 +755,13 @@ export class JoueursService {
         const estLui = j.licence
           ? l.licence === j.licence
           : !l.licence && club === j.clubId && `${normaliser(l.nom)}|${normaliser(l.prenom)}` === cle;
-        if (estLui) liste.push({ clubId: club, saisonId: l.saisonId, date: l.date, equipeId: (l.cote === "dom" ? l.equipeDom : l.equipeExt) ?? null });
+        if (estLui)
+          liste.push({
+            clubId: club,
+            saisonId: l.saisonId,
+            date: l.date,
+            equipeId: (l.cote === "dom" ? l.equipeDom : l.equipeExt) ?? null,
+          });
       }
       const rattaches = (j.equipesAttachees ?? []).map((id) => equipeParId.get(id)).filter((e): e is Equipe => !!e);
       liste.push(...apparitionsDesEquipes(rattaches));
@@ -715,9 +837,13 @@ export class JoueursService {
       clubId: data.clubId ?? eq.clubId,
       equipesAttachees: [equipeId],
       // Stats a zero, calculees ensuite par derivation au prochain match.
-      matchs: 0, titularisations: 0, minutes: 0,
-      buts: 0, passesDecisives: 0,
-      cartonsJaunes: 0, cartonsRouges: 0,
+      matchs: 0,
+      titularisations: 0,
+      minutes: 0,
+      buts: 0,
+      passesDecisives: 0,
+      cartonsJaunes: 0,
+      cartonsRouges: 0,
       blessuresAnt: 0,
     };
     const j = this.repo.create(payload);
@@ -742,13 +868,11 @@ export class JoueursService {
     // joueur, soit par licence (clef forte), soit par nom+prenom. Au
     // lieu de charger toutes les compositions de la base (potentiellement
     // des milliers) puis filtrer en memoire.
-    const qb = this.compos.createQueryBuilder("c")
-      .select(["c.numero"]);
+    const qb = this.compos.createQueryBuilder("c").select(["c.numero"]);
     if (j.licence) {
       qb.where("c.licence = :lic", { lic: j.licence });
     } else if (j.prenom) {
-      qb.where("LOWER(TRIM(c.nom)) = LOWER(TRIM(:nom)) AND LOWER(TRIM(c.prenom)) = LOWER(TRIM(:prenom))",
-        { nom: j.nom, prenom: j.prenom });
+      qb.where("LOWER(TRIM(c.nom)) = LOWER(TRIM(:nom)) AND LOWER(TRIM(c.prenom)) = LOWER(TRIM(:prenom))", { nom: j.nom, prenom: j.prenom });
     } else {
       qb.where("LOWER(TRIM(c.nom)) = LOWER(TRIM(:nom))", { nom: j.nom });
     }
@@ -761,15 +885,13 @@ export class JoueursService {
     return freq;
   }
 
-
   /** Compositions d'un joueur : licence si connue, sinon nom + prenom. */
   private composDuJoueur(j: Joueur): Promise<Composition[]> {
     const qb = this.compos.createQueryBuilder("c");
     if (j.licence) {
       qb.where("c.licence = :lic", { lic: j.licence });
     } else if (j.prenom) {
-      qb.where("LOWER(TRIM(c.nom)) = LOWER(TRIM(:nom)) AND LOWER(TRIM(c.prenom)) = LOWER(TRIM(:prenom))",
-        { nom: j.nom, prenom: j.prenom });
+      qb.where("LOWER(TRIM(c.nom)) = LOWER(TRIM(:nom)) AND LOWER(TRIM(c.prenom)) = LOWER(TRIM(:prenom))", { nom: j.nom, prenom: j.prenom });
     } else {
       qb.where("LOWER(TRIM(c.nom)) = LOWER(TRIM(:nom))", { nom: j.nom });
     }
@@ -788,8 +910,9 @@ export class JoueursService {
     const composJoueur = await this.composDuJoueur(j);
     if (composJoueur.length === 0) return [];
     const matchIds = [...new Set(composJoueur.map((c) => c.matchId))];
-    const matchs = (await this.matchsRepo.createQueryBuilder("m").whereInIds(matchIds).getMany())
-      .filter((m) => !saisonId || m.saisonId === saisonId);
+    const matchs = (await this.matchsRepo.createQueryBuilder("m").whereInIds(matchIds).getMany()).filter(
+      (m) => !saisonId || m.saisonId === saisonId,
+    );
     if (matchs.length === 0) return [];
     const matchById = new Map(matchs.map((m) => [m.id, m]));
     const evts = await this.evtsRepo
@@ -812,20 +935,26 @@ export class JoueursService {
       if (!c.titulaire && minutes === 0) continue; // reste sur le banc
       const dom = c.cote === "dom";
       lignes.push({
-        matchId: m.id, date: m.date ?? null, journee: m.journee ?? null,
+        matchId: m.id,
+        date: m.date ?? null,
+        journee: m.journee ?? null,
         clubId: dom ? m.clubDom : m.clubExt,
         adversaireId: dom ? m.clubExt : m.clubDom,
         domicile: dom,
         scoreEquipe: dom ? m.scoreDom : m.scoreExt,
         scoreAdversaire: dom ? m.scoreExt : m.scoreDom,
-        titulaire: c.titulaire, minutes, numero: c.numero ?? null,
+        titulaire: c.titulaire,
+        minutes,
+        numero: c.numero ?? null,
         ...statsDuMatch(c, evtsDuMatch),
       });
     }
-    return lignes
-      // Dates au format "jj/mm/aaaa" (FMI) ou ISO : on compare des timestamps, pas des chaines.
-      .sort((a, b) => (parseDateFlexible(b.date) ?? 0) - (parseDateFlexible(a.date) ?? 0))
-      .slice(0, limite);
+    return (
+      lignes
+        // Dates au format "jj/mm/aaaa" (FMI) ou ISO : on compare des timestamps, pas des chaines.
+        .sort((a, b) => (parseDateFlexible(b.date) ?? 0) - (parseDateFlexible(a.date) ?? 0))
+        .slice(0, limite)
+    );
   }
 
   /**
@@ -850,19 +979,16 @@ export class JoueursService {
 
     // 2) Recupere UNIQUEMENT les matchs concernes en 1 seule query.
     const matchIds = [...new Set(composJoueur.map((c) => c.matchId))];
-    const matchs = matchIds.length === 0 ? [] : await this.matchsRepo
-      .createQueryBuilder("m")
-      .whereInIds(matchIds)
-      .getMany();
+    const matchs = matchIds.length === 0 ? [] : await this.matchsRepo.createQueryBuilder("m").whereInIds(matchIds).getMany();
     const matchById = new Map(matchs.map((m) => [m.id, m]));
 
     // Evenements de ces matchs : les minutes ne sont pas stockees sur les
     // compositions importees (0), on les deduit des remplacements comme
     // effectif() ; buts, passes et cartons viennent des memes evenements.
-    const evts = matchIds.length === 0 ? [] : await this.evtsRepo
-      .createQueryBuilder("e")
-      .where("e.match_id IN (:...ids)", { ids: matchIds })
-      .getMany();
+    const evts =
+      matchIds.length === 0
+        ? []
+        : await this.evtsRepo.createQueryBuilder("e").where("e.match_id IN (:...ids)", { ids: matchIds }).getMany();
     const evtsByMatch = new Map<string, EvenementMatch[]>();
     for (const e of evts) {
       const arr = evtsByMatch.get(e.matchId) ?? [];
@@ -900,8 +1026,12 @@ export class JoueursService {
     // 5) Agregation memoire : par (saisonId, equipeId, clubId).
     type Cle = { saisonId: string | null; equipeId: string | null; clubId: string };
     type AccLigne = {
-      cle: Cle; matchs: number; minutes: number; titu: number;
-      stats: StatsMatch; numeros: Record<number, number>;
+      cle: Cle;
+      matchs: number;
+      minutes: number;
+      titu: number;
+      stats: StatsMatch;
+      numeros: Record<number, number>;
     };
     const accByKey = new Map<string, AccLigne>();
     for (const c of composJoueur) {
@@ -936,20 +1066,12 @@ export class JoueursService {
       // Fetch les equipes attachees qui ne sont pas deja dans equipeById
       const missingIds = attachedEqIds.filter((id) => !equipeById.has(id));
       if (missingIds.length > 0) {
-        const missing = await this.equipesRepo
-          .createQueryBuilder("e")
-          .whereInIds(missingIds)
-          .getMany();
+        const missing = await this.equipesRepo.createQueryBuilder("e").whereInIds(missingIds).getMany();
         for (const e of missing) equipeById.set(e.id, e);
         // Ajoute aussi leurs saisons si non deja fetch
-        const missingSaisonIds = missing
-          .map((e) => e.saisonId)
-          .filter((sid): sid is string => !!sid && !saisonById.has(sid));
+        const missingSaisonIds = missing.map((e) => e.saisonId).filter((sid): sid is string => !!sid && !saisonById.has(sid));
         if (missingSaisonIds.length > 0) {
-          const ss = await this.saisonsRepo
-            .createQueryBuilder("s")
-            .whereInIds(missingSaisonIds)
-            .getMany();
+          const ss = await this.saisonsRepo.createQueryBuilder("s").whereInIds(missingSaisonIds).getMany();
           for (const s of ss) saisonById.set(s.id, s);
         }
       }
@@ -962,18 +1084,25 @@ export class JoueursService {
         if (accByKey.has(key)) continue; // deja represente par ses matchs
         accByKey.set(key, {
           cle: { saisonId: eq.saisonId ?? null, equipeId: eqId, clubId: eq.clubId },
-          matchs: 0, minutes: 0, titu: 0, stats: { ...STATS_MATCH_VIDES }, numeros: {},
+          matchs: 0,
+          minutes: 0,
+          titu: 0,
+          stats: { ...STATS_MATCH_VIDES },
+          numeros: {},
         });
       }
     }
 
     // Buts / passes saisis a la main, par equipe (donc par saison).
     const equipeIdsLignes = [...accByKey.values()].map((a) => a.cle.equipeId).filter((x): x is string => !!x);
-    const saisies = equipeIdsLignes.length === 0 ? [] : await this.statsEquipeRepo
-      .createQueryBuilder("s")
-      .where("s.joueurId = :jid", { jid: joueurId })
-      .andWhere("s.equipeId IN (:...eids)", { eids: equipeIdsLignes })
-      .getMany();
+    const saisies =
+      equipeIdsLignes.length === 0
+        ? []
+        : await this.statsEquipeRepo
+            .createQueryBuilder("s")
+            .where("s.joueurId = :jid", { jid: joueurId })
+            .andWhere("s.equipeId IN (:...eids)", { eids: equipeIdsLignes })
+            .getMany();
     const saisieParEquipe = new Map(saisies.map((r) => [r.equipeId, r]));
 
     // 6) Resultat groupe par saison + tri.

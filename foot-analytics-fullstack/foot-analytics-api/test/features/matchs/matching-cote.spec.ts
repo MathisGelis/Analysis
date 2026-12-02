@@ -1,7 +1,10 @@
 import { equipeDuCote, isEquipeSurCote } from "@/features/matchs/matching-cote";
 
 const match = {
-  clubDom: "A", clubExt: "B", equipeDomId: "eA", equipeExtId: "eB",
+  clubDom: "A",
+  clubExt: "B",
+  equipeDomId: "eA",
+  equipeExtId: "eB",
 };
 
 describe("isEquipeSurCote", () => {

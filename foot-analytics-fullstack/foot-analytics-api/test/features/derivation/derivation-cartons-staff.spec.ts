@@ -25,8 +25,18 @@ describe("DerivationService : les cartons du staff ne sont pas des cartons de jo
     f = fabriques(ds);
     const r = <T extends object>(e: new () => T) => ds.getRepository(e);
     svc = new DerivationService(
-      r(Joueur), r(Match), r(LigneClassement), r(Entrainement), r(Blessure),
-      r(Arbitre), r(ArbitreMatch), r(Coach), r(StaffMatch), r(Equipe), r(Saison), r(EvenementMatch),
+      r(Joueur),
+      r(Match),
+      r(LigneClassement),
+      r(Entrainement),
+      r(Blessure),
+      r(Arbitre),
+      r(ArbitreMatch),
+      r(Coach),
+      r(StaffMatch),
+      r(Equipe),
+      r(Saison),
+      r(EvenementMatch),
     );
   });
   afterEach(() => ds.destroy());
@@ -36,10 +46,19 @@ describe("DerivationService : les cartons du staff ne sont pas des cartons de jo
     const ext = await f.club("Ext");
     const m = await f.match({ clubDom: dom.id, clubExt: ext.id, statut: "joue", scoreDom: 1, scoreExt: 0 });
     await f.compo({ matchId: m.id, cote: "dom", nom: "LUDENOZ", prenom: "Dofufulik", licence: "222" });
-    const coach = await ds.getRepository(Coach).save({ id: "coach-1", nom: "BUVORAS", prenom: "Nadi", licence: "900", clubId: dom.id } as any);
+    const coach = await ds
+      .getRepository(Coach)
+      .save({ id: "coach-1", nom: "BUVORAS", prenom: "Nadi", licence: "900", clubId: dom.id } as any);
     await ds.getRepository(StaffMatch).save({ id: "sm-1", matchId: m.id, coachId: coach.id, cote: "dom", fonctions: "E" } as any);
     await f.evenement({ matchId: m.id, type: "carton", sousType: "rouge", equipe: "dom", joueur: "BUVORAS Nadi", motif: "Contestation" });
-    await f.evenement({ matchId: m.id, type: "carton", sousType: "jaune", equipe: "dom", joueur: "LUDENOZ Dofufulik", motif: "Antisportif" });
+    await f.evenement({
+      matchId: m.id,
+      type: "carton",
+      sousType: "jaune",
+      equipe: "dom",
+      joueur: "LUDENOZ Dofufulik",
+      motif: "Antisportif",
+    });
     // Meme nom que le coach, mais chez l'adversaire : un carton de joueur de l'autre equipe n'est pas touche.
     await f.evenement({ matchId: m.id, type: "carton", sousType: "jaune", equipe: "ext", joueur: "BUVORAS Nadi", motif: "Antisportif" });
 
@@ -47,7 +66,7 @@ describe("DerivationService : les cartons du staff ne sont pas des cartons de jo
     const evts = await ds.getRepository(EvenementMatch).find({ where: { matchId: m.id } });
     expect(evts.filter((e) => e.type === "carton_staff").map((e) => e.joueur)).toEqual(["BUVORAS Nadi"]);
     expect(evts.filter((e) => e.type === "carton")).toHaveLength(2);
-    expect(await svc.reclasserCartonsStaff()).toBe(0);                      // idempotent
+    expect(await svc.reclasserCartonsStaff()).toBe(0); // idempotent
 
     // Le carton est credite au coach, et plus aux joueurs.
     await svc.recomputeCoachs();

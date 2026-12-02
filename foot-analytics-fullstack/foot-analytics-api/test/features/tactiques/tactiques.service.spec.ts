@@ -24,7 +24,14 @@ describe("TactiquesService", () => {
   beforeEach(async () => {
     ds = await creerBaseTest();
     f = fabriques(ds);
-    svc = new TactiquesService(ds.getRepository(Tactique), ds.getRepository(Equipe), ds.getRepository(Joueur), ds.getRepository(Match), ds.getRepository(Composition), ds.getRepository(EvenementMatch));
+    svc = new TactiquesService(
+      ds.getRepository(Tactique),
+      ds.getRepository(Equipe),
+      ds.getRepository(Joueur),
+      ds.getRepository(Match),
+      ds.getRepository(Composition),
+      ds.getRepository(EvenementMatch),
+    );
   });
   afterEach(() => ds.destroy());
 
@@ -34,11 +41,26 @@ describe("TactiquesService", () => {
     const saison = await f.saison("2026-2027", 2026, { actif: true });
     const eq = await f.equipe({ clubId: club.id, nom: "Seniors", categorie: "Seniors", saisonId: saison.id });
     const advEq = await f.equipe({ clubId: adv.id, nom: "Adverse", categorie: "Seniors", saisonId: saison.id });
-    const match = await f.match({ clubDom: club.id, clubExt: adv.id, equipeDomId: eq.id, equipeExtId: advEq.id, saisonId: saison.id, statut: "a_venir" });
+    const match = await f.match({
+      clubDom: club.id,
+      clubExt: adv.id,
+      equipeDomId: eq.id,
+      equipeExtId: advEq.id,
+      saisonId: saison.id,
+      statut: "a_venir",
+    });
     // 18 joueurs : statuts donnes d'abord, puis "Pas mutation".
     const joueurs: Joueur[] = [];
     for (let i = 0; i < 18; i++) {
-      joueurs.push(await f.joueur({ nom: `J${i}`, prenom: "Jo", clubId: club.id, poste: i === 0 ? "GB" : "DC", statutMutation: statuts[i] ?? "Pas mutation" }));
+      joueurs.push(
+        await f.joueur({
+          nom: `J${i}`,
+          prenom: "Jo",
+          clubId: club.id,
+          poste: i === 0 ? "GB" : "DC",
+          statutMutation: statuts[i] ?? "Pas mutation",
+        }),
+      );
     }
     return { eq, advEq, match, joueurs };
   }
@@ -127,7 +149,10 @@ describe("TactiquesService", () => {
     it("un plan refuse ne modifie pas le plan deja enregistre", async () => {
       const c = await contexte();
       await svc.enregistrer(dto(c));
-      await ds.getRepository(Joueur).update(c.joueurs.slice(0, 8).map((j) => j.id), { statutMutation: "Mutation" });
+      await ds.getRepository(Joueur).update(
+        c.joueurs.slice(0, 8).map((j) => j.id),
+        { statutMutation: "Mutation" },
+      );
 
       await expect(svc.enregistrer(dto(c, { formation: "3-5-2" }))).rejects.toBeInstanceOf(UnprocessableEntityException);
       expect((await svc.lire(c.eq.id))?.formation).toBe("4-4-2");
@@ -146,8 +171,12 @@ describe("TactiquesService", () => {
     it("dispositif invalide, mauvais nombre de cases, trop de remplacants : 400", async () => {
       const c = await contexte();
       await expect(svc.enregistrer(dto(c, { formation: "4-4-3" }))).rejects.toBeInstanceOf(BadRequestException);
-      await expect(svc.enregistrer(dto(c, { titulaires: c.joueurs.slice(0, 10).map((j) => j.id) }))).rejects.toBeInstanceOf(BadRequestException);
-      await expect(svc.enregistrer(dto(c, { remplacants: [...c.joueurs.slice(11, 18).map((j) => j.id), "x"] }))).rejects.toBeInstanceOf(BadRequestException);
+      await expect(svc.enregistrer(dto(c, { titulaires: c.joueurs.slice(0, 10).map((j) => j.id) }))).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      await expect(svc.enregistrer(dto(c, { remplacants: [...c.joueurs.slice(11, 18).map((j) => j.id), "x"] }))).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
     });
 
     it("joueur en double, joueur inconnu, capitaine hors du onze : 400", async () => {
@@ -173,18 +202,38 @@ describe("TactiquesService", () => {
     /** Plan enregistre puis date (la colonne de mise a jour est automatique). */
     async function preparer(c: Awaited<ReturnType<typeof contexte>>, matchId: string | null, modifieLe: string) {
       const plan = await svc.enregistrer(dto(c, { matchId, capitaineId: c.joueurs[5].id }));
-      await ds.getRepository(Tactique).createQueryBuilder().update().set({ modifieLe: new Date(modifieLe) }).where("id = :id", { id: plan.id }).execute();
+      await ds
+        .getRepository(Tactique)
+        .createQueryBuilder()
+        .update()
+        .set({ modifieLe: new Date(modifieLe) })
+        .where("id = :id", { id: plan.id })
+        .execute();
       return plan;
     }
     /** Feuille de mon cote : les 11 premiers titulaires, les 7 autres sur le banc (`sauf` : absents de la feuille). */
     async function jouerMatch(c: Awaited<ReturnType<typeof contexte>>, extra: Record<string, any> = {}, sauf: number[] = []) {
       const match = await ds.getRepository(Match).save({
-        ...(await ds.getRepository(Match).findOneByOrFail({ id: c.match.id })), date: "25/01/2026", statut: "joue", scoreDom: 2, scoreExt: 1, ...extra,
+        ...(await ds.getRepository(Match).findOneByOrFail({ id: c.match.id })),
+        date: "25/01/2026",
+        statut: "joue",
+        scoreDom: 2,
+        scoreExt: 1,
+        ...extra,
       });
       await ds.getRepository(Composition).delete({ matchId: match.id });
       for (const [i, j] of c.joueurs.entries()) {
         if (sauf.includes(i)) continue;
-        await f.compo({ matchId: match.id, cote: "dom", nom: j.nom, prenom: j.prenom, numero: i + 1, titulaire: i < 11, capitaine: i === 5, minutes: i < 11 ? 90 : 0 });
+        await f.compo({
+          matchId: match.id,
+          cote: "dom",
+          nom: j.nom,
+          prenom: j.prenom,
+          numero: i + 1,
+          titulaire: i < 11,
+          capitaine: i === 5,
+          minutes: i < 11 ? 90 : 0,
+        });
       }
       return match;
     }
@@ -236,7 +285,14 @@ describe("TactiquesService", () => {
 
     it("vu du cote exterieur : la feuille de l'autre equipe est ignoree", async () => {
       const c = await contexte();
-      const match = await jouerMatch(c, { clubDom: c.match.clubExt, clubExt: c.match.clubDom, equipeDomId: c.advEq.id, equipeExtId: c.eq.id, scoreDom: 0, scoreExt: 3 });
+      const match = await jouerMatch(c, {
+        clubDom: c.match.clubExt,
+        clubExt: c.match.clubDom,
+        equipeDomId: c.advEq.id,
+        equipeExtId: c.eq.id,
+        scoreDom: 0,
+        scoreExt: 3,
+      });
       await ds.getRepository(Composition).update({ matchId: match.id }, { cote: "ext" });
       await f.compo({ matchId: match.id, cote: "dom", nom: "AUTRE", prenom: "Equipe" });
       await preparer(c, match.id, "2026-01-20");
@@ -255,7 +311,13 @@ describe("TactiquesService", () => {
 
       expect((await svc.comparer(c.eq.id, match.id)).plan).toMatchObject({ source: "courant" });
 
-      await ds.getRepository(Tactique).createQueryBuilder().update().set({ modifieLe: new Date("2026-03-01") }).where("id = :id", { id: courant.id }).execute();
+      await ds
+        .getRepository(Tactique)
+        .createQueryBuilder()
+        .update()
+        .set({ modifieLe: new Date("2026-03-01") })
+        .where("id = :id", { id: courant.id })
+        .execute();
       expect((await svc.comparer(c.eq.id, match.id)).etat).toBe("pas_de_plan");
     });
 
@@ -275,7 +337,11 @@ describe("TactiquesService", () => {
       await preparer(c, c.match.id, "2026-01-20");
       expect((await svc.comparer(c.eq.id, c.match.id)).etat).toBe("match_non_joue");
 
-      const match = await jouerMatch(c, {}, Array.from({ length: 18 }, (_, i) => i));
+      const match = await jouerMatch(
+        c,
+        {},
+        Array.from({ length: 18 }, (_, i) => i),
+      );
       expect((await svc.comparer(c.eq.id, match.id)).etat).toBe("feuille_vide");
 
       await expect(svc.comparer(c.advEq.id, match.id).then((r) => r.match!.domicile)).resolves.toBe(false); // l'adversaire y joue aussi
@@ -292,10 +358,23 @@ describe("TactiquesService", () => {
       const ancien = await jouerMatch(c);
       await preparer(c, ancien.id, "2026-01-20");
       // Un match programme avec son plan ne compte pas : il n'est pas joue.
-      const futur = await f.match({ clubDom: c.match.clubDom, clubExt: c.match.clubExt, equipeDomId: c.eq.id, equipeExtId: c.advEq.id, date: "25/03/2099", statut: "prevu" });
-      await ds.getRepository(Tactique).save(ds.getRepository(Tactique).create({
-        equipeId: c.eq.id, matchId: futur.id, formation: "4-4-2", titulaires: [], remplacants: [],
-      }));
+      const futur = await f.match({
+        clubDom: c.match.clubDom,
+        clubExt: c.match.clubExt,
+        equipeDomId: c.eq.id,
+        equipeExtId: c.advEq.id,
+        date: "25/03/2099",
+        statut: "prevu",
+      });
+      await ds.getRepository(Tactique).save(
+        ds.getRepository(Tactique).create({
+          equipeId: c.eq.id,
+          matchId: futur.id,
+          formation: "4-4-2",
+          titulaires: [],
+          remplacants: [],
+        }),
+      );
 
       const r = await svc.comparer(c.eq.id);
 

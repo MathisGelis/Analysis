@@ -20,7 +20,11 @@ import { BlessuresService } from "./blessures.service";
 
 @Controller("blessures")
 export class BlessuresController {
-  constructor(private svc: BlessuresService, private acces: AccesService, private journal: JournalAuditService) {}
+  constructor(
+    private svc: BlessuresService,
+    private acces: AccesService,
+    private journal: JournalAuditService,
+  ) {}
 
   /** La blessure saisie par mon club, d'une saison ouverte (404 sinon : on ne revele pas qu'elle existe). */
   private async exigerBlessure(ctx: ContexteAcces, id: string): Promise<Blessure> {
@@ -29,9 +33,17 @@ export class BlessuresController {
     return b;
   }
 
-  private tracer(ctx: ContexteAcces, action: "medical.lecture" | "medical.ecriture", b: Pick<Blessure, "id" | "joueurId" | "clubId"> | null, details?: Record<string, unknown>) {
+  private tracer(
+    ctx: ContexteAcces,
+    action: "medical.lecture" | "medical.ecriture",
+    b: Pick<Blessure, "id" | "joueurId" | "clubId"> | null,
+    details?: Record<string, unknown>,
+  ) {
     return this.journal.noter(action, {
-      acteur: ctx.compte, cible: b ? `blessure:${b.id}` : null, cibleClubId: b?.clubId ?? ctx.clubId, details: { joueurId: b?.joueurId, ...details },
+      acteur: ctx.compte,
+      cible: b ? `blessure:${b.id}` : null,
+      cibleClubId: b?.clubId ?? ctx.clubId,
+      details: { joueurId: b?.joueurId, ...details },
     });
   }
 
@@ -39,7 +51,9 @@ export class BlessuresController {
     const toutes = await this.svc.findAll(joueurId);
     const miennes = toutes.filter((b) => ctx.gereClub(b.clubId) && ctx.voitDate(b.dateDebut));
     await this.journal.noter("medical.lecture", {
-      acteur: ctx.compte, cibleClubId: ctx.clubId, details: { nombre: miennes.length, joueurId: joueurId ?? null },
+      acteur: ctx.compte,
+      cibleClubId: ctx.clubId,
+      details: { nombre: miennes.length, joueurId: joueurId ?? null },
     });
     return miennes;
   }
@@ -61,7 +75,7 @@ export class BlessuresController {
 
   @Patch(":id") async update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: UpsertBlessureDto) {
     await this.exigerBlessure(ctx, id);
-    if (dto.joueurId) await this.acces.joueurDuClub(ctx, dto.joueurId);          // pas de transfert vers le joueur d'un autre club
+    if (dto.joueurId) await this.acces.joueurDuClub(ctx, dto.joueurId); // pas de transfert vers le joueur d'un autre club
     if (dto.dateDebut !== undefined && !ctx.voitDate(dto.dateDebut)) throw new NotFoundException("Saison introuvable");
     const maj = await this.svc.update(id, dto);
     await this.tracer(ctx, "medical.ecriture", maj, { operation: "modification" });

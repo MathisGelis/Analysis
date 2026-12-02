@@ -35,11 +35,7 @@ async function bootstrap() {
     .filter(Boolean);
   app.enableCors({
     origin: (origin, cb) => {
-      if (
-        !origin ||
-        allowList.includes(origin) ||
-        (!production && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))
-      ) {
+      if (!origin || allowList.includes(origin) || (!production && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) {
         cb(null, true);
       } else {
         cb(null, false);
@@ -63,14 +59,20 @@ async function bootstrap() {
   );
 
   // Base vide : cree le compte administrateur initial (mot de passe a usage unique, voir AuthService.bootstrapAdmin).
-  try { await app.get(AuthService).bootstrapAdmin(); }
-  catch (e) { new Logger("Bootstrap").error(`bootstrap admin: ${(e as Error).message}`); }
+  try {
+    await app.get(AuthService).bootstrapAdmin();
+  } catch (e) {
+    new Logger("Bootstrap").error(`bootstrap admin: ${(e as Error).message}`);
+  }
 
   // Cree la saison 2026-2027 si absente. Permet de constituer un
   // effectif avant le debut des championnats (aucun match a importer
   // n'est requis : on peut deja basculer la saison active dessus).
-  try { await app.get(BootstrapService).bootstrapSaisonsParDefaut(); }
-  catch (e) { new Logger("Bootstrap").error(`bootstrap saisons: ${(e as Error).message}`); }
+  try {
+    await app.get(BootstrapService).bootstrapSaisonsParDefaut();
+  } catch (e) {
+    new Logger("Bootstrap").error(`bootstrap saisons: ${(e as Error).message}`);
+  }
 
   // Rattrape les clones provisoires de la saison precedente devenus doublons
   // de la vraie equipe (autre poule) : fusion sure, joueurs et seances suivent.
@@ -84,9 +86,13 @@ async function bootstrap() {
         );
       }
       if (r.ambigus.length > 0) {
-        new Logger("Bootstrap").warn(`${r.ambigus.length} cas d'equipes ambigus non fusionnes (voir POST /equipes/maintenance/reconcilier)`);
+        new Logger("Bootstrap").warn(
+          `${r.ambigus.length} cas d'equipes ambigus non fusionnes (voir POST /equipes/maintenance/reconcilier)`,
+        );
       }
-    } catch (e) { new Logger("Bootstrap").error(`reconciliation des equipes: ${(e as Error).message}`); }
+    } catch (e) {
+      new Logger("Bootstrap").error(`reconciliation des equipes: ${(e as Error).message}`);
+    }
   }
 
   const port = process.env.PORT ?? 4000;

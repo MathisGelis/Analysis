@@ -1,21 +1,43 @@
 import { strFromU8, strToU8, zipSync } from "fflate";
 
 import {
-  ajouterDiapositive, ajouterForme, colorer, couleurDe, definirTexte, dupliquer, ecrireCellule, ecrireTexte, fermerPaquet, forme, lire, modifierForme,
-  ordonnerDiapositives, ouvrirPaquet, positionner, purgerImages, retirerDiapositive, retirerForme, squeletteDiapositive, trouverForme,
+  ajouterDiapositive,
+  ajouterForme,
+  colorer,
+  couleurDe,
+  definirTexte,
+  dupliquer,
+  ecrireCellule,
+  ecrireTexte,
+  fermerPaquet,
+  forme,
+  lire,
+  modifierForme,
+  ordonnerDiapositives,
+  ouvrirPaquet,
+  positionner,
+  purgerImages,
+  retirerDiapositive,
+  retirerForme,
+  squeletteDiapositive,
+  trouverForme,
 } from "@/features/analyse/pptx-xml";
 
 const RUN = (t: string, b = 0) => `<a:r><a:rPr b="${b}" lang="en-US" sz="1300"/><a:t>${t}</a:t></a:r>`;
 const PARA = (spc: number, ...runs: string[]) =>
   `<a:p><a:pPr><a:spcBef><a:spcPts val="${spc}"/></a:spcBef><a:buSzPts val="1300"/></a:pPr>${runs.join("")}<a:endParaRPr sz="1300"/></a:p>`;
 const SP = (id: number, ...paras: string[]) =>
-  `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Google Shape;${id};p3"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="100" y="200"/><a:ext cx="300" cy="400"/></a:xfrm>`
-  + `<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="1F6B4A"/></a:solidFill><a:ln><a:solidFill><a:srgbClr val="1F6B4A"/></a:solidFill></a:ln></p:spPr>`
-  + `<p:txBody><a:bodyPr/><a:lstStyle/>${paras.join("")}</p:txBody></p:sp>`;
+  `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="Google Shape;${id};p3"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="100" y="200"/><a:ext cx="300" cy="400"/></a:xfrm>` +
+  `<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="1F6B4A"/></a:solidFill><a:ln><a:solidFill><a:srgbClr val="1F6B4A"/></a:solidFill></a:ln></p:spPr>` +
+  `<p:txBody><a:bodyPr/><a:lstStyle/>${paras.join("")}</p:txBody></p:sp>`;
 const SLIDE = (...formes: string[]) => `<p:sld><p:cSld><p:spTree>${formes.join("")}</p:spTree></p:cSld></p:sld>`;
 
 describe("formes", () => {
-  const xml = SLIDE(SP(7, PARA(0, RUN("a"))), SP(70, PARA(0, RUN("b"))), `<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="8" name="Trait"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr/></p:cxnSp>`);
+  const xml = SLIDE(
+    SP(7, PARA(0, RUN("a"))),
+    SP(70, PARA(0, RUN("b"))),
+    `<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="8" name="Trait"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr/></p:cxnSp>`,
+  );
 
   it("retrouve une forme par son identifiant exact (7 n'est pas 70)", () => {
     expect(forme(xml, 7)).toContain('name="Google Shape;7;p3"');
@@ -28,7 +50,9 @@ describe("formes", () => {
   it("retire, ajoute (en dernier) et modifie une forme", () => {
     expect(retirerForme(xml, 7)).not.toContain('id="7"');
     expect(retirerForme(xml, 7)).toContain('id="70"');
-    expect(ajouterForme(xml, SP(1001, PARA(0, RUN("c")))).endsWith(`${SP(1001, PARA(0, RUN("c")))}</p:spTree></p:cSld></p:sld>`)).toBe(true);
+    expect(ajouterForme(xml, SP(1001, PARA(0, RUN("c")))).endsWith(`${SP(1001, PARA(0, RUN("c")))}</p:spTree></p:cSld></p:sld>`)).toBe(
+      true,
+    );
     expect(modifierForme(xml, 7, (b) => b.replace(">a<", ">z<"))).toContain(">z<");
   });
 
@@ -57,18 +81,21 @@ describe("formes", () => {
 describe("definirTexte", () => {
   it("garde la mise en forme du modele : un libelle en gras suivi de sa valeur", () => {
     const b = SP(5, PARA(0, RUN("Style : ", 1), RUN("[Jeu direct]")), PARA(300, RUN("Bloc : ", 1), RUN("[Haut]")));
-    const r = definirTexte(b, [["Style : ", "possession"], ["Bloc : ", ""]]);
+    const r = definirTexte(b, [
+      ["Style : ", "possession"],
+      ["Bloc : ", ""],
+    ]);
     expect(r).toContain('<a:rPr b="1" lang="fr-FR" sz="1300"/><a:t>Style : </a:t>');
     expect(r).toContain('<a:rPr b="0" lang="fr-FR" sz="1300"/><a:t>possession</a:t>');
-    expect(r).toContain('<a:t></a:t>');                    // valeur vide : le segment reste, avec son style
-    expect(r).toContain('<a:spcPts val="300"/>');          // le deuxieme paragraphe garde son espacement
+    expect(r).toContain("<a:t></a:t>"); // valeur vide : le segment reste, avec son style
+    expect(r).toContain('<a:spcPts val="300"/>'); // le deuxieme paragraphe garde son espacement
   });
 
   it("une liste s'allonge en copiant la derniere puce, et se raccourcit", () => {
     const b = SP(5, PARA(0, RUN("x")), PARA(1000, RUN("y")));
     const quatre = definirTexte(b, ["a", "b", "c", "d"]);
     expect(quatre.match(/<a:p>/g)).toHaveLength(4);
-    expect(quatre.match(/<a:spcPts val="1000"\/>/g)).toHaveLength(3);      // la 1re puce garde son 0, les trois autres copient la 2e
+    expect(quatre.match(/<a:spcPts val="1000"\/>/g)).toHaveLength(3); // la 1re puce garde son 0, les trois autres copient la 2e
     expect(definirTexte(b, ["seule"]).match(/<a:p>/g)).toHaveLength(1);
   });
 
@@ -92,7 +119,9 @@ describe("definirTexte", () => {
 
   it("un paragraphe du modele sans segment recoit le sien", () => {
     const b = `<p:sp><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:endParaRPr sz="1000"/></a:p></p:txBody></p:sp>`;
-    expect(definirTexte(b, ["12"])).toBe(`<p:sp><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="fr-FR"/><a:t>12</a:t></a:r><a:endParaRPr sz="1000"/></a:p></p:txBody></p:sp>`);
+    expect(definirTexte(b, ["12"])).toBe(
+      `<p:sp><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="fr-FR"/><a:t>12</a:t></a:r><a:endParaRPr sz="1000"/></a:p></p:txBody></p:sp>`,
+    );
   });
 
   it("une forme sans texte est une erreur franche", () => {
@@ -108,9 +137,11 @@ describe("definirTexte", () => {
 });
 
 describe("ecrireCellule", () => {
-  const cellule = (t: string) => `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US"/><a:t>${t}</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc>`;
-  const tableau = `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="113" name="T"/></p:nvGraphicFramePr><a:tbl>`
-    + `<a:tr h="1">${cellule("")}${cellule("V-N-D")}</a:tr><a:tr h="1">${cellule("Domicile")}${cellule("[3-0-0]")}</a:tr></a:tbl></p:graphicFrame>`;
+  const cellule = (t: string) =>
+    `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US"/><a:t>${t}</a:t></a:r></a:p></a:txBody><a:tcPr/></a:tc>`;
+  const tableau =
+    `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="113" name="T"/></p:nvGraphicFramePr><a:tbl>` +
+    `<a:tr h="1">${cellule("")}${cellule("V-N-D")}</a:tr><a:tr h="1">${cellule("Domicile")}${cellule("[3-0-0]")}</a:tr></a:tbl></p:graphicFrame>`;
 
   it("reecrit une cellule (ligne, colonne) sans toucher aux autres", () => {
     const r = ecrireCellule(SLIDE(tableau), 113, 1, 1, "3-0-0");
@@ -127,18 +158,26 @@ describe("ecrireCellule", () => {
 });
 
 describe("paquet et diapositives", () => {
-  const types = `<Types><Default Extension="png" ContentType="image/png"/>`
-    + `<Override ContentType="x/slide+xml" PartName="/ppt/slides/slide1.xml"/><Override ContentType="x/slide+xml" PartName="/ppt/slides/slide2.xml"/>`
-    + `<Override ContentType="x/notes+xml" PartName="/ppt/notesSlides/notesSlide2.xml"/></Types>`;
+  const types =
+    `<Types><Default Extension="png" ContentType="image/png"/>` +
+    `<Override ContentType="x/slide+xml" PartName="/ppt/slides/slide1.xml"/><Override ContentType="x/slide+xml" PartName="/ppt/slides/slide2.xml"/>` +
+    `<Override ContentType="x/notes+xml" PartName="/ppt/notesSlides/notesSlide2.xml"/></Types>`;
   const pres = `<p:presentation><p:sldIdLst><p:sldId id="256" r:id="rId6"/><p:sldId id="257" r:id="rId7"/></p:sldIdLst></p:presentation>`;
   const presRels = `<Relationships><Relationship Id="rId6" Type="t/slide" Target="slides/slide1.xml"/><Relationship Id="rId7" Type="t/slide" Target="slides/slide2.xml"/></Relationships>`;
-  const rels = (...cibles: string[]) => `<Relationships>${cibles.map((c, i) => `<Relationship Id="rId${i + 1}" Type="t" Target="${c}"/>`).join("")}</Relationships>`;
+  const rels = (...cibles: string[]) =>
+    `<Relationships>${cibles.map((c, i) => `<Relationship Id="rId${i + 1}" Type="t" Target="${c}"/>`).join("")}</Relationships>`;
   const fichiers = {
-    "[Content_Types].xml": strToU8(types), "ppt/presentation.xml": strToU8(pres), "ppt/_rels/presentation.xml.rels": strToU8(presRels),
-    "ppt/slides/slide1.xml": strToU8("<p:sld/>"), "ppt/slides/_rels/slide1.xml.rels": strToU8(rels("../media/image1.png")),
-    "ppt/slides/slide2.xml": strToU8("<p:sld/>"), "ppt/slides/_rels/slide2.xml.rels": strToU8(rels("../notesSlides/notesSlide2.xml", "../media/image2.png", "../media/image1.png")),
-    "ppt/notesSlides/notesSlide2.xml": strToU8("<n/>"), "ppt/notesSlides/_rels/notesSlide2.xml.rels": strToU8(rels("../notesMasters/notesMaster1.xml")),
-    "ppt/media/image1.png": new Uint8Array([1]), "ppt/media/image2.png": new Uint8Array([2]),
+    "[Content_Types].xml": strToU8(types),
+    "ppt/presentation.xml": strToU8(pres),
+    "ppt/_rels/presentation.xml.rels": strToU8(presRels),
+    "ppt/slides/slide1.xml": strToU8("<p:sld/>"),
+    "ppt/slides/_rels/slide1.xml.rels": strToU8(rels("../media/image1.png")),
+    "ppt/slides/slide2.xml": strToU8("<p:sld/>"),
+    "ppt/slides/_rels/slide2.xml.rels": strToU8(rels("../notesSlides/notesSlide2.xml", "../media/image2.png", "../media/image1.png")),
+    "ppt/notesSlides/notesSlide2.xml": strToU8("<n/>"),
+    "ppt/notesSlides/_rels/notesSlide2.xml.rels": strToU8(rels("../notesMasters/notesMaster1.xml")),
+    "ppt/media/image1.png": new Uint8Array([1]),
+    "ppt/media/image2.png": new Uint8Array([2]),
   };
 
   it("ouvre et referme l'archive sans rien perdre, [Content_Types].xml en tete", () => {
@@ -155,14 +194,22 @@ describe("paquet et diapositives", () => {
     retirerDiapositive(p, 2);
     purgerImages(p);
 
-    expect(lire(p, "ppt/presentation.xml")).toBe(`<p:presentation><p:sldIdLst><p:sldId id="256" r:id="rId6"/></p:sldIdLst></p:presentation>`);
+    expect(lire(p, "ppt/presentation.xml")).toBe(
+      `<p:presentation><p:sldIdLst><p:sldId id="256" r:id="rId6"/></p:sldIdLst></p:presentation>`,
+    );
     expect(lire(p, "ppt/_rels/presentation.xml.rels")).not.toContain("slide2.xml");
     expect(lire(p, "[Content_Types].xml")).not.toMatch(/slide2\.xml|notesSlide2/);
     expect(lire(p, "[Content_Types].xml")).toContain("/ppt/slides/slide1.xml");
-    for (const absent of ["ppt/slides/slide2.xml", "ppt/slides/_rels/slide2.xml.rels", "ppt/notesSlides/notesSlide2.xml", "ppt/notesSlides/_rels/notesSlide2.xml.rels", "ppt/media/image2.png"]) {
+    for (const absent of [
+      "ppt/slides/slide2.xml",
+      "ppt/slides/_rels/slide2.xml.rels",
+      "ppt/notesSlides/notesSlide2.xml",
+      "ppt/notesSlides/_rels/notesSlide2.xml.rels",
+      "ppt/media/image2.png",
+    ]) {
       expect(p.has(absent)).toBe(false);
     }
-    expect(p.has("ppt/media/image1.png")).toBe(true);      // encore citee par la diapositive 1
+    expect(p.has("ppt/media/image1.png")).toBe(true); // encore citee par la diapositive 1
   });
 
   it("diapositive inconnue : erreur franche", () => {
@@ -183,14 +230,24 @@ describe("formes a l'attribut id apres d'autres (image du modele)", () => {
 
 describe("ajout et ordre des diapositives", () => {
   const TYPE = "application/vnd.openxmlformats-officedocument.presentationml.slide+xml";
-  const modele = `<?xml version="1.0"?><p:sld xmlns:p="p" xmlns:a="a"><p:cSld><p:bg/><p:spTree><p:nvGrpSpPr><p:cNvPr id="36" name="Shape 36"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm/></p:grpSpPr>`
-    + `<p:sp><p:nvSpPr><p:cNvPr id="50" name="Forme"/></p:nvSpPr></p:sp></p:spTree></p:cSld><p:clrMapOvr/></p:sld>`;
+  const modele =
+    `<?xml version="1.0"?><p:sld xmlns:p="p" xmlns:a="a"><p:cSld><p:bg/><p:spTree><p:nvGrpSpPr><p:cNvPr id="36" name="Shape 36"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm/></p:grpSpPr>` +
+    `<p:sp><p:nvSpPr><p:cNvPr id="50" name="Forme"/></p:nvSpPr></p:sp></p:spTree></p:cSld><p:clrMapOvr/></p:sld>`;
   const fichiers = () => ({
-    "[Content_Types].xml": strToU8(`<Types><Override ContentType="${TYPE}" PartName="/ppt/slides/slide1.xml"/><Override ContentType="${TYPE}" PartName="/ppt/slides/slide3.xml"/></Types>`),
-    "ppt/presentation.xml": strToU8(`<p:presentation><p:sldIdLst><p:sldId id="256" r:id="rId6"/><p:sldId id="259" r:id="rId9"/></p:sldIdLst></p:presentation>`),
-    "ppt/_rels/presentation.xml.rels": strToU8(`<Relationships><Relationship Id="rId6" Type="t/slide" Target="slides/slide1.xml"/><Relationship Id="rId9" Type="t/slide" Target="slides/slide3.xml"/></Relationships>`),
-    "ppt/slides/slide1.xml": strToU8("<p:sld/>"), "ppt/slides/slide3.xml": strToU8("<p:sld/>"),
-    "ppt/slides/_rels/slide1.xml.rels": strToU8(`<Relationships><Relationship Id="rId1" Type="t/layout" Target="../slideLayouts/slideLayout2.xml"/></Relationships>`),
+    "[Content_Types].xml": strToU8(
+      `<Types><Override ContentType="${TYPE}" PartName="/ppt/slides/slide1.xml"/><Override ContentType="${TYPE}" PartName="/ppt/slides/slide3.xml"/></Types>`,
+    ),
+    "ppt/presentation.xml": strToU8(
+      `<p:presentation><p:sldIdLst><p:sldId id="256" r:id="rId6"/><p:sldId id="259" r:id="rId9"/></p:sldIdLst></p:presentation>`,
+    ),
+    "ppt/_rels/presentation.xml.rels": strToU8(
+      `<Relationships><Relationship Id="rId6" Type="t/slide" Target="slides/slide1.xml"/><Relationship Id="rId9" Type="t/slide" Target="slides/slide3.xml"/></Relationships>`,
+    ),
+    "ppt/slides/slide1.xml": strToU8("<p:sld/>"),
+    "ppt/slides/slide3.xml": strToU8("<p:sld/>"),
+    "ppt/slides/_rels/slide1.xml.rels": strToU8(
+      `<Relationships><Relationship Id="rId1" Type="t/layout" Target="../slideLayouts/slideLayout2.xml"/></Relationships>`,
+    ),
   });
 
   it("le squelette garde l'enveloppe du modele et renumerote le groupe racine a 1", () => {
@@ -211,7 +268,9 @@ describe("ajout et ordre des diapositives", () => {
     const rels = lire(p, "ppt/slides/_rels/slide4.xml.rels");
     expect(rels).toContain('Id="rId1"');
     expect(rels).toContain('Target="../slideLayouts/slideLayout2.xml"');
-    expect(rels).toContain('Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image2.png"');
+    expect(rels).toContain(
+      'Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image2.png"',
+    );
     expect(rels).toContain('Id="rId3"');
     expect(lire(p, "[Content_Types].xml")).toContain(`<Override ContentType="${TYPE}" PartName="/ppt/slides/slide4.xml"/>`);
     expect(lire(p, "ppt/_rels/presentation.xml.rels")).toContain('Id="rId10"');

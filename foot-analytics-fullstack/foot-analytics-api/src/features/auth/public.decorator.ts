@@ -8,8 +8,9 @@ import { ApiExtension } from "@nestjs/swagger";
  * Utilise sur POST /auth/login pour pouvoir se connecter.
  */
 export const IS_PUBLIC_KEY = "isPublic";
-export const Public = () => applyDecorators(
-  SetMetadata(IS_PUBLIC_KEY, true),
-  // Documentation seulement : openapi.ts retire l'exigence du jeton Bearer sur ces operations.
-  ApiExtension("x-public", true),
-);
+export const Public = () =>
+  applyDecorators(
+    SetMetadata(IS_PUBLIC_KEY, true),
+    // Documentation seulement : openapi.ts retire l'exigence du jeton Bearer sur ces operations.
+    ApiExtension("x-public", true),
+  );

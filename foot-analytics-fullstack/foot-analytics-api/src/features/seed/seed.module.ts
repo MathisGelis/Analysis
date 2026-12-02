@@ -15,10 +15,15 @@ import { SeedService } from "./seed.service";
 
 @Controller("seed")
 class SeedController {
-  constructor(private seed: SeedService, private acces: AccesService, private journal: JournalAuditService) {}
+  constructor(
+    private seed: SeedService,
+    private acces: AccesService,
+    private journal: JournalAuditService,
+  ) {}
   // Reinitialise la base avec les donnees de demonstration : efface les donnees sportives (pas les comptes ni le journal
   // d'audit), donc reserve a l'administrateur, et trace.
-  @ApiCreatedResponse({ type: ResultatLibreDto }) @Post("reset")
+  @ApiCreatedResponse({ type: ResultatLibreDto })
+  @Post("reset")
   async reset(@Acces() ctx: ContexteAcces) {
     this.acces.exigerAdmin(ctx);
     const r = await this.seed.reset();

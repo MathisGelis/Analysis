@@ -30,7 +30,8 @@ export interface LigneMatrice {
 export const MATRICE_VISIBILITE: readonly LigneMatrice[] = [
   { donnee: "Identite sportive", champs: ["nom", "prenom", "poste", "postes", "numeroFavori"], autreClub: "partage" },
   {
-    donnee: "Stats de match", champs: ["matchs", "titularisations", "minutes", "buts", "passesDecisives", "noteMoyenne"],
+    donnee: "Stats de match",
+    champs: ["matchs", "titularisations", "minutes", "buts", "passesDecisives", "noteMoyenne"],
     autreClub: "partage",
   },
   { donnee: "Cartons et suspensions", champs: ["cartonsJaunes", "cartonsRouges", "typeDiscipline"], autreClub: "partage" },
@@ -39,16 +40,23 @@ export const MATRICE_VISIBILITE: readonly LigneMatrice[] = [
   {
     donnee: "Sante, fatigue, charge, commentaires",
     champs: [
-      "commentaire", "scoreFatigue", "fatigueEntree", "fatigueDetail", "acwr", "chargeAcute7j", "chargeChronic28j",
-      "blessuresAnt", "finDerniereBlessure", "fatigueMoy",
+      "commentaire",
+      "scoreFatigue",
+      "fatigueEntree",
+      "fatigueDetail",
+      "acwr",
+      "chargeAcute7j",
+      "chargeChronic28j",
+      "blessuresAnt",
+      "finDerniereBlessure",
+      "fatigueMoy",
     ],
     autreClub: "club",
   },
 ];
 
 /** Champs reserves au club du joueur : jamais montres a un autre club. */
-export const CHAMPS_PRIVES_JOUEUR: readonly string[] = MATRICE_VISIBILITE
-  .filter((l) => l.autreClub === "club").flatMap((l) => l.champs);
+export const CHAMPS_PRIVES_JOUEUR: readonly string[] = MATRICE_VISIBILITE.filter((l) => l.autreClub === "club").flatMap((l) => l.champs);
 
 const PRIVES = new Set(CHAMPS_PRIVES_JOUEUR);
 
@@ -60,12 +68,20 @@ export function sansChampsPrives<T extends object>(objet: T): T {
 }
 
 const estObjetSimple = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof Date) && !Buffer.isBuffer(v)
-  && Object.getPrototypeOf(v) !== null && typeof (v as { pipe?: unknown }).pipe !== "function";
+  typeof v === "object" &&
+  v !== null &&
+  !Array.isArray(v) &&
+  !(v instanceof Date) &&
+  !Buffer.isBuffer(v) &&
+  Object.getPrototypeOf(v) !== null &&
+  typeof (v as { pipe?: unknown }).pipe !== "function";
 
 /** Club "proprietaire" d'un objet : le sien (clubId), celui de son cote d'un match (cote dom/ext), sinon celui du parent. */
 type Club = string | null | undefined;
-interface Contexte { club?: Club; match?: { dom: Club; ext: Club } }
+interface Contexte {
+  club?: Club;
+  match?: { dom: Club; ext: Club };
+}
 
 function clubDe(o: Record<string, unknown>, parent: Contexte): { connu: boolean; club: Club } {
   if ("clubId" in o) return { connu: true, club: o.clubId as Club };
@@ -81,7 +97,10 @@ function clubDe(o: Record<string, unknown>, parent: Contexte): { connu: boolean;
  * Un objet dont le club est inconnu (ni clubId, ni parent porteur d'un club) n'est pas modifie.
  */
 export function filtrerReponse<T>(
-  valeur: T, gereClub: (clubId: string | null | undefined) => boolean, parent: Contexte = {}, profondeur = 0,
+  valeur: T,
+  gereClub: (clubId: string | null | undefined) => boolean,
+  parent: Contexte = {},
+  profondeur = 0,
 ): T {
   if (profondeur > 12 || valeur === null || valeur === undefined) return valeur;
   if (Array.isArray(valeur)) return valeur.map((v) => filtrerReponse(v, gereClub, parent, profondeur + 1)) as T;

@@ -33,7 +33,12 @@ describe("journal d'audit (HTTP)", () => {
   });
 
   it("connexions reussies et echouees tracees, sans jamais le login saisi", async () => {
-    await t.compte({ login: "LDURAND", role: "user", clubId: monde.ol.id, passwordHash: await AuthService.hash("Un mot de passe solide") } as any);
+    await t.compte({
+      login: "LDURAND",
+      role: "user",
+      clubId: monde.ol.id,
+      passwordHash: await AuthService.hash("Un mot de passe solide"),
+    } as any);
     await t.appel()("POST", "/auth/login", { login: "LDURAND", password: "Un mot de passe solide" });
     await t.appel()("POST", "/auth/login", { login: "LDURAND", password: "faux" });
     await t.appel()("POST", "/auth/login", { login: "PERSONNE-INCONNU", password: "faux" });

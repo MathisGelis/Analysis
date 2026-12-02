@@ -1,14 +1,27 @@
 import { comparerPlanRealise, JoueurRef, LigneFeuille } from "@/features/tactiques/plan-realise";
 
 const joueurs: JoueurRef[] = Array.from({ length: 16 }, (_, i) => ({
-  id: `j${i + 1}`, nom: `NOM${i + 1}`, prenom: `Prenom${i + 1}`, licence: `L${i + 1}`,
+  id: `j${i + 1}`,
+  nom: `NOM${i + 1}`,
+  prenom: `Prenom${i + 1}`,
+  licence: `L${i + 1}`,
 }));
 const ids = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => `j${a + i}`);
 /** Ligne de feuille du joueur n (par licence et par nom). */
-const ligne = (n: number, extra: Partial<LigneFeuille> = {}): LigneFeuille =>
-  ({ nom: `NOM${n}`, prenom: `Prenom${n}`, licence: `L${n}`, titulaire: true, minutes: 90, ...extra });
+const ligne = (n: number, extra: Partial<LigneFeuille> = {}): LigneFeuille => ({
+  nom: `NOM${n}`,
+  prenom: `Prenom${n}`,
+  licence: `L${n}`,
+  titulaire: true,
+  minutes: 90,
+  ...extra,
+});
 const plan = (extra = {}) => ({
-  formation: "4-4-2", titulaires: ids(1, 11), remplacants: ids(12, 16), capitaineId: "j6", ...extra,
+  formation: "4-4-2",
+  titulaires: ids(1, 11),
+  remplacants: ids(12, 16),
+  capitaineId: "j6",
+  ...extra,
 });
 /** Feuille conforme : j1-j11 titulaires, j12-j16 sur le banc sans jouer. */
 const feuilleConforme = () => [
@@ -36,7 +49,7 @@ describe("comparerPlanRealise", () => {
     const feuille = feuilleConforme().filter((l) => l.nom !== "NOM9");
     feuille.push(ligne(99, { nom: "NOUVEAU", prenom: "Zed", licence: "L99" }));
     const c = comparerPlanRealise({ plan: plan(), joueurs, feuille });
-    expect(c.adequation).toBe(91);                       // 10 / 11
+    expect(c.adequation).toBe(91); // 10 / 11
     expect(c.lignes.find((l) => l.joueurId === "j9")).toMatchObject({ reel: "absent", ecart: "absent" });
     expect(c.lignes.find((l) => l.nom === "Zed NOUVEAU")).toMatchObject({ prevu: null, ecart: "surprise" });
     const titres = c.observations.map((o) => o.titre);
@@ -46,16 +59,16 @@ describe("comparerPlanRealise", () => {
 
   it("titulaire prevu au banc (entre ou non) et remplacant promu", () => {
     const feuille = feuilleConforme().map((l) => {
-      if (l.nom === "NOM3") return { ...l, titulaire: false, minutes: 35 };   // prevu titulaire, entre en jeu
-      if (l.nom === "NOM4") return { ...l, titulaire: false, minutes: 0 };    // prevu titulaire, non utilise
-      if (l.nom === "NOM12") return { ...l, titulaire: true, minutes: 90 };   // prevu remplacant, promu
+      if (l.nom === "NOM3") return { ...l, titulaire: false, minutes: 35 }; // prevu titulaire, entre en jeu
+      if (l.nom === "NOM4") return { ...l, titulaire: false, minutes: 0 }; // prevu titulaire, non utilise
+      if (l.nom === "NOM12") return { ...l, titulaire: true, minutes: 90 }; // prevu remplacant, promu
       return l;
     });
     const c = comparerPlanRealise({ plan: plan(), joueurs, feuille });
     expect(c.lignes.find((l) => l.joueurId === "j3")).toMatchObject({ reel: "entre", ecart: "relegue", minutes: 35 });
     expect(c.lignes.find((l) => l.joueurId === "j4")).toMatchObject({ reel: "banc", ecart: "relegue" });
     expect(c.lignes.find((l) => l.joueurId === "j12")).toMatchObject({ prevu: "remplacant", ecart: "promu" });
-    expect(c.adequation).toBe(82);                       // 9 / 11
+    expect(c.adequation).toBe(82); // 9 / 11
     const releve = c.observations.find((o) => o.titre.startsWith("Prevus titulaires"))!;
     expect(releve.detail).toContain("Prenom3 NOM3 (entre en jeu, 35 min)");
     expect(releve.detail).toContain("Prenom4 NOM4 (non utilise)");
@@ -96,9 +109,13 @@ describe("comparerPlanRealise", () => {
   });
 
   it("une ligne de feuille n'est attribuee qu'a un joueur (homonymes)", () => {
-    const js: JoueurRef[] = [{ id: "a", nom: "MARTIN", prenom: "Luc" }, { id: "b", nom: "MARTIN", prenom: "Luc" }];
+    const js: JoueurRef[] = [
+      { id: "a", nom: "MARTIN", prenom: "Luc" },
+      { id: "b", nom: "MARTIN", prenom: "Luc" },
+    ];
     const c = comparerPlanRealise({
-      plan: plan({ titulaires: ["a", "b"], remplacants: [] }), joueurs: js,
+      plan: plan({ titulaires: ["a", "b"], remplacants: [] }),
+      joueurs: js,
       feuille: [{ nom: "MARTIN", prenom: "Luc", titulaire: true }],
     });
     expect(c.lignes.map((l) => l.reel).sort()).toEqual(["absent", "titulaire"]);
@@ -119,11 +136,11 @@ describe("comparerPlanRealise", () => {
   it("onze tres different : vigilance en tete", () => {
     const feuille = [
       ...ids(1, 4).map((id) => ligne(+id.slice(1))),
-      ...ids(12, 16).map((id) => ligne(+id.slice(1))),                     // les remplacants demarrent
+      ...ids(12, 16).map((id) => ligne(+id.slice(1))), // les remplacants demarrent
       ...Array.from({ length: 2 }, (_, i) => ligne(70 + i, { nom: `X${i}`, prenom: "Y", licence: `L7${i}` })),
     ];
     const c = comparerPlanRealise({ plan: plan(), joueurs, feuille });
-    expect(c.adequation).toBe(36);                        // 4 / 11
+    expect(c.adequation).toBe(36); // 4 / 11
     expect(c.observations[0]).toMatchObject({ ton: "vigilance", titre: expect.stringMatching(/absent|different/) });
     expect(c.observations.some((o) => o.titre === "Onze tres different du plan")).toBe(true);
   });

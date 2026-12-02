@@ -8,7 +8,10 @@
 // (arbitre qui ne l'a pas saisi). Si on ne compte que les motifs lus, "4 cartons" s'affiche avec
 // "2 raisons" : le decompte doit toujours retomber sur le total, cartons sans motif compris.
 
-export interface CompteMotif { motif: string; n: number }
+export interface CompteMotif {
+  motif: string;
+  n: number;
+}
 
 /** Libelle des cartons dont la feuille ne donne aucun motif. */
 const MOTIF_NON_RENSEIGNE = "Motif non renseigne";
@@ -41,15 +44,16 @@ function cleMotif(motif: string): string {
  * de `motifs[].n` + `sansMotif` vaut toujours le nombre de cartons. Les ecritures d'un meme motif
  * sont regroupees sous la plus frequente (a egalite, la plus longue). Tri : plus frequent d'abord.
  */
-export function compterMotifs(
-  bruts: (string | null | undefined)[],
-): { motifs: CompteMotif[]; sansMotif: number } {
+export function compterMotifs(bruts: (string | null | undefined)[]): { motifs: CompteMotif[]; sansMotif: number } {
   const groupes = new Map<string, Map<string, number>>();
   let sansMotif = 0;
   for (const brut of bruts) {
     const propre = nettoyerMotif(brut);
     const cle = cleMotif(propre);
-    if (!cle) { sansMotif++; continue; }
+    if (!cle) {
+      sansMotif++;
+      continue;
+    }
     const ecritures = groupes.get(cle) ?? new Map<string, number>();
     ecritures.set(propre, (ecritures.get(propre) ?? 0) + 1);
     groupes.set(cle, ecritures);
@@ -63,9 +67,7 @@ export function compterMotifs(
 }
 
 /** Somme de plusieurs decomptes (ex. tous les championnats d'un arbitre), regroupes par cle. */
-export function fusionnerMotifs(
-  decomptes: { motifs: CompteMotif[]; sansMotif: number }[],
-): { motifs: CompteMotif[]; sansMotif: number } {
+export function fusionnerMotifs(decomptes: { motifs: CompteMotif[]; sansMotif: number }[]): { motifs: CompteMotif[]; sansMotif: number } {
   const groupes = new Map<string, CompteMotif>();
   let sansMotif = 0;
   for (const d of decomptes) {
@@ -73,7 +75,8 @@ export function fusionnerMotifs(
     for (const { motif, n } of d.motifs) {
       const cle = cleMotif(motif);
       const g = groupes.get(cle);
-      if (g) g.n += n; else groupes.set(cle, { motif: nettoyerMotif(motif), n });
+      if (g) g.n += n;
+      else groupes.set(cle, { motif: nettoyerMotif(motif), n });
     }
   }
   return { motifs: [...groupes.values()].sort((a, b) => b.n - a.n || a.motif.localeCompare(b.motif)), sansMotif };

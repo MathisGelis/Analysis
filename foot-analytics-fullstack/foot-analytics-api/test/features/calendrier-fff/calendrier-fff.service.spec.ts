@@ -21,30 +21,65 @@ describe("synchronisation du calendrier FFF", () => {
   let t: AppTest;
   let m: Monde;
   let svc: CalendrierFffService;
-  beforeEach(async () => { t = await creerAppTest(); m = await creerMonde(t); svc = t.app.get(CalendrierFffService); });
+  beforeEach(async () => {
+    t = await creerAppTest();
+    m = await creerMonde(t);
+    svc = t.app.get(CalendrierFffService);
+  });
   afterEach(() => t.fermer());
 
   const equipe = () => t.ds.getRepository(Equipe).findOneByOrFail({ id: m.sen26.id });
-  const sync = async (ics: string, maintenant = MAINT) => svc.synchroniser(await equipe(), ics, "fichier", { id: "compte-1", role: "referent", clubId: m.ol.id }, maintenant);
+  const sync = async (ics: string, maintenant = MAINT) =>
+    svc.synchroniser(await equipe(), ics, "fichier", { id: "compte-1", role: "referent", clubId: m.ol.id }, maintenant);
   const duCalendrier = () => t.ds.getRepository(Match).find({ where: { idFff: Not(IsNull()) }, order: { date: "ASC" } });
 
   it("cree les matchs a venir (prevus, rattaches a l'equipe), pas les matchs deja passes ; les adversaires inconnus deviennent des clubs", async () => {
     const r = await sync(construireIcs(evenements()));
-    expect(r).toMatchObject({ source: "fichier", total: 6, passes: 1, inchanges: 0, dejaJoues: 0, disparus: [], modifies: [], avertissements: [] });
+    expect(r).toMatchObject({
+      source: "fichier",
+      total: 6,
+      passes: 1,
+      inchanges: 0,
+      dejaJoues: 0,
+      disparus: [],
+      modifies: [],
+      avertissements: [],
+    });
     expect(r.crees.map((c) => c.journee)).toEqual(["2", "3", "4", "5", "6"]);
 
     const matchs = await duCalendrier();
     expect(matchs).toHaveLength(5);
     const clubs = new Map((await t.ds.getRepository(Club).find()).map((c) => [c.nom, c.id]));
-    expect([...clubs.keys()]).toEqual(expect.arrayContaining(["Football Club de la Plaine", "Racing Club du Marais", "Union Sportive de la Riviere"]));
+    expect([...clubs.keys()]).toEqual(
+      expect.arrayContaining(["Football Club de la Plaine", "Racing Club du Marais", "Union Sportive de la Riviere"]),
+    );
 
     // J2 : exterieur chez le Football Club de la Plaine ; J3 : domicile.
     expect(matchs[0]).toMatchObject({
-      idFff: "55680002", journee: "2", date: "2026-11-14", heure: "19:00", terrain: "STADE ADVERSE", statut: "prevu", scoreDom: 0, scoreExt: 0,
-      clubDom: clubs.get("Football Club de la Plaine"), clubExt: m.ol.id, equipeExtId: m.sen26.id, equipeDomId: null,
-      competition: "Seniors D2 / Phase Unique", poule: "A", saisonId: m.s26.id, calendrierDisparu: false,
+      idFff: "55680002",
+      journee: "2",
+      date: "2026-11-14",
+      heure: "19:00",
+      terrain: "STADE ADVERSE",
+      statut: "prevu",
+      scoreDom: 0,
+      scoreExt: 0,
+      clubDom: clubs.get("Football Club de la Plaine"),
+      clubExt: m.ol.id,
+      equipeExtId: m.sen26.id,
+      equipeDomId: null,
+      competition: "Seniors D2 / Phase Unique",
+      poule: "A",
+      saisonId: m.s26.id,
+      calendrierDisparu: false,
     });
-    expect(matchs[1]).toMatchObject({ idFff: "55680003", clubDom: m.ol.id, equipeDomId: m.sen26.id, equipeExtId: null, terrain: "STADE DE LA PLAINE 1" });
+    expect(matchs[1]).toMatchObject({
+      idFff: "55680003",
+      clubDom: m.ol.id,
+      equipeDomId: m.sen26.id,
+      equipeExtId: null,
+      terrain: "STADE DE LA PLAINE 1",
+    });
     expect((await equipe()).calendrierSynchroLe).toBe(MAINT.toISOString());
   });
 
@@ -65,11 +100,19 @@ describe("synchronisation du calendrier FFF", () => {
     expect((await t.ds.getRepository(Match).findOneByOrFail({ idFff: "55680004" })).terrain).toBe("Terrain annexe");
 
     // La ligue decale J3 (nouveau DTSTAMP) : date, heure et lieu changent.
-    const decale = evenements().map((e) => (e.journee === 3 ? { ...e, date: "2026-11-22", heure: "17:00", lieu: "STADE NEUTRE", stamp: "20261114T180000Z" } : e));
+    const decale = evenements().map((e) =>
+      e.journee === 3 ? { ...e, date: "2026-11-22", heure: "17:00", lieu: "STADE NEUTRE", stamp: "20261114T180000Z" } : e,
+    );
     const r = await sync(construireIcs(decale), new Date("2026-11-15T12:00:00Z"));
-    expect(r.modifies).toEqual([expect.objectContaining({ journee: "3", avant: "21/11 15:00 ; STADE DE LA PLAINE 1", apres: "22/11 17:00 ; STADE NEUTRE" })]);
+    expect(r.modifies).toEqual([
+      expect.objectContaining({ journee: "3", avant: "21/11 15:00 ; STADE DE LA PLAINE 1", apres: "22/11 17:00 ; STADE NEUTRE" }),
+    ]);
     expect(r.inchanges).toBe(4);
-    expect(await t.ds.getRepository(Match).findOneByOrFail({ idFff: "55680003" })).toMatchObject({ date: "2026-11-22", heure: "17:00", terrain: "STADE NEUTRE" });
+    expect(await t.ds.getRepository(Match).findOneByOrFail({ idFff: "55680003" })).toMatchObject({
+      date: "2026-11-22",
+      heure: "17:00",
+      terrain: "STADE NEUTRE",
+    });
   });
 
   it("un match programme qui disparait du calendrier est signale (jamais supprime) ; s'il revient, le signalement tombe", async () => {
@@ -77,7 +120,10 @@ describe("synchronisation du calendrier FFF", () => {
     const sans5 = evenements().filter((e) => e.journee !== 5);
     const r = await sync(construireIcs(sans5), LENDEMAIN);
     expect(r.disparus).toEqual([expect.objectContaining({ journee: "5", date: "2026-12-05" })]);
-    expect(await t.ds.getRepository(Match).findOneByOrFail({ idFff: "55680005" })).toMatchObject({ calendrierDisparu: true, statut: "prevu" });
+    expect(await t.ds.getRepository(Match).findOneByOrFail({ idFff: "55680005" })).toMatchObject({
+      calendrierDisparu: true,
+      statut: "prevu",
+    });
     // Deja signale : pas de nouveau signalement.
     expect((await sync(construireIcs(sans5), new Date("2026-11-15T12:00:00Z"))).disparus).toEqual([]);
 
@@ -89,14 +135,24 @@ describe("synchronisation du calendrier FFF", () => {
   it("un match deja programme a la main (meme sens, quelques jours d'ecart) est repris, pas double", async () => {
     const plaine = await t.f.club("Football Club de la Plaine");
     const manuel = await t.f.match({
-      clubDom: plaine.id, clubExt: m.ol.id, equipeExtId: m.sen26.id, saisonId: m.s26.id, date: "2026-11-16", heure: "15:00", statut: "prevu",
+      clubDom: plaine.id,
+      clubExt: m.ol.id,
+      equipeExtId: m.sen26.id,
+      saisonId: m.s26.id,
+      date: "2026-11-16",
+      heure: "15:00",
+      statut: "prevu",
     } as any);
     const r = await sync(construireIcs(evenements()));
     expect(r.crees.map((c) => c.journee)).toEqual(["3", "4", "5", "6"]);
     // Le match saisi a la main n'avait ni lieu ni journee : la FFF les renseigne.
-    expect(r.modifies).toEqual([expect.objectContaining({
-      journee: "2", avant: "16/11 15:00 ; lieu non renseigne ; journee ?", apres: "14/11 19:00 ; STADE ADVERSE ; journee 2",
-    })]);
+    expect(r.modifies).toEqual([
+      expect.objectContaining({
+        journee: "2",
+        avant: "16/11 15:00 ; lieu non renseigne ; journee ?",
+        apres: "14/11 19:00 ; STADE ADVERSE ; journee 2",
+      }),
+    ]);
     const repris = await t.ds.getRepository(Match).findOneByOrFail({ id: manuel.id });
     expect(repris).toMatchObject({ idFff: "55680002", date: "2026-11-14", heure: "19:00" });
     expect(await t.ds.getRepository(Match).count({ where: { clubDom: plaine.id, clubExt: m.ol.id } })).toBe(1);
@@ -112,10 +168,18 @@ describe("synchronisation du calendrier FFF", () => {
     expect(r.dejaJoues).toBe(1);
     expect(r.crees).toHaveLength(5);
     expect(await t.ds.getRepository(Match).findOneByOrFail({ id: m.m26.id })).toMatchObject({
-      statut: "joue", scoreDom: 2, scoreExt: 1, date: "2026-10-04", idFff: "55679999",
+      statut: "joue",
+      scoreDom: 2,
+      scoreExt: 1,
+      date: "2026-10-04",
+      idFff: "55679999",
     });
     // Le match U20 du meme club contre le meme adversaire (le 11/10) est celui d'une autre equipe : jamais repris.
-    expect(await t.ds.getRepository(Match).findOneByOrFail({ id: m.mU20.id })).toMatchObject({ idFff: null, date: "2026-10-11", statut: "prevu" });
+    expect(await t.ds.getRepository(Match).findOneByOrFail({ id: m.mU20.id })).toMatchObject({
+      idFff: null,
+      date: "2026-10-11",
+      statut: "prevu",
+    });
   });
 
   it("refus : mauvaise saison, autre equipe que celle deja synchronisee, fichier illisible ; rien n'est ecrit", async () => {
@@ -126,7 +190,7 @@ describe("synchronisation du calendrier FFF", () => {
     const autre = evenements().map((e) => ({ ...e, id: String(Number(e.id) + 100) }));
     await expect(sync(construireIcs(autre), LENDEMAIN)).rejects.toThrow(/aucun match en commun/);
     expect(await duCalendrier()).toHaveLength(5);
-    expect((await t.ds.getRepository(Match).find({ where: { calendrierDisparu: true } }))).toHaveLength(0);
+    expect(await t.ds.getRepository(Match).find({ where: { calendrierDisparu: true } })).toHaveLength(0);
 
     for (const texte of ["", "pas un calendrier", construireIcs([])]) await expect(sync(texte)).rejects.toThrow(/Aucun match lisible/);
   });
@@ -142,11 +206,24 @@ describe("synchronisation du calendrier FFF", () => {
   });
 
   describe("l'adversaire est le meme club que celui des feuilles de match, ecrit en sigle", () => {
-    const evtLcr = (): EvenementFff[] => [{
-      id: "55689001", journee: 2, domicile: true, adversaire: "FC LYON CROIX ROUSSE", adversaireSlug: "football-club-lyon-croix-rousse", date: "2026-11-21",
-    }, {
-      id: "55689002", journee: 3, domicile: false, adversaire: "AS DES COLLINES", adversaireSlug: "association-sportive-des-collines", date: "2026-11-28",
-    }];
+    const evtLcr = (): EvenementFff[] => [
+      {
+        id: "55689001",
+        journee: 2,
+        domicile: true,
+        adversaire: "FC LYON CROIX ROUSSE",
+        adversaireSlug: "football-club-lyon-croix-rousse",
+        date: "2026-11-21",
+      },
+      {
+        id: "55689002",
+        journee: 3,
+        domicile: false,
+        adversaire: "AS DES COLLINES",
+        adversaireSlug: "association-sportive-des-collines",
+        date: "2026-11-28",
+      },
+    ];
     const clubs = () => t.ds.getRepository(Club);
 
     it("reconnait le club « FCLCR » deja cree par une feuille de match : pas de doublon", async () => {
@@ -157,9 +234,9 @@ describe("synchronisation du calendrier FFF", () => {
     });
 
     it("repare un doublon deja cree par un calendrier : le match est relie au club des feuilles, le doublon vide est supprime", async () => {
-      await sync(construireIcs(evtLcr()));                         // « Fc Lyon Croix Rousse » est cree
+      await sync(construireIcs(evtLcr())); // « Fc Lyon Croix Rousse » est cree
       const doublon = await clubs().findOneByOrFail({ nom: "Fc Lyon Croix Rousse" });
-      await clubs().save(clubs().create({ id: "club-fclcr", nom: "FCLCR", numeroFff: "560123" }));   // la FMI le connait sous son sigle
+      await clubs().save(clubs().create({ id: "club-fclcr", nom: "FCLCR", numeroFff: "560123" })); // la FMI le connait sous son sigle
 
       const r = await sync(construireIcs(evtLcr()), LENDEMAIN);
       expect(r.avertissements.join(" ")).toContain("relie au club « FCLCR »");
@@ -173,9 +250,17 @@ describe("synchronisation du calendrier FFF", () => {
     it("garde un club qui a d'autres matchs ou des joueurs", async () => {
       await sync(construireIcs(evtLcr()));
       const doublon = await clubs().findOneByOrFail({ nom: "Fc Lyon Croix Rousse" });
-      await t.ds.getRepository(Match).save(t.ds.getRepository(Match).create({
-        clubDom: doublon.id, clubExt: m.ol.id, date: "2026-12-05", statut: "prevu", scoreDom: 0, scoreExt: 0, saisonId: m.s26.id,
-      }));
+      await t.ds.getRepository(Match).save(
+        t.ds.getRepository(Match).create({
+          clubDom: doublon.id,
+          clubExt: m.ol.id,
+          date: "2026-12-05",
+          statut: "prevu",
+          scoreDom: 0,
+          scoreExt: 0,
+          saisonId: m.s26.id,
+        }),
+      );
       await clubs().save(clubs().create({ id: "club-fclcr", nom: "FCLCR", numeroFff: "560123" }));
       await sync(construireIcs(evtLcr()), LENDEMAIN);
       expect(await clubs().findOneBy({ id: doublon.id })).not.toBeNull();

@@ -15,7 +15,10 @@ import { AccesService } from "./acces.service";
  */
 @Injectable()
 export class AccesGuard implements CanActivate {
-  constructor(private reflector: Reflector, private acces: AccesService) {}
+  constructor(
+    private reflector: Reflector,
+    private acces: AccesService,
+  ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const cibles = [ctx.getHandler(), ctx.getClass()];
@@ -25,7 +28,8 @@ export class AccesGuard implements CanActivate {
     const u = await this.acces.compte(req.user);
     if (u.mustChangePassword && !this.reflector.getAllAndOverride<boolean>(AVANT_CHANGEMENT_KEY, cibles)) {
       throw new ForbiddenException({
-        statusCode: 403, code: "MOT_DE_PASSE_A_CHANGER",
+        statusCode: 403,
+        code: "MOT_DE_PASSE_A_CHANGER",
         message: "Choisis d'abord ton nouveau mot de passe (le mot de passe temporaire ne sert qu'a ca).",
       });
     }

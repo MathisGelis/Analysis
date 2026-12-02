@@ -27,8 +27,18 @@ describe("DerivationService - cartons et arbitres", () => {
     f = fabriques(ds);
     const r = <T extends object>(e: new () => T) => ds.getRepository(e);
     svc = new DerivationService(
-      r(Joueur), r(Match), r(LigneClassement), r(Entrainement), r(Blessure),
-      r(Arbitre), r(ArbitreMatch), r(Coach), r(StaffMatch), r(Equipe), r(Saison), r(EvenementMatch),
+      r(Joueur),
+      r(Match),
+      r(LigneClassement),
+      r(Entrainement),
+      r(Blessure),
+      r(Arbitre),
+      r(ArbitreMatch),
+      r(Coach),
+      r(StaffMatch),
+      r(Equipe),
+      r(Saison),
+      r(EvenementMatch),
     );
   });
   afterEach(() => ds.destroy());
@@ -36,12 +46,24 @@ describe("DerivationService - cartons et arbitres", () => {
   async function matchArbitre(arbitre: Arbitre, cartons: { motif?: string; sousType?: string; type?: string }[]) {
     const dom = await f.club(`Dom ${Math.random()}`);
     const ext = await f.club(`Ext ${Math.random()}`);
-    const m = await f.match({ clubDom: dom.id, clubExt: ext.id, saisonId: (await saisonCourante()).id, scoreDom: 1, scoreExt: 0, statut: "joue" });
+    const m = await f.match({
+      clubDom: dom.id,
+      clubExt: ext.id,
+      saisonId: (await saisonCourante()).id,
+      scoreDom: 1,
+      scoreExt: 0,
+      statut: "joue",
+    });
     await ds.getRepository(ArbitreMatch).save({ matchId: m.id, arbitreId: arbitre.id, role: "principal" });
     for (const [i, c] of cartons.entries()) {
       await f.evenement({
-        matchId: m.id, type: c.type ?? "carton", sousType: c.sousType ?? "jaune", motif: c.motif ?? "",
-        joueur: `JOUEUR${i} Test`, equipe: i % 2 ? "ext" : "dom", minute: 10 + i,
+        matchId: m.id,
+        type: c.type ?? "carton",
+        sousType: c.sousType ?? "jaune",
+        motif: c.motif ?? "",
+        joueur: `JOUEUR${i} Test`,
+        equipe: i % 2 ? "ext" : "dom",
+        minute: 10 + i,
       });
     }
     return m;
@@ -51,7 +73,9 @@ describe("DerivationService - cartons et arbitres", () => {
     if (!saison) saison = await f.saison("2025-2026", 2025, { actif: true });
     return saison;
   }
-  beforeEach(() => { saison = null; });
+  beforeEach(() => {
+    saison = null;
+  });
 
   it("le decompte des motifs retombe sur le total des cartons : motifs regroupes + cartons sans motif", async () => {
     const arb = await ds.getRepository(Arbitre).save({ nom: "DUPONT", prenom: "Jean" });
@@ -86,7 +110,12 @@ describe("DerivationService - cartons et arbitres", () => {
     const s0 = await f.saison("2024-2025", 2024);
     const matchS0 = await matchArbitre(arb, [{ motif: "Retarder la reprise du jeu" }, { motif: "" }]);
     await ds.getRepository(Match).update(matchS0.id, { saisonId: s0.id });
-    await matchArbitre(arb, [{ motif: "Comportement antisportif" }, { motif: "Comportement antisportif" }, { motif: "Comportement antisportif" }, { motif: "" }]);
+    await matchArbitre(arb, [
+      { motif: "Comportement antisportif" },
+      { motif: "Comportement antisportif" },
+      { motif: "Comportement antisportif" },
+      { motif: "" },
+    ]);
 
     await svc.recomputeArbitres();
 
@@ -94,8 +123,9 @@ describe("DerivationService - cartons et arbitres", () => {
     const parts: any[] = JSON.parse(a.participations);
     expect(parts).toHaveLength(2);
     for (const p of parts) {
-      expect(p.motifs.reduce((s: number, m: { n: number }) => s + m.n, 0) + p.cartonsSansMotif)
-        .toBe(p.cartonsJaunesDonnes + p.cartonsRougesDonnes);
+      expect(p.motifs.reduce((s: number, m: { n: number }) => s + m.n, 0) + p.cartonsSansMotif).toBe(
+        p.cartonsJaunesDonnes + p.cartonsRougesDonnes,
+      );
     }
     expect(parts.find((p) => p.saisonId === s1.id).motifs).toEqual([{ motif: "Comportement antisportif", n: 3 }]);
     expect(a.cartonsJaunesDonnes).toBe(6);
@@ -128,7 +158,7 @@ describe("DerivationService - cartons et arbitres", () => {
       const { arb, m } = await scene();
       await svc.recomputeArbitres();
       const avant = await ds.getRepository(Arbitre).findOneByOrFail({ id: arb.id });
-      expect(avant.cartonsJaunesDonnes).toBe(4);            // 2 vrais jaunes + 2 verts comptes a tort
+      expect(avant.cartonsJaunesDonnes).toBe(4); // 2 vrais jaunes + 2 verts comptes a tort
 
       const r = await svc.reclasserCartonsVerts(true);
 
@@ -139,7 +169,7 @@ describe("DerivationService - cartons et arbitres", () => {
       expect(apres.cartonsJaunesDonnes).toBe(2);
       expect(apres.cartonsRougesDonnes).toBe(1);
       const [part] = JSON.parse(apres.participations);
-      expect(part.cartonsSansMotif).toBe(0);                  // plus aucun carton sans motif : 3 cartons, 3 motifs
+      expect(part.cartonsSansMotif).toBe(0); // plus aucun carton sans motif : 3 cartons, 3 motifs
     });
 
     it("un rouge sans motif n'est jamais reclasse ; deuxieme passage : rien a faire", async () => {
@@ -159,7 +189,12 @@ describe("DerivationService - cartons et arbitres", () => {
       const mions = await f.club("Mions");
       const ol = await f.club("OL Sud");
       const adv = await f.club("Adverse");
-      const jouer = async (club: Club, saison: Saison, date: string, joueur: { nom: string; prenom: string; licence?: string; numero?: number }) => {
+      const jouer = async (
+        club: Club,
+        saison: Saison,
+        date: string,
+        joueur: { nom: string; prenom: string; licence?: string; numero?: number },
+      ) => {
         const m = await f.match({ clubDom: club.id, clubExt: adv.id, saisonId: saison.id, date, scoreDom: 1, scoreExt: 0, statut: "joue" });
         await f.compo({ matchId: m.id, cote: "dom", ...joueur });
         return m;
@@ -168,28 +203,40 @@ describe("DerivationService - cartons et arbitres", () => {
     }
     const fiche = (nom: string) => ds.getRepository(Joueur).findOneByOrFail({ nom });
 
-    it.each([["chronologique (le cas reel : l'ancien club est lu en premier)", false], ["inverse", true]])(
-      "un joueur qui change de club est rattache au club de son match le plus RECENT, insertion %s",
-      async (_ordre, inverse) => {
-        const c = await contexte();
-        const zibuso = { nom: "ZIBUSO", prenom: "Matteo", licence: "9971972503" };
-        const anciens = () => Promise.all([
-          c.jouer(c.mions, c.s25, "07/12/2025", zibuso), c.jouer(c.mions, c.s25, "22/11/2025", zibuso),
-        ]);
-        if (inverse) { await c.jouer(c.ol, c.s26, "06/09/2026", zibuso); await anciens(); }
-        else { await anciens(); await c.jouer(c.ol, c.s26, "06/09/2026", zibuso); }
+    it.each([
+      ["chronologique (le cas reel : l'ancien club est lu en premier)", false],
+      ["inverse", true],
+    ])("un joueur qui change de club est rattache au club de son match le plus RECENT, insertion %s", async (_ordre, inverse) => {
+      const c = await contexte();
+      const zibuso = { nom: "ZIBUSO", prenom: "Matteo", licence: "9971972503" };
+      const anciens = () => Promise.all([c.jouer(c.mions, c.s25, "07/12/2025", zibuso), c.jouer(c.mions, c.s25, "22/11/2025", zibuso)]);
+      if (inverse) {
+        await c.jouer(c.ol, c.s26, "06/09/2026", zibuso);
+        await anciens();
+      } else {
+        await anciens();
+        await c.jouer(c.ol, c.s26, "06/09/2026", zibuso);
+      }
 
-        await svc.recomputeJoueurs();
+      await svc.recomputeJoueurs();
 
-        expect((await fiche("ZIBUSO")).clubId).toBe(c.ol.id);
-      },
-    );
+      expect((await fiche("ZIBUSO")).clubId).toBe(c.ol.id);
+    });
 
     it("poste de la fiche infere du numero le plus porte, selon la convention du staff (7 AG, 8 MC, 11 AD...)", async () => {
       const c = await contexte();
       const attendus: [string, number, string][] = [
-        ["GARDE", 1, "GB"], ["LATD", 2, "DD"], ["LATG", 3, "DG"], ["AXIALD", 4, "DC"], ["AXIALG", 5, "DC"], ["PIVOT", 6, "MD"],
-        ["AILG", 7, "AG"], ["RELAYEUR", 8, "MC"], ["BUTEUR", 9, "AT"], ["MENEUR", 10, "MO"], ["AILD", 11, "AD"],
+        ["GARDE", 1, "GB"],
+        ["LATD", 2, "DD"],
+        ["LATG", 3, "DG"],
+        ["AXIALD", 4, "DC"],
+        ["AXIALG", 5, "DC"],
+        ["PIVOT", 6, "MD"],
+        ["AILG", 7, "AG"],
+        ["RELAYEUR", 8, "MC"],
+        ["BUTEUR", 9, "AT"],
+        ["MENEUR", 10, "MO"],
+        ["AILD", 11, "AD"],
       ];
       for (const [nom, numero] of attendus) await c.jouer(c.ol, c.s26, "06/09/2026", { nom, prenom: "Jo", licence: `L${numero}`, numero });
       // Un titulaire en 14 n'a pas de poste lisible : milieu par defaut, comme avant.
@@ -237,7 +284,7 @@ describe("DerivationService - cartons et arbitres", () => {
     it("un Pas mutation non saisi (calcule ou par defaut) devient Mutation quand le club change", async () => {
       const c = await contexte();
       const arrive = { nom: "ARRIVE", prenom: "Tom", licence: "303" };
-      await f.joueur({ ...arrive, clubId: c.ol.id, statutMutation: "Pas mutation" });   // defaut de l'epoque
+      await f.joueur({ ...arrive, clubId: c.ol.id, statutMutation: "Pas mutation" }); // defaut de l'epoque
       await c.jouer(c.mions, c.s25, "07/12/2025", arrive);
       await c.jouer(c.ol, c.s26, "06/09/2026", arrive);
 
@@ -251,7 +298,7 @@ describe("DerivationService - cartons et arbitres", () => {
       const fidele = { nom: "RESTE", prenom: "Sam", licence: "304" };
       const equipe26 = await f.equipe({ clubId: c.ol.id, nom: "Seniors", categorie: "Seniors", saisonId: c.s26.id });
       await f.joueur({ ...fidele, clubId: c.ol.id, statutMutation: "Non connu", equipesAttachees: [equipe26.id] });
-      await c.jouer(c.ol, c.s25, "07/12/2025", fidele);      // jouait au club l'an dernier, aucun match cette saison
+      await c.jouer(c.ol, c.s25, "07/12/2025", fidele); // jouait au club l'an dernier, aucun match cette saison
 
       await svc.recomputeJoueurs();
 
@@ -269,7 +316,7 @@ describe("DerivationService - cartons et arbitres", () => {
 
       const j = await fiche("NOUVEAU");
       expect(j.statutMutation).toBe("Mutation");
-      expect(j.clubId).toBe(c.ol.id);          // son club est celui de l'effectif auquel il est rattache
+      expect(j.clubId).toBe(c.ol.id); // son club est celui de l'effectif auquel il est rattache
     });
 
     it("meme club cette saison et la precedente : Pas mutation, meme si une autre valeur etait saisie", async () => {
@@ -302,7 +349,7 @@ describe("DerivationService - cartons et arbitres", () => {
       const b = await f.club("B");
       const invente = await f.match({ clubDom: a.id, clubExt: b.id, numeroFmi: "1", formationDom: "4-4-2", formationExt: "4-2-3-1" });
       const saisi = await f.match({ clubDom: a.id, clubExt: b.id, numeroFmi: "2", formationDom: "4-3-3", formationExt: "3-5-2" });
-      const manuel = await f.match({ clubDom: a.id, clubExt: b.id, formationDom: "4-4-2", formationExt: "4-2-3-1" });   // sans feuille FMI
+      const manuel = await f.match({ clubDom: a.id, clubExt: b.id, formationDom: "4-4-2", formationExt: "4-2-3-1" }); // sans feuille FMI
       return { invente, saisi, manuel };
     }
 
@@ -324,7 +371,7 @@ describe("DerivationService - cartons et arbitres", () => {
       expect(await lire(m.invente.id)).toMatchObject({ formationDom: null, formationExt: null });
       expect(await lire(m.saisi.id)).toMatchObject({ formationDom: "4-3-3", formationExt: "3-5-2" });
       expect(await lire(m.manuel.id)).toMatchObject({ formationDom: "4-4-2", formationExt: "4-2-3-1" });
-      expect((await svc.effacerFormationsInventees(true)).dispositifsInventes).toBe(0);     // idempotent
+      expect((await svc.effacerFormationsInventees(true)).dispositifsInventes).toBe(0); // idempotent
     });
   });
 
@@ -337,8 +384,18 @@ describe("DerivationService - cartons et arbitres", () => {
       jest.useFakeTimers({
         now: date,
         // Seule la date est simulee : la base en memoire a besoin des timers reels.
-        doNotFake: ["hrtime", "nextTick", "performance", "queueMicrotask", "setImmediate", "clearImmediate",
-          "setInterval", "clearInterval", "setTimeout", "clearTimeout"],
+        doNotFake: [
+          "hrtime",
+          "nextTick",
+          "performance",
+          "queueMicrotask",
+          "setImmediate",
+          "clearImmediate",
+          "setInterval",
+          "clearInterval",
+          "setTimeout",
+          "clearTimeout",
+        ],
       });
     afterEach(() => jest.useRealTimers());
 
@@ -353,12 +410,26 @@ describe("DerivationService - cartons et arbitres", () => {
       for (let sem = 0; sem < 4; sem++) {
         for (const j of [sem * 7 + 2, sem * 7 + 4]) {
           await ds.getRepository(Entrainement).save({
-            equipeId: eqMoi.id, date: jour(j), dureeMin: 90, intensite: 6, charge: 513, joueursPresents: [zaz.id], presents: 1, total: 1,
+            equipeId: eqMoi.id,
+            date: jour(j),
+            dureeMin: 90,
+            intensite: 6,
+            charge: 513,
+            joueursPresents: [zaz.id],
+            presents: 1,
+            total: 1,
           });
         }
         const m = await f.match({
-          clubDom: moi.id, clubExt: adv.id, equipeDomId: eqMoi.id, equipeExtId: eqAdv.id, saisonId: s.id,
-          date: jour(sem * 7 + 6), scoreDom: 1, scoreExt: 0, statut: "joue",
+          clubDom: moi.id,
+          clubExt: adv.id,
+          equipeDomId: eqMoi.id,
+          equipeExtId: eqAdv.id,
+          saisonId: s.id,
+          date: jour(sem * 7 + 6),
+          scoreDom: 1,
+          scoreExt: 0,
+          statut: "joue",
         });
         await f.compo({ matchId: m.id, cote: "dom", nom: "ZAZ", prenom: "Ben", licence: "1111111111" });
         await f.compo({ matchId: m.id, cote: "ext", nom: "ZED", prenom: "Zaz", licence: "2222222222", numero: 9 });
@@ -379,7 +450,7 @@ describe("DerivationService - cartons et arbitres", () => {
       expect(j.chargeAcute7j).toBeGreaterThan(0);
       const detail = JSON.parse(j.fatigueDetail);
       expect(detail.facteurs.map((x: { cle: string }) => x.cle)).toEqual(["acwr", "residuelle", "congestion", "vulnerabilite"]);
-      expect(detail.fiabilite).toBe("solide");                 // seances connues + plus de 2 semaines d'historique
+      expect(detail.fiabilite).toBe("solide"); // seances connues + plus de 2 semaines d'historique
       expect(detail.matchs14j).toBe(2);
     });
 
@@ -445,7 +516,7 @@ describe("DerivationService - cartons et arbitres", () => {
     });
 
     it("aucun effort sur 28 jours : pas de score", async () => {
-      figerLHorloge(new Date(2026, 11, 20, 12));                 // deux mois apres les dernieres donnees
+      figerLHorloge(new Date(2026, 11, 20, 12)); // deux mois apres les dernieres donnees
       const { zaz } = await equipeAvecCharge();
       await svc.recomputeJoueurs();
       expect((await ds.getRepository(Joueur).findOneByOrFail({ id: zaz.id })).scoreFatigue).toBeNull();
@@ -463,8 +534,18 @@ describe("DerivationService - matchs programmes en double", () => {
     f = fabriques(ds);
     const r = <T extends object>(e: new () => T) => ds.getRepository(e);
     svc = new DerivationService(
-      r(Joueur), r(Match), r(LigneClassement), r(Entrainement), r(Blessure),
-      r(Arbitre), r(ArbitreMatch), r(Coach), r(StaffMatch), r(Equipe), r(Saison), r(EvenementMatch),
+      r(Joueur),
+      r(Match),
+      r(LigneClassement),
+      r(Entrainement),
+      r(Blessure),
+      r(Arbitre),
+      r(ArbitreMatch),
+      r(Coach),
+      r(StaffMatch),
+      r(Equipe),
+      r(Saison),
+      r(EvenementMatch),
     );
   });
   afterEach(() => ds.destroy());
@@ -477,8 +558,13 @@ describe("DerivationService - matchs programmes en double", () => {
     // Le premier (plus ancien) est vide ; le second est le mieux renseigne : c'est lui qu'on garde.
     const vide = await f.match({ clubDom: moi.id, clubExt: adv.id, date: "2026-10-18", statut: "prevu" });
     const riche = await f.match({
-      clubDom: moi.id, clubExt: adv.id, date: "18/10/2026", heure: "15:00", statut: "prevu",
-      equipeDomId: eq.id, saisonId: s.id,
+      clubDom: moi.id,
+      clubExt: adv.id,
+      date: "18/10/2026",
+      heure: "15:00",
+      statut: "prevu",
+      equipeDomId: eq.id,
+      saisonId: s.id,
     });
     return { moi, adv, s, eq, vide, riche };
   }
@@ -507,7 +593,14 @@ describe("DerivationService - matchs programmes en double", () => {
     const { eq, vide, riche } = await deuxProgrammes();
     const tactiques = ds.getRepository(Tactique);
     await tactiques.save({ id: "t-garde", equipeId: eq.id, matchId: riche.id, formation: "4-4-2", titulaires: [], remplacants: [] } as any);
-    await tactiques.save({ id: "t-doublon", equipeId: eq.id, matchId: vide.id, formation: "4-3-3", titulaires: [], remplacants: [] } as any);
+    await tactiques.save({
+      id: "t-doublon",
+      equipeId: eq.id,
+      matchId: vide.id,
+      formation: "4-3-3",
+      titulaires: [],
+      remplacants: [],
+    } as any);
 
     await svc.rebuildAll();
 

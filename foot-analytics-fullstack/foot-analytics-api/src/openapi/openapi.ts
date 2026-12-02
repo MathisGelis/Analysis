@@ -45,7 +45,11 @@ export function creerDocumentOpenApi(app: INestApplication): OpenAPIObject {
   appliquerSecurite(doc);
   // Resultats calcules a la forme libre : un objet quelconque, nomme pour que le client genere ne retombe pas sur `unknown`.
   if (doc.components?.schemas?.ResultatLibreDto) {
-    doc.components.schemas.ResultatLibreDto = { type: "object", additionalProperties: true, description: "Objet JSON dont la forme n'est pas figee." };
+    doc.components.schemas.ResultatLibreDto = {
+      type: "object",
+      additionalProperties: true,
+      description: "Objet JSON dont la forme n'est pas figee.",
+    };
   }
   return trier(doc);
 }
@@ -72,7 +76,11 @@ export function helmetApi(avecDocs: boolean = docsActives()): RequestHandler {
     },
   });
   return (req: Request, res: Response, next: NextFunction) =>
-    (req.path === `/${CHEMIN_DOCS}` || req.path.startsWith(`/${CHEMIN_DOCS}/`) || req.path.startsWith(`/${CHEMIN_DOCS}-`) ? docs : strict)(req, res, next);
+    (req.path === `/${CHEMIN_DOCS}` || req.path.startsWith(`/${CHEMIN_DOCS}/`) || req.path.startsWith(`/${CHEMIN_DOCS}-`) ? docs : strict)(
+      req,
+      res,
+      next,
+    );
 }
 
 /** Monte Swagger UI (et son JSON) sur /api/docs, hors production uniquement. */

@@ -15,7 +15,10 @@ import { UpsertMatchDto, UpdateMatchDto } from "./matchs.dto";
  * Les deux dispositifs d'un match saisis par le staff : espaces retires, vide -> null (effacement), valeur qui
  * n'est pas un dispositif (2 a 5 lignes, dix joueurs de champ) refusee.
  */
-function dispositifsSaisis(dto: { formationDom?: string; formationExt?: string }): { formationDom?: string | null; formationExt?: string | null } {
+function dispositifsSaisis(dto: { formationDom?: string; formationExt?: string }): {
+  formationDom?: string | null;
+  formationExt?: string | null;
+} {
   const res: { formationDom?: string | null; formationExt?: string | null } = {};
   for (const cle of ["formationDom", "formationExt"] as const) {
     if (dto[cle] === undefined) continue;
@@ -30,7 +33,10 @@ function dispositifsSaisis(dto: { formationDom?: string; formationExt?: string }
 
 /** Les "4-4-2 / 4-2-3-1" ecrits en dur par l'ancien import ne sont pas des dispositifs : rendus vides (voir features/matchs/systeme.ts). */
 function sansFormationInventee<T extends { formationDom?: string | null; formationExt?: string | null }>(m: T): T {
-  if (estFormationInventee(m)) { m.formationDom = null; m.formationExt = null; }
+  if (estFormationInventee(m)) {
+    m.formationDom = null;
+    m.formationExt = null;
+  }
   return m;
 }
 
@@ -79,9 +85,7 @@ export class MatchsService {
     });
     if (!m) throw new NotFoundException(`Match ${id} introuvable`);
     // tri des evenements par minute
-    m.evenements?.sort(
-      (a, b) => (a.minute ?? 0) - (b.minute ?? 0) || (a.arret ?? 0) - (b.arret ?? 0),
-    );
+    m.evenements?.sort((a, b) => (a.minute ?? 0) - (b.minute ?? 0) || (a.arret ?? 0) - (b.arret ?? 0));
     return sansFormationInventee(m);
   }
 
@@ -93,7 +97,9 @@ export class MatchsService {
       const identique = programmeIdentique(existants, dto);
       if (identique) {
         if (identique.equipeDomId || identique.equipeExtId) {
-          throw new ConflictException("Ce match est deja programme a cette date : modifie-le depuis le calendrier plutot que d'en creer un second.");
+          throw new ConflictException(
+            "Ce match est deja programme a cette date : modifie-le depuis le calendrier plutot que d'en creer un second.",
+          );
         }
         // Reliquat d'une ancienne creation (equipes et saison perdues, donc invisible au calendrier) : on le complete.
         return this.update(identique.id, dto);
@@ -101,14 +107,10 @@ export class MatchsService {
     }
     const match = await this.repo.save(this.repo.create({ ...rest, ...dispositifsSaisis(dto) } as any) as unknown as Match);
     if (compositions?.length) {
-      await this.compos.save(
-        compositions.map((c) => ({ ...c, matchId: match.id })) as any,
-      );
+      await this.compos.save(compositions.map((c) => ({ ...c, matchId: match.id })) as any);
     }
     if (evenements?.length) {
-      await this.evts.save(
-        evenements.map((e) => ({ ...e, matchId: match.id })) as any,
-      );
+      await this.evts.save(evenements.map((e) => ({ ...e, matchId: match.id })) as any);
     }
     return this.findOne(match.id);
   }
@@ -120,15 +122,11 @@ export class MatchsService {
     await this.repo.save(m);
     if (compositions) {
       await this.compos.delete({ matchId: id });
-      await this.compos.save(
-        compositions.map((c) => ({ ...c, matchId: id })) as any,
-      );
+      await this.compos.save(compositions.map((c) => ({ ...c, matchId: id })) as any);
     }
     if (evenements) {
       await this.evts.delete({ matchId: id });
-      await this.evts.save(
-        evenements.map((e) => ({ ...e, matchId: id })) as any,
-      );
+      await this.evts.save(evenements.map((e) => ({ ...e, matchId: id })) as any);
     }
     return this.findOne(id);
   }

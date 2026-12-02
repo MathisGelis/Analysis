@@ -18,12 +18,20 @@ export class ScoutingController {
   /** Un rapport est date : ceux d'une saison fermee au compte ne sont pas renvoyes. */
   private visible = (ctx: ContexteAcces) => (r: RapportScouting) => ctx.voitDate(r.date);
 
-  @ApiOkResponse({ type: [RapportScouting] }) @Get() list(@Acces() ctx: ContexteAcces, @Query("clubId") clubId?: string, @Query("saisonId") saisonId?: string) {
+  @ApiOkResponse({ type: [RapportScouting] }) @Get() list(
+    @Acces() ctx: ContexteAcces,
+    @Query("clubId") clubId?: string,
+    @Query("saisonId") saisonId?: string,
+  ) {
     if (saisonId && !ctx.voitSaison(saisonId)) return [];
     return this.svc.findAll(clubId, saisonId || undefined, this.visible(ctx));
   }
   /** Fiche club : renvoie null si aucun rapport (200 pas 404). */
-  @ApiOkResponse({ type: RapportScouting }) @Get("club/:clubId") byClub(@Acces() ctx: ContexteAcces, @Param("clubId") clubId: string, @Query("saisonId") saisonId?: string) {
+  @ApiOkResponse({ type: RapportScouting }) @Get("club/:clubId") byClub(
+    @Acces() ctx: ContexteAcces,
+    @Param("clubId") clubId: string,
+    @Query("saisonId") saisonId?: string,
+  ) {
     if (saisonId && !ctx.voitSaison(saisonId)) return null;
     return this.svc.findLatestByClub(clubId, saisonId || undefined, this.visible(ctx));
   }
@@ -37,7 +45,8 @@ export class ScoutingController {
     return this.svc.create(dto);
   }
   @Patch(":id") async update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: UpsertRapportDto) {
-    if (!ctx.voitDate((await this.svc.findOne(id)).date) || !ctx.voitDate(dto.date)) throw new NotFoundException(`Rapport ${id} introuvable`);
+    if (!ctx.voitDate((await this.svc.findOne(id)).date) || !ctx.voitDate(dto.date))
+      throw new NotFoundException(`Rapport ${id} introuvable`);
     return this.svc.update(id, dto);
   }
   @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {

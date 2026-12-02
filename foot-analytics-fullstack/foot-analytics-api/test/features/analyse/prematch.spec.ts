@@ -4,27 +4,79 @@ import { MatchTendance } from "@/features/analyse/tendances";
 let n = 0;
 /** Les dates suivent l'ordre de la serie (jour i + 1 de novembre 2025) : la chronologie ne depend pas du compteur. */
 const match = (bp: number, bc: number, domicile = true, rang = 0): MatchTendance => ({
-  matchId: `m${++n}`, date: `${String(rang + 1).padStart(2, "0")}/11/2025`, journee: String(rang + 1), domicile,
-  adversaireId: null, bp, bc, cartonsJaunes: 0, cartonsRouges: 0, minutesCartons: [], minutesButsPour: [], minutesButsContre: [], titulaires: null,
+  matchId: `m${++n}`,
+  date: `${String(rang + 1).padStart(2, "0")}/11/2025`,
+  journee: String(rang + 1),
+  domicile,
+  adversaireId: null,
+  bp,
+  bc,
+  cartonsJaunes: 0,
+  cartonsRouges: 0,
+  minutesCartons: [],
+  minutesButsPour: [],
+  minutesButsContre: [],
+  titulaires: null,
 });
-const serie = (scores: [number, number][], domicile: (i: number) => boolean = () => true) => scores.map(([a, b], i) => match(a, b, domicile(i), i));
+const serie = (scores: [number, number][], domicile: (i: number) => boolean = () => true) =>
+  scores.map(([a, b], i) => match(a, b, domicile(i), i));
 
 describe("profilEquipe", () => {
   it("chiffre le rythme, les buts, le domicile / l'exterieur et la forme recente", () => {
-    const ms = serie([[2, 0], [1, 0], [3, 1], [0, 0], [2, 2], [1, 0], [0, 1], [2, 0]], (i) => i % 2 === 0);
+    const ms = serie(
+      [
+        [2, 0],
+        [1, 0],
+        [3, 1],
+        [0, 0],
+        [2, 2],
+        [1, 0],
+        [0, 1],
+        [2, 0],
+      ],
+      (i) => i % 2 === 0,
+    );
     const p = profilEquipe("Adverse", ms, { rang: 3, pts: 20 });
     expect(p).toMatchObject({ nom: "Adverse", matchs: 8, rang: 3, pts: 20 });
-    expect(p.ppm).toBeCloseTo(17 / 8 - 0.0, 1);       // 5 V + 2 N + 1 D = 17 pts : 2,13 par match
+    expect(p.ppm).toBeCloseTo(17 / 8 - 0.0, 1); // 5 V + 2 N + 1 D = 17 pts : 2,13 par match
     expect(p.bpm).toBe(1.38);
     expect(p.formeRecente).toHaveLength(5);
     expect(p.domicile.joues + p.exterieur.joues).toBe(8);
   });
   it("sous le seuil d'echantillon : pas de sens de tendance", () => {
-    expect(profilEquipe("X", serie([[1, 0], [1, 0]])).sens).toBe("insuffisant");
+    expect(
+      profilEquipe(
+        "X",
+        serie([
+          [1, 0],
+          [1, 0],
+        ]),
+      ).sens,
+    ).toBe("insuffisant");
   });
   it("serie en cours : a partir de 3 matchs seulement", () => {
-    expect(profilEquipe("X", serie([[0, 1], [0, 1], [1, 0], [1, 0]])).serie).toBeNull();
-    expect(profilEquipe("X", serie([[0, 1], [1, 0], [1, 0], [2, 0]])).serie).toMatchObject({ longueur: 3 });
+    expect(
+      profilEquipe(
+        "X",
+        serie([
+          [0, 1],
+          [0, 1],
+          [1, 0],
+          [1, 0],
+        ]),
+      ).serie,
+    ).toBeNull();
+    expect(
+      profilEquipe(
+        "X",
+        serie([
+          [0, 1],
+          [1, 0],
+          [1, 0],
+          [2, 0],
+        ]),
+      ).serie,
+    ).toMatchObject({ longueur: 3 });
   });
 });
 
@@ -45,13 +97,38 @@ describe("faceAFace", () => {
 });
 
 describe("pistesPrematch", () => {
-  const base = (over: Partial<EntreePistes> = {}, adv: Partial<EntreePistes["adv"]> = {}, moi: Partial<EntreePistes["moi"]> = {}): EntreePistes => {
+  const base = (
+    over: Partial<EntreePistes> = {},
+    adv: Partial<EntreePistes["adv"]> = {},
+    moi: Partial<EntreePistes["moi"]> = {},
+  ): EntreePistes => {
     // Une equipe banale : V D N V puis V D N V (memes points en debut et en fin de saison : tendance stable),
     // 1,5 but marque et 1,25 encaisse par match, aucune serie remarquable.
-    const profil = (nom: string) => profilEquipe(nom, serie([[2, 1], [1, 2], [1, 1], [2, 1], [2, 1], [1, 2], [1, 1], [2, 1]], (i) => i % 2 === 0));
+    const profil = (nom: string) =>
+      profilEquipe(
+        nom,
+        serie(
+          [
+            [2, 1],
+            [1, 2],
+            [1, 1],
+            [2, 1],
+            [2, 1],
+            [1, 2],
+            [1, 1],
+            [2, 1],
+          ],
+          (i) => i % 2 === 0,
+        ),
+      );
     return {
-      moi: { ...profil("Nous"), ...moi }, adv: { ...profil("Adverse"), ...adv }, advJoue: null, advRapport: null, arbitre: null,
-      faceAFace: { joues: 0, v: 0, n: 0, d: 0 }, ...over,
+      moi: { ...profil("Nous"), ...moi },
+      adv: { ...profil("Adverse"), ...adv },
+      advJoue: null,
+      advRapport: null,
+      arbitre: null,
+      faceAFace: { joues: 0, v: 0, n: 0, d: 0 },
+      ...over,
     };
   };
   const titres = (ps: Piste[]) => ps.map((x) => x.titre);
@@ -97,25 +174,44 @@ describe("pistesPrematch", () => {
   });
 
   it("rapport detaille : dependance a un joueur, equipe qui se crispe, onze instable, fatigue", () => {
-    const ps = pistesPrematch(base({
-      advRapport: {
-        scoreChaos: 70, fatigueMoy: 64, cartonsAvecMinute: 12, partFinDeMatch: 0.5, matchsSerres: 6, matchsAnalyses: 10,
-        faiblesses: [
-          { niveau: "alerte", titre: "Forte dependance a Jean DUPONT", detail: "Sans lui : 1.00 pts/match. Avec lui : 2.50 pts/match." },
-          { niveau: "alerte", titre: "Defense permeable", detail: "doublon" },
-          { niveau: "info", titre: "Numero 4 : pas de titulaire fixe", detail: "..." },
-        ],
-      },
-    }));
+    const ps = pistesPrematch(
+      base({
+        advRapport: {
+          scoreChaos: 70,
+          fatigueMoy: 64,
+          cartonsAvecMinute: 12,
+          partFinDeMatch: 0.5,
+          matchsSerres: 6,
+          matchsAnalyses: 10,
+          faiblesses: [
+            { niveau: "alerte", titre: "Forte dependance a Jean DUPONT", detail: "Sans lui : 1.00 pts/match. Avec lui : 2.50 pts/match." },
+            { niveau: "alerte", titre: "Defense permeable", detail: "doublon" },
+            { niveau: "info", titre: "Numero 4 : pas de titulaire fixe", detail: "..." },
+          ],
+        },
+      }),
+    );
     const t = titres(ps);
-    expect(t).toEqual(expect.arrayContaining(["Dependance a Jean DUPONT", "Onze difficile a prevoir", "Se crispe en fin de match", "Titulaires tres sollicites", "Matchs tres fermes"]));
-    expect(t).not.toContain("Defense permeable");                       // deja couverte par les chiffres bruts
-    expect(t.some((x) => /Numero 4/.test(x))).toBe(false);              // les infos de faible niveau ne sont pas des pistes
+    expect(t).toEqual(
+      expect.arrayContaining([
+        "Dependance a Jean DUPONT",
+        "Onze difficile a prevoir",
+        "Se crispe en fin de match",
+        "Titulaires tres sollicites",
+        "Matchs tres fermes",
+      ]),
+    );
+    expect(t).not.toContain("Defense permeable"); // deja couverte par les chiffres bruts
+    expect(t.some((x) => /Numero 4/.test(x))).toBe(false); // les infos de faible niveau ne sont pas des pistes
   });
 
   it("arbitre : severe ou permissif, seulement avec assez de matchs", () => {
-    expect(titres(pistesPrematch(base({ arbitre: { nom: "DUPONT", profil: "Strict", matchsPrincipal: 6, cartonsParMatch: 5.2 } })))).toContain("Arbitre severe");
-    expect(titres(pistesPrematch(base({ arbitre: { nom: "DUPONT", profil: "Permissif", matchsPrincipal: 6, cartonsParMatch: 1.1 } })))).toContain("Arbitre permissif");
+    expect(
+      titres(pistesPrematch(base({ arbitre: { nom: "DUPONT", profil: "Strict", matchsPrincipal: 6, cartonsParMatch: 5.2 } }))),
+    ).toContain("Arbitre severe");
+    expect(
+      titres(pistesPrematch(base({ arbitre: { nom: "DUPONT", profil: "Permissif", matchsPrincipal: 6, cartonsParMatch: 1.1 } }))),
+    ).toContain("Arbitre permissif");
     expect(pistesPrematch(base({ arbitre: { nom: "DUPONT", profil: "Strict", matchsPrincipal: 2, cartonsParMatch: 6 } }))).toEqual([]);
   });
 
@@ -127,12 +223,36 @@ describe("pistesPrematch", () => {
   });
 
   it("triees par importance, limitees a 10", () => {
-    const ps = pistesPrematch(base(
-      { advJoue: "domicile", arbitre: { nom: "X", profil: "Strict", matchsPrincipal: 9, cartonsParMatch: 6 }, faceAFace: { joues: 2, v: 1, n: 1, d: 0 },
-        advRapport: { scoreChaos: 80, fatigueMoy: 70, cartonsAvecMinute: 20, partFinDeMatch: 0.6, matchsSerres: 9, matchsAnalyses: 10,
-          faiblesses: [{ niveau: "critique", titre: "Ligne Defense instable", detail: "d" }, { niveau: "alerte", titre: "Ligne Milieu instable", detail: "d" }] } },
-      { bcm: 2.5, bpm: 0.5, sens: "baisse", serie: { type: "defaites", longueur: 4 }, domicile: { joues: 5, ppm: 0.5 }, exterieur: { joues: 5, ppm: 2 }, ppm: 0.6 },
-    ));
+    const ps = pistesPrematch(
+      base(
+        {
+          advJoue: "domicile",
+          arbitre: { nom: "X", profil: "Strict", matchsPrincipal: 9, cartonsParMatch: 6 },
+          faceAFace: { joues: 2, v: 1, n: 1, d: 0 },
+          advRapport: {
+            scoreChaos: 80,
+            fatigueMoy: 70,
+            cartonsAvecMinute: 20,
+            partFinDeMatch: 0.6,
+            matchsSerres: 9,
+            matchsAnalyses: 10,
+            faiblesses: [
+              { niveau: "critique", titre: "Ligne Defense instable", detail: "d" },
+              { niveau: "alerte", titre: "Ligne Milieu instable", detail: "d" },
+            ],
+          },
+        },
+        {
+          bcm: 2.5,
+          bpm: 0.5,
+          sens: "baisse",
+          serie: { type: "defaites", longueur: 4 },
+          domicile: { joues: 5, ppm: 0.5 },
+          exterieur: { joues: 5, ppm: 2 },
+          ppm: 0.6,
+        },
+      ),
+    );
     expect(ps.length).toBeLessThanOrEqual(10);
     for (let i = 1; i < ps.length; i++) expect(ps[i - 1].importance).toBeGreaterThanOrEqual(ps[i].importance);
   });

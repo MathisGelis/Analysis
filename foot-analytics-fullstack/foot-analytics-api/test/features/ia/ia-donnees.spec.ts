@@ -5,9 +5,9 @@ const jour = (s: string) => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slic
 
 describe("lundiDe", () => {
   it("le lundi (00 h UTC) de la semaine, dimanche compris", () => {
-    expect(lundiDe(jour("2025-09-06"))).toBe(jour("2025-09-01"));      // samedi
-    expect(lundiDe(jour("2025-09-07"))).toBe(jour("2025-09-01"));      // dimanche
-    expect(lundiDe(jour("2025-09-08"))).toBe(jour("2025-09-08"));      // lundi
+    expect(lundiDe(jour("2025-09-06"))).toBe(jour("2025-09-01")); // samedi
+    expect(lundiDe(jour("2025-09-07"))).toBe(jour("2025-09-01")); // dimanche
+    expect(lundiDe(jour("2025-09-08"))).toBe(jour("2025-09-08")); // lundi
     expect(lundiDe(jour("2025-09-01") + 15 * 3600_000)).toBe(jour("2025-09-01"));
   });
 });
@@ -39,10 +39,15 @@ describe("construireJeuDonnees", () => {
   it("une equipe garde son identite d'une saison a l'autre, meme quand sa poule change", () => {
     const s25 = ligue({ clubs: 4, semaines: 2, saisonId: "s25", prefixe: "a" });
     const s26 = ligue({ clubs: 4, semaines: 2, saisonId: "s26", prefixe: "b" });
-    s26.equipes.forEach((e) => { e.nom = "Seniors D2 Poule A"; });
+    s26.equipes.forEach((e) => {
+      e.nom = "Seniors D2 Poule A";
+    });
     for (const m of s26.matchs) m.date = m.date!.replace("/2025", "/2026");
     const jeu = construireJeuDonnees({
-      matchs: [...s25.matchs, ...s26.matchs], equipes: [...s25.equipes, ...s26.equipes], clubs: s25.clubs, compos: [...s25.compos, ...s26.compos],
+      matchs: [...s25.matchs, ...s26.matchs],
+      equipes: [...s25.equipes, ...s26.equipes],
+      clubs: s25.clubs,
+      compos: [...s25.compos, ...s26.compos],
     });
     expect(jeu.resume.equipes).toBe(4);
     expect(jeu.resume.saisons.sort()).toEqual(["s25", "s26"]);
@@ -58,15 +63,15 @@ describe("construireJeuDonnees", () => {
 
   it("ecarte et compte ce qui ne peut pas servir : sans date, sans feuille, feuille incomplete, hors saison, match non joue", () => {
     const e = ligue({ clubs: 4, semaines: 3 });
-    e.matchs[0].date = null;                                             // sans date
-    e.compos = e.compos.filter((c) => c.matchId !== e.matchs[1].id);     // sans feuille
+    e.matchs[0].date = null; // sans date
+    e.compos = e.compos.filter((c) => c.matchId !== e.matchs[1].id); // sans feuille
     const incomplet = e.matchs[2].id;
-    e.compos.find((c) => c.matchId === incomplet && c.cote === "dom" && c.titulaire)!.titulaire = false;   // 10 titulaires
+    e.compos.find((c) => c.matchId === incomplet && c.cote === "dom" && c.titulaire)!.titulaire = false; // 10 titulaires
     e.matchs[3].statut = "prevu";
     const jeu = construireJeuDonnees(e);
     expect(jeu.resume.ecartes).toMatchObject({ sansDate: 1, feuilleIncomplete: 1, horsSaison: 0 });
     expect(jeu.resume.ecartes.sansFeuille).toBe(1);
-    expect(jeu.resume.matchsLus).toBe(6 - 1 - 1 - 1 + 0);                // 3 semaines x 2 matchs, moins sans date, sans feuille, programme
+    expect(jeu.resume.matchsLus).toBe(6 - 1 - 1 - 1 + 0); // 3 semaines x 2 matchs, moins sans date, sans feuille, programme
 
     const saison = construireJeuDonnees({ ...ligue({ clubs: 4, semaines: 2 }), saisonIds: ["autre"] });
     expect(saison.resume).toMatchObject({ feuilles: 0, etapes: 0 });
@@ -77,7 +82,10 @@ describe("construireJeuDonnees", () => {
     const saisi = construireJeuDonnees(ligue({ clubs: 4, semaines: 1, formation: "4-3-3" }));
     expect(saisi.feuilles.every((f) => f.formation === "4-3-3")).toBe(true);
     const e: EntreesDonnees = ligue({ clubs: 4, semaines: 1 });
-    for (const m of e.matchs) { m.formationDom = "4-4-2"; m.formationExt = "4-2-3-1"; }
+    for (const m of e.matchs) {
+      m.formationDom = "4-4-2";
+      m.formationExt = "4-2-3-1";
+    }
     expect(construireJeuDonnees(e).feuilles.every((f) => f.formation === null)).toBe(true);
   });
 

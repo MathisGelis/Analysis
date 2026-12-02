@@ -17,12 +17,16 @@ import { AnalyseService } from "./analyse.service";
 @Controller("analyse")
 export class AnalyseController {
   constructor(
-    private svc: AnalyseService, private prematchSvc: PrematchService, private situationSvc: SituationService,
-    private acces: AccesService, private journal: JournalAuditService,
+    private svc: AnalyseService,
+    private prematchSvc: PrematchService,
+    private situationSvc: SituationService,
+    private acces: AccesService,
+    private journal: JournalAuditService,
   ) {}
 
   // Equipe consultable et saison ouverte ; sans precision, un compte aux saisons restreintes obtient la saison actuelle.
-  @ApiOkResponse({ type: ResultatLibreDto }) @Get("club/:clubId")
+  @ApiOkResponse({ type: ResultatLibreDto })
+  @Get("club/:clubId")
   async rapport(
     @Acces() ctx: ContexteAcces,
     @Param("clubId") clubId: string,
@@ -33,7 +37,8 @@ export class AnalyseController {
   }
 
   /** Dispositif joue (d'apres les matchs renseignes) et dernier onze d'un club, ou de l'une de ses equipes. */
-  @ApiOkResponse({ type: ResultatLibreDto }) @Get("club/:clubId/situation")
+  @ApiOkResponse({ type: ResultatLibreDto })
+  @Get("club/:clubId/situation")
   async situation(
     @Acces() ctx: ContexteAcces,
     @Param("clubId") clubId: string,
@@ -45,14 +50,16 @@ export class AnalyseController {
   }
 
   /** Dynamique de toutes les equipes du championnat de `equipeId`. */
-  @ApiOkResponse({ type: ResultatLibreDto }) @Get("poule")
+  @ApiOkResponse({ type: ResultatLibreDto })
+  @Get("poule")
   async poule(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string) {
     await this.acces.equipe(ctx, equipeId);
     return this.svc.dynamiquePoule(equipeId);
   }
 
   /** Rapport pre-match : mon equipe contre le club `adversaireId` (match optionnel). */
-  @ApiOkResponse({ type: ResultatLibreDto }) @Get("prematch")
+  @ApiOkResponse({ type: ResultatLibreDto })
+  @Get("prematch")
   async prematch(
     @Acces() ctx: ContexteAcces,
     @Query("equipeId") equipeId: string,
@@ -66,7 +73,8 @@ export class AnalyseController {
   }
 
   /** Les pages du rapport d'avant-match en PowerPoint, pour que le front propose le choix des pages a produire. */
-  @ApiOkResponse({ type: [PageRapportDto] }) @Get("prematch/pages")
+  @ApiOkResponse({ type: [PageRapportDto] })
+  @Get("prematch/pages")
   pagesRapport() {
     return PAGES_RAPPORT.map((id) => ({ id, ...DESCRIPTION_PAGES[id] }));
   }
@@ -75,7 +83,13 @@ export class AnalyseController {
    * Rapport pre-match au format de la presentation du staff (.pptx). `pages` : les pages voulues, separees par des
    * virgules (toutes par defaut) ; les champs inconnus restent vides, a completer dans PowerPoint.
    */
-  @ApiOkResponse({ description: "Fichier .pptx", content: { "application/vnd.openxmlformats-officedocument.presentationml.presentation": { schema: { type: "string", format: "binary" } } } }) @Get("prematch/export")
+  @ApiOkResponse({
+    description: "Fichier .pptx",
+    content: {
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation": { schema: { type: "string", format: "binary" } },
+    },
+  })
+  @Get("prematch/export")
   async prematchExport(
     @Acces() ctx: ContexteAcces,
     @Query("equipeId") equipeId: string,
@@ -90,7 +104,9 @@ export class AnalyseController {
     if (matchId) await this.acces.match(ctx, matchId);
     const { fichier, nom } = await this.prematchSvc.exporterPptx(equipeId, adversaireId, matchId || null, choisies);
     await this.journal.noter("export.pptx", {
-      acteur: ctx.compte, cible: `club:${adversaireId}`, cibleClubId: adversaireId,
+      acteur: ctx.compte,
+      cible: `club:${adversaireId}`,
+      cibleClubId: adversaireId,
       details: { equipeId, matchId: matchId || null, pages: choisies.length },
     });
     return new StreamableFile(fichier, {

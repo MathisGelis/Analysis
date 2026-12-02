@@ -13,7 +13,10 @@ import { CoachsService } from "./coachs.service";
 
 @Controller("coachs")
 export class CoachsController {
-  constructor(private svc: CoachsService, private acces: AccesService) {}
+  constructor(
+    private svc: CoachsService,
+    private acces: AccesService,
+  ) {}
 
   /** Un entraineur de mon club (404 s'il n'existe pas ; 403 sinon). Un entraineur sans club ne regarde que l'admin. */
   private async exigerCoachDuClub(ctx: ContexteAcces, id: string) {
@@ -27,13 +30,19 @@ export class CoachsController {
     return this.svc.findAll(clubId);
   }
   // En POST : le nom cherche ne doit pas apparaitre dans une URL (journaux des serveurs et des proxys).
-  @ApiOkResponse({ type: [ResultatLibreDto] }) @Post("recherche") @HttpCode(200) recherche(@Body() dto: RechercheCoachDto) { return this.svc.rechercher(dto.q ?? ""); }
+  @ApiOkResponse({ type: [ResultatLibreDto] }) @Post("recherche") @HttpCode(200) recherche(@Body() dto: RechercheCoachDto) {
+    return this.svc.rechercher(dto.q ?? "");
+  }
   @Get(":id") async one(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     const c = await this.svc.findOne(id);
     return ctx.saisonsRestreintes ? { ...c, participations: (c.participations ?? []).filter((p) => ctx.voitSaison(p.match?.saisonId)) } : c;
   }
   // GET /coachs/:id/fiche[?saisonId=...] : bilans, parcours et matchs du coach.
-  @ApiOkResponse({ type: ResultatLibreDto }) @Get(":id/fiche") fiche(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Query("saisonId") saisonId?: string) {
+  @ApiOkResponse({ type: ResultatLibreDto }) @Get(":id/fiche") fiche(
+    @Acces() ctx: ContexteAcces,
+    @Param("id") id: string,
+    @Query("saisonId") saisonId?: string,
+  ) {
     if (saisonId && !ctx.voitSaison(saisonId)) throw new NotFoundException(`Saison ${saisonId} introuvable`);
     return this.svc.fiche(id, saisonId, (s) => ctx.voitSaison(s));
   }

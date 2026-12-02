@@ -4,7 +4,8 @@ import { ReconstructionTacheService } from "@/features/derivation/reconstruction
 function fausseDerivation() {
   const appels: { finir: (r?: unknown) => void; echouer: (e: Error) => void }[] = [];
   const derivation = {
-    rebuildAll: () => new Promise((finir, echouer) => appels.push({ finir: (r) => finir(r ?? { ok: true, joueurs: 3, classement: 2 }), echouer })),
+    rebuildAll: () =>
+      new Promise((finir, echouer) => appels.push({ finir: (r) => finir(r ?? { ok: true, joueurs: 3, classement: 2 }), echouer })),
   };
   return { derivation, appels };
 }
@@ -31,7 +32,7 @@ describe("reconstruction en tache de fond", () => {
     expect(taches.lancer().id).toBe(t.id);
     appels[0].finir();
     await attendre();
-    expect(appels).toHaveLength(2);                      // relancee une seule fois, malgre deux demandes
+    expect(appels).toHaveLength(2); // relancee une seule fois, malgre deux demandes
     expect(taches.etat(t.id)!.statut).toBe("en_cours");
     appels[1].finir({ ok: true, joueurs: 4, classement: 2 });
     await attendre();

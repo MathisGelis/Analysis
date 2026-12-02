@@ -50,7 +50,9 @@ export class EntretienComptesService implements OnApplicationBootstrap, OnModule
 
   onApplicationBootstrap() {
     if (process.env.ENTRETIEN_AUTO === "false") return;
-    const lancer = () => { this.entretenir().catch((e) => this.log.error(`Entretien des comptes : ${(e as Error).message}`)); };
+    const lancer = () => {
+      this.entretenir().catch((e) => this.log.error(`Entretien des comptes : ${(e as Error).message}`));
+    };
     this.premier = setTimeout(lancer, 60_000);
     this.premier.unref();
     this.quotidien = setInterval(lancer, JOUR_MS);
@@ -69,7 +71,7 @@ export class EntretienComptesService implements OnApplicationBootstrap, OnModule
     if (desactives || sessionsPurgees || tracesPurgees) {
       this.log.log(
         `Entretien des comptes : ${desactives} compte(s) desactive(s) pour inactivite, ${sessionsPurgees} session(s) ` +
-        `et ${tracesPurgees} trace(s) d'audit purgee(s)`,
+          `et ${tracesPurgees} trace(s) d'audit purgee(s)`,
       );
     }
     return { desactives, sessionsPurgees, tracesPurgees };
@@ -83,9 +85,15 @@ export class EntretienComptesService implements OnApplicationBootstrap, OnModule
     for (const u of inactifs) {
       await this.users.update(u.id, { desactiveLe: maintenant.toISOString(), versionJeton: (u.versionJeton ?? 0) + 1 });
       await revoquerSessions(this.sessions, u.id);
-      await this.journal.noter("compte.desactivation_inactivite", {
-        cible: `utilisateur:${u.id}`, cibleClubId: u.clubId, details: { derniereActivite: derniereActiviteDe(u) },
-      }, maintenant);
+      await this.journal.noter(
+        "compte.desactivation_inactivite",
+        {
+          cible: `utilisateur:${u.id}`,
+          cibleClubId: u.clubId,
+          details: { derniereActivite: derniereActiviteDe(u) },
+        },
+        maintenant,
+      );
     }
     return inactifs.length;
   }

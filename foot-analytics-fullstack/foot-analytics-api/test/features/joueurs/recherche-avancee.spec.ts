@@ -1,21 +1,44 @@
 import {
-  CriteresRecherche, DonneesRecherche, EquipeRef, EvenementFeuille, FicheRef, LigneFeuille, ligneDuPosteFiche, memeLibelle,
+  CriteresRecherche,
+  DonneesRecherche,
+  EquipeRef,
+  EvenementFeuille,
+  FicheRef,
+  LigneFeuille,
+  ligneDuPosteFiche,
+  memeLibelle,
   rechercherJoueurs,
 } from "@/features/joueurs/recherche-avancee";
 
 // Saison 2025-2026 (« l'an dernier ») et 2026-2027 (l'actuelle), deux clubs.
-const equipe = (id: string, clubId: string, categorie: string, division: string, saisonId: string): EquipeRef =>
-  ({ id, clubId, nom: `${categorie} ${division}`, categorie, division, saisonId });
-const EQUIPES = new Map([
-  equipe("ol-u16", "OL", "U16", "R2", "s25"),
-  equipe("mi-u16", "MIONS", "U16", "R2", "s25"),
-  equipe("ol-sen", "OL", "Seniors", "D2", "s25"),
-  equipe("ol-u17", "OL", "U17", "R1", "s26"),
-  equipe("mi-u17", "MIONS", "U17", "R2", "s26"),
-].map((e) => [e.id, e]));
+const equipe = (id: string, clubId: string, categorie: string, division: string, saisonId: string): EquipeRef => ({
+  id,
+  clubId,
+  nom: `${categorie} ${division}`,
+  categorie,
+  division,
+  saisonId,
+});
+const EQUIPES = new Map(
+  [
+    equipe("ol-u16", "OL", "U16", "R2", "s25"),
+    equipe("mi-u16", "MIONS", "U16", "R2", "s25"),
+    equipe("ol-sen", "OL", "Seniors", "D2", "s25"),
+    equipe("ol-u17", "OL", "U17", "R1", "s26"),
+    equipe("mi-u17", "MIONS", "U17", "R2", "s26"),
+  ].map((e) => [e.id, e]),
+);
 
-const fiche = (id: string, nom: string, licence: string | null, poste: string | null, extra: Partial<FicheRef> = {}): FicheRef =>
-  ({ id, nom, prenom: "Jean", licence, clubId: "OL", poste, equipesAttachees: null, ...extra });
+const fiche = (id: string, nom: string, licence: string | null, poste: string | null, extra: Partial<FicheRef> = {}): FicheRef => ({
+  id,
+  nom,
+  prenom: "Jean",
+  licence,
+  clubId: "OL",
+  poste,
+  equipesAttachees: null,
+  ...extra,
+});
 const FICHES: FicheRef[] = [
   fiche("libre", "LIBRE", "L1", "AT"),
   fiche("reste", "RESTE", "L2", null, { clubId: "MIONS" }),
@@ -27,10 +50,26 @@ const FICHES: FicheRef[] = [
 
 let n = 0;
 const ligne = (
-  licence: string | null, nom: string, clubId: string, equipeId: string, saisonId: string, extra: Partial<LigneFeuille> = {},
+  licence: string | null,
+  nom: string,
+  clubId: string,
+  equipeId: string,
+  saisonId: string,
+  extra: Partial<LigneFeuille> = {},
 ): LigneFeuille => ({
-  matchId: `m${++n}`, saisonId, date: `0${(n % 9) + 1}/10/${saisonId === "s25" ? 2025 : 2026}`, cote: "dom", clubId, equipeId,
-  licence, nom, prenom: "Jean", numero: 9, titulaire: true, minutes: 0, ...extra,
+  matchId: `m${++n}`,
+  saisonId,
+  date: `0${(n % 9) + 1}/10/${saisonId === "s25" ? 2025 : 2026}`,
+  cote: "dom",
+  clubId,
+  equipeId,
+  licence,
+  nom,
+  prenom: "Jean",
+  numero: 9,
+  titulaire: true,
+  minutes: 0,
+  ...extra,
 });
 
 function donnees(): DonneesRecherche {
@@ -57,11 +96,19 @@ function donnees(): DonneesRecherche {
     ligne("L9", "INCONNU", "OL", "ol-u16", "s25"),
   ];
   const evenements = new Map<string, EvenementFeuille[]>([
-    ["b1", [
-      { type: "but", sousType: "", equipe: "dom", joueur: "LIBRE Jean", joueur2: "", minute: 10 },
-      { type: "but", sousType: "", equipe: "dom", joueur: "LIBRE Jean", joueur2: "", minute: 50 },
-    ] satisfies EvenementFeuille[]],
-    ["entre", [{ type: "remplacement", sousType: "", equipe: "ext", joueur: "AUTRE Paul", joueur2: "RESTE Jean", minute: 60 }] satisfies EvenementFeuille[]],
+    [
+      "b1",
+      [
+        { type: "but", sousType: "", equipe: "dom", joueur: "LIBRE Jean", joueur2: "", minute: 10 },
+        { type: "but", sousType: "", equipe: "dom", joueur: "LIBRE Jean", joueur2: "", minute: 50 },
+      ] satisfies EvenementFeuille[],
+    ],
+    [
+      "entre",
+      [
+        { type: "remplacement", sousType: "", equipe: "ext", joueur: "AUTRE Paul", joueur2: "RESTE Jean", minute: 60 },
+      ] satisfies EvenementFeuille[],
+    ],
   ]);
   return { lignes, evenements, equipes: EQUIPES, fiches: FICHES };
 }
@@ -75,7 +122,8 @@ describe("rechercherJoueurs", () => {
     const r = rechercherJoueurs({ ...base, postes: ATTAQUANTS, situation: { saisonId: "s26", statut: "sans_club" } }, donnees());
     expect(noms(r)).toEqual(["LIBRE"]);
     expect(r.resultats[0]).toMatchObject({
-      poste: "AT", posteDeduit: false,
+      poste: "AT",
+      posteDeduit: false,
       periode: { clubId: "OL", matchs: 3, titularisations: 3, buts: 2, equipes: [{ id: "ol-u16", categorie: "U16", division: "R2" }] },
       situation: { statut: "sans_club", clubId: null, equipe: null },
     });
@@ -87,7 +135,9 @@ describe("rechercherJoueurs", () => {
     const parNom = new Map(r.resultats.map((x) => [x.nom, x]));
     // Poste deduit du numero le plus porte (le 9) ; le remplacant entre en jeu a joue (30 minutes).
     expect(parNom.get("RESTE")).toMatchObject({
-      poste: "AT", posteDeduit: true, periode: { matchs: 2, titularisations: 1, minutes: 120 },
+      poste: "AT",
+      posteDeduit: true,
+      periode: { matchs: 2, titularisations: 1, minutes: 120 },
       situation: { statut: "meme_club", clubId: "MIONS", equipe: { id: "mi-u17" } },
     });
     // Sans licence : reconnu par son nom et son club, present cette saison par son effectif.

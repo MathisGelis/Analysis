@@ -15,7 +15,8 @@ export class SanteController {
   constructor(private readonly ds: DataSource) {}
 
   @Public()
-  @ApiOkResponse({ type: ConfirmationDto }) @Get()
+  @ApiOkResponse({ type: ConfirmationDto })
+  @Get()
   async sante() {
     try {
       await this.ds.query("SELECT 1");
