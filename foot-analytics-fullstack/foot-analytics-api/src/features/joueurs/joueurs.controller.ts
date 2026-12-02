@@ -16,10 +16,10 @@ import {
   Post,
   Put,
   Query,
-  UsePipes,
-  ValidationPipe,
+  UseInterceptors,
 } from "@nestjs/common";
 
+import { CorpsStrict } from "@/common/corps-strict.interceptor";
 import { Acces } from "@/features/acces/acces.decorator";
 import { AccesService } from "@/features/acces/acces.service";
 import { ContexteAcces } from "@/features/acces/contexte-acces";
@@ -135,7 +135,7 @@ export class JoueursController {
   @ApiCreatedResponse({ type: Joueur })
   @ApiBody({ type: CreateJoueurDansEquipeDto })
   @ApiBadRequestResponse({ description: "Champ inconnu (dont id) ou invalide, ou nom manquant." })
-  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
+  @UseInterceptors(CorpsStrict(CreateJoueurDansEquipeDto))
   @Post("equipe/:equipeId/create")
   async createDansEquipe(@Acces() ctx: ContexteAcces, @Param("equipeId") equipeId: string, @Body() body: CreateJoueurDansEquipeDto) {
     const equipe = await this.acces.equipeGeree(ctx, equipeId);
