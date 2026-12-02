@@ -1679,6 +1679,32 @@ export interface components {
             total?: number;
             type?: string;
         };
+        CreateJoueurDansEquipeDto: {
+            buts?: number;
+            cartonsJaunes?: number;
+            cartonsRouges?: number;
+            clubId?: string;
+            commentaire?: string;
+            dateNaissance?: string;
+            licence?: string;
+            matchs?: number;
+            minutes?: number;
+            nom: string;
+            noteMoyenne?: number;
+            numeroFavori?: number;
+            passesDecisives?: number;
+            /** @enum {string} */
+            piedFort?: "droit" | "gauche" | "ambidextre";
+            poidsKg?: number;
+            poste?: string;
+            postes?: string;
+            prenom?: string;
+            /** @enum {string} */
+            statutMutation?: "Pas mutation" | "Mutation" | "Mutation hors delai" | "Non connu";
+            tailleCm?: number;
+            titularisations?: number;
+            typeDiscipline?: string;
+        };
         CreateJoueurDto: {
             buts?: number;
             cartonsJaunes?: number;
@@ -4215,12 +4241,9 @@ export interface operations {
             };
             cookie?: never;
         };
-        /** @description Champs libres, non valides par le pipe : memes champs que POST /joueurs ; hors administrateur, clubId est force au club de l'equipe. */
         requestBody: {
             content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
+                "application/json": components["schemas"]["CreateJoueurDansEquipeDto"];
             };
         };
         responses: {
@@ -4231,6 +4254,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Joueur"];
                 };
+            };
+            /** @description Champ inconnu (dont id) ou invalide, ou nom manquant. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
