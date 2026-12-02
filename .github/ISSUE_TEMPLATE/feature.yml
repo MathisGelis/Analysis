@@ -1,0 +1,42 @@
+name: Feature
+description: A new capability or a change in behaviour
+labels: ["type: feature"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be possible once this is done, and for whom? One or two sentences.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why now, what exists today, related issues, screenshots or links.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Each criterion must be verifiable by a test or a command.
+      placeholder: |
+        - [ ] A coach can invite another club's coach to a challenge
+        - [ ] Accepting an expired challenge returns 410
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this issue explicitly does not cover.
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: Impact
+      description: Tick everything this may touch. It decides which agents review the work.
+      options:
+        - label: Backend / API
+        - label: Frontend (mobile or web)
+        - label: Database schema or migrations
+        - label: Authentication, permissions or personal data
+        - label: Performance-sensitive path
