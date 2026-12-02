@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# devteam: git commit-msg hook. Enforces Conventional Commits for everyone
+# (humans and agents): type(scope)!: description, header <= 72 characters,
+# English imperative description, scope from .githooks/commit-scopes.
+# Bash 3.2 compatible (macOS). No Node required.
+
+set -u
+
+MSG_FILE="$1"
+HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCOPES_FILE="$HOOK_DIR/commit-scopes"
+
+# First line that is not a comment.
+HEADER=$(grep -v '^#' "$MSG_FILE" | sed -n '1p')
+
+# Let git's own generated messages through.
+case "$HEADER" in
+  "Merge "*|"Revert \""*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
+esac
+
+TYPES='feat|fix|refactor|perf|test|docs|build|ci|chore|revert|style'
+HEADER_RE="^($TYPES)(\(([a-z0-9-]+)\))?(!)?: ([^[:space:]].*)$"
+
+fail() {
+  {
+    printf 'commit-msg: %s\n' "$1"
+    printf '  got:      %s\n' "$HEADER"
+    printf '  expected: <type>(<scope>): <imperative description>, e.g. feat(auth): add refresh token rotation\n'
+    printf '  types:    %s\n' "$(printf '%s' "$TYPES" | tr '|' ' ')"
+    if [ -f "$SCOPES_FILE" ]; then
+      printf '  scopes:   %s\n' "$(grep -v '^#' "$SCOPES_FILE" | tr '\n' ' ')"
+    fi
+  } >&2
+  exit 1
+}
+
+if ! [[ "$HEADER" =~ $HEADER_RE ]]; then
+  fail "the header does not follow Conventional Commits."
+fi
+
+SCOPE="${BASH_REMATCH[3]}"
+DESC="${BASH_REMATCH[5]}"
+
+if [ "${#HEADER}" -gt 72 ]; then
+  fail "the header is ${#HEADER} characters long (72 maximum)."
+fi
+
+case "$DESC" in
+  *.) fail "the description must not end with a period." ;;
+esac
+
+FIRST_CHAR=$(printf '%s' "$DESC" | cut -c1)
+case "$FIRST_CHAR" in
+  [A-Z]) fail "the description must start with a lowercase letter, in imperative mood ('add', not 'Added')." ;;
+esac
+
+if [ -n "$SCOPE" ] && [ -f "$SCOPES_FILE" ]; then
+  if ! grep -v '^#' "$SCOPES_FILE" | grep -qx "$SCOPE"; then
+    fail "the scope '$SCOPE' is not in .githooks/commit-scopes."
+  fi
+fi
+
+# Second line, when present, must be blank.
+SECOND=$(grep -v '^#' "$MSG_FILE" | sed -n '2p')
+if [ -n "$SECOND" ]; then
+  fail "leave a blank line between the header and the body."
+fi
+
+exit 0
