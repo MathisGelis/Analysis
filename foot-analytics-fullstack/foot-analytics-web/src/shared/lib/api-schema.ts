@@ -1682,6 +1682,7 @@ export interface components {
         CreateJoueurDansEquipeDto: {
             clubId?: string;
             commentaire?: string;
+            /** Format: date */
             dateNaissance?: string;
             licence?: string;
             nom: string;
