@@ -1680,30 +1680,20 @@ export interface components {
             type?: string;
         };
         CreateJoueurDansEquipeDto: {
-            buts?: number;
-            cartonsJaunes?: number;
-            cartonsRouges?: number;
             clubId?: string;
             commentaire?: string;
             dateNaissance?: string;
             licence?: string;
-            matchs?: number;
-            minutes?: number;
             nom: string;
-            noteMoyenne?: number;
             numeroFavori?: number;
-            passesDecisives?: number;
             /** @enum {string} */
             piedFort?: "droit" | "gauche" | "ambidextre";
             poidsKg?: number;
             poste?: string;
-            postes?: string;
             prenom?: string;
             /** @enum {string} */
             statutMutation?: "Pas mutation" | "Mutation" | "Mutation hors delai" | "Non connu";
             tailleCm?: number;
-            titularisations?: number;
-            typeDiscipline?: string;
         };
         CreateJoueurDto: {
             buts?: number;
