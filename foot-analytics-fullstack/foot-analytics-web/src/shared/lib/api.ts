@@ -155,7 +155,7 @@ const client = createClient<paths>();
 let lectureMemo: ((url: string) => Promise<{ statut: number; texte: string }>) | null = null;
 
 /** Reponse brute d'un appel (le corps n'est pas lu) + texte du corps d'erreur quand le statut n'est pas 2xx. */
-async function appelBrut(r: Route, body?: unknown): Promise<{ response: Response; texteErreur: string }> {
+async function appelBrut(r: Route, body?: unknown, sansMemo = false): Promise<{ response: Response; texteErreur: string }> {
   const estFormData = typeof FormData !== "undefined" && body instanceof FormData;
   const { base, entetes } = await cibleEtEntetes();
   let texteErreur = "";
@@ -163,7 +163,7 @@ async function appelBrut(r: Route, body?: unknown): Promise<{ response: Response
   // Transport de l'appel : cache desactive, 401 -> connexion (navigateur), et cote serveur une lecture n'est faite qu'UNE fois
   // par requete de page (React.cache : propre a chaque requete, jamais partage entre comptes ni d'une requete a la suivante).
   const transport = async (rq: Request): Promise<Response> => {
-    if (estServeur() && rq.method === "GET") {
+    if (!sansMemo && estServeur() && rq.method === "GET") {
       if (!lectureMemo) {
         const { cache } = await import("react");
         lectureMemo = cache(async (url: string) => {
@@ -230,7 +230,7 @@ async function req<T>(
     if (estSignalNext(e)) throw e;
     if (fallback !== undefined) {
       if (typeof console !== "undefined") {
-        console.warn(`[api] repli demo pour ${chemin} :`, (e as Error).message);
+        console.warn(`[api] repli demo pour ${r.gabarit} :`, (e as Error).message);
       }
       return fallback;
     }
@@ -330,8 +330,7 @@ export const api = {
   // rapport" (null), surtout pas comme une erreur qui casse la page club.
   rapportClub: (clubId: string, saisonId?: string | null) =>
     req<RapportScouting | null>(
-      // Le contrat declare `saisonId` obligatoire ici, alors que l'API l'accepte absent (saison courante) : on garde le comportement.
-      route("get", "/scouting/club/{clubId}", { path: { clubId }, query: { saisonId: saisonId || undefined } as { saisonId: string } }), {
+      route("get", "/scouting/club/{clubId}", { path: { clubId }, query: { saisonId: saisonId || undefined } }), {
         fallback: clubId === "neuv" && !saisonId ? (DEMO_RAPPORT as any) : (null as any),
       }),
 
@@ -479,7 +478,7 @@ export const api = {
     const r = route("get", "/analyse/prematch/export", {
       query: { equipeId, adversaireId, pages: pages.join(","), matchId: matchId || undefined },
     });
-    const { response: res, texteErreur } = await appelBrut(r);
+    const { response: res, texteErreur } = await appelBrut(r, undefined, true); // binaire : jamais memorise
     if (!res.ok) throw new ApiError(res.status, r.chemin, jsonOuNull(texteErreur));
     return { fichier: await res.blob(), nom: nomFichier(res.headers.get("Content-Disposition")) };
   },

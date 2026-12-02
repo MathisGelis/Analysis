@@ -4215,9 +4215,12 @@ export interface operations {
             };
             cookie?: never;
         };
+        /** @description Champs libres, non valides par le pipe : memes champs que POST /joueurs ; hors administrateur, clubId est force au club de l'equipe. */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateJoueurDto"];
+                "application/json": {
+                    [key: string]: unknown;
+                };
             };
         };
         responses: {
@@ -4810,8 +4813,8 @@ export interface operations {
     };
     Scouting_byClub: {
         parameters: {
-            query: {
-                saisonId: string;
+            query?: {
+                saisonId?: string;
             };
             header?: never;
             path: {
