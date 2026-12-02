@@ -1,0 +1,32 @@
+# Postgres local pour le developpement (jamais pour la production). Identifiants locaux uniquement, port lie a 127.0.0.1.
+# Meme version mineure que la CI (.github/workflows/ci.yml).
+#
+#   docker compose up -d --wait     demarre et attend le healthcheck
+#   docker compose down             arrete (les donnees restent dans le volume)
+#   docker compose down -v          arrete et supprime les donnees (reinitialisation)
+#
+# A la creation du volume, le serveur cree : la base de dev "foot_dev", la base de test "foot_test", et le role a droits
+# minimaux "foot_app" (sql/role-application.sql, mot de passe de dev CHANGER_MOI). Les migrations se lancent avec le role
+# proprietaire "postgres" ; relancer ensuite sql/role-application.sql pour la politique RLS des nouvelles tables (voir README).
+services:
+  postgres:
+    image: postgres:16.15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: foot_dev
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - foot_pgdata:/var/lib/postgresql/data
+      - ./sql/dev/10-creer-base-de-test.sql:/docker-entrypoint-initdb.d/10-creer-base-de-test.sql:ro
+      - ./sql/role-application.sql:/docker-entrypoint-initdb.d/20-role-application.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d foot_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  foot_pgdata:

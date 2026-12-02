@@ -114,6 +114,30 @@ npm run migration:generate -- src/database/migrations/NomClair    # apres avoir 
 **activer la RLS** sur toute nouvelle table (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`, comme dans
 `VerrouillerApiDonnees`) : le test de migrations le verifie.
 
+### Postgres local (docker compose)
+
+`docker-compose.yml` lance un Postgres 16 (meme version mineure que la CI), lie a `127.0.0.1:5432` (`POSTGRES_PORT=5433`
+pour changer de port), identifiants locaux `postgres` / `postgres`. A la creation du volume il cree les bases `foot_dev`
+et `foot_test`, et le role `foot_app` (sans DDL) depuis `sql/role-application.sql`.
+
+```bash
+docker compose up -d --wait                # demarrer (attend le healthcheck)
+
+# migrations avec le role proprietaire (foot_app ne peut pas migrer)
+export DB_TYPE=postgres DB_SSL=off DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/foot_dev
+npm run migration:run
+# politique RLS de foot_app sur les nouvelles tables (idempotent, a relancer apres chaque migration qui cree une table)
+docker compose exec -T postgres psql -U postgres -d foot_dev -f /docker-entrypoint-initdb.d/20-role-application.sql
+
+npm run start:dev                          # API sur ce Postgres (AUTO_SEED=false : npm run seed est refuse sur Postgres)
+# pour tester avec le role a droits minimaux : DATABASE_URL=postgres://foot_app:CHANGER_MOI@127.0.0.1:5432/foot_dev DB_MIGRATIONS_RUN=false
+
+TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/foot_test npx jest   # tests sur Postgres
+
+docker compose down                        # arreter (donnees conservees)
+docker compose down -v                     # reinitialiser : supprime le volume (bases, role, donnees)
+```
+
 ### Tests sur Postgres
 
 La suite Jest tourne par defaut sur SQLite (en memoire). Avec `TEST_DATABASE_URL`, la meme suite tourne sur
@@ -466,6 +490,15 @@ curl -X POST http://localhost:4000/api/entrainements \
 # Importer une feuille FMI
 curl -X POST http://localhost:4000/api/fmi/import \
   -F "file=@parser/tests/fixtures/FMI_reference_anonyme.pdf"
+```
+
+## Qualite du code
+
+```bash
+npm run lint            # ESLint (typescript-eslint) sur src/ et test/ ; les regles qui echouent sur l'existant sont en "warn"
+npm run lint:fix
+npm run format:check    # Prettier (.prettierrc) ; npm run format pour appliquer
+npm run openapi:check   # regenere le contrat dans dist/ et echoue s'il differe de openapi.json (npm run openapi:generate pour le mettre a jour)
 ```
 
 ## Tests
