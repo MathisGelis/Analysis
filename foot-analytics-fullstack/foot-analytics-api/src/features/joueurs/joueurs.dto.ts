@@ -12,9 +12,23 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateBy,
 } from "class-validator";
+import { ApiPropertyOptional } from "@nestjs/swagger";
 
 import { POSTES_FICHE, STATUTS_SITUATION } from "./recherche-avancee";
+
+/** Date de naissance plausible : entre 1900-01-01 et aujourd'hui (format ISO, comparaison lexicographique sur AAAA-MM-JJ). */
+function DateNaissancePlausible(): PropertyDecorator {
+  return ValidateBy({
+    name: "dateNaissancePlausible",
+    validator: {
+      validate: (v: unknown) =>
+        typeof v === "string" && v.slice(0, 10) >= "1900-01-01" && v.slice(0, 10) <= new Date().toISOString().slice(0, 10),
+      defaultMessage: () => "dateNaissance doit etre une date passee posterieure a 1900",
+    },
+  });
+}
 
 const STATUTS_VALIDES = ["Pas mutation", "Mutation", "Mutation hors delai", "Non connu"];
 const PIEDS_VALIDES = ["droit", "gauche", "ambidextre"];
@@ -58,7 +72,7 @@ export class CreateJoueurDansEquipeDto {
   @IsOptional() @IsString() @MaxLength(30) licence?: string;
   @IsOptional() @IsIn(STATUTS_VALIDES) statutMutation?: string;
   @IsOptional() @IsString() @MaxLength(2000) commentaire?: string;
-  @IsOptional() @IsISO8601({ strict: true }) dateNaissance?: string;
+  @IsOptional() @ApiPropertyOptional({ format: "date" }) @IsISO8601({ strict: true }) @DateNaissancePlausible() dateNaissance?: string;
   @IsOptional() @IsInt() @Min(100) @Max(230) tailleCm?: number;
   @IsOptional() @IsInt() @Min(30) @Max(160) poidsKg?: number;
   @IsOptional() @IsIn(PIEDS_VALIDES) piedFort?: string;

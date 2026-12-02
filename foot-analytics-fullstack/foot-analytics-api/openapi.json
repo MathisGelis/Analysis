@@ -815,6 +815,7 @@
             "type": "string"
           },
           "dateNaissance": {
+            "format": "date",
             "type": "string"
           },
           "licence": {

@@ -67,6 +67,7 @@ export class JoueursService {
     @InjectRepository(Equipe) private equipesRepo: Repository<Equipe>,
     @InjectRepository(Saison) private saisonsRepo: Repository<Saison>,
     @InjectRepository(StatJoueurEquipe) private statsEquipeRepo: Repository<StatJoueurEquipe>,
+    @InjectRepository(Club) private clubsRepo: Repository<Club>,
   ) {}
 
   findAll(clubId?: string, poste?: string) {
@@ -823,10 +824,12 @@ export class JoueursService {
     if (!data.nom || !data.nom.trim()) {
       throw new BadRequestException(`Le nom du joueur est requis`);
     }
-    // Admin : clubId optionnel ; une chaine vide n'est pas un club. Le club doit exister (sinon 400, pas d'erreur de cle etrangere).
-    const clubDemande = data.clubId?.trim() || undefined;
-    if (clubDemande && !(await this.equipesRepo.manager.existsBy(Club, { id: clubDemande }))) {
-      throw new BadRequestException("Club introuvable");
+    // clubId n'arrive different du club de l'equipe que pour l'administrateur (le controleur le force sinon) : on ne verifie que
+    // celui-la. Une chaine vide n'est pas un club, et un club inconnu donne 400 (pas d'erreur de cle etrangere).
+    let clubId = eq.clubId;
+    if (data.clubId != null && data.clubId !== eq.clubId) {
+      clubId = data.clubId.trim();
+      if (!clubId || !(await this.clubsRepo.existsBy({ id: clubId }))) throw new BadRequestException("Club introuvable");
     }
     // Champs nommes un a un : jamais d'id ni de champ interne venant du client. `null` -> `undefined` (le front envoie des null).
     const id = randomUUID();
@@ -834,7 +837,7 @@ export class JoueursService {
       id, // genere cote serveur : insert() ne peut pas cibler une ligne existante
       nom: data.nom.trim(),
       prenom: data.prenom?.trim() || undefined,
-      clubId: clubDemande ?? eq.clubId,
+      clubId,
       equipesAttachees: [equipeId],
       poste: data.poste ?? undefined,
       numeroFavori: data.numeroFavori ?? undefined,
