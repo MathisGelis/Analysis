@@ -6,7 +6,7 @@
 
 import "reflect-metadata";
 import { writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { NestFactory } from "@nestjs/core";
 
 import { AppModule } from "../app.module";
@@ -15,10 +15,12 @@ import { creerDocumentOpenApi } from "./openapi";
 async function generer() {
   const app = await NestFactory.create(AppModule, { preview: true, logger: false });
   const doc = creerDocumentOpenApi(app);
-  const sortie = join(__dirname, "..", "..", "openapi.json");
+  // OPENAPI_OUT (ou 1er argument) : autre destination, utilisee par `npm run openapi:check`.
+  const autre = process.env.OPENAPI_OUT || process.argv[2];
+  const sortie = autre ? resolve(autre) : join(__dirname, "..", "..", "openapi.json");
   writeFileSync(sortie, JSON.stringify(doc, null, 2) + "\n");
   await app.close();
-  console.log(`openapi.json : ${Object.keys(doc.paths).length} chemins -> ${sortie}`);
+  console.log(`openapi : ${Object.keys(doc.paths).length} chemins -> ${sortie}`);
 }
 generer().catch((e) => {
   console.error(e);
