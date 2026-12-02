@@ -3,13 +3,13 @@ import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { ValidationPipe, Logger } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import helmet from "helmet";
 
 import { AuthService } from "@/features/auth/auth.service";
 import { BootstrapService } from "@/features/saisons/bootstrap.service";
 import { niveauxDeLog } from "@/common/log-level";
 import { EquipesService } from "@/features/equipes/equipes.service";
 import { confianceProxy } from "@/features/limites/ip-client";
+import { helmetApi, monterDocs } from "@/openapi/openapi";
 
 import { AppModule } from "./app.module";
 
@@ -21,7 +21,7 @@ async function bootstrap() {
   app.set("trust proxy", confianceProxy());
   app.disable("x-powered-by");
   // En-tetes de securite (HSTS, nosniff, frame-ancestors, referrer...). L'API ne sert que du JSON et des fichiers.
-  app.use(helmet());
+  app.use(helmetApi());
 
   // Prefixe global : toutes les routes sous /api
   app.setGlobalPrefix("api");
@@ -49,6 +49,9 @@ async function bootstrap() {
     // Le front lit le nom du fichier propose par l'export PowerPoint.
     exposedHeaders: ["Content-Disposition"],
   });
+
+  // Swagger UI (/api/docs) : hors production uniquement, voir openapi/openapi.ts.
+  monterDocs(app);
 
   // Validation automatique des DTO (class-validator)
   app.useGlobalPipes(

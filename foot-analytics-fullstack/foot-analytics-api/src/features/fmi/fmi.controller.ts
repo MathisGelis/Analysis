@@ -1,5 +1,7 @@
 // src/features/fmi/fmi.controller.ts
 
+import { ApiBody, ApiConsumes, ApiCreatedResponse } from "@nestjs/swagger";
+import { FichierUniqueDto, FichiersMultiplesDto, ResultatLibreDto } from "@/openapi/reponses.dto";
 import {
   BadRequestException, Controller, Post, Query, UploadedFile, UploadedFiles, UseGuards, UseInterceptors,
 } from "@nestjs/common";
@@ -20,7 +22,7 @@ export class FmiController {
   // retourne le JSON brut tel que le parser le voit, plus un diagnostic
   // sur les champs vitaux. Reserve a l'administrateur : la sortie brute contient toutes les donnees de la feuille
   // (licences des deux equipes et des officiels), sans le filtrage de la matrice de visibilite.
-  @Post("parse")
+  @ApiCreatedResponse({ type: ResultatLibreDto }) @ApiConsumes("multipart/form-data") @ApiBody({ type: FichierUniqueDto }) @Post("parse")
   @UseGuards(AdministrateurGuard)
   @UseInterceptors(FileInterceptor("file"))
   async parseDebug(@UploadedFile() file: Express.Multer.File) {
@@ -57,7 +59,7 @@ export class FmiController {
   }
 
   // POST /fmi/import?recompute=false  (multipart, champ "file")
-  @Post("import")
+  @ApiCreatedResponse({ type: ResultatLibreDto }) @ApiConsumes("multipart/form-data") @ApiBody({ type: FichierUniqueDto }) @Post("import")
   @UseInterceptors(FileInterceptor("file"))
   async import(
     @Acces() ctx: ContexteAcces,
@@ -69,7 +71,7 @@ export class FmiController {
   }
 
   // POST /fmi/import-batch  (multipart, champ "files" repete) -> dossier complet
-  @Post("import-batch")
+  @ApiCreatedResponse({ type: ResultatLibreDto }) @ApiConsumes("multipart/form-data") @ApiBody({ type: FichiersMultiplesDto }) @Post("import-batch")
   @UseInterceptors(FilesInterceptor("files", 1000))
   async importBatch(@Acces() ctx: ContexteAcces, @UploadedFiles() files: Express.Multer.File[]) {
     if (!files?.length) {

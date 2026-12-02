@@ -1,5 +1,8 @@
 // src/features/joueurs/joueurs.controller.ts
 
+import { ApiBody, ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
+import { ResultatLibreDto, StatEquipeReponseDto, SuppressionDto } from "@/openapi/reponses.dto";
+import { Joueur } from "@/features/joueurs/joueur.entity";
 import {
   BadRequestException, Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, Patch, Post, Put, Query,
 } from "@nestjs/common";
@@ -28,7 +31,7 @@ export class JoueursController {
   /** GET /joueurs/effectif?equipeId=... : effectif d'une equipe avec
    *  stats filtrees sur ses propres matchs (matchs, buts, cartons...)
    *  et fatigue globale. */
-  @Get("effectif")
+  @ApiOkResponse({ type: [ResultatLibreDto] }) @Get("effectif")
   async effectif(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string) {
     await this.acces.equipe(ctx, equipeId);
     return (await this.svc.effectif(equipeId)).map((j) => ctx.masquerPrive(j));
@@ -38,7 +41,7 @@ export class JoueursController {
   // que l'equipe donnee). Ne renvoie QUE les joueurs ayant joue au
   // moins 1 match du championnat, avec leurs stats restreintes a ces
   // matchs (vs stats globales toutes saisons confondues).
-  @Get("championnat")
+  @ApiOkResponse({ type: [ResultatLibreDto] }) @Get("championnat")
   async championnat(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string) {
     await this.acces.equipe(ctx, equipeId);
     return (await this.svc.championnat(equipeId)).map((j) => ctx.masquerPrive(j));
@@ -46,7 +49,7 @@ export class JoueursController {
 
   // Recherche libre par nom (modal d'ajout de joueur, recherche globale). En POST : le nom cherche ne doit pas
   // apparaitre dans une URL (journaux des serveurs et des proxys). Par numero de licence : seulement dans mon club.
-  @Post("recherche")
+  @ApiOkResponse({ type: [ResultatLibreDto] }) @Post("recherche")
   @HttpCode(200)
   async search(@Acces() ctx: ContexteAcces, @Body() dto: RechercheDto) {
     return (await this.svc.search(dto.q ?? "", 20, { licencesDuClub: ctx.admin ? undefined : ctx.clubId }))
@@ -54,7 +57,7 @@ export class JoueursController {
   }
 
   /** Valeurs du formulaire de recherche avancee : saisons ouvertes au compte, niveaux (categorie, division) de chacune. */
-  @Get("recherche-avancee/options")
+  @ApiOkResponse({ type: ResultatLibreDto }) @Get("recherche-avancee/options")
   optionsRecherche(@Acces() ctx: ContexteAcces) {
     return this.svc.optionsRecherche((s) => ctx.voitSaison(s));
   }
@@ -62,7 +65,7 @@ export class JoueursController {
   // Recherche avancee par criteres (voir recherche-avancee.ts) : donnees de championnat seulement (feuilles de match,
   // postes), jamais au-dela des saisons ouvertes au compte. Au plus 100 joueurs ; chaque recherche est tracee (criteres et
   // nombre de resultats), des recherches en serie levent une alerte.
-  @Post("recherche-avancee")
+  @ApiOkResponse({ type: ResultatLibreDto }) @Post("recherche-avancee")
   @HttpCode(200)
   async rechercheAvancee(@Acces() ctx: ContexteAcces, @Body() dto: RechercheAvanceeDto) {
     if (!ctx.voitSaison(dto.saisonId) || (dto.situationSaisonId && !ctx.voitSaison(dto.situationSaisonId))) {
@@ -95,7 +98,7 @@ export class JoueursController {
   }
 
   // Cree un nouveau joueur ET l'attache a l'equipe : il est toujours du club de l'equipe.
-  @Post("equipe/:equipeId/create")
+  @ApiCreatedResponse({ type: Joueur }) @ApiBody({ type: CreateJoueurDto }) @Post("equipe/:equipeId/create")
   async createDansEquipe(@Acces() ctx: ContexteAcces, @Param("equipeId") equipeId: string, @Body() body: any) {
     const equipe = await this.acces.equipeGeree(ctx, equipeId);
     return this.svc.createDansEquipe(equipeId, ctx.admin ? body : { ...body, clubId: equipe.clubId });
@@ -113,14 +116,14 @@ export class JoueursController {
 
   /** GET /joueurs/:id/numeros : { "6": 3, "8": 5 } repartition des
    *  numeros de maillot portes par ce joueur sur ses matchs. */
-  @Get(":id/numeros")
+  @ApiOkResponse({ type: ResultatLibreDto }) @Get(":id/numeros")
   numeros(@Param("id") id: string) {
     return this.svc.numerosFreq(id);
   }
 
   /** GET /joueurs/:id/matchs?saisonId=&limite= : derniers matchs joues, avec
    *  la feuille personnelle du joueur (titulaire, minutes, buts, cartons). Jamais un match d'une saison fermee. */
-  @Get(":id/matchs")
+  @ApiOkResponse({ type: [ResultatLibreDto] }) @Get(":id/matchs")
   async matchs(
     @Acces() ctx: ContexteAcces, @Param("id") id: string, @Query("saisonId") saisonId?: string, @Query("limite") limite?: string,
   ) {
@@ -131,7 +134,7 @@ export class JoueursController {
 
   /** PUT /joueurs/:id/stats-equipe/:equipeId : buts / passes saisis a la main
    *  pour CETTE equipe (donc cette saison) ; null efface la saisie. */
-  @Put(":id/stats-equipe/:equipeId")
+  @ApiOkResponse({ type: StatEquipeReponseDto }) @Put(":id/stats-equipe/:equipeId")
   async definirStatEquipe(
     @Acces() ctx: ContexteAcces, @Param("id") id: string, @Param("equipeId") equipeId: string, @Body() dto: StatEquipeDto,
   ) {
@@ -141,7 +144,7 @@ export class JoueursController {
 
   /** GET /joueurs/:id/historique : parcours du joueur par saison
    *  (saisons / equipes / clubs ou il a evolue). Les saisons fermees au compte n'y figurent pas. */
-  @Get(":id/historique")
+  @ApiOkResponse({ type: [ResultatLibreDto] }) @Get(":id/historique")
   async historique(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     return ctx.filtrerSaison(await this.svc.historique(id), (h: { saisonId: string | null }) => h.saisonId);
   }
@@ -160,7 +163,7 @@ export class JoueursController {
     return this.svc.update(id, dto);
   }
 
-  @Delete(":id")
+  @ApiOkResponse({ type: SuppressionDto }) @Delete(":id")
   async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     await this.acces.joueurDuClub(ctx, id);
     return this.svc.remove(id);

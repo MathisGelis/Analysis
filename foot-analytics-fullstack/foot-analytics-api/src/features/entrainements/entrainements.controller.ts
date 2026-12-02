@@ -1,5 +1,7 @@
 // src/features/entrainements/entrainements.controller.ts
 
+import { ApiOkResponse } from "@nestjs/swagger";
+import { SuppressionDto } from "@/openapi/reponses.dto";
 import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query } from "@nestjs/common";
 
 import { Acces } from "@/features/acces/acces.decorator";
@@ -45,7 +47,7 @@ export class EntrainementsController {
     if (dto.equipeId !== undefined) await this.exigerEquipe(ctx, dto.equipeId);             // pas de transfert vers une autre equipe
     return this.svc.update(id, dto);
   }
-  @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     await this.exigerEquipe(ctx, (await this.svc.findOne(id)).equipeId);
     return this.svc.remove(id);
   }

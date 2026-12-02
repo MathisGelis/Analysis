@@ -1,5 +1,7 @@
 // src/features/coachs/coachs.controller.ts
 
+import { ApiOkResponse } from "@nestjs/swagger";
+import { ResultatLibreDto, SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, Patch, Post, Query } from "@nestjs/common";
 
 import { Acces } from "@/features/acces/acces.decorator";
@@ -25,13 +27,13 @@ export class CoachsController {
     return this.svc.findAll(clubId);
   }
   // En POST : le nom cherche ne doit pas apparaitre dans une URL (journaux des serveurs et des proxys).
-  @Post("recherche") @HttpCode(200) recherche(@Body() dto: RechercheCoachDto) { return this.svc.rechercher(dto.q ?? ""); }
+  @ApiOkResponse({ type: [ResultatLibreDto] }) @Post("recherche") @HttpCode(200) recherche(@Body() dto: RechercheCoachDto) { return this.svc.rechercher(dto.q ?? ""); }
   @Get(":id") async one(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     const c = await this.svc.findOne(id);
     return ctx.saisonsRestreintes ? { ...c, participations: (c.participations ?? []).filter((p) => ctx.voitSaison(p.match?.saisonId)) } : c;
   }
   // GET /coachs/:id/fiche[?saisonId=...] : bilans, parcours et matchs du coach.
-  @Get(":id/fiche") fiche(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Query("saisonId") saisonId?: string) {
+  @ApiOkResponse({ type: ResultatLibreDto }) @Get(":id/fiche") fiche(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Query("saisonId") saisonId?: string) {
     if (saisonId && !ctx.voitSaison(saisonId)) throw new NotFoundException(`Saison ${saisonId} introuvable`);
     return this.svc.fiche(id, saisonId, (s) => ctx.voitSaison(s));
   }
@@ -44,7 +46,7 @@ export class CoachsController {
     if (dto.clubId !== undefined) this.acces.exigerClub(ctx, dto.clubId);
     return this.svc.update(id, dto);
   }
-  @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     await this.exigerCoachDuClub(ctx, id);
     return this.svc.remove(id);
   }
@@ -57,7 +59,7 @@ export class CoachsController {
     await this.acces.matchGere(ctx, dto.matchId);
     return this.svc.addToMatch(dto);
   }
-  @Delete("link/:id") async deleteLink(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: SuppressionDto }) @Delete("link/:id") async deleteLink(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     await this.acces.matchGere(ctx, (await this.svc.lien(id)).matchId);
     return this.svc.removeJoin(id);
   }

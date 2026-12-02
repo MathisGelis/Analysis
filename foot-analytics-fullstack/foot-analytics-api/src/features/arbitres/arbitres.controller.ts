@@ -1,5 +1,8 @@
 // src/features/arbitres/arbitres.controller.ts
 
+import { ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
+import { ResultatLibreDto, SuppressionDto } from "@/openapi/reponses.dto";
+import { Arbitre } from "@/features/arbitres/arbitre.entity";
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
 
 import { AdminGuard } from "@/features/auth/auth.guards";
@@ -36,7 +39,7 @@ export class ArbitresController {
   @Get() async find(@Acces() ctx: ContexteAcces, @Query("q") q?: string) {
     return (await this.svc.findAll(q)).map((a) => sansSaisonsFermees(a, ctx));
   }
-  @Get(":id") async one(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: Arbitre }) @Get(":id") async one(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     return sansSaisonsFermees(await this.svc.findOne(id), ctx);
   }
   // Un arbitre se cree depuis la fiche d'un match (tout compte) ; le renommer ou le supprimer touche tous les clubs : admin.
@@ -45,13 +48,13 @@ export class ArbitresController {
     this.acces.exigerAdmin(ctx);
     return this.svc.update(id, dto);
   }
-  @Delete(":id") remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     this.acces.exigerAdmin(ctx);
     return this.svc.remove(id);
   }
 
   // Maintenance (admin) : simulation par defaut, ?appliquer=true pour supprimer.
-  @Post("maintenance/delegues") @UseGuards(AdminGuard)
+  @ApiCreatedResponse({ type: ResultatLibreDto }) @Post("maintenance/delegues") @UseGuards(AdminGuard)
   nettoyerDelegues(@Query("appliquer") appliquer?: string) {
     return this.svc.nettoyerDelegues(appliquer === "true");
   }
@@ -69,7 +72,7 @@ export class ArbitresController {
     await this.acces.matchGere(ctx, (await this.svc.lien(id)).matchId);
     return this.svc.updateJoin(id, dto);
   }
-  @Delete("link/:id") async deleteLink(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: SuppressionDto }) @Delete("link/:id") async deleteLink(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     await this.acces.matchGere(ctx, (await this.svc.lien(id)).matchId);
     return this.svc.removeJoin(id);
   }

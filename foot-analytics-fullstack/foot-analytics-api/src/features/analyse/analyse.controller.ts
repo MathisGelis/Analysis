@@ -1,5 +1,7 @@
 // src/features/analyse/analyse.controller.ts
 
+import { ApiOkResponse } from "@nestjs/swagger";
+import { PageRapportDto, ResultatLibreDto } from "@/openapi/reponses.dto";
 import { BadRequestException, Controller, Get, Param, Query, StreamableFile } from "@nestjs/common";
 
 import { Acces } from "@/features/acces/acces.decorator";
@@ -20,7 +22,7 @@ export class AnalyseController {
   ) {}
 
   // Equipe consultable et saison ouverte ; sans precision, un compte aux saisons restreintes obtient la saison actuelle.
-  @Get("club/:clubId")
+  @ApiOkResponse({ type: ResultatLibreDto }) @Get("club/:clubId")
   async rapport(
     @Acces() ctx: ContexteAcces,
     @Param("clubId") clubId: string,
@@ -31,7 +33,7 @@ export class AnalyseController {
   }
 
   /** Dispositif joue (d'apres les matchs renseignes) et dernier onze d'un club, ou de l'une de ses equipes. */
-  @Get("club/:clubId/situation")
+  @ApiOkResponse({ type: ResultatLibreDto }) @Get("club/:clubId/situation")
   async situation(
     @Acces() ctx: ContexteAcces,
     @Param("clubId") clubId: string,
@@ -43,14 +45,14 @@ export class AnalyseController {
   }
 
   /** Dynamique de toutes les equipes du championnat de `equipeId`. */
-  @Get("poule")
+  @ApiOkResponse({ type: ResultatLibreDto }) @Get("poule")
   async poule(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string) {
     await this.acces.equipe(ctx, equipeId);
     return this.svc.dynamiquePoule(equipeId);
   }
 
   /** Rapport pre-match : mon equipe contre le club `adversaireId` (match optionnel). */
-  @Get("prematch")
+  @ApiOkResponse({ type: ResultatLibreDto }) @Get("prematch")
   async prematch(
     @Acces() ctx: ContexteAcces,
     @Query("equipeId") equipeId: string,
@@ -64,7 +66,7 @@ export class AnalyseController {
   }
 
   /** Les pages du rapport d'avant-match en PowerPoint, pour que le front propose le choix des pages a produire. */
-  @Get("prematch/pages")
+  @ApiOkResponse({ type: [PageRapportDto] }) @Get("prematch/pages")
   pagesRapport() {
     return PAGES_RAPPORT.map((id) => ({ id, ...DESCRIPTION_PAGES[id] }));
   }
@@ -73,7 +75,7 @@ export class AnalyseController {
    * Rapport pre-match au format de la presentation du staff (.pptx). `pages` : les pages voulues, separees par des
    * virgules (toutes par defaut) ; les champs inconnus restent vides, a completer dans PowerPoint.
    */
-  @Get("prematch/export")
+  @ApiOkResponse({ description: "Fichier .pptx", content: { "application/vnd.openxmlformats-officedocument.presentationml.presentation": { schema: { type: "string", format: "binary" } } } }) @Get("prematch/export")
   async prematchExport(
     @Acces() ctx: ContexteAcces,
     @Query("equipeId") equipeId: string,

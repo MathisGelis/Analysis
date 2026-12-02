@@ -5,6 +5,8 @@
 // aucune autre route (stats, exports, recherche, fiches, IA) ne la restitue. Chaque lecture et ecriture est tracee dans
 // le journal d'audit (sans le contenu medical).
 
+import { ApiOkResponse } from "@nestjs/swagger";
+import { SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, Query } from "@nestjs/common";
 
 import { Acces } from "@/features/acces/acces.decorator";
@@ -66,7 +68,7 @@ export class BlessuresController {
     return maj;
   }
 
-  @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     const b = await this.exigerBlessure(ctx, id);
     const r = await this.svc.remove(id);
     await this.tracer(ctx, "medical.ecriture", b, { operation: "suppression" });

@@ -11,6 +11,8 @@
 //
 // Le navigateur ne voit jamais ces jetons : le serveur Next (BFF) les range dans des cookies HttpOnly.
 
+import { ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
+import { ChangementMotDePasseDto, ConfirmationDto, JetonsDto, ProfilUtilisateurDto, SessionOuverteDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Get, NotFoundException, Post, Req } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
@@ -33,35 +35,35 @@ export class AuthController {
 
   @Public()
   @LimiteConnexion()
-  @Post("login")
+  @ApiCreatedResponse({ type: SessionOuverteDto }) @Post("login")
   async login(@Req() req: any, @Body() dto: LoginDto) {
     const u = await this.svc.validate(dto.login, dto.password, ipClient(req));
     return { ...(await this.svc.ouvrirSession(u)), user: profilUtilisateur(u) };
   }
 
   @Public()
-  @Post("refresh")
+  @ApiCreatedResponse({ type: JetonsDto }) @Post("refresh")
   async refresh(@Body() dto: RefreshDto) {
     return this.svc.rafraichir(dto.refreshToken);
   }
 
   // Public : se deconnecter doit marcher meme avec un jeton d'acces expire.
   @Public()
-  @Post("logout")
+  @ApiCreatedResponse({ type: ConfirmationDto }) @Post("logout")
   async logout(@Body() dto: RefreshDto) {
     await this.svc.fermerSession(dto.refreshToken);
     return { ok: true };
   }
 
   @AvantNouveauMotDePasse()
-  @Post("logout-all")
+  @ApiCreatedResponse({ type: ConfirmationDto }) @Post("logout-all")
   async logoutAll(@Req() req: any) {
     await this.svc.fermerToutesSessions(req.user.sub);
     return { ok: true };
   }
 
   @AvantNouveauMotDePasse()
-  @Get("me")
+  @ApiOkResponse({ type: ProfilUtilisateurDto }) @Get("me")
   async me(@Req() req: any) {
     const u = await this.repo.findOne({ where: { id: req.user.sub } });
     if (!u) throw new NotFoundException("Utilisateur introuvable");
@@ -69,14 +71,14 @@ export class AuthController {
   }
 
   @AvantNouveauMotDePasse()
-  @Post("change-password")
+  @ApiCreatedResponse({ type: ChangementMotDePasseDto }) @Post("change-password")
   async changePassword(@Req() req: any, @Body() dto: ChangePasswordDto) {
     const { u, jetons } = await this.svc.changerMotDePasse(req.user.sub, dto.oldPassword, dto.newPassword);
     return { ok: true, ...jetons, user: profilUtilisateur(u) };
   }
 
   @AvantNouveauMotDePasse()
-  @Post("cgu")
+  @ApiCreatedResponse({ type: ProfilUtilisateurDto }) @Post("cgu")
   async cgu(@Req() req: any, @Body() dto: CguDto) {
     return profilUtilisateur(await this.svc.accepterCgu(req.user.sub, dto.version));
   }

@@ -1,5 +1,7 @@
 // src/features/scouting/scouting.controller.ts
 
+import { ApiOkResponse } from "@nestjs/swagger";
+import { SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, Query } from "@nestjs/common";
 
 import { Acces } from "@/features/acces/acces.decorator";
@@ -16,12 +18,12 @@ export class ScoutingController {
   /** Un rapport est date : ceux d'une saison fermee au compte ne sont pas renvoyes. */
   private visible = (ctx: ContexteAcces) => (r: RapportScouting) => ctx.voitDate(r.date);
 
-  @Get() list(@Acces() ctx: ContexteAcces, @Query("clubId") clubId?: string, @Query("saisonId") saisonId?: string) {
+  @ApiOkResponse({ type: [RapportScouting] }) @Get() list(@Acces() ctx: ContexteAcces, @Query("clubId") clubId?: string, @Query("saisonId") saisonId?: string) {
     if (saisonId && !ctx.voitSaison(saisonId)) return [];
     return this.svc.findAll(clubId, saisonId || undefined, this.visible(ctx));
   }
   /** Fiche club : renvoie null si aucun rapport (200 pas 404). */
-  @Get("club/:clubId") byClub(@Acces() ctx: ContexteAcces, @Param("clubId") clubId: string, @Query("saisonId") saisonId?: string) {
+  @ApiOkResponse({ type: RapportScouting }) @Get("club/:clubId") byClub(@Acces() ctx: ContexteAcces, @Param("clubId") clubId: string, @Query("saisonId") saisonId?: string) {
     if (saisonId && !ctx.voitSaison(saisonId)) return null;
     return this.svc.findLatestByClub(clubId, saisonId || undefined, this.visible(ctx));
   }
@@ -38,7 +40,7 @@ export class ScoutingController {
     if (!ctx.voitDate((await this.svc.findOne(id)).date) || !ctx.voitDate(dto.date)) throw new NotFoundException(`Rapport ${id} introuvable`);
     return this.svc.update(id, dto);
   }
-  @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     if (!ctx.voitDate((await this.svc.findOne(id)).date)) throw new NotFoundException(`Rapport ${id} introuvable`);
     return this.svc.remove(id);
   }

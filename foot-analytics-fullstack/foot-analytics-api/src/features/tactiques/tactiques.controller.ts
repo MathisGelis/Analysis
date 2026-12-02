@@ -1,5 +1,8 @@
 // src/features/tactiques/tactiques.controller.ts
 
+import { ApiOkResponse } from "@nestjs/swagger";
+import { ResultatLibreDto, SuppressionTactiqueDto } from "@/openapi/reponses.dto";
+import { Tactique } from "@/features/tactiques/tactique.entity";
 import { Body, Controller, Delete, Get, Put, Query } from "@nestjs/common";
 
 import { Acces } from "@/features/acces/acces.decorator";
@@ -20,12 +23,12 @@ export class TactiquesController {
   }
 
   // GET /tactiques?equipeId=...&matchId=... : le plan, ou null.
-  @Get() async lire(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string, @Query("matchId") matchId?: string) {
+  @ApiOkResponse({ type: Tactique }) @Get() async lire(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string, @Query("matchId") matchId?: string) {
     await this.exiger(ctx, equipeId, matchId);
     return (await this.svc.lire(equipeId, matchId)) ?? null;
   }
   // GET /tactiques/comparaison?equipeId=...[&matchId=...] : plan prepare contre feuille de match jouee.
-  @Get("comparaison") async comparer(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string, @Query("matchId") matchId?: string) {
+  @ApiOkResponse({ type: ResultatLibreDto }) @Get("comparaison") async comparer(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string, @Query("matchId") matchId?: string) {
     await this.exiger(ctx, equipeId, matchId);
     return this.svc.comparer(equipeId, matchId);
   }
@@ -33,7 +36,7 @@ export class TactiquesController {
     await this.exiger(ctx, dto.equipeId, dto.matchId);
     return this.svc.enregistrer(dto);
   }
-  @Delete() async supprimer(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string, @Query("matchId") matchId?: string) {
+  @ApiOkResponse({ type: SuppressionTactiqueDto }) @Delete() async supprimer(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string, @Query("matchId") matchId?: string) {
     await this.exiger(ctx, equipeId, matchId);
     return this.svc.supprimer(equipeId, matchId);
   }

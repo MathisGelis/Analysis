@@ -1,5 +1,7 @@
 // src/features/clubs/clubs.controller.ts
 
+import { ApiOkResponse } from "@nestjs/swagger";
+import { SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post } from "@nestjs/common";
 
 import { Acces } from "@/features/acces/acces.decorator";
@@ -24,7 +26,7 @@ export class ClubsController {
     }
     return this.svc.update(id, dto);
   }
-  @Delete(":id") remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     this.acces.exigerAdmin(ctx);
     return this.svc.remove(id);
   }

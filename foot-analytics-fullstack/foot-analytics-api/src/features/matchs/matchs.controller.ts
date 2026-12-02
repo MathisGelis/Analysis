@@ -1,5 +1,7 @@
 // src/features/matchs/matchs.controller.ts
 
+import { ApiOkResponse } from "@nestjs/swagger";
+import { MatchDetailDto, MatchListeDto, SuppressionDto } from "@/openapi/reponses.dto";
 import {
   Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Patch, Post, Query,
 } from "@nestjs/common";
@@ -34,7 +36,7 @@ export class MatchsController {
 
   // Les matchs des saisons fermees au compte ne sont pas renvoyes ; `modifiable` dit si le compte peut modifier ou
   // supprimer chacun (le front ne propose pas ce que l'API refuserait).
-  @Get() async list(@Acces() ctx: ContexteAcces, @Query("clubId") clubId?: string) {
+  @ApiOkResponse({ type: [MatchListeDto] }) @Get() async list(@Acces() ctx: ContexteAcces, @Query("clubId") clubId?: string) {
     const matchs = ctx.filtrerSaison(await this.svc.findAll(clubId), (m) => m.saisonId);
     const modifiables = await this.acces.matchsModifiables(ctx, matchs);
     return matchs.map((m) => Object.assign(m, { modifiable: modifiables.has(m.id) }));
@@ -43,7 +45,7 @@ export class MatchsController {
    * Le match, avec ce que MON compte peut en faire (`droits`) : le front ne propose ni modification ni suppression que
    * l'API refuserait, et sait si un dispositif deja saisi est modifiable ou seulement a renseigner.
    */
-  @Get(":id") async get(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: MatchDetailDto }) @Get(":id") async get(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     const m = await this.acces.match(ctx, id);
     const modifier = await this.acces.peutModifierMatch(ctx, m);
     const trouve = await this.svc.findOne(id);
@@ -78,7 +80,7 @@ export class MatchsController {
     if (dto.formationExt !== undefined) saisie.formationExt = dto.formationExt;
     return this.svc.update(id, saisie);
   }
-  @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     await this.acces.matchGere(ctx, id);
     const supprime = await this.svc.remove(id);
     await this.classement.recalculer();
