@@ -287,18 +287,18 @@ function NouveauPanel({
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
         <Field label="Prénom">
-          <input className="inp" value={form.prenom}
+          <input className="inp" value={form.prenom} maxLength={100}
             onChange={(e) => set("prenom", e.target.value)}/>
         </Field>
         <Field label="Nom *">
-          <input className="inp" value={form.nom} autoFocus
+          <input className="inp" value={form.nom} autoFocus maxLength={100}
             onChange={(e) => set("nom", e.target.value)}/>
         </Field>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
         <Field label="Licence FFF">
-          <input className="inp" value={form.licence}
+          <input className="inp" value={form.licence} maxLength={30}
             onChange={(e) => set("licence", e.target.value)}
             placeholder="2570521234567"/>
         </Field>

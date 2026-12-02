@@ -1,10 +1,12 @@
 // src/features/joueurs/joueurs.service.ts
 
-import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
+import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 
 import { Composition } from "@/features/matchs/composition.entity";
+import { Club } from "@/features/clubs/club.entity";
 import { Equipe } from "@/features/equipes/equipe.entity";
 import { EvenementMatch } from "@/features/matchs/evenement-match.entity";
 import { Match } from "@/features/matchs/match.entity";
@@ -17,7 +19,7 @@ import { parseDateFlexible, trierChronologiquement } from "@/common/dates";
 
 import { Joueur } from "./joueur.entity";
 import { StatJoueurEquipe } from "./stat-joueur-equipe.entity";
-import { CreateJoueurDto, RechercheAvanceeDto, StatEquipeDto, UpdateJoueurDto } from "./joueurs.dto";
+import { CreateJoueurDto, CreateJoueurDansEquipeDto, RechercheAvanceeDto, StatEquipeDto, UpdateJoueurDto } from "./joueurs.dto";
 import { noteIndicative } from "./indicateurs";
 import {
   Apparition,
@@ -65,6 +67,7 @@ export class JoueursService {
     @InjectRepository(Equipe) private equipesRepo: Repository<Equipe>,
     @InjectRepository(Saison) private saisonsRepo: Repository<Saison>,
     @InjectRepository(StatJoueurEquipe) private statsEquipeRepo: Repository<StatJoueurEquipe>,
+    @InjectRepository(Club) private clubsRepo: Repository<Club>,
   ) {}
 
   findAll(clubId?: string, poste?: string) {
@@ -815,27 +818,36 @@ export class JoueursService {
    * buts, etc.) -> elles se constitueront automatiquement quand des
    * FMI seront importees.
    */
-  async createDansEquipe(equipeId: string, data: Partial<Joueur>): Promise<Joueur> {
+  async createDansEquipe(equipeId: string, data: CreateJoueurDansEquipeDto): Promise<Joueur> {
     const eq = await this.equipesRepo.findOne({ where: { id: equipeId } });
     if (!eq) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
     if (!data.nom || !data.nom.trim()) {
-      throw new NotFoundException(`Le nom du joueur est requis`);
+      throw new BadRequestException(`Le nom du joueur est requis`);
     }
-    // On normalise : `null` -> `undefined`. Le front envoie des `null`
-    // pour les champs vides (apres JSON.stringify), mais TypeORM/TS
-    // attendent `undefined` pour les colonnes nullables. Sinon, l'overload
-    // de `repo.create(...)` ne trouve pas le bon prototype et bascule
-    // sur celui qui attend un Joueur[].
-    const cleaned: any = {};
-    for (const [k, v] of Object.entries(data)) {
-      cleaned[k] = v === null ? undefined : v;
+    // clubId n'arrive different du club de l'equipe que pour l'administrateur (le controleur le force sinon) : on ne verifie que
+    // celui-la. Une chaine vide n'est pas un club, et un club inconnu donne 400 (pas d'erreur de cle etrangere).
+    let clubId = eq.clubId;
+    if (data.clubId != null && data.clubId !== eq.clubId) {
+      clubId = data.clubId.trim();
+      if (!clubId || !(await this.clubsRepo.existsBy({ id: clubId }))) throw new BadRequestException("Club introuvable");
     }
-    const payload: Partial<Joueur> = {
-      ...cleaned,
+    // Champs nommes un a un : jamais d'id ni de champ interne venant du client. `null` -> `undefined` (le front envoie des null).
+    const id = randomUUID();
+    await this.repo.insert({
+      id, // genere cote serveur : insert() ne peut pas cibler une ligne existante
       nom: data.nom.trim(),
       prenom: data.prenom?.trim() || undefined,
-      clubId: data.clubId ?? eq.clubId,
+      clubId,
       equipesAttachees: [equipeId],
+      poste: data.poste ?? undefined,
+      numeroFavori: data.numeroFavori ?? undefined,
+      licence: data.licence ?? undefined,
+      statutMutation: data.statutMutation ?? undefined,
+      commentaire: data.commentaire ?? undefined,
+      dateNaissance: data.dateNaissance ?? undefined,
+      tailleCm: data.tailleCm ?? undefined,
+      poidsKg: data.poidsKg ?? undefined,
+      piedFort: data.piedFort ?? undefined,
       // Stats a zero, calculees ensuite par derivation au prochain match.
       matchs: 0,
       titularisations: 0,
@@ -845,9 +857,8 @@ export class JoueursService {
       cartonsJaunes: 0,
       cartonsRouges: 0,
       blessuresAnt: 0,
-    };
-    const j = this.repo.create(payload);
-    return await this.repo.save(j);
+    });
+    return this.findOne(id);
   }
 
   async findOne(id: string) {

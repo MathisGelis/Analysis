@@ -804,6 +804,74 @@
         },
         "type": "object"
       },
+      "CreateJoueurDansEquipeDto": {
+        "properties": {
+          "clubId": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "commentaire": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "dateNaissance": {
+            "format": "date",
+            "type": "string"
+          },
+          "licence": {
+            "maxLength": 30,
+            "type": "string"
+          },
+          "nom": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "numeroFavori": {
+            "maximum": 99,
+            "minimum": 1,
+            "type": "number"
+          },
+          "piedFort": {
+            "enum": [
+              "droit",
+              "gauche",
+              "ambidextre"
+            ],
+            "type": "string"
+          },
+          "poidsKg": {
+            "maximum": 160,
+            "minimum": 30,
+            "type": "number"
+          },
+          "poste": {
+            "maxLength": 20,
+            "type": "string"
+          },
+          "prenom": {
+            "maxLength": 100,
+            "type": "string"
+          },
+          "statutMutation": {
+            "enum": [
+              "Pas mutation",
+              "Mutation",
+              "Mutation hors delai",
+              "Non connu"
+            ],
+            "type": "string"
+          },
+          "tailleCm": {
+            "maximum": 230,
+            "minimum": 100,
+            "type": "number"
+          }
+        },
+        "required": [
+          "nom"
+        ],
+        "type": "object"
+      },
       "CreateJoueurDto": {
         "properties": {
           "buts": {
@@ -6304,12 +6372,10 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/CreateJoueurDansEquipeDto"
               }
             }
           },
-          "description": "Champs libres, non valides par le pipe : memes champs que POST /joueurs ; hors administrateur, clubId est force au club de l'equipe.",
           "required": true
         },
         "responses": {
@@ -6322,6 +6388,9 @@
               }
             },
             "description": ""
+          },
+          "400": {
+            "description": "Champ inconnu (dont id) ou invalide, ou nom manquant."
           }
         },
         "security": [
