@@ -1,5 +1,6 @@
 import { DataSource } from "typeorm";
 
+import { Club } from "@/features/clubs/club.entity";
 import { Composition } from "@/features/matchs/composition.entity";
 import { Equipe } from "@/features/equipes/equipe.entity";
 import { EvenementMatch } from "@/features/matchs/evenement-match.entity";
@@ -25,6 +26,7 @@ describe("JoueursService", () => {
       ds.getRepository(Equipe),
       ds.getRepository(Saison),
       ds.getRepository(StatJoueurEquipe),
+      ds.getRepository(Club),
     );
     f = fabriques(ds);
   });

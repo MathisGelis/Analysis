@@ -169,6 +169,28 @@ describe("POST /joueurs/equipe/:id/create", () => {
     expect((await lire(r.corps.id)).nom).toBe("NULLS");
   });
 
+  it.each([
+    ["dateNaissance dans le futur", "2999-01-01"],
+    ["dateNaissance avant 1900", "1899-12-31"],
+  ])("%s : 400 et aucun joueur cree", async (_n, dateNaissance) => {
+    const avant = await nbJoueurs();
+    const r = await t.appel(educOl)("POST", chemin(), { nom: "X", dateNaissance });
+    expect(r.statut).toBe(400);
+    expect(await nbJoueurs()).toBe(avant);
+  });
+
+  it("dateNaissance plausible : 201", async () => {
+    const r = await t.appel(educOl)("POST", chemin(), { nom: "NE", dateNaissance: "2004-06-15" });
+    expect(r.statut).toBe(201);
+  });
+
+  it("admin avec un clubId d'espaces : 400", async () => {
+    const avant = await nbJoueurs();
+    const r = await t.appel(admin)("POST", chemin(), { nom: "ESPACES", clubId: "   " });
+    expect(r.statut).toBe(400);
+    expect(await nbJoueurs()).toBe(avant);
+  });
+
   it("admin avec un clubId inexistant : 400 (jamais 500) et aucun joueur cree", async () => {
     const avant = await nbJoueurs();
     const r = await t.appel(admin)("POST", chemin(), { nom: "FANTOME", clubId: "00000000-0000-4000-8000-0000000000aa" });
