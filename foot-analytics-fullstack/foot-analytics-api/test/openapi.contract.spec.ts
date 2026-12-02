@@ -2,8 +2,10 @@ import * as fs from "fs";
 import * as path from "path";
 
 /**
- * Contract guard on the committed OpenAPI document. Reads openapi.json only;
- * freshness against the code is checked by the `openapi:check` script.
+ * Contract guard on the committed OpenAPI document. Reads openapi.json only.
+ * Freshness against the generated document is enforced by `npm run openapi:check`
+ * (CI and checks.sh), not here. The lower bounds (92 paths / 131 operations) were
+ * refreshed against the current openapi.json.
  * Set OPENAPI_FILE to point the test at another copy (used to prove failures).
  */
 const FILE = process.env.OPENAPI_FILE ?? path.resolve(__dirname, "..", "openapi.json");

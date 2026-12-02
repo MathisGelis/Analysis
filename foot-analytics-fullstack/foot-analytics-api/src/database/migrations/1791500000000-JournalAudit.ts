@@ -10,9 +10,7 @@ export class JournalAudit1791500000000 implements MigrationInterface {
   name = "JournalAudit1791500000000";
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(
-      `CREATE TABLE "journal_audit" ("id" character varying NOT NULL, "le" character varying NOT NULL, "action" character varying NOT NULL, "utilisateurId" character varying, "role" character varying, "clubId" character varying, "cible" character varying, "cibleClubId" character varying, "details" text, "ip" character varying, CONSTRAINT "PK_26b79fb8b86a08630dacfdb4c0c" PRIMARY KEY ("id"))`,
-    );
+    await queryRunner.query(`CREATE TABLE "journal_audit" ("id" character varying NOT NULL, "le" character varying NOT NULL, "action" character varying NOT NULL, "utilisateurId" character varying, "role" character varying, "clubId" character varying, "cible" character varying, "cibleClubId" character varying, "details" text, "ip" character varying, CONSTRAINT "PK_26b79fb8b86a08630dacfdb4c0c" PRIMARY KEY ("id"))`);
     await queryRunner.query(`CREATE INDEX "IDX_6b4891a6c20fbd2aa5eece56e5" ON "journal_audit" ("le") `);
     await queryRunner.query(`CREATE INDEX "IDX_ccb57982c5dc245f9b907e50ea" ON "journal_audit" ("action") `);
     await queryRunner.query(`CREATE INDEX "IDX_ef1b91a9d8e75f2bf98e0dc6f5" ON "journal_audit" ("utilisateurId") `);

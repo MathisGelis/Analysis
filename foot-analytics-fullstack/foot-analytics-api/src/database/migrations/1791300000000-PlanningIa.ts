@@ -12,9 +12,7 @@ export class PlanningIa1791300000000 implements MigrationInterface {
     await queryRunner.query(`ALTER TABLE "ia_entrainements" ADD "declencheur" character varying NOT NULL DEFAULT 'manuel'`);
     await queryRunner.query(`ALTER TABLE "ia_entrainements" ADD "decision" text`);
     await queryRunner.query(`ALTER TABLE "ia_entrainements" ADD "maj" character varying`);
-    await queryRunner.query(
-      `CREATE TABLE "ia_reglages" ("cle" character varying NOT NULL, "valeur" text NOT NULL, CONSTRAINT "PK_ia_reglages_cle" PRIMARY KEY ("cle"))`,
-    );
+    await queryRunner.query(`CREATE TABLE "ia_reglages" ("cle" character varying NOT NULL, "valeur" text NOT NULL, CONSTRAINT "PK_ia_reglages_cle" PRIMARY KEY ("cle"))`);
     await queryRunner.query(`ALTER TABLE "ia_reglages" ENABLE ROW LEVEL SECURITY`);
   }
 

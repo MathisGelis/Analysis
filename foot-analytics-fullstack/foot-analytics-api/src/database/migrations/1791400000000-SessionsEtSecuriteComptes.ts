@@ -13,9 +13,7 @@ export class SessionsEtSecuriteComptes1791400000000 implements MigrationInterfac
   name = "SessionsEtSecuriteComptes1791400000000";
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(
-      `CREATE TABLE "sessions" ("id" character varying NOT NULL, "utilisateurId" character varying NOT NULL, "famille" character varying NOT NULL, "empreinte" character varying NOT NULL, "creeeLe" character varying NOT NULL, "expireLe" character varying NOT NULL, "remplaceeLe" character varying, "revoqueeLe" character varying, CONSTRAINT "PK_3238ef96f18b355b671619111bc" PRIMARY KEY ("id"))`,
-    );
+    await queryRunner.query(`CREATE TABLE "sessions" ("id" character varying NOT NULL, "utilisateurId" character varying NOT NULL, "famille" character varying NOT NULL, "empreinte" character varying NOT NULL, "creeeLe" character varying NOT NULL, "expireLe" character varying NOT NULL, "remplaceeLe" character varying, "revoqueeLe" character varying, CONSTRAINT "PK_3238ef96f18b355b671619111bc" PRIMARY KEY ("id"))`);
     await queryRunner.query(`CREATE INDEX "IDX_bbd758c09355a32c80a2b21232" ON "sessions" ("utilisateurId") `);
     await queryRunner.query(`CREATE INDEX "IDX_1fb502d1f815e138a584b6bdb7" ON "sessions" ("famille") `);
     await queryRunner.query(`CREATE UNIQUE INDEX "IDX_e1139d9ebc6ddd10355cfeeac5" ON "sessions" ("empreinte") `);
@@ -27,9 +25,7 @@ export class SessionsEtSecuriteComptes1791400000000 implements MigrationInterfac
     await queryRunner.query(`ALTER TABLE "utilisateurs" ADD "verrouilleJusqua" character varying`);
     await queryRunner.query(`ALTER TABLE "utilisateurs" ADD "cguVersion" character varying`);
     await queryRunner.query(`ALTER TABLE "utilisateurs" ADD "cguAccepteesLe" character varying`);
-    await queryRunner.query(
-      `UPDATE "utilisateurs" SET "derniereActivite" = to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`,
-    );
+    await queryRunner.query(`UPDATE "utilisateurs" SET "derniereActivite" = to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`);
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
