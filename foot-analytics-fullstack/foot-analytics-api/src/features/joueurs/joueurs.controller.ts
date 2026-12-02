@@ -1,6 +1,6 @@
 // src/features/joueurs/joueurs.controller.ts
 
-import { ApiBody, ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
+import { ApiBadRequestResponse, ApiBody, ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
 import { ResultatLibreDto, StatEquipeReponseDto, SuppressionDto } from "@/openapi/reponses.dto";
 import { Joueur } from "@/features/joueurs/joueur.entity";
 import {
@@ -16,6 +16,8 @@ import {
   Post,
   Put,
   Query,
+  UsePipes,
+  ValidationPipe,
 } from "@nestjs/common";
 
 import { Acces } from "@/features/acces/acces.decorator";
@@ -23,7 +25,14 @@ import { AccesService } from "@/features/acces/acces.service";
 import { ContexteAcces } from "@/features/acces/contexte-acces";
 import { JournalAuditService } from "@/features/audit/journal-audit.service";
 
-import { CreateJoueurDto, RechercheAvanceeDto, RechercheDto, StatEquipeDto, UpdateJoueurDto } from "./joueurs.dto";
+import {
+  CreateJoueurDansEquipeDto,
+  CreateJoueurDto,
+  RechercheAvanceeDto,
+  RechercheDto,
+  StatEquipeDto,
+  UpdateJoueurDto,
+} from "./joueurs.dto";
 import { JoueursService } from "./joueurs.service";
 
 @Controller("joueurs")
@@ -124,13 +133,11 @@ export class JoueursController {
 
   // Cree un nouveau joueur ET l'attache a l'equipe : il est toujours du club de l'equipe.
   @ApiCreatedResponse({ type: Joueur })
-  @ApiBody({
-    description:
-      "Champs libres, non valides par le pipe : memes champs que POST /joueurs ; hors administrateur, clubId est force au club de l'equipe.",
-    schema: { type: "object", additionalProperties: true },
-  })
+  @ApiBody({ type: CreateJoueurDansEquipeDto })
+  @ApiBadRequestResponse({ description: "Champ inconnu (dont id) ou invalide, ou nom manquant." })
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
   @Post("equipe/:equipeId/create")
-  async createDansEquipe(@Acces() ctx: ContexteAcces, @Param("equipeId") equipeId: string, @Body() body: any) {
+  async createDansEquipe(@Acces() ctx: ContexteAcces, @Param("equipeId") equipeId: string, @Body() body: CreateJoueurDansEquipeDto) {
     const equipe = await this.acces.equipeGeree(ctx, equipeId);
     return this.svc.createDansEquipe(equipeId, ctx.admin ? body : { ...body, clubId: equipe.clubId });
   }

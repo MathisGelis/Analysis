@@ -31,6 +31,32 @@ export class CreateJoueurDto {
   @IsOptional() @IsString() typeDiscipline?: string;
 }
 
+/** Creation d'un joueur dans une equipe : ni id ni champ interne ; clubId est force au club de l'equipe hors administrateur. */
+export class CreateJoueurDansEquipeDto {
+  @IsString() nom: string;
+  @IsOptional() @IsString() prenom?: string;
+  @IsOptional() @IsString() clubId?: string;
+  @IsOptional() @IsString() poste?: string;
+  @IsOptional() @IsInt() @Min(1) @Max(99) numeroFavori?: number;
+  @IsOptional() @IsString() licence?: string;
+  @IsOptional() @IsIn(STATUTS_VALIDES) statutMutation?: string;
+  @IsOptional() @IsString() commentaire?: string;
+  @IsOptional() @IsString() dateNaissance?: string;
+  @IsOptional() @IsInt() @Min(100) @Max(230) tailleCm?: number;
+  @IsOptional() @IsInt() @Min(30) @Max(160) poidsKg?: number;
+  @IsOptional() @IsIn(PIEDS_VALIDES) piedFort?: string;
+  @IsOptional() @IsInt() matchs?: number;
+  @IsOptional() @IsInt() titularisations?: number;
+  @IsOptional() @IsInt() minutes?: number;
+  @IsOptional() @IsInt() cartonsJaunes?: number;
+  @IsOptional() @IsInt() cartonsRouges?: number;
+  @IsOptional() @IsInt() @Min(0) buts?: number;
+  @IsOptional() @IsInt() @Min(0) passesDecisives?: number;
+  @IsOptional() @IsNumber() noteMoyenne?: number;
+  @IsOptional() @IsString() postes?: string;
+  @IsOptional() @IsString() typeDiscipline?: string;
+}
+
 // Toutes les proprietes optionnelles pour la mise a jour partielle (PATCH).
 export class UpdateJoueurDto {
   @IsOptional() @IsString() nom?: string;

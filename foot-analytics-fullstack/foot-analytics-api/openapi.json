@@ -804,6 +804,99 @@
         },
         "type": "object"
       },
+      "CreateJoueurDansEquipeDto": {
+        "properties": {
+          "buts": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "cartonsJaunes": {
+            "type": "number"
+          },
+          "cartonsRouges": {
+            "type": "number"
+          },
+          "clubId": {
+            "type": "string"
+          },
+          "commentaire": {
+            "type": "string"
+          },
+          "dateNaissance": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "matchs": {
+            "type": "number"
+          },
+          "minutes": {
+            "type": "number"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "noteMoyenne": {
+            "type": "number"
+          },
+          "numeroFavori": {
+            "maximum": 99,
+            "minimum": 1,
+            "type": "number"
+          },
+          "passesDecisives": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "piedFort": {
+            "enum": [
+              "droit",
+              "gauche",
+              "ambidextre"
+            ],
+            "type": "string"
+          },
+          "poidsKg": {
+            "maximum": 160,
+            "minimum": 30,
+            "type": "number"
+          },
+          "poste": {
+            "type": "string"
+          },
+          "postes": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          },
+          "statutMutation": {
+            "enum": [
+              "Pas mutation",
+              "Mutation",
+              "Mutation hors delai",
+              "Non connu"
+            ],
+            "type": "string"
+          },
+          "tailleCm": {
+            "maximum": 230,
+            "minimum": 100,
+            "type": "number"
+          },
+          "titularisations": {
+            "type": "number"
+          },
+          "typeDiscipline": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom"
+        ],
+        "type": "object"
+      },
       "CreateJoueurDto": {
         "properties": {
           "buts": {
@@ -6304,12 +6397,10 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/CreateJoueurDansEquipeDto"
               }
             }
           },
-          "description": "Champs libres, non valides par le pipe : memes champs que POST /joueurs ; hors administrateur, clubId est force au club de l'equipe.",
           "required": true
         },
         "responses": {
@@ -6322,6 +6413,9 @@
               }
             },
             "description": ""
+          },
+          "400": {
+            "description": "Champ inconnu (dont id) ou invalide, ou nom manquant."
           }
         },
         "security": [
