@@ -124,7 +124,11 @@ export class JoueursController {
 
   // Cree un nouveau joueur ET l'attache a l'equipe : il est toujours du club de l'equipe.
   @ApiCreatedResponse({ type: Joueur })
-  @ApiBody({ type: CreateJoueurDto })
+  @ApiBody({
+    description:
+      "Champs libres, non valides par le pipe : memes champs que POST /joueurs ; hors administrateur, clubId est force au club de l'equipe.",
+    schema: { type: "object", additionalProperties: true },
+  })
   @Post("equipe/:equipeId/create")
   async createDansEquipe(@Acces() ctx: ContexteAcces, @Param("equipeId") equipeId: string, @Body() body: any) {
     const equipe = await this.acces.equipeGeree(ctx, equipeId);

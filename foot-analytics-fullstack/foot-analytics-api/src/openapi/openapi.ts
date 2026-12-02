@@ -54,8 +54,9 @@ export function creerDocumentOpenApi(app: INestApplication): OpenAPIObject {
   return trier(doc);
 }
 
-/** La documentation n'existe pas en production : ni l'interface, ni le JSON (la route n'est pas montee, donc 404). */
-export const docsActives = (env: NodeJS.ProcessEnv = process.env): boolean => env.NODE_ENV !== "production";
+/** Opt-in (ENABLE_API_DOCS=true) et jamais en production. La documentation n'existe pas sinon : ni l'interface, ni le JSON (la route n'est pas montee, donc 404). */
+export const docsActives = (env: NodeJS.ProcessEnv = process.env): boolean =>
+  env.ENABLE_API_DOCS === "true" && env.NODE_ENV !== "production";
 
 /**
  * Helmet de l'application. Swagger UI charge des scripts et styles en ligne que la CSP par defaut bloque : seule la route
@@ -86,5 +87,5 @@ export function helmetApi(avecDocs: boolean = docsActives()): RequestHandler {
 /** Monte Swagger UI (et son JSON) sur /api/docs, hors production uniquement. */
 export function monterDocs(app: INestApplication): void {
   if (!docsActives()) return;
-  SwaggerModule.setup(CHEMIN_DOCS, app, creerDocumentOpenApi(app), { swaggerOptions: { persistAuthorization: true } });
+  SwaggerModule.setup(CHEMIN_DOCS, app, creerDocumentOpenApi(app));
 }

@@ -5,3 +5,4 @@ parser
 openapi.json
 package-lock.json
 *.sqlite
+src/database/migrations/**

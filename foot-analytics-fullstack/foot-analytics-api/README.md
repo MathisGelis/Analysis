@@ -100,6 +100,12 @@ restent dans cette API.
 8. **Sauvegardes** : l'offre gratuite n'en fait pas de maniere fiable et met le projet en pause apres une semaine
    d'inactivite ; pour de vraies donnees, prendre une offre avec sauvegardes quotidiennes, et verifier une restauration.
 
+### Documentation de l'API (OpenAPI)
+
+`npm run openapi:generate` ecrit `openapi.json` (contrat, ne jamais l'editer a la main) ; `npm run openapi:check` verifie qu'il est a jour.
+Swagger UI (`/api/docs`) et le JSON (`/api/docs-json`) ne sont servis que si `ENABLE_API_DOCS=true` ET `NODE_ENV` n'est pas `production` :
+usage de developpement uniquement, jamais en production (404).
+
 ### Migrations
 
 ```bash

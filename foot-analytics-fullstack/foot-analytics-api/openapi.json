@@ -6304,10 +6304,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateJoueurDto"
+                "additionalProperties": true,
+                "type": "object"
               }
             }
           },
+          "description": "Champs libres, non valides par le pipe : memes champs que POST /joueurs ; hors administrateur, clubId est force au club de l'equipe.",
           "required": true
         },
         "responses": {
@@ -7325,7 +7327,7 @@
           {
             "in": "query",
             "name": "saisonId",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string"
             }

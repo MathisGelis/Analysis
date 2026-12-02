@@ -1,6 +1,6 @@
 // src/features/scouting/scouting.controller.ts
 
-import { ApiOkResponse } from "@nestjs/swagger";
+import { ApiOkResponse, ApiQuery } from "@nestjs/swagger";
 import { SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, Query } from "@nestjs/common";
 
@@ -27,7 +27,7 @@ export class ScoutingController {
     return this.svc.findAll(clubId, saisonId || undefined, this.visible(ctx));
   }
   /** Fiche club : renvoie null si aucun rapport (200 pas 404). */
-  @ApiOkResponse({ type: RapportScouting }) @Get("club/:clubId") byClub(
+  @ApiQuery({ name: "saisonId", required: false, type: String }) @ApiOkResponse({ type: RapportScouting }) @Get("club/:clubId") byClub(
     @Acces() ctx: ContexteAcces,
     @Param("clubId") clubId: string,
     @Query("saisonId") saisonId?: string,
