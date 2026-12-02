@@ -1,7 +1,6 @@
 import { choisirProgramme } from "@/features/matchs/programme";
 
-const prevu = (id: string, date: string | null, statut = "prevu", numeroFmi: string | null = null) =>
-  ({ id, date, statut, numeroFmi });
+const prevu = (id: string, date: string | null, statut = "prevu", numeroFmi: string | null = null) => ({ id, date, statut, numeroFmi });
 
 describe("choisirProgramme", () => {
   it("prend le match programme le plus proche de la date de la feuille", () => {

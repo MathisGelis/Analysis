@@ -10,7 +10,8 @@
 export function normaliser(s: string | null | undefined): string {
   return (s ?? "")
     .toLowerCase()
-    .normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
@@ -25,11 +26,7 @@ export function levenshtein(a: string, b: string): number {
   for (let j = 1; j <= b.length; j++) {
     const cur = [j];
     for (let i = 1; i <= a.length; i++) {
-      cur[i] = Math.min(
-        prev[i] + 1,
-        cur[i - 1] + 1,
-        prev[i - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
-      );
+      cur[i] = Math.min(prev[i] + 1, cur[i - 1] + 1, prev[i - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     }
     prev = cur;
   }
@@ -64,7 +61,10 @@ export function scoreRecherche(requete: string, libelles: string[]): number {
     let ok = true;
     for (const mq of q) {
       const s = Math.max(...mots.map((mc) => scoreMot(mq, mc)));
-      if (s === 0) { ok = false; break; }
+      if (s === 0) {
+        ok = false;
+        break;
+      }
       total += s;
     }
     if (ok) meilleur = Math.max(meilleur, total / q.length);

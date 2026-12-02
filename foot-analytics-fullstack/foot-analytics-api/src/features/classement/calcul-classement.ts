@@ -18,20 +18,38 @@
 import { estMatchJoue } from "@/features/matchs/match-joue";
 
 export interface MatchClassable {
-  clubDom: string; clubExt: string;
-  equipeDomId?: string | null; equipeExtId?: string | null;
+  clubDom: string;
+  clubExt: string;
+  equipeDomId?: string | null;
+  equipeExtId?: string | null;
   saisonId?: string | null;
-  journee?: string | null; date?: string | null;
-  competition?: string | null; poule?: string | null;
-  scoreDom?: number | null; scoreExt?: number | null;
+  journee?: string | null;
+  date?: string | null;
+  competition?: string | null;
+  poule?: string | null;
+  scoreDom?: number | null;
+  scoreExt?: number | null;
   statut?: string | null;
 }
 
-export interface EquipeClassable { id: string; competitionLibelle?: string | null; poule?: string | null }
+export interface EquipeClassable {
+  id: string;
+  competitionLibelle?: string | null;
+  poule?: string | null;
+}
 
 export interface LigneCalculee {
-  clubId: string; equipeId: string | null; saisonId: string | null;
-  rang: number; joues: number; v: number; n: number; d: number; bp: number; bc: number; pts: number;
+  clubId: string;
+  equipeId: string | null;
+  saisonId: string | null;
+  rang: number;
+  joues: number;
+  v: number;
+  n: number;
+  d: number;
+  bp: number;
+  bc: number;
+  pts: number;
   forme: string[];
 }
 
@@ -48,8 +66,18 @@ export function jourDuMatch(date: string | null | undefined): number | null {
 }
 
 interface Cumul {
-  clubId: string; equipeId: string | null; saisonId: string | null; cle: string; groupe: string;
-  v: number; n: number; d: number; bp: number; bc: number; bpExt: number; bcExt: number;
+  clubId: string;
+  equipeId: string | null;
+  saisonId: string | null;
+  cle: string;
+  groupe: string;
+  v: number;
+  n: number;
+  d: number;
+  bp: number;
+  bc: number;
+  bpExt: number;
+  bcExt: number;
   resultats: { jour: number; journee: number; ordre: number; issue: "V" | "N" | "D" }[];
 }
 
@@ -69,8 +97,21 @@ export function calculerClassement(matchs: readonly MatchClassable[], equipes: r
     if (!c) {
       const competition = eq?.competitionLibelle ?? m.competition ?? "";
       const poule = eq?.poule ?? m.poule ?? "";
-      c = { clubId, equipeId, saisonId, cle, groupe: `${saisonId ?? ""}|${competition}|${poule}`,
-        v: 0, n: 0, d: 0, bp: 0, bc: 0, bpExt: 0, bcExt: 0, resultats: [] };
+      c = {
+        clubId,
+        equipeId,
+        saisonId,
+        cle,
+        groupe: `${saisonId ?? ""}|${competition}|${poule}`,
+        v: 0,
+        n: 0,
+        d: 0,
+        bp: 0,
+        bc: 0,
+        bpExt: 0,
+        bcExt: 0,
+        resultats: [],
+      };
       cumuls.set(cle, c);
     }
     return c;
@@ -81,21 +122,32 @@ export function calculerClassement(matchs: readonly MatchClassable[], equipes: r
     if (!estMatchJoue(m) || !Number.isFinite(m.scoreDom) || !Number.isFinite(m.scoreExt)) continue;
     const eqDom = m.equipeDomId ? equipeParId.get(m.equipeDomId) : undefined;
     if (estCompetitionSansClassement(m.competition) || estCompetitionSansClassement(eqDom?.competitionLibelle)) continue;
-    const sd = m.scoreDom as number, se = m.scoreExt as number;
+    const sd = m.scoreDom as number,
+      se = m.scoreExt as number;
     const dom = cumul(m.clubDom, m.equipeDomId ?? null, m.saisonId ?? null, m);
     const ext = cumul(m.clubExt, m.equipeExtId ?? null, m.saisonId ?? null, m);
-    dom.bp += sd; dom.bc += se; ext.bp += se; ext.bc += sd;
-    ext.bpExt += se; ext.bcExt += sd;
+    dom.bp += sd;
+    dom.bc += se;
+    ext.bp += se;
+    ext.bc += sd;
+    ext.bpExt += se;
+    ext.bcExt += sd;
     const issueDom = sd > se ? "V" : sd < se ? "D" : "N";
     const issueExt = sd > se ? "D" : sd < se ? "V" : "N";
     dom[issueDom === "V" ? "v" : issueDom === "D" ? "d" : "n"]++;
     ext[issueExt === "V" ? "v" : issueExt === "D" ? "d" : "n"]++;
-    const jour = jourDuMatch(m.date) ?? 0, journee = numeroJournee(m.journee);
+    const jour = jourDuMatch(m.date) ?? 0,
+      journee = numeroJournee(m.journee);
     dom.resultats.push({ jour, journee, ordre, issue: issueDom });
     ext.resultats.push({ jour, journee, ordre, issue: issueExt });
     ordre++;
     if (dom.groupe === ext.groupe) {
-      (confrontations.get(dom.groupe) ?? confrontations.set(dom.groupe, []).get(dom.groupe)!).push({ a: dom.cle, b: ext.cle, sa: sd, sb: se });
+      (confrontations.get(dom.groupe) ?? confrontations.set(dom.groupe, []).get(dom.groupe)!).push({
+        a: dom.cle,
+        b: ext.cle,
+        sa: sd,
+        sb: se,
+      });
     }
   }
 
@@ -106,11 +158,25 @@ export function calculerClassement(matchs: readonly MatchClassable[], equipes: r
   for (const [groupe, equipesDuGroupe] of groupes) {
     const matchsDuGroupe = confrontations.get(groupe) ?? [];
     const ordonnees = departager(equipesDuGroupe, matchsDuGroupe);
-    ordonnees.forEach((c, i) => lignes.push({
-      clubId: c.clubId, equipeId: c.equipeId, saisonId: c.saisonId, rang: i + 1,
-      joues: c.v + c.n + c.d, v: c.v, n: c.n, d: c.d, bp: c.bp, bc: c.bc, pts: pts(c),
-      forme: [...c.resultats].sort((x, y) => x.jour - y.jour || x.journee - y.journee || x.ordre - y.ordre).slice(-5).map((r) => r.issue),
-    }));
+    ordonnees.forEach((c, i) =>
+      lignes.push({
+        clubId: c.clubId,
+        equipeId: c.equipeId,
+        saisonId: c.saisonId,
+        rang: i + 1,
+        joues: c.v + c.n + c.d,
+        v: c.v,
+        n: c.n,
+        d: c.d,
+        bp: c.bp,
+        bc: c.bc,
+        pts: pts(c),
+        forme: [...c.resultats]
+          .sort((x, y) => x.jour - y.jour || x.journee - y.journee || x.ordre - y.ordre)
+          .slice(-5)
+          .map((r) => r.issue),
+      }),
+    );
   }
   return lignes;
 }
@@ -122,24 +188,38 @@ function departager(equipes: Cumul[], matchs: { a: string; b: string; sa: number
   const resultat: Cumul[] = [];
   for (const p of [...parPoints.keys()].sort((x, y) => y - x)) {
     const ex = parPoints.get(p)!;
-    if (ex.length === 1) { resultat.push(ex[0]); continue; }
+    if (ex.length === 1) {
+      resultat.push(ex[0]);
+      continue;
+    }
     const cles = new Set(ex.map((c) => c.cle));
     // Mini-championnat entre les ex-aequo : points et difference de buts de leurs seuls matchs.
     const mini = new Map(ex.map((c) => [c.cle, { pts: 0, diff: 0 }]));
     for (const m of matchs) {
       if (!cles.has(m.a) || !cles.has(m.b)) continue;
-      const a = mini.get(m.a)!, b = mini.get(m.b)!;
-      a.diff += m.sa - m.sb; b.diff += m.sb - m.sa;
-      if (m.sa > m.sb) a.pts += 3; else if (m.sa < m.sb) b.pts += 3; else { a.pts++; b.pts++; }
+      const a = mini.get(m.a)!,
+        b = mini.get(m.b)!;
+      a.diff += m.sa - m.sb;
+      b.diff += m.sb - m.sa;
+      if (m.sa > m.sb) a.pts += 3;
+      else if (m.sa < m.sb) b.pts += 3;
+      else {
+        a.pts++;
+        b.pts++;
+      }
     }
-    resultat.push(...[...ex].sort((x, y) =>
-      mini.get(y.cle)!.pts - mini.get(x.cle)!.pts
-      || mini.get(y.cle)!.diff - mini.get(x.cle)!.diff
-      || (y.bp - y.bc) - (x.bp - x.bc)
-      || y.bp - x.bp
-      || y.bpExt - x.bpExt
-      || x.bcExt - y.bcExt
-      || x.cle.localeCompare(y.cle)));
+    resultat.push(
+      ...[...ex].sort(
+        (x, y) =>
+          mini.get(y.cle)!.pts - mini.get(x.cle)!.pts ||
+          mini.get(y.cle)!.diff - mini.get(x.cle)!.diff ||
+          y.bp - y.bc - (x.bp - x.bc) ||
+          y.bp - x.bp ||
+          y.bpExt - x.bpExt ||
+          x.bcExt - y.bcExt ||
+          x.cle.localeCompare(y.cle),
+      ),
+    );
   }
   return resultat;
 }

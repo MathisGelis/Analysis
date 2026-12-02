@@ -25,7 +25,12 @@ describe("POST /joueurs/recherche-avancee", () => {
   afterAll(() => t.fermer());
 
   const criteres = (extra: Record<string, unknown> = {}) => ({
-    saisonId: m.s25.id, categorie: "Seniors", division: "D2", postes: ["AT", "AG", "AD"], situationSaisonId: m.s26.id, ...extra,
+    saisonId: m.s25.id,
+    categorie: "Seniors",
+    division: "D2",
+    postes: ["AT", "AG", "AD"],
+    situationSaisonId: m.s26.id,
+    ...extra,
   });
 
   it("un attaquant qui a joue en Seniors D2 la saison derniere et n'a pas de club cette saison", async () => {
@@ -34,13 +39,18 @@ describe("POST /joueurs/recherche-avancee", () => {
     expect(r.statut).toBe(200);
     expect(r.corps.total).toBe(1);
     expect(r.corps.resultats[0]).toMatchObject({
-      joueurId: m.joueurOl.id, nom: "DURAND", poste: "AT",
+      joueurId: m.joueurOl.id,
+      nom: "DURAND",
+      poste: "AT",
       periode: { clubId: m.ol.id, matchs: 1, equipes: [{ id: m.sen25.id }] },
       situation: { statut: "sans_club", clubId: null },
     });
 
     const tous = await t.appel(referent)("POST", "/joueurs/recherche-avancee", criteres({ situation: "indifferent" }));
-    expect(tous.corps.resultats.map((x: any) => [x.nom, x.situation.statut])).toEqual([["DURAND", "sans_club"], ["MARTIN", "meme_club"]]);
+    expect(tous.corps.resultats.map((x: any) => [x.nom, x.situation.statut])).toEqual([
+      ["DURAND", "sans_club"],
+      ["MARTIN", "meme_club"],
+    ]);
   });
 
   it("aucune donnee privee dans les resultats, quel que soit le club du compte", async () => {
@@ -69,11 +79,17 @@ describe("POST /joueurs/recherche-avancee", () => {
   it("options : saisons (la plus recente en tete), niveaux de chaque saison, saisons par defaut", async () => {
     const referent = await t.compte({ login: "ROPT", role: "referent", clubId: m.ol.id });
     const o = (await t.appel(referent)("GET", "/joueurs/recherche-avancee/options")).corps;
-    expect(o.saisons.map((s: any) => [s.nom, s.actuelle])).toEqual([["2026-2027", true], ["2025-2026", false], ["2024-2025", false]]);
-    expect(o.niveaux).toEqual(expect.arrayContaining([
-      { saisonId: m.s25.id, categorie: "Seniors", division: "D2" },
-      { saisonId: m.s26.id, categorie: "U20", division: "R2" },
-    ]));
+    expect(o.saisons.map((s: any) => [s.nom, s.actuelle])).toEqual([
+      ["2026-2027", true],
+      ["2025-2026", false],
+      ["2024-2025", false],
+    ]);
+    expect(o.niveaux).toEqual(
+      expect.arrayContaining([
+        { saisonId: m.s25.id, categorie: "Seniors", division: "D2" },
+        { saisonId: m.s26.id, categorie: "U20", division: "R2" },
+      ]),
+    );
     expect(o.defauts).toEqual({ saisonId: m.s25.id, situationSaisonId: m.s26.id });
   });
 
@@ -90,7 +106,9 @@ describe("POST /joueurs/recherche-avancee", () => {
   it("chaque recherche est tracee : criteres et nombre de resultats, sans nom", async () => {
     const referent = await t.compte({ login: "RAUD", role: "referent", clubId: m.ol.id });
     await t.appel(referent)("POST", "/joueurs/recherche-avancee", criteres({ situation: "sans_club" }));
-    const traces = await t.ds.getRepository(JournalAudit).find({ where: { action: "joueur.recherche_avancee", utilisateurId: referent.user.id } });
+    const traces = await t.ds
+      .getRepository(JournalAudit)
+      .find({ where: { action: "joueur.recherche_avancee", utilisateurId: referent.user.id } });
     expect(traces).toHaveLength(1);
     expect(traces[0].details).toMatchObject({ saisonId: m.s25.id, categorie: "Seniors", situation: "sans_club", resultats: 1 });
     expect(JSON.stringify(traces[0])).not.toMatch(/DURAND|MARTIN|LIC/);

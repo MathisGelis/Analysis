@@ -1,6 +1,6 @@
 # Integration continue : verifie chaque pull request et chaque poussee sur la branche principale.
-#   api          : compilation TypeScript + tests Jest (base SQLite en memoire)
-#   api-postgres : la meme suite Jest sur Postgres 16 (un schema par test) + migrations, verrouillage RLS, copie SQLite -> Postgres
+#   api          : compilation TypeScript + lint ESLint + Prettier + contrat OpenAPI a jour + tests Jest (base SQLite en memoire)
+#   api-postgres : la meme suite Jest sur Postgres 16.15 (un schema par test) + migrations, verrouillage RLS, copie SQLite -> Postgres
 #   parser       : tests du parseur de feuilles de match FMI (Python)
 #   web          : compilation TypeScript + lint ESLint + tests Vitest
 #   e2e          : parcours Playwright, avec sa propre API et son propre front (ports 4100 / 3100), sur SQLite puis sur Postgres
@@ -49,7 +49,7 @@ jobs:
         run: npm audit --audit-level=moderate --omit=dev --prefix ${{ env.RACINE }}/foot-analytics-web
 
   api:
-    name: API (tsc + Jest)
+    name: API (tsc + lint + OpenAPI + Jest)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -65,6 +65,12 @@ jobs:
       - run: npm ci
       - name: Compilation TypeScript
         run: npx tsc --noEmit -p .
+      - name: Lint
+        run: npm run lint
+      - name: Format (Prettier)
+        run: npm run format:check
+      - name: Contrat OpenAPI a jour
+        run: npm run openapi:check
       - name: Tests
         run: npx jest --ci
 
@@ -74,7 +80,7 @@ jobs:
     timeout-minutes: 15
     services:
       postgres:
-        image: postgres:16
+        image: postgres:16.15
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: foot_test
@@ -150,7 +156,7 @@ jobs:
         db: [sqlite, postgres]
     services:
       postgres:
-        image: postgres:16
+        image: postgres:16.15
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: foot_e2e

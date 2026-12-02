@@ -1,6 +1,4 @@
-import {
-  calculerFatigue, EntreeFatigue, Effort, facteursPrincipaux, niveauDe, pressionAcwr, RPE_MATCH,
-} from "@/features/joueurs/fatigue";
+import { calculerFatigue, EntreeFatigue, Effort, facteursPrincipaux, niveauDe, pressionAcwr, RPE_MATCH } from "@/features/joueurs/fatigue";
 
 // Mercredi 14 octobre 2026, 12h : "aujourd'hui" des scenarios.
 const NOW = new Date(2026, 9, 14, 12, 0, 0);
@@ -10,7 +8,13 @@ const seance = (jours: number, ua = 513): Effort => ({ date: ilYa(jours), ua, so
 const match = (jours: number, minutes = 90): Effort => ({ date: ilYa(jours), ua: minutes * RPE_MATCH, source: "match", minutes });
 
 const entree = (efforts: Effort[], extra: Partial<EntreeFatigue> = {}): EntreeFatigue => ({
-  aujourdhui: NOW, efforts, indisponible: false, enReprise: false, blessuresAnt: 0, sources: "complet", ...extra,
+  aujourdhui: NOW,
+  efforts,
+  indisponible: false,
+  enReprise: false,
+  blessuresAnt: 0,
+  sources: "complet",
+  ...extra,
 });
 
 /** Un mois type : 2 seances (mardi, jeudi) + 1 match le dimanche, chaque semaine. */
@@ -37,9 +41,16 @@ describe("pressionAcwr", () => {
 });
 
 describe("niveauDe", () => {
-  it.each([[10, "frais"], [34, "frais"], [35, "normal"], [54, "normal"], [55, "charge"], [74, "charge"], [75, "surcharge"], [100, "surcharge"]])(
-    "%i -> %s", (score, niveau) => expect(niveauDe(score)).toBe(niveau),
-  );
+  it.each([
+    [10, "frais"],
+    [34, "frais"],
+    [35, "normal"],
+    [54, "normal"],
+    [55, "charge"],
+    [74, "charge"],
+    [75, "surcharge"],
+    [100, "surcharge"],
+  ])("%i -> %s", (score, niveau) => expect(niveauDe(score)).toBe(niveau));
 });
 
 describe("calculerFatigue - cas sans score", () => {
@@ -89,7 +100,9 @@ describe("calculerFatigue - scenarios", () => {
   });
 
   it("repos complet depuis 10 jours apres un mois normal : frais", () => {
-    const r = calculerFatigue(entree([seance(27), seance(25), match(24), seance(20), seance(18), match(17), seance(13), seance(12), match(11)]));
+    const r = calculerFatigue(
+      entree([seance(27), seance(25), match(24), seance(20), seance(18), match(17), seance(13), seance(12), match(11)]),
+    );
     expect(r.niveau).toBe("frais");
     expect(r.acwr).toBe(0);
   });
@@ -110,7 +123,7 @@ describe("calculerFatigue - historique court et fiabilite", () => {
   it("debut de saison (moins de 2 semaines de donnees) : pas de faux ACWR de 1,5, estimation partielle", () => {
     const r = calculerFatigue(entree([seance(5), seance(3), match(1)]));
     expect(r.acwr).toBeNull();
-    expect(r.facteurs.find((f) => f.cle === "acwr")!.pression).toBe(50);   // neutre, pas alarmiste
+    expect(r.facteurs.find((f) => f.cle === "acwr")!.pression).toBe(50); // neutre, pas alarmiste
     expect(r.fiabilite).toBe("partielle");
     expect(r.score).not.toBeNull();
   });

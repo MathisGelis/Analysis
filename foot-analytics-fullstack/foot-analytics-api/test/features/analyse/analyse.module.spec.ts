@@ -12,7 +12,7 @@ import { PrematchService } from "@/features/analyse/prematch.service";
   imports: [
     TypeOrmModule.forRoot({ type: "sqljs", ...OPTIONS_ENTITES, synchronize: true, dropSchema: true }),
     AnalyseModule,
-    AuditModule,               // global dans l'application (journal d'audit des exports)
+    AuditModule, // global dans l'application (journal d'audit des exports)
   ],
 })
 class RacineTest {}

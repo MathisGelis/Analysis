@@ -60,10 +60,18 @@ export class AccesService {
       u.role === "user" && equipeIds.length > 0 ? this.equipes.find({ where: { id: In(equipeIds) } }) : Promise.resolve([] as Equipe[]),
       restreint ? this.saisons.find() : Promise.resolve([] as Saison[]),
     ]);
-    return new ContexteAcces({
-      id: u.id, role: u.role, clubId: u.clubId ?? null, equipeIds,
-      toutesSaisons: u.toutesSaisons !== false, saisonIds: u.saisonIds ?? [],
-    }, attribuees, saisons);
+    return new ContexteAcces(
+      {
+        id: u.id,
+        role: u.role,
+        clubId: u.clubId ?? null,
+        equipeIds,
+        toutesSaisons: u.toutesSaisons !== false,
+        saisonIds: u.saisonIds ?? [],
+      },
+      attribuees,
+      saisons,
+    );
   }
 
   exigerAdmin(ctx: ContexteAcces): void {
@@ -95,7 +103,8 @@ export class AccesService {
    * Sans precision, un compte aux saisons restreintes obtient la saison actuelle plutot que toutes les saisons melangees.
    */
   async portee(
-    ctx: ContexteAcces, demande: { equipeId?: string | null; saisonId?: string | null },
+    ctx: ContexteAcces,
+    demande: { equipeId?: string | null; saisonId?: string | null },
   ): Promise<{ equipeId?: string; saisonId?: string }> {
     const equipeId = demande.equipeId || undefined;
     let saisonId = demande.saisonId || undefined;
@@ -149,12 +158,11 @@ export class AccesService {
   }
 
   /** Les equipes de MON cote d'un match doivent etre de mon perimetre : 403 sinon. */
-  async exigerEquipesDuMatch(
-    ctx: ContexteAcces,
-    m: Pick<Match, "equipeDomId" | "equipeExtId" | "clubDom" | "clubExt">,
-  ): Promise<void> {
+  async exigerEquipesDuMatch(ctx: ContexteAcces, m: Pick<Match, "equipeDomId" | "equipeExtId" | "clubDom" | "clubExt">): Promise<void> {
     if (!ctx.equipesDuMatchGerees(m, await this.equipesDesMatchs([m]))) {
-      throw new ForbiddenException("Cette equipe n'est pas dans ton perimetre : ce match concerne une equipe de ton club qui ne t'est pas attribuee.");
+      throw new ForbiddenException(
+        "Cette equipe n'est pas dans ton perimetre : ce match concerne une equipe de ton club qui ne t'est pas attribuee.",
+      );
     }
   }
 

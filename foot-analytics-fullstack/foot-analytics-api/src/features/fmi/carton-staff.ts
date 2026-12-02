@@ -7,7 +7,10 @@
 
 import { normaliser } from "@/common/fuzzy";
 
-export interface PersonneFeuille { licence?: string | null; nom: string }
+export interface PersonneFeuille {
+  licence?: string | null;
+  nom: string;
+}
 
 /** Les mots d'un nom, sans accents ni ordre : "BUVORAS Nadi" == "Nadi BUVORAS". */
 const mots = (s: string) => normaliser(s).split(" ").filter(Boolean).sort().join(" ");

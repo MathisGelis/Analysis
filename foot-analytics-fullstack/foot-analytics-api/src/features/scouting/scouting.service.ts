@@ -39,7 +39,11 @@ export class ScoutingService {
     return (await this.dansSaison(await this.repo.find({ where: clubId ? { clubId } : {} }), saisonId)).filter(visible);
   }
   /** Rapport le plus recent pour ce club (dans la saison si donnee), null si aucun (pas de 404). */
-  async findLatestByClub(clubId: string, saisonId?: string, visible: (r: RapportScouting) => boolean = () => true): Promise<RapportScouting | null> {
+  async findLatestByClub(
+    clubId: string,
+    saisonId?: string,
+    visible: (r: RapportScouting) => boolean = () => true,
+  ): Promise<RapportScouting | null> {
     const tous = (await this.dansSaison(await this.repo.find({ where: { clubId } }), saisonId)).filter(visible);
     // Les dates sont en jj/mm/aaaa ou ISO : on trie sur les timestamps, pas sur les chaines.
     const ts = (r: RapportScouting) => parseDateFlexible(r.date) ?? 0;
@@ -50,7 +54,9 @@ export class ScoutingService {
     if (!r) throw new NotFoundException(`Rapport ${id} introuvable`);
     return r;
   }
-  create(dto: UpsertRapportDto) { return this.repo.save(this.repo.create(dto)); }
+  create(dto: UpsertRapportDto) {
+    return this.repo.save(this.repo.create(dto));
+  }
   async update(id: string, dto: Partial<UpsertRapportDto>) {
     const r = await this.findOne(id);
     Object.assign(r, dto);

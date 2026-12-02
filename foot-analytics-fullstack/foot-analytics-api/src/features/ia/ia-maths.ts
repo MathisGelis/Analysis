@@ -70,10 +70,18 @@ function avancer(w: number[], delta: number[], objectif: (w: number[]) => number
 }
 
 /** Un exemple de la regression logistique : caracteristiques, resultat (0 ou 1), poids de l'exemple. */
-export interface ExempleBinaire { x: number[]; y: 0 | 1; s: number }
+export interface ExempleBinaire {
+  x: number[];
+  y: 0 | 1;
+  s: number;
+}
 
 /** Un exemple du logit conditionnel : les caracteristiques de chaque candidat, et l'indice du bon. */
-export interface ExempleChoix { phi: number[][]; vrai: number; s: number }
+export interface ExempleChoix {
+  phi: number[][];
+  vrai: number;
+  s: number;
+}
 
 export interface OptionsNewton {
   /** Force de la regularisation vers l'a priori. */
@@ -173,7 +181,10 @@ export function ajusterChoix(exemples: ExempleChoix[], depart: number[], prior: 
         if (s > max) max = s;
       }
       let somme = 0;
-      for (let k = 0; k < K; k++) { z[k] = Math.exp(z[k] - max); somme += z[k]; }
+      for (let k = 0; k < K; k++) {
+        z[k] = Math.exp(z[k] - max);
+        somme += z[k];
+      }
       mu.fill(0);
       for (let k = 0; k < K; k++) {
         const pk = z[k] / somme;
@@ -231,15 +242,28 @@ export function assigner(couts: number[][]): number[] {
       for (let j = 1; j <= m; j++) {
         if (utilise[j]) continue;
         const cur = couts[i0 - 1][j - 1] - u[i0] - v[j];
-        if (cur < minv[j]) { minv[j] = cur; chemin[j] = j0; }
-        if (minv[j] < delta) { delta = minv[j]; j1 = j; }
+        if (cur < minv[j]) {
+          minv[j] = cur;
+          chemin[j] = j0;
+        }
+        if (minv[j] < delta) {
+          delta = minv[j];
+          j1 = j;
+        }
       }
       for (let j = 0; j <= m; j++) {
-        if (utilise[j]) { u[p[j]] += delta; v[j] -= delta; } else minv[j] -= delta;
+        if (utilise[j]) {
+          u[p[j]] += delta;
+          v[j] -= delta;
+        } else minv[j] -= delta;
       }
       j0 = j1;
     } while (p[j0] !== 0);
-    do { const j1 = chemin[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+    do {
+      const j1 = chemin[j0];
+      p[j0] = p[j1];
+      j0 = j1;
+    } while (j0);
   }
   const resultat = new Array<number>(n).fill(-1);
   for (let j = 1; j <= m; j++) if (p[j] !== 0) resultat[p[j] - 1] = j - 1;

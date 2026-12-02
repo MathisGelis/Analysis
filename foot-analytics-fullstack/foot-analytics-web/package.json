@@ -13,7 +13,8 @@
     "lint": "eslint src tests e2e",
     "test:e2e": "playwright test",
     "perf:longtasks": "playwright test -c playwright.perf.config.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "api:generate": "openapi-typescript ../foot-analytics-api/openapi.json -o src/shared/lib/api-schema.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
@@ -21,6 +22,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "lucide-react": "1.49.0",
     "next": "15.5.29",
+    "openapi-fetch": "^0.17.0",
     "react": "19.3.0",
     "react-dom": "19.3.0"
   },
@@ -38,6 +40,7 @@
     "eslint-plugin-import-x": "^4.17.1",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "openapi-typescript": "^7.13.0",
     "postcss": "8.5.28",
     "tailwindcss": "^4.3.3",
     "typescript": "5.5.4",

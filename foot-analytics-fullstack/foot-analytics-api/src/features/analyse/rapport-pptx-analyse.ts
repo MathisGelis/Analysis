@@ -15,11 +15,21 @@ const dec = (x: number, d = 1) => x.toFixed(d).replace(".", ",");
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 const rang = (n: number | null | undefined) => (typeof n !== "number" ? "—" : n === 1 ? "1er" : `${n}e`);
 
-const LIBELLE_SENS: Record<SensTendance, string> = { hausse: "en hausse", baisse: "en baisse", stable: "stable", insuffisant: "trop peu de matchs" };
+const LIBELLE_SENS: Record<SensTendance, string> = {
+  hausse: "en hausse",
+  baisse: "en baisse",
+  stable: "stable",
+  insuffisant: "trop peu de matchs",
+};
 
 /* --------------------------------------- types --------------------------------------- */
 
-interface LigneComparatif { libelle: string; nous: string; eux: string; meilleur: "nous" | "eux" | null }
+interface LigneComparatif {
+  libelle: string;
+  nous: string;
+  eux: string;
+  meilleur: "nous" | "eux" | null;
+}
 
 interface ResumeForme {
   club: string;
@@ -31,19 +41,33 @@ interface ResumeForme {
   defense: string;
 }
 
-interface MatchAffiche { issue: Issue; libelle: string; score: string }
+interface MatchAffiche {
+  issue: Issue;
+  libelle: string;
+  score: string;
+}
 
 export interface ContenuAnalyse {
   comparatif: {
-    nous: string; eux: string;
+    nous: string;
+    eux: string;
     lignes: LigneComparatif[];
     projection: null | {
-      victoire: number; nul: number; defaite: number; score: string; probaScore: number; butsNous: string; butsEux: string; matchs: number; lieu: string;
+      victoire: number;
+      nul: number;
+      defaite: number;
+      score: string;
+      probaScore: number;
+      butsNous: string;
+      butsEux: string;
+      matchs: number;
+      lieu: string;
     };
     noteProjection: string;
   };
   forme: {
-    nous: ResumeForme; eux: ResumeForme;
+    nous: ResumeForme;
+    eux: ResumeForme;
     derniersEux: MatchAffiche[];
     constats: { ton: "positif" | "negatif" | "neutre"; titre: string; detail: string }[];
   };
@@ -61,7 +85,15 @@ export interface ContenuAnalyse {
     exploitable: boolean;
   };
   onze: {
-    lignes: { numero: number; code: string; libelle: string; joueur: string; origine: "numero" | "ligne" | null; titularisations: string; autres: string }[];
+    lignes: {
+      numero: number;
+      code: string;
+      libelle: string;
+      joueur: string;
+      origine: "numero" | "ligne" | null;
+      titularisations: string;
+      autres: string;
+    }[];
     feuilles: number;
     exploitable: boolean;
   };
@@ -99,15 +131,43 @@ function lignesComparatif(moi: ProfilEquipe, adv: ProfilEquipe): LigneComparatif
   const serie = (p: ProfilEquipe) => (p.serie ? `${p.serie.longueur} ${LIBELLE_SERIE[p.serie.type]}` : "—");
   return [
     { libelle: "Classement", nous: rang(moi.rang), eux: rang(adv.rang), meilleur: compare(moi.rang, adv.rang, "bas") },
-    { libelle: "Points", nous: moi.pts === null ? "—" : String(moi.pts), eux: adv.pts === null ? "—" : String(adv.pts), meilleur: compare(moi.pts, adv.pts, "haut") },
+    {
+      libelle: "Points",
+      nous: moi.pts === null ? "—" : String(moi.pts),
+      eux: adv.pts === null ? "—" : String(adv.pts),
+      meilleur: compare(moi.pts, adv.pts, "haut"),
+    },
     { libelle: "Matchs joués", nous: String(moi.matchs), eux: String(adv.matchs), meilleur: null },
-    { libelle: "Points par match", nous: moi.matchs ? dec(moi.ppm, 2) : "—", eux: adv.matchs ? dec(adv.ppm, 2) : "—", meilleur: compare(moi.ppm, adv.ppm, "haut", !avecMatchs) },
-    { libelle: "Buts marqués / match", nous: moi.matchs ? dec(moi.bpm, 2) : "—", eux: adv.matchs ? dec(adv.bpm, 2) : "—", meilleur: compare(moi.bpm, adv.bpm, "haut", !avecMatchs) },
-    { libelle: "Buts encaissés / match", nous: moi.matchs ? dec(moi.bcm, 2) : "—", eux: adv.matchs ? dec(adv.bcm, 2) : "—", meilleur: compare(moi.bcm, adv.bcm, "bas", !avecMatchs) },
-    { libelle: "Points / match à domicile", nous: lieu(moi, "domicile"), eux: lieu(adv, "domicile"),
-      meilleur: compare(moi.domicile.joues ? moi.domicile.ppm : null, adv.domicile.joues ? adv.domicile.ppm : null, "haut") },
-    { libelle: "Points / match à l'extérieur", nous: lieu(moi, "exterieur"), eux: lieu(adv, "exterieur"),
-      meilleur: compare(moi.exterieur.joues ? moi.exterieur.ppm : null, adv.exterieur.joues ? adv.exterieur.ppm : null, "haut") },
+    {
+      libelle: "Points par match",
+      nous: moi.matchs ? dec(moi.ppm, 2) : "—",
+      eux: adv.matchs ? dec(adv.ppm, 2) : "—",
+      meilleur: compare(moi.ppm, adv.ppm, "haut", !avecMatchs),
+    },
+    {
+      libelle: "Buts marqués / match",
+      nous: moi.matchs ? dec(moi.bpm, 2) : "—",
+      eux: adv.matchs ? dec(adv.bpm, 2) : "—",
+      meilleur: compare(moi.bpm, adv.bpm, "haut", !avecMatchs),
+    },
+    {
+      libelle: "Buts encaissés / match",
+      nous: moi.matchs ? dec(moi.bcm, 2) : "—",
+      eux: adv.matchs ? dec(adv.bcm, 2) : "—",
+      meilleur: compare(moi.bcm, adv.bcm, "bas", !avecMatchs),
+    },
+    {
+      libelle: "Points / match à domicile",
+      nous: lieu(moi, "domicile"),
+      eux: lieu(adv, "domicile"),
+      meilleur: compare(moi.domicile.joues ? moi.domicile.ppm : null, adv.domicile.joues ? adv.domicile.ppm : null, "haut"),
+    },
+    {
+      libelle: "Points / match à l'extérieur",
+      nous: lieu(moi, "exterieur"),
+      eux: lieu(adv, "exterieur"),
+      meilleur: compare(moi.exterieur.joues ? moi.exterieur.ppm : null, adv.exterieur.joues ? adv.exterieur.ppm : null, "haut"),
+    },
     { libelle: "Dynamique récente", nous: moi.libelle || "—", eux: adv.libelle || "—", meilleur: null },
     { libelle: "Série en cours", nous: serie(moi), eux: serie(adv), meilleur: null },
   ];
@@ -115,10 +175,12 @@ function lignesComparatif(moi: ProfilEquipe, adv: ProfilEquipe): LigneComparatif
 
 function resumeForme(p: ProfilEquipe): ResumeForme {
   return {
-    club: p.nom, pastilles: p.formeRecente,
+    club: p.nom,
+    pastilles: p.formeRecente,
     serie: p.serie ? `${p.serie.longueur} ${LIBELLE_SERIE[p.serie.type]}` : "aucune série en cours",
     dynamique: p.libelle || "—",
-    attaque: LIBELLE_SENS[p.attaque], defense: LIBELLE_SENS[p.defense],
+    attaque: LIBELLE_SENS[p.attaque],
+    defense: LIBELLE_SENS[p.defense],
   };
 }
 
@@ -128,86 +190,151 @@ const libelleMatch = (m: { journee: string | null; date: string | null; adversai
 };
 
 export function contenuAnalyse(r: RapportPrematch): ContenuAnalyse {
-  const moi = r.monEquipe, adv = r.adversaire, a = r.analyse, num = r.numeros, probable = r.systemeAdverse.probable;
+  const moi = r.monEquipe,
+    adv = r.adversaire,
+    a = r.analyse,
+    num = r.numeros,
+    probable = r.systemeAdverse.probable;
 
   // --- comparatif et projection
   const p = r.projection;
-  const projection = p ? {
-    victoire: p.pV, nul: p.pN, defaite: p.pD, score: `${p.scoreProbable.moi} – ${p.scoreProbable.adv}`, probaScore: p.scoreProbable.proba,
-    butsNous: dec(p.buts.moi), butsEux: dec(p.buts.adv), matchs: p.matchs,
-    lieu: r.match ? (r.match.domicile ? "à domicile" : "à l'extérieur") : "",
-  } : null;
+  const projection = p
+    ? {
+        victoire: p.pV,
+        nul: p.pN,
+        defaite: p.pD,
+        score: `${p.scoreProbable.moi} – ${p.scoreProbable.adv}`,
+        probaScore: p.scoreProbable.proba,
+        butsNous: dec(p.buts.moi),
+        butsEux: dec(p.buts.adv),
+        matchs: p.matchs,
+        lieu: r.match ? (r.match.domicile ? "à domicile" : "à l'extérieur") : "",
+      }
+    : null;
 
   // --- systeme
-  const structure = num ? [
-    (probable?.structure ?? num.structure).defense ? `défense à ${(probable?.structure ?? num.structure).defense!.lignes}` : null,
-    (probable?.structure ?? num.structure).attaque ? pluriel((probable?.structure ?? num.structure).attaque!.attaquants, "attaquant") : null,
-  ].filter(Boolean).join(" · ") : "";
-  const libelleSource = !probable ? "Aucun système déterminable"
-    : probable.source === "renseigne" ? `Dispositifs renseignés (${pluriel(probable.observations, "match")})`
-      : probable.source === "numeros" ? `Déduit des numéros de maillot (${pluriel(probable.matchsNumeros, "feuille")})`
+  const structure = num
+    ? [
+        (probable?.structure ?? num.structure).defense ? `défense à ${(probable?.structure ?? num.structure).defense!.lignes}` : null,
+        (probable?.structure ?? num.structure).attaque
+          ? pluriel((probable?.structure ?? num.structure).attaque!.attaquants, "attaquant")
+          : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
+  const libelleSource = !probable
+    ? "Aucun système déterminable"
+    : probable.source === "renseigne"
+      ? `Dispositifs renseignés (${pluriel(probable.observations, "match")})`
+      : probable.source === "numeros"
+        ? `Déduit des numéros de maillot (${pluriel(probable.matchsNumeros, "feuille")})`
         : `Dispositifs renseignés + numéros de maillot`;
 
   // --- onze par poste
   const onze = (num?.onze ?? []).map((s) => {
     const profil = num?.profils.find((x) => x.joueur === s.joueur);
-    const autres = s.autres.slice(0, 2).map((x) => `${x.nom} (${x.fois})`).join(" · ");
+    const autres = s.autres
+      .slice(0, 2)
+      .map((x) => `${x.nom} (${x.fois})`)
+      .join(" · ");
     return {
-      numero: s.numero, code: s.poste, libelle: LIBELLE_POSTE[s.poste as CodePoste] ?? "", joueur: s.nom ?? "", origine: s.origine,
-      titularisations: s.nom ? (s.origine === "numero" ? `${s.fois} au n°${s.numero}` : profil ? `${profil.titularisations} (autre n°)` : "") : "",
+      numero: s.numero,
+      code: s.poste,
+      libelle: LIBELLE_POSTE[s.poste as CodePoste] ?? "",
+      joueur: s.nom ?? "",
+      origine: s.origine,
+      titularisations: s.nom
+        ? s.origine === "numero"
+          ? `${s.fois} au n°${s.numero}`
+          : profil
+            ? `${profil.titularisations} (autre n°)`
+            : ""
+        : "",
       autres,
     };
   });
 
   // --- polyvalence : les joueurs qui portent plusieurs numeros de poste
-  const polyvalents = (num?.profils ?? []).filter((x) => x.polyvalent).slice(0, 10).map((x) => ({
-    nom: x.nom, titularisations: x.titularisations,
-    numeros: x.numeros.map((n) => `${n.numero} (${n.fois})`).join(" · "),
-    postes: x.numeros.map((n) => n.poste).join(" / "),
-  }));
+  const polyvalents = (num?.profils ?? [])
+    .filter((x) => x.polyvalent)
+    .slice(0, 10)
+    .map((x) => ({
+      nom: x.nom,
+      titularisations: x.titularisations,
+      numeros: x.numeros.map((n) => `${n.numero} (${n.fois})`).join(" · "),
+      postes: x.numeros.map((n) => n.poste).join(" / "),
+    }));
 
   // --- joueurs cles et discipline
   const d = a?.discipline;
   const rencontres = r.faceAFace.rencontres.slice(0, 6).map((x) => ({
-    issue: x.issue, score: `${x.bp} - ${x.bc}`, lieu: x.domicile ? "chez nous" : "chez eux", date: x.date ?? "",
+    issue: x.issue,
+    score: `${x.bp} - ${x.bc}`,
+    lieu: x.domicile ? "chez nous" : "chez eux",
+    date: x.date ?? "",
   }));
   const ar = r.arbitre;
 
   return {
     comparatif: {
-      nous: moi.clubNom, eux: adv.clubNom, lignes: lignesComparatif(moi, adv), projection,
-      noteProjection: projection ? "" : `Pas assez de matchs joués pour projeter un résultat : il en faut au moins 5 de chaque côté (${moi.matchs} pour nous, ${adv.matchs} pour eux).`,
+      nous: moi.clubNom,
+      eux: adv.clubNom,
+      lignes: lignesComparatif(moi, adv),
+      projection,
+      noteProjection: projection
+        ? ""
+        : `Pas assez de matchs joués pour projeter un résultat : il en faut au moins 5 de chaque côté (${moi.matchs} pour nous, ${adv.matchs} pour eux).`,
     },
     forme: {
-      nous: resumeForme(moi), eux: resumeForme(adv),
-      derniersEux: adv.derniersMatchs.map((m) => ({ issue: m.issue, libelle: libelleMatch(m), score: `${m.bp} - ${m.bc} · ${m.domicile ? "Dom" : "Ext"}` })),
+      nous: resumeForme(moi),
+      eux: resumeForme(adv),
+      derniersEux: adv.derniersMatchs.map((m) => ({
+        issue: m.issue,
+        libelle: libelleMatch(m),
+        score: `${m.bp} - ${m.bc} · ${m.domicile ? "Dom" : "Ext"}`,
+      })),
       constats: (a?.insights ?? []).slice(0, 6).map((i) => ({ ton: i.ton, titre: i.titre, detail: i.detail })),
     },
     pistes: r.pistes.map((x) => ({ ton: x.ton, importance: x.importance, titre: x.titre, detail: x.detail })),
     systeme: {
-      systeme: probable?.systeme ?? null, confiance: probable?.confiance ?? 0,
+      systeme: probable?.systeme ?? null,
+      confiance: probable?.confiance ?? 0,
       fiabilite: probable ? { faible: "fiabilité faible", moyenne: "fiabilité moyenne", bonne: "bonne fiabilité" }[probable.fiabilite] : "",
-      source: libelleSource, structure,
+      source: libelleSource,
+      structure,
       alternatives: probable?.alternatives ?? [],
       indices: probable ? probable.indices : (num?.indices.slice(0, 6).map((i) => i.texte) ?? []),
-      notes: num?.notes ?? [], feuilles: num?.matchs ?? 0, exploitable: !!num?.fiabilite.exploitable,
+      notes: num?.notes ?? [],
+      feuilles: num?.matchs ?? 0,
+      exploitable: !!num?.fiabilite.exploitable,
     },
     onze: { lignes: onze, feuilles: num?.matchs ?? 0, exploitable: !!num?.fiabilite.exploitable },
     polyvalence: {
-      joueurs: polyvalents, autres: Math.max(0, (num?.profils.length ?? 0) - (num?.profils.filter((x) => x.polyvalent).length ?? 0)),
-      feuilles: num?.matchs ?? 0, exploitable: !!num?.fiabilite.exploitable,
+      joueurs: polyvalents,
+      autres: Math.max(0, (num?.profils.length ?? 0) - (num?.profils.filter((x) => x.polyvalent).length ?? 0)),
+      feuilles: num?.matchs ?? 0,
+      exploitable: !!num?.fiabilite.exploitable,
     },
     joueurs: {
-      kpi: a ? {
-        danger: `${Math.round(a.scoreDanger)}`, stabilite: `${Math.round(100 - a.scoreChaos)}`, stabiliteNote: a.scoreChaos >= 50 ? "onze très changé" : "onze stable",
-        fatigue: a.fatigueMoy === null ? "—" : `${Math.round(a.fatigueMoy)}`, fatigueNote: a.fatigueMoy === null ? "non mesurable" : "titulaires types",
-        changements: dec(a.changementsMoyenne, 1),
-      } : null,
+      kpi: a
+        ? {
+            danger: `${Math.round(a.scoreDanger)}`,
+            stabilite: `${Math.round(100 - a.scoreChaos)}`,
+            stabiliteNote: a.scoreChaos >= 50 ? "onze très changé" : "onze stable",
+            fatigue: a.fatigueMoy === null ? "—" : `${Math.round(a.fatigueMoy)}`,
+            fatigueNote: a.fatigueMoy === null ? "non mesurable" : "titulaires types",
+            changements: dec(a.changementsMoyenne, 1),
+          }
+        : null,
       cles: (a?.joueursCles ?? []).map((j) => ({
-        nom: [j.prenom, j.nom].filter(Boolean).join(" "), poste: j.poste ?? "—",
-        titularisations: `${j.titularisations} / ${j.matchsAvec}`, impact: `${j.delta >= 0 ? "+" : ""}${dec(j.delta, 2)} pt/match`,
+        nom: [j.prenom, j.nom].filter(Boolean).join(" "),
+        poste: j.poste ?? "—",
+        titularisations: `${j.titularisations} / ${j.matchsAvec}`,
+        impact: `${j.delta >= 0 ? "+" : ""}${dec(j.delta, 2)} pt/match`,
       })),
-      buteurs: a?.buteurs ?? [], avertis: a?.avertis ?? [],
+      buteurs: a?.buteurs ?? [],
+      avertis: a?.avertis ?? [],
       discipline: d
         ? `${pluriel(d.jaunes, "jaune")} · ${pluriel(d.rouges, "rouge")} · ${dec(d.jaunesParMatch, 1)} jaune par match${d.partFinDeMatch !== null ? ` · ${Math.round(d.partFinDeMatch * 100)} % des cartons après la 75e` : ""}`
         : "",
@@ -218,11 +345,16 @@ export function contenuAnalyse(r: RapportPrematch): ContenuAnalyse {
       joues: r.faceAFace.bilan.joues,
       buts: r.faceAFace.bilan.joues > 0 ? `${r.faceAFace.bilan.bp} marqués, ${r.faceAFace.bilan.bc} encaissés` : "",
       rencontres,
-      arbitre: ar ? {
-        nom: ar.nom, profil: ar.profil ? ar.profil.toLowerCase() : "profil non déterminé", matchs: pluriel(ar.matchsPrincipal, "match"),
-        cartonsParMatch: dec(ar.cartonsParMatch, 1), cartons: `${ar.cartonsJaunes} jaunes · ${ar.cartonsRouges} rouges`,
-        motifs: ar.motifsTop ? ar.motifsTop.split(" · ") : [],
-      } : null,
+      arbitre: ar
+        ? {
+            nom: ar.nom,
+            profil: ar.profil ? ar.profil.toLowerCase() : "profil non déterminé",
+            matchs: pluriel(ar.matchsPrincipal, "match"),
+            cartonsParMatch: dec(ar.cartonsParMatch, 1),
+            cartons: `${ar.cartonsJaunes} jaunes · ${ar.cartonsRouges} rouges`,
+            motifs: ar.motifsTop ? ar.motifsTop.split(" · ") : [],
+          }
+        : null,
       arbitreSaisi: r.match?.arbitre ?? "",
     },
   };

@@ -21,11 +21,15 @@ export function normaliserAdresseCalendrier(entree: string | null | undefined): 
   brute = brute.replace(/^webcals?:\/\//i, "https://");
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(brute)) brute = `https://${brute}`;
   let url: URL;
-  try { url = new URL(brute); } catch { return null; }
+  try {
+    url = new URL(brute);
+  } catch {
+    return null;
+  }
   if (url.protocol !== "https:" || url.hostname.toLowerCase() !== HOTE_CALENDRIERS_FFF) return null;
   if (url.port || url.username || url.password) return null;
   if (!CHEMIN.test(url.pathname)) return null;
-  return `https://${HOTE_CALENDRIERS_FFF}${url.pathname}`;       // sans requete ni ancre
+  return `https://${HOTE_CALENDRIERS_FFF}${url.pathname}`; // sans requete ni ancre
 }
 
 export class CalendrierInjoignable extends Error {}
@@ -36,15 +40,21 @@ export async function telechargerCalendrier(adresse: string, delaiMs = 15_000): 
   let reponse: Response;
   try {
     reponse = await fetch(adresse, {
-      redirect: "error", signal: AbortSignal.timeout(delaiMs), headers: { Accept: "text/calendar, text/plain;q=0.8" },
+      redirect: "error",
+      signal: AbortSignal.timeout(delaiMs),
+      headers: { Accept: "text/calendar, text/plain;q=0.8" },
     });
   } catch (e) {
-    throw new CalendrierInjoignable(`Calendrier FFF injoignable (${(e as Error).name === "TimeoutError" ? "delai depasse" : "connexion impossible"}).`);
+    throw new CalendrierInjoignable(
+      `Calendrier FFF injoignable (${(e as Error).name === "TimeoutError" ? "delai depasse" : "connexion impossible"}).`,
+    );
   }
   if (!reponse.ok) {
-    throw new CalendrierInjoignable(reponse.status === 404
-      ? "Calendrier introuvable (404) : l'adresse a peut-etre change, ou la FFF ne l'a pas encore publie."
-      : `La FFF a refuse la demande (${reponse.status}).`);
+    throw new CalendrierInjoignable(
+      reponse.status === 404
+        ? "Calendrier introuvable (404) : l'adresse a peut-etre change, ou la FFF ne l'a pas encore publie."
+        : `La FFF a refuse la demande (${reponse.status}).`,
+    );
   }
   const annonce = Number(reponse.headers.get("content-length") ?? 0);
   if (annonce > TAILLE_MAX_CALENDRIER) throw new CalendrierInjoignable("Fichier trop volumineux pour un calendrier d'equipe.");

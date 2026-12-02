@@ -42,7 +42,14 @@ export class ReconstructionTacheService {
       this.enCours.aRelancer = true;
       return this.taches.get(this.enCours.id)!;
     }
-    const etat: EtatTache = { id: randomUUID(), statut: "en_cours", debut: new Date().toISOString(), fin: null, resultat: null, erreur: null };
+    const etat: EtatTache = {
+      id: randomUUID(),
+      statut: "en_cours",
+      debut: new Date().toISOString(),
+      fin: null,
+      resultat: null,
+      erreur: null,
+    };
     this.taches.set(etat.id, etat);
     this.enCours = { id: etat.id, aRelancer: false };
     void this.executer(etat);

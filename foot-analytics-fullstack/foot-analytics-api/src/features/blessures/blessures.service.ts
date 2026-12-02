@@ -22,8 +22,11 @@ export class BlessuresService {
    * vulnerabilite. On recalcule les joueurs sans jamais faire echouer la saisie de la blessure.
    */
   private async rafraichirFatigue() {
-    try { await this.derivation?.recomputeJoueurs(); }
-    catch { /* la blessure est deja enregistree */ }
+    try {
+      await this.derivation?.recomputeJoueurs();
+    } catch {
+      /* la blessure est deja enregistree */
+    }
   }
   findAll(joueurId?: string) {
     return this.repo.find({ where: joueurId ? { joueurId } : {} });
@@ -39,7 +42,9 @@ export class BlessuresService {
     exclureId?: string,
   ): Promise<Blessure[]> {
     // Seulement les blessures du meme club : celles d'un ancien club du joueur ne se voient pas.
-    const memeJoueur = await this.repo.find({ where: { joueurId: periode.joueurId, ...(periode.clubId ? { clubId: periode.clubId } : {}) } });
+    const memeJoueur = await this.repo.find({
+      where: { joueurId: periode.joueurId, ...(periode.clubId ? { clubId: periode.clubId } : {}) },
+    });
     return memeJoueur.filter((b) => b.id !== exclureId && seChevauchent(periode, b));
   }
 
@@ -61,10 +66,12 @@ export class BlessuresService {
       code: "BLESSURE_CHEVAUCHANTE",
       message: "Cette blessure chevauche une blessure existante du meme joueur.",
       conflits: conflits.map((c) => ({
-        id: c.id, localisation: c.localisation, dateDebut: c.dateDebut,
-        retourEstime: c.retourEstime, statut: c.statut,
-        memeZone: !!periode.localisation
-          && (c.localisation ?? "").toLowerCase() === periode.localisation.toLowerCase(),
+        id: c.id,
+        localisation: c.localisation,
+        dateDebut: c.dateDebut,
+        retourEstime: c.retourEstime,
+        statut: c.statut,
+        memeZone: !!periode.localisation && (c.localisation ?? "").toLowerCase() === periode.localisation.toLowerCase(),
       })),
     });
   }
@@ -80,7 +87,7 @@ export class BlessuresService {
   async update(id: string, dto: Partial<UpsertBlessureDto>) {
     const b = await this.findOne(id);
     const { forcer, ...data } = dto;
-    delete (data as { clubId?: unknown }).clubId;              // le club proprietaire ne change pas
+    delete (data as { clubId?: unknown }).clubId; // le club proprietaire ne change pas
     Object.assign(b, data);
     await this.verifierChevauchement(b, forcer, id);
     const maj = await this.repo.save(b);

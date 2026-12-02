@@ -2,9 +2,15 @@ import { bilanMutations, categorieMutation, MAX_HORS_DELAI, MAX_MUTES } from "@/
 
 describe("categorieMutation", () => {
   it.each([
-    ["Pas mutation", "aucune"], ["Mutation", "mutation"], ["Mutation hors delai", "hors_delai"],
-    ["Mutation hors délai", "hors_delai"], ["Hors délais", "hors_delai"], ["Non connu", "inconnue"],
-    ["", "inconnue"], [null, "inconnue"], [undefined, "inconnue"],
+    ["Pas mutation", "aucune"],
+    ["Mutation", "mutation"],
+    ["Mutation hors delai", "hors_delai"],
+    ["Mutation hors délai", "hors_delai"],
+    ["Hors délais", "hors_delai"],
+    ["Non connu", "inconnue"],
+    ["", "inconnue"],
+    [null, "inconnue"],
+    [undefined, "inconnue"],
   ])("%s -> %s", (statut, categorie) => expect(categorieMutation(statut as any)).toBe(categorie));
 });
 

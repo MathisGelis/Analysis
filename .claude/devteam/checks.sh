@@ -20,6 +20,9 @@ run_step() {
 
 # --- STEPS (generated) ------------------------------------------------------
 run_step "typecheck (back)" "cd foot-analytics-fullstack/foot-analytics-api && npx tsc --noEmit -p ."
+run_step "lint (back)" "cd foot-analytics-fullstack/foot-analytics-api && npm run lint"
+run_step "format (back)" "cd foot-analytics-fullstack/foot-analytics-api && npm run format:check"
+run_step "openapi up to date (back)" "cd foot-analytics-fullstack/foot-analytics-api && npm run openapi:check"
 run_step "unit tests (back)" "cd foot-analytics-fullstack/foot-analytics-api && npx jest --ci"
 run_step "typecheck (front)" "cd foot-analytics-fullstack/foot-analytics-web && npx tsc --noEmit -p ."
 run_step "lint (front)" "cd foot-analytics-fullstack/foot-analytics-web && npm run lint"

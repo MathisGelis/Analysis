@@ -34,10 +34,28 @@ import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
 import { GenerateurIdentifiants } from "./identifiants";
 
 export const ALL_ENTITIES = [
-  Club, Equipe, Joueur, Match, Composition, EvenementMatch,
-  Entrainement, Blessure, RapportScouting, LigneClassement,
-  Arbitre, ArbitreMatch, Coach, StaffMatch, Saison, Utilisateur,
-  StatJoueurEquipe, Tactique, IaEntrainement, IaModele, IaReglage, Session,
+  Club,
+  Equipe,
+  Joueur,
+  Match,
+  Composition,
+  EvenementMatch,
+  Entrainement,
+  Blessure,
+  RapportScouting,
+  LigneClassement,
+  Arbitre,
+  ArbitreMatch,
+  Coach,
+  StaffMatch,
+  Saison,
+  Utilisateur,
+  StatJoueurEquipe,
+  Tactique,
+  IaEntrainement,
+  IaModele,
+  IaReglage,
+  Session,
   JournalAudit,
 ];
 

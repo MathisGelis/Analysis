@@ -9,15 +9,24 @@ import { predireSysteme, PredictionSysteme, systemesRenseignes } from "@/feature
 import { trierChronologiquement } from "@/common/dates";
 
 export interface MatchSituation {
-  id: string; date: string | null; journee: string | null;
-  clubDom: string; clubExt: string;
-  equipeDomId?: string | null; equipeExtId?: string | null;
-  scoreDom: number; scoreExt: number;
-  formationDom?: string | null; formationExt?: string | null;
+  id: string;
+  date: string | null;
+  journee: string | null;
+  clubDom: string;
+  clubExt: string;
+  equipeDomId?: string | null;
+  equipeExtId?: string | null;
+  scoreDom: number;
+  scoreExt: number;
+  formationDom?: string | null;
+  formationExt?: string | null;
 }
 
 /** Qui on regarde : une equipe precise, sinon le club (toutes ses equipes). */
-export interface CibleSituation { clubId: string; equipeId: string | null }
+export interface CibleSituation {
+  clubId: string;
+  equipeId: string | null;
+}
 
 /** Cote du match sur lequel joue la cible. */
 export function coteDe(m: MatchSituation, cible: CibleSituation): "dom" | "ext" {
@@ -26,8 +35,14 @@ export function coteDe(m: MatchSituation, cible: CibleSituation): "dom" | "ext" 
 }
 
 export interface DernierMatch {
-  id: string; date: string | null; journee: string | null; domicile: boolean; adversaireId: string;
-  bp: number; bc: number; issue: "V" | "N" | "D";
+  id: string;
+  date: string | null;
+  journee: string | null;
+  domicile: boolean;
+  adversaireId: string;
+  bp: number;
+  bc: number;
+  issue: "V" | "N" | "D";
   /** Dispositif renseigne pour CE match, null sinon. */
   formation: string | null;
 }
@@ -49,7 +64,9 @@ export function systemeDe(matchsJoues: MatchSituation[], cible: CibleSituation):
   });
   const chrono = trierChronologiquement(matchsJoues);
   return {
-    prediction: predireSysteme(observations), observes: observations.length, matchs: matchsJoues.length,
+    prediction: predireSysteme(observations),
+    observes: observations.length,
+    matchs: matchsJoues.length,
     dernierMatchId: chrono.at(-1)?.id ?? null,
   };
 }
@@ -65,8 +82,13 @@ export function versDernierMatch(m: MatchSituation, cible: CibleSituation): Dern
   const bc = cote === "dom" ? m.scoreExt : m.scoreDom;
   const s = systemesRenseignes(m);
   return {
-    id: m.id, date: m.date ?? null, journee: m.journee ?? null, domicile: cote === "dom",
-    adversaireId: cote === "dom" ? m.clubExt : m.clubDom, bp, bc,
+    id: m.id,
+    date: m.date ?? null,
+    journee: m.journee ?? null,
+    domicile: cote === "dom",
+    adversaireId: cote === "dom" ? m.clubExt : m.clubDom,
+    bp,
+    bc,
     issue: bp > bc ? "V" : bp === bc ? "N" : "D",
     formation: cote === "dom" ? s.dom : s.ext,
   };

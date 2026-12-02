@@ -6,7 +6,10 @@ import { creerMonde, Monde } from "@test/support/monde";
 describe("POST /derivation/rebuild/tache", () => {
   let t: AppTest;
   let m: Monde;
-  beforeAll(async () => { t = await creerAppTest(); m = await creerMonde(t); });
+  beforeAll(async () => {
+    t = await creerAppTest();
+    m = await creerMonde(t);
+  });
   afterAll(() => t.fermer());
 
   it("rend 202 et un identifiant, puis l'etat termine avec le resultat ; une tache inconnue : 404 ; sans connexion : 401", async () => {

@@ -1,5 +1,8 @@
 // src/features/saisons/saisons.controller.ts
 
+import { ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
+import { ResultatLibreDto, SuppressionDto } from "@/openapi/reponses.dto";
+import { Saison } from "@/features/saisons/saison.entity";
 import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, Query } from "@nestjs/common";
 
 import { Acces } from "@/features/acces/acces.decorator";
@@ -11,13 +14,16 @@ import { SaisonsService } from "./saisons.service";
 
 @Controller("saisons")
 export class SaisonsController {
-  constructor(private svc: SaisonsService, private acces: AccesService) {}
+  constructor(
+    private svc: SaisonsService,
+    private acces: AccesService,
+  ) {}
 
   // Lecture : un educateur restreint ne voit que les saisons qui lui sont ouvertes.
   @Get() async findAll(@Acces() ctx: ContexteAcces) {
     return ctx.filtrerSaison(await this.svc.findAll(), (s) => s.id);
   }
-  @Get("active") async active(@Acces() ctx: ContexteAcces) {
+  @ApiOkResponse({ type: Saison }) @Get("active") async active(@Acces() ctx: ContexteAcces) {
     const s = await this.svc.findActive();
     return s && ctx.voitSaison(s.id) ? s : null;
   }
@@ -48,12 +54,9 @@ export class SaisonsController {
    * Idempotent : ne re-cree pas ce qui existe deja. Un compte non admin ne clone que pour SON club
    * (sans `clubId`, c'est son club ; l'administrateur, lui, peut cloner pour tous).
    */
+  @ApiCreatedResponse({ type: ResultatLibreDto })
   @Post(":id/auto-clone")
-  async autoClone(
-    @Acces() ctx: ContexteAcces,
-    @Param("id") id: string,
-    @Query("clubId") clubId?: string,
-  ) {
+  async autoClone(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Query("clubId") clubId?: string) {
     const s = await this.svc.findOne(id);
     if (!ctx.voitSaison(s.id)) throw new NotFoundException(`Saison ${id} introuvable`);
     if (!ctx.admin) {
@@ -62,7 +65,7 @@ export class SaisonsController {
     }
     return this.svc.autoCloneEquipesFromPreviousSaison(s, ctx.admin ? clubId : (clubId ?? ctx.clubId ?? undefined));
   }
-  @Delete(":id") remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     this.acces.exigerAdmin(ctx);
     return this.svc.remove(id);
   }

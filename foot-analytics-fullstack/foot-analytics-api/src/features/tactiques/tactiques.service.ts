@@ -118,8 +118,11 @@ export class TactiquesService {
     if (!equipeId) throw new BadRequestException("equipeId requis");
     const equipe = await this.equipes.findOne({ where: { id: equipeId } });
     if (!equipe) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
-    const vide = (etat: PlanContreRealise["etat"], match: PlanContreRealise["match"] = null, plan: PlanContreRealise["plan"] = null): PlanContreRealise =>
-      ({ etat, match, plan, comparaison: null });
+    const vide = (
+      etat: PlanContreRealise["etat"],
+      match: PlanContreRealise["match"] = null,
+      plan: PlanContreRealise["plan"] = null,
+    ): PlanContreRealise => ({ etat, match, plan, comparaison: null });
 
     let match: Match | null;
     if (matchId) {
@@ -135,15 +138,18 @@ export class TactiquesService {
       if (!match) return vide("aucun_match_prepare");
     }
 
-    const domicile = match.equipeDomId === equipeId
-      || (match.equipeExtId !== equipeId && match.clubDom === equipe.clubId);
+    const domicile = match.equipeDomId === equipeId || (match.equipeExtId !== equipeId && match.clubDom === equipe.clubId);
     if (!domicile && match.equipeExtId !== equipeId && match.clubExt !== equipe.clubId) {
       throw new BadRequestException("Ce match n'est pas un match de cette equipe.");
     }
     const resume: PlanContreRealise["match"] = {
-      id: match.id, date: match.date ?? null, journee: match.journee ?? null, domicile,
+      id: match.id,
+      date: match.date ?? null,
+      journee: match.journee ?? null,
+      domicile,
       adversaireClubId: domicile ? match.clubExt : match.clubDom,
-      buts: domicile ? match.scoreDom : match.scoreExt, butsAdversaire: domicile ? match.scoreExt : match.scoreDom,
+      buts: domicile ? match.scoreDom : match.scoreExt,
+      butsAdversaire: domicile ? match.scoreExt : match.scoreDom,
     };
     if (!estMatchJoue(match)) return vide("match_non_joue", resume);
 
@@ -154,11 +160,17 @@ export class TactiquesService {
     let source: "match" | "courant" = "match";
     if (!plan) {
       const courant = await this.lire(equipeId, null);
-      if (courant && dateMatch !== null && !apres(courant)) { plan = courant; source = "courant"; }
+      if (courant && dateMatch !== null && !apres(courant)) {
+        plan = courant;
+        source = "courant";
+      }
     }
     if (!plan) return vide("pas_de_plan", resume);
     const resumePlan: PlanContreRealise["plan"] = {
-      formation: plan.formation, modifieLe: plan.modifieLe.toISOString(), source, modifieApresMatch: apres(plan),
+      formation: plan.formation,
+      modifieLe: plan.modifieLe.toISOString(),
+      source,
+      modifieApresMatch: apres(plan),
     };
 
     const cote = domicile ? "dom" : "ext";
@@ -168,7 +180,11 @@ export class TactiquesService {
       this.evenements.find({ where: { matchId: match.id, type: "remplacement" } }),
     ]);
     const feuille = compos.map((c) => ({
-      nom: c.nom, prenom: c.prenom, licence: c.licence, titulaire: c.titulaire, capitaine: c.capitaine,
+      nom: c.nom,
+      prenom: c.prenom,
+      licence: c.licence,
+      titulaire: c.titulaire,
+      capitaine: c.capitaine,
       minutes: minutesJouees(c, evts),
       // Une entree a la 90e vaut zero minute : l'evenement dit qu'il est bien entre.
       entre: !c.titulaire && (c.minutes > 0 || evts.some((e) => e.equipe === cote && designeLeJoueur(e.joueur2, c))),
@@ -176,13 +192,17 @@ export class TactiquesService {
     const ids = [...plan.titulaires, ...plan.remplacants].filter(Boolean);
     const base = ids.length ? await this.joueurs.find({ where: { id: In(ids) } }) : [];
     const comparaison = comparerPlanRealise({
-      plan, joueurs: base, feuille,
+      plan,
+      joueurs: base,
+      feuille,
       // Dispositif reellement renseigne : jamais les "4-4-2 / 4-2-3-1" ecrits en dur par l'ancien import.
       formationReelle: systemesRenseignes(match)[domicile ? "dom" : "ext"],
     });
     return {
       etat: comparaison.etat === "feuille_vide" ? "feuille_vide" : "ok",
-      match: resume, plan: resumePlan, comparaison,
+      match: resume,
+      plan: resumePlan,
+      comparaison,
     };
   }
 

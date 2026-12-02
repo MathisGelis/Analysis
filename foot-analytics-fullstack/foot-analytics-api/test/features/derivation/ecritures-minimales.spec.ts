@@ -7,17 +7,30 @@ import { creerMonde, Monde } from "@test/support/monde";
 
 describe("lignesModifiees", () => {
   const colonnes = ["nom", "matchs", "fatigueDetail", "equipesAttachees"];
-  const existant = { id: "a", nom: "DURAND", matchs: 3, fatigueDetail: JSON.stringify({ niveau: "bas", calculeLe: "2026-10-01T00:00:00Z" }), equipesAttachees: ["e1"] };
+  const existant = {
+    id: "a",
+    nom: "DURAND",
+    matchs: 3,
+    fatigueDetail: JSON.stringify({ niveau: "bas", calculeLe: "2026-10-01T00:00:00Z" }),
+    equipesAttachees: ["e1"],
+  };
 
   it("ignore l'horodatage du detail de fatigue, null/undefined et les champs hors colonnes", () => {
-    const recalcule = { ...existant, fatigueDetail: JSON.stringify({ niveau: "bas", calculeLe: "2026-10-20T09:00:00Z" }), equipesAttachees: ["e1"], scoreDiscipline: 90 };
+    const recalcule = {
+      ...existant,
+      fatigueDetail: JSON.stringify({ niveau: "bas", calculeLe: "2026-10-20T09:00:00Z" }),
+      equipesAttachees: ["e1"],
+      scoreDiscipline: 90,
+    };
     expect(lignesModifiees([recalcule], () => existant, colonnes)).toEqual([]);
     expect(lignesModifiees([{ id: "b", nom: "X", matchs: undefined }], () => ({ id: "b", nom: "X", matchs: null }), colonnes)).toEqual([]);
   });
 
   it("garde une ligne dont une colonne change, et toute ligne nouvelle", () => {
     expect(lignesModifiees([{ ...existant, matchs: 4 }], () => existant, colonnes)).toHaveLength(1);
-    expect(lignesModifiees([{ ...existant, fatigueDetail: JSON.stringify({ niveau: "haut", calculeLe: "x" }) }], () => existant, colonnes)).toHaveLength(1);
+    expect(
+      lignesModifiees([{ ...existant, fatigueDetail: JSON.stringify({ niveau: "haut", calculeLe: "x" }) }], () => existant, colonnes),
+    ).toHaveLength(1);
     expect(lignesModifiees([{ nom: "NOUVEAU" }], () => undefined, colonnes)).toHaveLength(1);
   });
 });

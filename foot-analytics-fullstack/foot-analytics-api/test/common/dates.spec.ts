@@ -14,7 +14,11 @@ describe("parseDateFlexible", () => {
 });
 
 /** Une ligne datee, identifiee par `bp` (ordre attendu dans les assertions). */
-const ligne = (bp: number, o: { date?: string | null; journee?: string | null } = {}) => ({ bp, date: o.date ?? null, journee: o.journee ?? String(bp) });
+const ligne = (bp: number, o: { date?: string | null; journee?: string | null } = {}) => ({
+  bp,
+  date: o.date ?? null,
+  journee: o.journee ?? String(bp),
+});
 
 describe("trierChronologiquement", () => {
   it("compare des dates, pas des chaines : 15/03/2026 vient apres 27/09/2025", () => {

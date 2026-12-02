@@ -19,8 +19,14 @@ import { Saison } from "@/features/saisons/saison.entity";
 /** Le service d'IA branche sur une base de test. */
 export function creerIaService(ds: DataSource): IaService {
   return new IaService(
-    ds.getRepository(Match), ds.getRepository(Equipe), ds.getRepository(Club), ds.getRepository(Composition),
-    ds.getRepository(Saison), ds.getRepository(IaEntrainement), ds.getRepository(IaModele), ds.getRepository(IaReglage),
+    ds.getRepository(Match),
+    ds.getRepository(Equipe),
+    ds.getRepository(Club),
+    ds.getRepository(Composition),
+    ds.getRepository(Saison),
+    ds.getRepository(IaEntrainement),
+    ds.getRepository(IaModele),
+    ds.getRepository(IaReglage),
   );
 }
 
@@ -57,7 +63,7 @@ export function ligue(o: OptionsLigue = {}): EntreesDonnees {
   const hasard = alea(o.graine ?? 42);
   const saisonId = o.saisonId ?? "s25";
   const prefixe = o.prefixe ?? "m";
-  const debut = Date.UTC(o.annee ?? 2025, 8, 6);          // debut de saison : le 6 septembre
+  const debut = Date.UTC(o.annee ?? 2025, 8, 6); // debut de saison : le 6 septembre
 
   // Dispositif saisi : `formation` partout, ou (option `saisie`) le favori de chaque club dans 80 % des cas, saisi une fois sur `saisie`.
   const FAVORIS = ["4-4-2", "4-3-3", "4-2-3-1", "3-5-2"];
@@ -68,9 +74,17 @@ export function ligue(o: OptionsLigue = {}): EntreesDonnees {
   };
 
   const entrees: EntreesDonnees = {
-    matchs: [], compos: [],
+    matchs: [],
+    compos: [],
     clubs: Array.from({ length: clubs }, (_, i) => ({ id: `c${i}`, nom: `Club ${i}` })),
-    equipes: Array.from({ length: clubs }, (_, i) => ({ id: `e${i}-${saisonId}`, clubId: `c${i}`, categorie: "Seniors", division: "D2", nom: "Seniors D2 Poule C", saisonId })),
+    equipes: Array.from({ length: clubs }, (_, i) => ({
+      id: `e${i}-${saisonId}`,
+      clubId: `c${i}`,
+      categorie: "Seniors",
+      division: "D2",
+      nom: "Seniors D2 Poule C",
+      saisonId,
+    })),
   };
 
   for (let w = 0; w < semaines; w++) {
@@ -80,25 +94,46 @@ export function ligue(o: OptionsLigue = {}): EntreesDonnees {
       const [i, j] = w % 2 === 0 ? [cercle[k], cercle[clubs - 1 - k]] : [cercle[clubs - 1 - k], cercle[k]];
       const id = `${prefixe}${w}-${i}-${j}`;
       entrees.matchs.push({
-        id, date: dateFr(debut + w * 7 * 86_400_000), journee: String(w + 1), saisonId, competition: "Seniors D2",
-        clubDom: `c${i}`, clubExt: `c${j}`, equipeDomId: `e${i}-${saisonId}`, equipeExtId: `e${j}-${saisonId}`,
-        formationDom: formationDe(i), formationExt: formationDe(j), statut: "joue",
+        id,
+        date: dateFr(debut + w * 7 * 86_400_000),
+        journee: String(w + 1),
+        saisonId,
+        competition: "Seniors D2",
+        clubDom: `c${i}`,
+        clubExt: `c${j}`,
+        equipeDomId: `e${i}-${saisonId}`,
+        equipeExtId: `e${j}-${saisonId}`,
+        formationDom: formationDe(i),
+        formationExt: formationDe(j),
+        statut: "joue",
       });
-      for (const [club, cote] of [[i, "dom"], [j, "ext"]] as const) {
+      for (const [club, cote] of [
+        [i, "dom"],
+        [j, "ext"],
+      ] as const) {
         const parti = new Set<number>();
         for (let p = 1; p <= 11; p++) if (hasard() < absence) parti.add(p);
         const partis = [...parti];
         // Les remplacants entrent au hasard : le banc est battu, le k-ieme de la liste prend le numero du k-ieme absent.
         const banc = [12, 13, 14, 15, 16];
-        for (let k = banc.length - 1; k > 0; k--) { const r = Math.floor(hasard() * (k + 1)); [banc[k], banc[r]] = [banc[r], banc[k]]; }
+        for (let k = banc.length - 1; k > 0; k--) {
+          const r = Math.floor(hasard() * (k + 1));
+          [banc[k], banc[r]] = [banc[r], banc[k]];
+        }
         const numeroDuRemplacant = new Map(partis.slice(0, banc.length).map((numero, k) => [banc[k], numero]));
         for (let p = 1; p <= 16; p++) {
           const base = p <= 11;
           const remplace = numeroDuRemplacant.has(p);
           const titulaire = base ? !parti.has(p) : remplace;
           entrees.compos.push({
-            matchId: id, cote, nom: `JOUEUR${club}X${p}`, prenom: `P${p}`, licence: `L${club}-${p}`,
-            numero: remplace ? numeroDuRemplacant.get(p)! : p, titulaire, minutes: titulaire ? 90 : 0,
+            matchId: id,
+            cote,
+            nom: `JOUEUR${club}X${p}`,
+            prenom: `P${p}`,
+            licence: `L${club}-${p}`,
+            numero: remplace ? numeroDuRemplacant.get(p)! : p,
+            titulaire,
+            minutes: titulaire ? 90 : 0,
           });
         }
       }
@@ -108,7 +143,12 @@ export function ligue(o: OptionsLigue = {}): EntreesDonnees {
 }
 
 /** Ecrit une ligue synthetique dans une vraie base (clubs, saison, equipes, matchs, feuilles). */
-export async function insererLigue(ds: import("typeorm").DataSource, entrees: EntreesDonnees, saisonNom = "2025-2026", anneeDebut = 2025): Promise<void> {
+export async function insererLigue(
+  ds: import("typeorm").DataSource,
+  entrees: EntreesDonnees,
+  saisonNom = "2025-2026",
+  anneeDebut = 2025,
+): Promise<void> {
   const { Club } = await import("@/features/clubs/club.entity");
   const { Saison } = await import("@/features/saisons/saison.entity");
   const { Equipe } = await import("@/features/equipes/equipe.entity");
@@ -120,17 +160,47 @@ export async function insererLigue(ds: import("typeorm").DataSource, entrees: En
   if (!existante) await ds.getRepository(Saison).save({ id: saisonId, nom: saisonNom, anneeDebut, actif: true });
   const clubsExistants = new Set((await ds.getRepository(Club).find({ select: { id: true } })).map((c) => c.id));
   await ds.getRepository(Club).save(entrees.clubs.filter((c) => !clubsExistants.has(c.id)).map((c) => ({ id: c.id, nom: c.nom })));
-  await ds.getRepository(Equipe).save(entrees.equipes.map((e) => ({ id: e.id, clubId: e.clubId, nom: e.nom, categorie: e.categorie ?? undefined, division: e.division ?? undefined, saisonId: e.saisonId ?? undefined })));
-  await ds.getRepository(Match).save(entrees.matchs.map((m) => ({
-    id: m.id, date: m.date ?? undefined, journee: m.journee ?? undefined, saisonId: m.saisonId ?? undefined, competition: m.competition ?? undefined,
-    clubDom: m.clubDom, clubExt: m.clubExt, equipeDomId: m.equipeDomId ?? undefined, equipeExtId: m.equipeExtId ?? undefined,
-    formationDom: m.formationDom ?? undefined, formationExt: m.formationExt ?? undefined, statut: m.statut ?? "joue", scoreDom: 1, scoreExt: 0,
-  })));
+  await ds.getRepository(Equipe).save(
+    entrees.equipes.map((e) => ({
+      id: e.id,
+      clubId: e.clubId,
+      nom: e.nom,
+      categorie: e.categorie ?? undefined,
+      division: e.division ?? undefined,
+      saisonId: e.saisonId ?? undefined,
+    })),
+  );
+  await ds.getRepository(Match).save(
+    entrees.matchs.map((m) => ({
+      id: m.id,
+      date: m.date ?? undefined,
+      journee: m.journee ?? undefined,
+      saisonId: m.saisonId ?? undefined,
+      competition: m.competition ?? undefined,
+      clubDom: m.clubDom,
+      clubExt: m.clubExt,
+      equipeDomId: m.equipeDomId ?? undefined,
+      equipeExtId: m.equipeExtId ?? undefined,
+      formationDom: m.formationDom ?? undefined,
+      formationExt: m.formationExt ?? undefined,
+      statut: m.statut ?? "joue",
+      scoreDom: 1,
+      scoreExt: 0,
+    })),
+  );
   // Par lots : la base de test (sql.js) n'aime pas les milliers de parametres d'un seul INSERT.
   for (let i = 0; i < entrees.compos.length; i += 200) {
-    await ds.getRepository(Composition).save(entrees.compos.slice(i, i + 200).map((c) => ({
-      matchId: c.matchId, cote: c.cote, nom: c.nom, prenom: c.prenom ?? undefined, licence: c.licence ?? undefined,
-      numero: c.numero, titulaire: c.titulaire, minutes: c.minutes ?? 0,
-    })));
+    await ds.getRepository(Composition).save(
+      entrees.compos.slice(i, i + 200).map((c) => ({
+        matchId: c.matchId,
+        cote: c.cote,
+        nom: c.nom,
+        prenom: c.prenom ?? undefined,
+        licence: c.licence ?? undefined,
+        numero: c.numero,
+        titulaire: c.titulaire,
+        minutes: c.minutes ?? 0,
+      })),
+    );
   }
 }

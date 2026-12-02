@@ -15,17 +15,21 @@ describe("estAbregeDe : un sigle designe-t-il le nom complet ?", () => {
   ])("%s est l'abrege de %s", (abrege, complet) => expect(estAbregeDe(abrege, complet)).toBe(true));
 
   it.each([
-    ["FC Lyon Croix Rousse", "FC Lyon Croix Rousse"],   // le meme nom : ce n'est pas un abrege
+    ["FC Lyon Croix Rousse", "FC Lyon Croix Rousse"], // le meme nom : ce n'est pas un abrege
     ["FCLCR", "FC Lyon Sud"],
-    ["FCL", "FC Lyon Croix Rousse"],                    // trop court : trois lettres au moins, et chaque mot compte
-    ["LCR", "FC Lyon"],                                  // nom complet trop court pour deviner
+    ["FCL", "FC Lyon Croix Rousse"], // trop court : trois lettres au moins, et chaque mot compte
+    ["LCR", "FC Lyon"], // nom complet trop court pour deviner
     ["XY", "FC Lyon Croix Rousse"],
     ["FCLCRX", "FC Lyon Croix Rousse"],
   ])("%s n'est pas l'abrege de %s", (abrege, complet) => expect(estAbregeDe(abrege, complet)).toBe(false));
 });
 
 describe("clubParAbrege", () => {
-  const clubs = [{ id: "a", nom: "FCLCR" }, { id: "b", nom: "AS Bron Terraillon" }, { id: "c", nom: "FC Lyon Sud" }];
+  const clubs = [
+    { id: "a", nom: "FCLCR" },
+    { id: "b", nom: "AS Bron Terraillon" },
+    { id: "c", nom: "FC Lyon Sud" },
+  ];
   it("retrouve le club dont le nom est le sigle (ou dont le nom complet a ce sigle)", () => {
     expect(clubParAbrege("FC Lyon Croix Rousse", clubs)).toBe("a");
     expect(clubParAbrege("ASBT", clubs)).toBe("b");

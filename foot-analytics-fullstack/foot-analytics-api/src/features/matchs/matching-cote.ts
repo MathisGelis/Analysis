@@ -18,11 +18,7 @@ export type Cote = "dom" | "ext";
 type MatchCotes = Pick<Match, "clubDom" | "clubExt" | "equipeDomId" | "equipeExtId">;
 
 /** L'equipe donnee est-elle celle qui joue du cote `cote` de ce match ? */
-export function isEquipeSurCote(
-  match: MatchCotes,
-  equipe: Pick<Equipe, "id" | "clubId">,
-  cote: Cote,
-): boolean {
+export function isEquipeSurCote(match: MatchCotes, equipe: Pick<Equipe, "id" | "clubId">, cote: Cote): boolean {
   const equipeDuCote = cote === "dom" ? match.equipeDomId : match.equipeExtId;
   if (equipeDuCote) return equipeDuCote === equipe.id;
   const clubDuCote = cote === "dom" ? match.clubDom : match.clubExt;
@@ -30,10 +26,7 @@ export function isEquipeSurCote(
 }
 
 /** Club et equipe (peut etre null sur un ancien match) qui jouent du cote `cote`. */
-export function equipeDuCote(
-  match: MatchCotes,
-  cote: Cote,
-): { clubId: string; equipeId: string | null } {
+export function equipeDuCote(match: MatchCotes, cote: Cote): { clubId: string; equipeId: string | null } {
   return cote === "dom"
     ? { clubId: match.clubDom, equipeId: match.equipeDomId ?? null }
     : { clubId: match.clubExt, equipeId: match.equipeExtId ?? null };

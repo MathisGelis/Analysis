@@ -7,8 +7,6 @@ import { Composition } from "@/features/matchs/composition.entity";
 
 import { Equipe } from "@/features/equipes/equipe.entity";
 
-
-
 import { IaService } from "@/features/ia/ia.service";
 import { Joueur } from "@/features/joueurs/joueur.entity";
 import { LigneClassement } from "@/features/classement/ligne-classement.entity";
@@ -28,18 +26,25 @@ import { creerIaService, insererLigue, ligue } from "./ligue";
 /** Les matchs d'un club de la ligue synthetique, au format du rapport d'equipe. */
 function matchsDuClub(club: number, semaines = 8, formation: string | null = null): MatchDeLEquipe[] {
   const e = ligue({ clubs: 4, semaines, formation });
-  return e.matchs.filter((m) => m.clubDom === `c${club}` || m.clubExt === `c${club}`).map((m) => {
-    const cote = m.clubDom === `c${club}` ? "dom" : "ext";
-    const lignes = e.compos.filter((c) => c.matchId === m.id && c.cote === cote);
-    return { m: { id: m.id, date: m.date, journee: m.journee, saisonId: m.saisonId, formationDom: m.formationDom, formationExt: m.formationExt }, dom: cote === "dom", titulaires: lignes.filter((l) => l.titulaire), bancs: lignes.filter((l) => !l.titulaire) };
-  });
+  return e.matchs
+    .filter((m) => m.clubDom === `c${club}` || m.clubExt === `c${club}`)
+    .map((m) => {
+      const cote = m.clubDom === `c${club}` ? "dom" : "ext";
+      const lignes = e.compos.filter((c) => c.matchId === m.id && c.cote === cote);
+      return {
+        m: { id: m.id, date: m.date, journee: m.journee, saisonId: m.saisonId, formationDom: m.formationDom, formationExt: m.formationExt },
+        dom: cote === "dom",
+        titulaires: lignes.filter((l) => l.titulaire),
+        bancs: lignes.filter((l) => !l.titulaire),
+      };
+    });
 }
 
 describe("feuillesDeLEquipe", () => {
   it("de la plus ancienne a la plus recente, quel que soit l'ordre d'arrivee ; sans onze : ignoree", () => {
     const matchs = matchsDuClub(0);
     const melange = [...matchs].reverse();
-    melange[2] = { ...melange[2], titulaires: [] };                      // une feuille sans onze
+    melange[2] = { ...melange[2], titulaires: [] }; // une feuille sans onze
     const feuilles = feuillesDeLEquipe(melange);
     expect(feuilles).toHaveLength(matchs.length - 1);
     expect(feuilles.map((f) => f.temps)).toEqual([...feuilles.map((f) => f.temps)].sort((a, b) => a - b));
@@ -61,7 +66,13 @@ describe("compoProbableDuModele", () => {
 
   it("aucun match avec onze : rien a predire", () => {
     expect(compoProbableDuModele(poidsInitiaux(), [], "s25")).toBeNull();
-    expect(compoProbableDuModele(poidsInitiaux(), matchsDuClub(0).map((m) => ({ ...m, titulaires: [] })), "s25")).toBeNull();
+    expect(
+      compoProbableDuModele(
+        poidsInitiaux(),
+        matchsDuClub(0).map((m) => ({ ...m, titulaires: [] })),
+        "s25",
+      ),
+    ).toBeNull();
   });
 });
 
@@ -93,7 +104,7 @@ describe("le dispositif en direct", () => {
     expect(systemeDuModele(r.poids, matchsDuClub(0, 8))).toBeNull();
     const appris = await apprendre("4-3-3");
     expect(systemeDuModele({ ...appris.poids, systemeRetenu: false }, matchsDuClub(0, 8, "4-3-3"))).toBeNull();
-    const { systemeRetenu, ...ancien } = appris.poids;                    // modele d'avant la verification : non verifie, donc non retenu
+    const { systemeRetenu, ...ancien } = appris.poids; // modele d'avant la verification : non verifie, donc non retenu
     expect(systemeRetenu).toBe(true);
     expect(systemeDuModele(ancien, matchsDuClub(0, 8, "4-3-3"))).toBeNull();
     expect(systemeDuModele(appris.poids, [])).toBeNull();
@@ -132,9 +143,14 @@ describe("le dispositif du modele dans les services", () => {
   });
   afterEach(() => ds.destroy());
 
-  const situation = (avecIa: boolean) => new SituationService(
-    ds.getRepository(Club), ds.getRepository(Match), ds.getRepository(Composition), ds.getRepository(Joueur), avecIa ? ia : undefined,
-  );
+  const situation = (avecIa: boolean) =>
+    new SituationService(
+      ds.getRepository(Club),
+      ds.getRepository(Match),
+      ds.getRepository(Composition),
+      ds.getRepository(Joueur),
+      avecIa ? ia : undefined,
+    );
   const entrainerEtActiver = async () => {
     const lance = await ia.lancer(null, { optimiser: false });
     await ia.attendre(lance.id);
@@ -149,7 +165,12 @@ describe("le dispositif du modele dans les services", () => {
 
     await entrainerEtActiver();
     const apres = (await situation(true).situation("c0", { saisonId: "s25" })).systeme.probable!;
-    expect(apres).toMatchObject({ systeme: "4-3-3", modele: { nom: "Modele n°1" }, source: avant.source, observations: avant.observations });
+    expect(apres).toMatchObject({
+      systeme: "4-3-3",
+      modele: { nom: "Modele n°1" },
+      source: avant.source,
+      observations: avant.observations,
+    });
     expect(apres.indices[0]).toMatch(/Choisi par le modele Modele n°1/);
     // Le service sans IA, ou le modele desactive : comme avant.
     expect((await situation(false).situation("c0", { saisonId: "s25" })).systeme.probable!.modele).toBeUndefined();
@@ -169,8 +190,13 @@ describe("le dispositif du modele dans les services", () => {
     await insererLigue(ds, ligue({ clubs: 6, semaines: 14, formation: "4-3-3" }));
     await entrainerEtActiver();
     const repos = [
-      ds.getRepository(Club), ds.getRepository(Match), ds.getRepository(Joueur), ds.getRepository(StaffMatch), ds.getRepository(Equipe),
-      ds.getRepository(LigneClassement), ds.getRepository(Saison),
+      ds.getRepository(Club),
+      ds.getRepository(Match),
+      ds.getRepository(Joueur),
+      ds.getRepository(StaffMatch),
+      ds.getRepository(Equipe),
+      ds.getRepository(LigneClassement),
+      ds.getRepository(Saison),
     ] as const;
     const r = await new AnalyseService(...repos, ia).rapportClub("c0");
     expect(r.systemeModele).toMatchObject({ nom: "Modele n°1", systeme: "4-3-3" });
@@ -188,8 +214,13 @@ describe("AnalyseService.rapportClub avec le modele de l'IA", () => {
     ds = await creerBaseTest();
     ia = creerIaService(ds);
     const repos = [
-      ds.getRepository(Club), ds.getRepository(Match), ds.getRepository(Joueur), ds.getRepository(StaffMatch), ds.getRepository(Equipe),
-      ds.getRepository(LigneClassement), ds.getRepository(Saison),
+      ds.getRepository(Club),
+      ds.getRepository(Match),
+      ds.getRepository(Joueur),
+      ds.getRepository(StaffMatch),
+      ds.getRepository(Equipe),
+      ds.getRepository(LigneClassement),
+      ds.getRepository(Saison),
     ] as const;
     avec = new AnalyseService(...repos, ia);
     sans = new AnalyseService(...repos);

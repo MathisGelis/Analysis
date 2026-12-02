@@ -17,7 +17,13 @@ import { In, IsNull, Not, Repository } from "typeorm";
 import { chargerDetailsMatchs } from "@/features/matchs/details-matchs";
 import { FORMATION_INVENTEE } from "@/features/matchs/systeme";
 import {
-  Apparition, apparitionsDesEquipes, changementDeClub, derniereApparition, SaisonRef, statutMutationDeduit, statutSaisi,
+  Apparition,
+  apparitionsDesEquipes,
+  changementDeClub,
+  derniereApparition,
+  SaisonRef,
+  statutMutationDeduit,
+  statutSaisi,
 } from "@/features/joueurs/parcours-joueur";
 import { Arbitre } from "@/features/arbitres/arbitre.entity";
 import { ArbitreMatch } from "@/features/arbitres/arbitre-match.entity";
@@ -89,7 +95,6 @@ function daysBetween(a: Date, b: Date): number {
   return Math.abs((a.getTime() - b.getTime()) / (1000 * 60 * 60 * 24));
 }
 
-
 // Estimation des minutes jouees a partir des remplacements de la feuille.
 function estimateMinutes(comp: Composition, evts: EvenementMatch[]): number {
   // Si l'import a deja calcule les minutes (FMI maj17+), on les utilise.
@@ -98,12 +103,10 @@ function estimateMinutes(comp: Composition, evts: EvenementMatch[]): number {
   if (typeof (comp as any).minutes === "number" && (comp as any).minutes > 0) {
     return (comp as any).minutes;
   }
-  const subs = evts.filter(
-    (e) => e.type === "remplacement" && e.equipe === (comp as any).cote,
-  );
+  const subs = evts.filter((e) => e.type === "remplacement" && e.equipe === (comp as any).cote);
   if (comp.titulaire) {
     const off = subs.find((s) => nameMatches(s.joueur, comp.nom));
-    return off ? off.minute ?? 90 : 90;
+    return off ? (off.minute ?? 90) : 90;
   }
   const on = subs.find((s) => nameMatches(s.joueur2, comp.nom));
   return on ? Math.max(0, 90 - (on.minute ?? 90)) : 0;
@@ -114,7 +117,12 @@ function estimateMinutes(comp: Composition, evts: EvenementMatch[]): number {
 function valeurComparable(colonne: string, v: unknown): unknown {
   if (v === undefined || v === null) return null;
   if (colonne === "fatigueDetail" && typeof v === "string") {
-    try { const { calculeLe: _ignore, ...reste } = JSON.parse(v); return JSON.stringify(reste); } catch { return v; }
+    try {
+      const { calculeLe: _ignore, ...reste } = JSON.parse(v);
+      return JSON.stringify(reste);
+    } catch {
+      return v;
+    }
   }
   if (Array.isArray(v)) return JSON.stringify(v);
   if (v instanceof Date) return v.toISOString();
@@ -126,7 +134,9 @@ function valeurComparable(colonne: string, v: unknown): unknown {
  * `colonnes` : les colonnes de l'entite (les autres champs du calcul ne sont pas ecrits).
  */
 export function lignesModifiees<T extends Record<string, any>>(
-  recalculees: T[], existant: (ligne: T) => Record<string, any> | undefined, colonnes: string[],
+  recalculees: T[],
+  existant: (ligne: T) => Record<string, any> | undefined,
+  colonnes: string[],
 ): T[] {
   return recalculees.filter((n) => {
     const e = existant(n);
@@ -176,9 +186,16 @@ export class DerivationService implements OnApplicationBootstrap {
     const matchs = await chargerDetailsMatchs(await this.matchs.find(), this.matchs.manager);
 
     type Agg = {
-      clubId: string; nom: string; prenom: string; licence?: string;
-      matchs: number; titularisations: number; minutes: number;
-      cj: number; cr: number; numeroCounts: Record<number, number>;
+      clubId: string;
+      nom: string;
+      prenom: string;
+      licence?: string;
+      matchs: number;
+      titularisations: number;
+      minutes: number;
+      cj: number;
+      cr: number;
+      numeroCounts: Record<number, number>;
       // Plus recent match (en compo) du joueur, pour la formule "decroissance".
       lastMatchDate: Date | null;
       // Nombre de remplacements entrants (entre en cours de match).
@@ -189,8 +206,7 @@ export class DerivationService implements OnApplicationBootstrap {
       apps: Apparition[];
     };
     const agg = new Map<string, Agg>();
-    const nameKey = (nom: string, prenom: string, clubId: string) =>
-      `n:${norm(nom)}|${norm(prenom)}|${clubId}`;
+    const nameKey = (nom: string, prenom: string, clubId: string) => `n:${norm(nom)}|${norm(prenom)}|${clubId}`;
     const keyOf = (licence: string | undefined, nom: string, prenom: string, clubId: string) =>
       licence ? `lic:${licence}` : nameKey(nom, prenom, clubId);
 
@@ -214,9 +230,7 @@ export class DerivationService implements OnApplicationBootstrap {
       // 22 nameMatches par event si le meme nom est reference plusieurs
       // fois (events but/passe/carton d'un meme joueur, etc.).
       const resolveCache = new Map<string, Composition | null>();
-      const resolveCompFromEvent = (
-        evtName: string | undefined, cote: "dom" | "ext",
-      ): Composition | null => {
+      const resolveCompFromEvent = (evtName: string | undefined, cote: "dom" | "ext"): Composition | null => {
         if (!evtName) return null;
         const k = `${cote}|${evtName}`;
         if (resolveCache.has(k)) return resolveCache.get(k) ?? null;
@@ -224,7 +238,8 @@ export class DerivationService implements OnApplicationBootstrap {
         let hit: Composition | null = null;
         for (const ci of compsByCote[cote]) {
           if (ci.surnameNorm.length > 1 && nNorm.includes(ci.surnameNorm)) {
-            hit = ci.comp; break;
+            hit = ci.comp;
+            break;
           }
         }
         resolveCache.set(k, hit);
@@ -237,9 +252,20 @@ export class DerivationService implements OnApplicationBootstrap {
         let a = agg.get(k);
         if (!a) {
           a = {
-            clubId, nom: c.nom, prenom: c.prenom ?? "", licence: c.licence || undefined,
-            matchs: 0, titularisations: 0, minutes: 0, cj: 0, cr: 0,
-            numeroCounts: {}, lastMatchDate: null, subIns: 0, efforts: [], apps: [],
+            clubId,
+            nom: c.nom,
+            prenom: c.prenom ?? "",
+            licence: c.licence || undefined,
+            matchs: 0,
+            titularisations: 0,
+            minutes: 0,
+            cj: 0,
+            cr: 0,
+            numeroCounts: {},
+            lastMatchDate: null,
+            subIns: 0,
+            efforts: [],
+            apps: [],
           };
           agg.set(k, a);
         }
@@ -270,7 +296,7 @@ export class DerivationService implements OnApplicationBootstrap {
       // resolver indexe (O(1) avec cache au lieu de .find lineaire).
       for (const e of evts) {
         if (e.type !== "carton") continue;
-        const comp = resolveCompFromEvent(e.joueur, (e.equipe as "dom" | "ext"));
+        const comp = resolveCompFromEvent(e.joueur, e.equipe as "dom" | "ext");
         if (!comp) continue;
         const clubId = (comp as any).cote === "dom" ? m.clubDom : m.clubExt;
         const a = agg.get(keyOf(comp.licence, comp.nom, comp.prenom, clubId));
@@ -286,10 +312,7 @@ export class DerivationService implements OnApplicationBootstrap {
     );
 
     // ---- Donnees additionnelles pour le calcul de la fatigue ----
-    const [trainings, blessuresAll] = await Promise.all([
-      this.entrainements.find(),
-      this.blessures.find(),
-    ]);
+    const [trainings, blessuresAll] = await Promise.all([this.entrainements.find(), this.blessures.find()]);
 
     // "Own clubs" = clubs ayant au moins une seance d'entrainement avec des
     // joueursPresents. On utilise ces ids pour appliquer la formule "mon
@@ -297,7 +320,7 @@ export class DerivationService implements OnApplicationBootstrap {
     // clubs sont traites en "scouting" (titularisations + entrees en jeu).
     const playerIdsWithPresence = new Set<string>();
     for (const t of trainings) {
-      for (const pid of (t.joueursPresents ?? [])) playerIdsWithPresence.add(pid);
+      for (const pid of t.joueursPresents ?? []) playerIdsWithPresence.add(pid);
     }
 
     // Index des joueurs existants (pour conserver l'id et les champs edites
@@ -309,12 +332,8 @@ export class DerivationService implements OnApplicationBootstrap {
       if (playerIdsWithPresence.has(j.id)) ownClubIds.add(j.clubId);
     }
 
-    const idxLic = new Map(
-      existing.filter((j) => j.licence).map((j) => [`lic:${j.licence}`, j]),
-    );
-    const idxName = new Map(
-      existing.map((j) => [nameKey(j.nom, j.prenom ?? "", j.clubId), j]),
-    );
+    const idxLic = new Map(existing.filter((j) => j.licence).map((j) => [`lic:${j.licence}`, j]));
+    const idxName = new Map(existing.map((j) => [nameKey(j.nom, j.prenom ?? "", j.clubId), j]));
 
     // ---- Fatigue : charge d'entrainement + charge en match (voir features/joueurs/fatigue.ts) ----
     // Chaque joueur recoit ses EFFORTS des 28 derniers jours : ses seances (charge UA-RPE calculee a la
@@ -329,7 +348,7 @@ export class DerivationService implements OnApplicationBootstrap {
       const d = parseDateAny(t.date);
       const club = t.equipeId ? clubDeLEquipe.get(t.equipeId) : undefined;
       if (!d || !(t.charge > 0) || !club) continue;
-      for (const pid of (t.joueursPresents ?? [])) {
+      for (const pid of t.joueursPresents ?? []) {
         const k = `${club}|${pid}`;
         const arr = seancesParJoueur.get(k) ?? [];
         arr.push({ date: d, ua: t.charge, source: "entrainement" });
@@ -363,15 +382,15 @@ export class DerivationService implements OnApplicationBootstrap {
       const k = pid ? `${a.clubId}|${pid}` : null;
       const efforts: Effort[] = [
         ...a.efforts.map((e): Effort => ({ date: e.date, ua: e.minutes * RPE_MATCH, source: "match", minutes: e.minutes })),
-        ...(isMine && k ? seancesParJoueur.get(k) ?? [] : []),
+        ...(isMine && k ? (seancesParJoueur.get(k) ?? []) : []),
       ];
       return champsFatigue({
         aujourdhui: now,
         efforts,
         indisponible: k ? indisponibles.has(k) : false,
         enReprise: k ? enReprise.has(k) : false,
-        blessuresAnt: k ? blessuresParJoueur.get(k) ?? 0 : 0,
-        finDerniereBlessure: k ? finBlessure.get(k) ?? null : null,
+        blessuresAnt: k ? (blessuresParJoueur.get(k) ?? 0) : 0,
+        finDerniereBlessure: k ? (finBlessure.get(k) ?? null) : null,
         age: ageDe(found?.dateNaissance),
         // Les seances ne sont connues que pour mon effectif : ailleurs la fatigue est une estimation sur les matchs.
         sources: isMine ? "complet" : "matchs",
@@ -384,8 +403,12 @@ export class DerivationService implements OnApplicationBootstrap {
     // a recu le plus de cartons) pour pouvoir comparer son profil a la
     // moyenne de son championnat (saison + competition + poule).
     type Disc = {
-      contest: number; faute: number; antisport: number; brutal: number;
-      jaunes: number; rouges: number;
+      contest: number;
+      faute: number;
+      antisport: number;
+      brutal: number;
+      jaunes: number;
+      rouges: number;
       // Equipe principale (oue tous les cartons combines sont les plus
       // nombreux). Utilise pour rattacher le joueur a un championnat.
       equipesCount: Map<string, number>;
@@ -394,18 +417,21 @@ export class DerivationService implements OnApplicationBootstrap {
     const ensureDisc = (k: string): Disc => {
       if (!discParJoueur.has(k))
         discParJoueur.set(k, {
-          contest: 0, faute: 0, antisport: 0, brutal: 0,
-          jaunes: 0, rouges: 0, equipesCount: new Map(),
+          contest: 0,
+          faute: 0,
+          antisport: 0,
+          brutal: 0,
+          jaunes: 0,
+          rouges: 0,
+          equipesCount: new Map(),
         });
       return discParJoueur.get(k)!;
     };
     for (const m of matchs) {
       const comps = m.compositions ?? [];
-      for (const e of (m.evenements ?? [])) {
+      for (const e of m.evenements ?? []) {
         if (e.type !== "carton") continue;
-        const comp = comps.find(
-          (c) => (c as any).cote === e.equipe && nameMatches(e.joueur, c.nom),
-        );
+        const comp = comps.find((c) => (c as any).cote === e.equipe && nameMatches(e.joueur, c.nom));
         if (!comp) continue;
         const clubId = (comp as any).cote === "dom" ? m.clubDom : m.clubExt;
         const equipeId = (comp as any).cote === "dom" ? m.equipeDomId : m.equipeExtId;
@@ -430,7 +456,10 @@ export class DerivationService implements OnApplicationBootstrap {
       let bestEq: string | null = null;
       let bestN = -1;
       for (const [eqId, n] of d.equipesCount) {
-        if (n > bestN) { bestN = n; bestEq = eqId; }
+        if (n > bestN) {
+          bestN = n;
+          bestEq = eqId;
+        }
       }
       equipePrincipaleParJoueur.set(key, bestEq);
     }
@@ -449,8 +478,13 @@ export class DerivationService implements OnApplicationBootstrap {
     // Moyennes par championnat (= moyenne PAR JOUEUR de chaque motif).
     // Cle = championKey -> agrege global + nombre de joueurs concernes.
     type Moy = {
-      contest: number; faute: number; antisport: number; brutal: number;
-      jaunes: number; rouges: number; joueurs: number;
+      contest: number;
+      faute: number;
+      antisport: number;
+      brutal: number;
+      jaunes: number;
+      rouges: number;
+      joueurs: number;
     };
     const moyennesParChamp = new Map<string, Moy>();
     for (const [key, d] of discParJoueur) {
@@ -497,12 +531,7 @@ export class DerivationService implements OnApplicationBootstrap {
     const scoreDisciplineFor = (key: string): number | null => {
       const d = discParJoueur.get(key);
       if (!d) return 100;
-      const poids =
-        d.contest * 1.2
-        + d.faute * 1.0
-        + d.antisport * 1.5
-        + d.brutal * 2.0
-        + d.rouges * 3.0;
+      const poids = d.contest * 1.2 + d.faute * 1.0 + d.antisport * 1.5 + d.brutal * 2.0 + d.rouges * 3.0;
       // Bareme : 100 = vierge, -8 pts par unite de poids.
       return Math.max(0, Math.round(100 - poids * 8));
     };
@@ -526,11 +555,13 @@ export class DerivationService implements OnApplicationBootstrap {
         if (d.brutal >= 1) return "Joueur a risque";
         const total = d.contest + d.faute + d.antisport + d.brutal;
         if (total < 2) return null;
-        const ranked = ([
-          ["Contestataire", d.contest],
-          ["Trop de fautes", d.faute],
-          ["Antisportif", d.antisport],
-        ] as [string, number][]).sort((x, y) => y[1] - x[1]);
+        const ranked = (
+          [
+            ["Contestataire", d.contest],
+            ["Trop de fautes", d.faute],
+            ["Antisportif", d.antisport],
+          ] as [string, number][]
+        ).sort((x, y) => y[1] - x[1]);
         const [top, count] = ranked[0];
         return count >= 2 ? top : null;
       }
@@ -539,14 +570,12 @@ export class DerivationService implements OnApplicationBootstrap {
       const seuilRatio = 1.5;
       const seuilAbsolu = 2;
       const c: Cand[] = [
-        { label: "Contestataire",  ratio: moy.contest   ? d.contest   / moy.contest   : 0, absolu: d.contest },
-        { label: "Trop de fautes", ratio: moy.faute     ? d.faute     / moy.faute     : 0, absolu: d.faute },
-        { label: "Antisportif",    ratio: moy.antisport ? d.antisport / moy.antisport : 0, absolu: d.antisport },
-        { label: "Joueur a risque",ratio: moy.brutal    ? d.brutal    / moy.brutal    : 0, absolu: d.brutal },
+        { label: "Contestataire", ratio: moy.contest ? d.contest / moy.contest : 0, absolu: d.contest },
+        { label: "Trop de fautes", ratio: moy.faute ? d.faute / moy.faute : 0, absolu: d.faute },
+        { label: "Antisportif", ratio: moy.antisport ? d.antisport / moy.antisport : 0, absolu: d.antisport },
+        { label: "Joueur a risque", ratio: moy.brutal ? d.brutal / moy.brutal : 0, absolu: d.brutal },
       ];
-      const eligibles = c
-        .filter((x) => x.absolu >= seuilAbsolu && x.ratio >= seuilRatio)
-        .sort((a, b) => b.ratio - a.ratio);
+      const eligibles = c.filter((x) => x.absolu >= seuilAbsolu && x.ratio >= seuilRatio).sort((a, b) => b.ratio - a.ratio);
       return eligibles[0]?.label ?? null;
     };
 
@@ -558,9 +587,7 @@ export class DerivationService implements OnApplicationBootstrap {
       const posteInfere = posteFiche(numeroFavori) ?? "MIL";
       const noteMoyenne = noteIndicative(a.matchs, a.cr);
 
-      const found =
-        (a.licence && idxLic.get(`lic:${a.licence}`)) ||
-        idxName.get(nameKey(a.nom, a.prenom, a.clubId));
+      const found = (a.licence && idxLic.get(`lic:${a.licence}`)) || idxName.get(nameKey(a.nom, a.prenom, a.clubId));
 
       // Parcours : ses matchs, plus ses rattachements a une equipe (un joueur ajoute a l'effectif d'une saison y
       // est present meme sans avoir encore joue). Son club est celui de sa presence la plus RECENTE : un joueur
@@ -606,7 +633,7 @@ export class DerivationService implements OnApplicationBootstrap {
         // buts / passes : on conserve les valeurs saisies manuellement.
         buts: (found as any)?.buts ?? 0,
         passesDecisives: (found as any)?.passesDecisives ?? 0,
-        blessuresAnt: found?.id ? blessuresParJoueur.get(`${a.clubId}|${found.id}`) ?? 0 : 0,
+        blessuresAnt: found?.id ? (blessuresParJoueur.get(`${a.clubId}|${found.id}`) ?? 0) : 0,
         noteMoyenne,
         ...fatigue,
         postes,
@@ -684,23 +711,33 @@ export class DerivationService implements OnApplicationBootstrap {
       notes: number[];
     };
     const accChamp = new Map<string, ChampStats>(); // cle = arbitreId|champKey
-    const accGlobal = new Map<string, {
-      matchsOfficies: number;
-      cartonsJaunesDonnes: number;
-      cartonsRougesDonnes: number;
-      motifsBruts: string[];
-      notes: number[];
-      roles: Set<string>;
-      matchsPrincipal: number;
-      matchsAssistant: number;
-      matchsAutre: number;
-    }>();
+    const accGlobal = new Map<
+      string,
+      {
+        matchsOfficies: number;
+        cartonsJaunesDonnes: number;
+        cartonsRougesDonnes: number;
+        motifsBruts: string[];
+        notes: number[];
+        roles: Set<string>;
+        matchsPrincipal: number;
+        matchsAssistant: number;
+        matchsAutre: number;
+      }
+    >();
     const ensureG = (id: string) => {
-      if (!accGlobal.has(id)) accGlobal.set(id, {
-        matchsOfficies: 0, cartonsJaunesDonnes: 0, cartonsRougesDonnes: 0,
-        motifsBruts: [], notes: [], roles: new Set(),
-        matchsPrincipal: 0, matchsAssistant: 0, matchsAutre: 0,
-      });
+      if (!accGlobal.has(id))
+        accGlobal.set(id, {
+          matchsOfficies: 0,
+          cartonsJaunesDonnes: 0,
+          cartonsRougesDonnes: 0,
+          motifsBruts: [],
+          notes: [],
+          roles: new Set(),
+          matchsPrincipal: 0,
+          matchsAssistant: 0,
+          matchsAutre: 0,
+        });
       return accGlobal.get(id)!;
     };
 
@@ -714,9 +751,15 @@ export class DerivationService implements OnApplicationBootstrap {
       // Classification du role.
       const r = (am.role ?? "").toLowerCase();
       let roleNorm: "principal" | "assistant" | "autre" = "autre";
-      if (r.includes("principal")) { roleNorm = "principal"; g.matchsPrincipal++; }
-      else if (r.includes("assistant")) { roleNorm = "assistant"; g.matchsAssistant++; }
-      else { g.matchsAutre++; }
+      if (r.includes("principal")) {
+        roleNorm = "principal";
+        g.matchsPrincipal++;
+      } else if (r.includes("assistant")) {
+        roleNorm = "assistant";
+        g.matchsAssistant++;
+      } else {
+        g.matchsAutre++;
+      }
       g.roles.add(roleNorm);
 
       const champ = cleChampionnat(m as any);
@@ -731,9 +774,13 @@ export class DerivationService implements OnApplicationBootstrap {
           competitionLibelle: champ.competitionLibelle,
           poule: champ.poule,
           matchsOfficies: 0,
-          matchsPrincipal: 0, matchsAssistant: 0, matchsAutre: 0,
-          cartonsJaunesDonnes: 0, cartonsRougesDonnes: 0,
-          motifsBruts: [], notes: [],
+          matchsPrincipal: 0,
+          matchsAssistant: 0,
+          matchsAutre: 0,
+          cartonsJaunesDonnes: 0,
+          cartonsRougesDonnes: 0,
+          motifsBruts: [],
+          notes: [],
         };
         accChamp.set(k, c);
       }
@@ -745,11 +792,13 @@ export class DerivationService implements OnApplicationBootstrap {
       // Cartons : seul le principal en distribue. Cumul global + par champ.
       if (roleNorm === "principal") {
         for (const e of (m as any).evenements ?? []) {
-          if (e.type !== "carton" && e.type !== "carton_staff") continue;       // l'arbitre sanctionne aussi le banc
+          if (e.type !== "carton" && e.type !== "carton_staff") continue; // l'arbitre sanctionne aussi le banc
           if (e.sousType === "rouge") {
-            g.cartonsRougesDonnes++; c.cartonsRougesDonnes++;
+            g.cartonsRougesDonnes++;
+            c.cartonsRougesDonnes++;
           } else {
-            g.cartonsJaunesDonnes++; c.cartonsJaunesDonnes++;
+            g.cartonsJaunesDonnes++;
+            c.cartonsJaunesDonnes++;
           }
           // Un motif par carton, meme vide : le total des motifs doit retomber sur le total des cartons.
           g.motifsBruts.push(e.motif ?? "");
@@ -773,9 +822,7 @@ export class DerivationService implements OnApplicationBootstrap {
       const d = compterMotifs(bruts);
       return { motifs: d.motifs, cartonsSansMotif: d.sansMotif, motifsTop: resumeMotifs(d) };
     };
-    const avgNote = (notes: number[]) => notes.length
-      ? +(notes.reduce((s, x) => s + x, 0) / notes.length).toFixed(1)
-      : null;
+    const avgNote = (notes: number[]) => (notes.length ? +(notes.reduce((s, x) => s + x, 0) / notes.length).toFixed(1) : null);
 
     // Construire la liste des participations par arbitre (groupees par champ).
     const partsByArbitre = new Map<string, any[]>();
@@ -802,10 +849,11 @@ export class DerivationService implements OnApplicationBootstrap {
     }
     // Trier par saison decroissante puis competition.
     for (const arr of partsByArbitre.values()) {
-      arr.sort((a, b) =>
-        (b.anneeDebut ?? 0) - (a.anneeDebut ?? 0)
-        || (a.competitionLibelle ?? "").localeCompare(b.competitionLibelle ?? "")
-        || (a.poule ?? "").localeCompare(b.poule ?? ""),
+      arr.sort(
+        (a, b) =>
+          (b.anneeDebut ?? 0) - (a.anneeDebut ?? 0) ||
+          (a.competitionLibelle ?? "").localeCompare(b.competitionLibelle ?? "") ||
+          (a.poule ?? "").localeCompare(b.poule ?? ""),
       );
     }
 
@@ -816,19 +864,23 @@ export class DerivationService implements OnApplicationBootstrap {
       const g = accGlobal.get(a.id);
       if (!g) {
         toSave.push({
-          ...a, matchsOfficies: 0,
-          matchsPrincipal: 0, matchsAssistant: 0, matchsAutre: 0,
+          ...a,
+          matchsOfficies: 0,
+          matchsPrincipal: 0,
+          matchsAssistant: 0,
+          matchsAutre: 0,
           roles: null,
-          cartonsJaunesDonnes: 0, cartonsRougesDonnes: 0,
-          profil: null, motifsTop: null, noteMoyenne: null,
+          cartonsJaunesDonnes: 0,
+          cartonsRougesDonnes: 0,
+          profil: null,
+          motifsTop: null,
+          noteMoyenne: null,
           participations: null,
         });
         continue;
       }
       const ROLE_ORDER = ["principal", "assistant", "autre"];
-      const roles = [...g.roles].sort((x, y) =>
-        ROLE_ORDER.indexOf(x) - ROLE_ORDER.indexOf(y),
-      ).join(",") || null;
+      const roles = [...g.roles].sort((x, y) => ROLE_ORDER.indexOf(x) - ROLE_ORDER.indexOf(y)).join(",") || null;
 
       const participations = partsByArbitre.get(a.id) ?? [];
       toSave.push({
@@ -867,18 +919,30 @@ export class DerivationService implements OnApplicationBootstrap {
     const matchById = new Map(matchs.map((m) => [m.id, m]));
 
     type Acc = {
-      matchsPresent: number; v: number; n: number; d: number;
-      fonctionsCounts: Record<string, number>; clubsCounts: Record<string, number>;
-      cartonsJaunes: number; cartonsRouges: number;
+      matchsPresent: number;
+      v: number;
+      n: number;
+      d: number;
+      fonctionsCounts: Record<string, number>;
+      clubsCounts: Record<string, number>;
+      cartonsJaunes: number;
+      cartonsRouges: number;
       motifsBruts: string[];
     };
     const acc = new Map<string, Acc>();
     const ensure = (id: string): Acc => {
-      if (!acc.has(id)) acc.set(id, {
-        matchsPresent: 0, v: 0, n: 0, d: 0,
-        fonctionsCounts: {}, clubsCounts: {},
-        cartonsJaunes: 0, cartonsRouges: 0, motifsBruts: [],
-      });
+      if (!acc.has(id))
+        acc.set(id, {
+          matchsPresent: 0,
+          v: 0,
+          n: 0,
+          d: 0,
+          fonctionsCounts: {},
+          clubsCounts: {},
+          cartonsJaunes: 0,
+          cartonsRouges: 0,
+          motifsBruts: [],
+        });
       return acc.get(id)!;
     };
 
@@ -901,8 +965,7 @@ export class DerivationService implements OnApplicationBootstrap {
 
       const a = ensure(sm.coachId);
       a.matchsPresent++;
-      a.clubsCounts[sm.cote === "dom" ? m.clubDom : m.clubExt] =
-        (a.clubsCounts[sm.cote === "dom" ? m.clubDom : m.clubExt] ?? 0) + 1;
+      a.clubsCounts[sm.cote === "dom" ? m.clubDom : m.clubExt] = (a.clubsCounts[sm.cote === "dom" ? m.clubDom : m.clubExt] ?? 0) + 1;
       for (const f of fctValides) {
         a.fonctionsCounts[f] = (a.fonctionsCounts[f] ?? 0) + 1;
       }
@@ -921,7 +984,8 @@ export class DerivationService implements OnApplicationBootstrap {
     for (const m of matchs) {
       for (const e of m.evenements ?? []) {
         if (e.type !== "carton_staff") continue;
-        const cible = (staffParMatch.get(m.id) ?? []).map((sm) => ({ sm, c: coachParId.get(sm.coachId) }))
+        const cible = (staffParMatch.get(m.id) ?? [])
+          .map((sm) => ({ sm, c: coachParId.get(sm.coachId) }))
           .find(({ sm, c }) => sm.cote === e.equipe && c && norm(e.joueur).includes(norm(c.nom)));
         if (!cible?.c) continue;
         const a = ensure(cible.c.id);
@@ -938,8 +1002,7 @@ export class DerivationService implements OnApplicationBootstrap {
       for (const e of m.evenements ?? []) {
         if (e.type !== "carton") continue;
         const motif = (e.motif ?? "").toLowerCase();
-        if (!/banc|coach|educateur|éducateur|entraineur|entraîneur|dirigeant/i.test(motif)
-            && !/banc|coach/i.test(e.joueur ?? "")) {
+        if (!/banc|coach|educateur|éducateur|entraineur|entraîneur|dirigeant/i.test(motif) && !/banc|coach/i.test(e.joueur ?? "")) {
           continue;
         }
         // Cherche le coach : nom mentionne dans le joueur ou motif.
@@ -964,30 +1027,28 @@ export class DerivationService implements OnApplicationBootstrap {
     for (const c of coachs) {
       const d = acc.get(c.id);
       if (!d) {
-        toSave.push({ ...c, matchsPresent: 0, v: 0, n: 0, d: 0,
-          cartonsJaunes: 0, cartonsRouges: 0,
-          motifsTop: null, categorie: null });
+        toSave.push({ ...c, matchsPresent: 0, v: 0, n: 0, d: 0, cartonsJaunes: 0, cartonsRouges: 0, motifsTop: null, categorie: null });
         continue;
       }
       // Categorie : E majoritaire = "principal", A = "assistant",
       // M = "medecin", D = "dirigeant", sinon "autre".
-      const topFct = Object.entries(d.fonctionsCounts)
-        .sort((x, y) => y[1] - x[1])[0]?.[0] ?? "";
+      const topFct = Object.entries(d.fonctionsCounts).sort((x, y) => y[1] - x[1])[0]?.[0] ?? "";
       const categorie =
-        topFct === "E" ? "principal"
-        : topFct === "A" ? "assistant"
-        : topFct === "M" ? "medecin"
-        : topFct === "D" ? "dirigeant"
-        : "autre";
+        topFct === "E" ? "principal" : topFct === "A" ? "assistant" : topFct === "M" ? "medecin" : topFct === "D" ? "dirigeant" : "autre";
       // Club courant = celui ou il a accompagne le plus.
-      const topClub = Object.entries(d.clubsCounts)
-        .sort((x, y) => y[1] - x[1])[0]?.[0] ?? c.clubId ?? null;
+      const topClub = Object.entries(d.clubsCounts).sort((x, y) => y[1] - x[1])[0]?.[0] ?? c.clubId ?? null;
       const motifsTop = resumeMotifs(compterMotifs(d.motifsBruts));
       toSave.push({
         ...c,
-        matchsPresent: d.matchsPresent, v: d.v, n: d.n, d: d.d,
-        cartonsJaunes: d.cartonsJaunes, cartonsRouges: d.cartonsRouges,
-        categorie, clubId: topClub, motifsTop,
+        matchsPresent: d.matchsPresent,
+        v: d.v,
+        n: d.n,
+        d: d.d,
+        cartonsJaunes: d.cartonsJaunes,
+        cartonsRouges: d.cartonsRouges,
+        categorie,
+        clubId: topClub,
+        motifsTop,
       });
     }
     if (toSave.length) await this.coachsRepo.save(toSave);
@@ -1019,12 +1080,13 @@ export class DerivationService implements OnApplicationBootstrap {
         const cote: "dom" | "ext" = m.clubDom === clubId ? "dom" : "ext";
         const staff = (staffByMatch.get(m.id) ?? []).filter((sm) => sm.cote === cote);
         const principal = staff.find((sm) =>
-          (sm.fonctions ?? "").split("/").map((s) => s.trim().toUpperCase()).includes("E"),
+          (sm.fonctions ?? "")
+            .split("/")
+            .map((s) => s.trim().toUpperCase())
+            .includes("E"),
         );
         const id = principal?.coachId;
-        const nom = id
-          ? `${coachsById.get(id)?.prenom ?? ""} ${coachsById.get(id)?.nom ?? ""}`.trim()
-          : null;
+        const nom = id ? `${coachsById.get(id)?.prenom ?? ""} ${coachsById.get(id)?.nom ?? ""}`.trim() : null;
         return { match: m, coach: nom };
       });
       // Un changement n'est valide que si le nouveau coach reste au moins
@@ -1137,9 +1199,7 @@ export class DerivationService implements OnApplicationBootstrap {
       // jouent simultanement (= nbEquipes / 2). On en deduit le nombre
       // de journees REELLEMENT presentes en base.
       const matchsParJourneeTheorique = Math.max(1, Math.floor(nbEquipes / 2));
-      const journeesEstimees = Math.max(1, Math.ceil(
-        datedMatchs.length / matchsParJourneeTheorique,
-      ));
+      const journeesEstimees = Math.max(1, Math.ceil(datedMatchs.length / matchsParJourneeTheorique));
 
       // Si on a exactement le bon nombre de vagues -> 1 vague = 1 journee.
       // C'est le cas dominant : tout le championnat sans report.
@@ -1160,15 +1220,12 @@ export class DerivationService implements OnApplicationBootstrap {
       // `journeesEstimees` plus grosses vagues comme principales, et
       // on rattache le reste a la journee la plus proche.
       const taillesTriees = [...vagues].sort(
-        (a, b) => b.matchs.length - a.matchs.length
-          || a.debut - b.debut,  // tiebreaker: plus ancienne d'abord
+        (a, b) => b.matchs.length - a.matchs.length || a.debut - b.debut, // tiebreaker: plus ancienne d'abord
       );
-      const vaguesPrincipales = taillesTriees
-        .slice(0, journeesEstimees)
-        .sort((a, b) => a.debut - b.debut);
+      const vaguesPrincipales = taillesTriees.slice(0, journeesEstimees).sort((a, b) => a.debut - b.debut);
       const vaguesReports = vagues.filter((v) => !vaguesPrincipales.includes(v));
 
-      const journeeDeVague = new Map<typeof vagues[number], number>();
+      const journeeDeVague = new Map<(typeof vagues)[number], number>();
       vaguesPrincipales.forEach((v, i) => journeeDeVague.set(v, i + 1));
 
       for (const va of vaguesReports) {
@@ -1225,9 +1282,14 @@ export class DerivationService implements OnApplicationBootstrap {
       const nom = nomSaison(debut);
       let s = saisonByNom.get(nom);
       if (!s) {
-        s = await this.saisonsRepo.save(this.saisonsRepo.create({
-          nom, anneeDebut: debut, actif: false, statut: "en_cours",
-        }));
+        s = await this.saisonsRepo.save(
+          this.saisonsRepo.create({
+            nom,
+            anneeDebut: debut,
+            actif: false,
+            statut: "en_cours",
+          }),
+        );
         saisonByNom.set(nom, s);
       }
       return s;
@@ -1239,10 +1301,7 @@ export class DerivationService implements OnApplicationBootstrap {
       `${clubId}|${comp ?? ""}|${poule ?? ""}|${sid ?? ""}`;
     const equipeByKey = new Map<string, Equipe>();
     for (const e of equipes) {
-      equipeByKey.set(
-        equipeKey(e.clubId, e.competitionLibelle ?? null, e.poule ?? null, e.saisonId ?? null),
-        e,
-      );
+      equipeByKey.set(equipeKey(e.clubId, e.competitionLibelle ?? null, e.poule ?? null, e.saisonId ?? null), e);
     }
     const ensureEquipe = async (clubId: string, comp: string | null, poule: string | null, sid: string | null) => {
       const k = equipeKey(clubId, comp, poule, sid);
@@ -1261,12 +1320,17 @@ export class DerivationService implements OnApplicationBootstrap {
       else if (mDivCourt) division = mDivCourt[1];
       const nomParts = [categorie, division, poule ? `Poule ${poule}` : ""].filter(Boolean);
       const nom = nomParts.length ? nomParts.join(" ") : (comp ?? "Equipe");
-      eq = await this.equipesRepo.save(this.equipesRepo.create({
-        clubId, nom,
-        categorie: categorie ?? undefined, division: division ?? undefined,
-        poule: poule ?? undefined, competitionLibelle: comp ?? undefined,
-        saisonId: sid ?? undefined,
-      }));
+      eq = await this.equipesRepo.save(
+        this.equipesRepo.create({
+          clubId,
+          nom,
+          categorie: categorie ?? undefined,
+          division: division ?? undefined,
+          poule: poule ?? undefined,
+          competitionLibelle: comp ?? undefined,
+          saisonId: sid ?? undefined,
+        }),
+      );
       equipeByKey.set(k, eq);
       return eq;
     };
@@ -1277,16 +1341,25 @@ export class DerivationService implements OnApplicationBootstrap {
       // Saison
       if (!m.saisonId) {
         const s = await ensureSaisonForDate(m.date);
-        if (s) { m.saisonId = s.id; changed = true; }
+        if (s) {
+          m.saisonId = s.id;
+          changed = true;
+        }
       }
       // Equipes
       if (!m.equipeDomId) {
         const eq = await ensureEquipe(m.clubDom, m.competition ?? null, m.poule ?? null, m.saisonId ?? null);
-        if (eq) { m.equipeDomId = eq.id; changed = true; }
+        if (eq) {
+          m.equipeDomId = eq.id;
+          changed = true;
+        }
       }
       if (!m.equipeExtId) {
         const eq = await ensureEquipe(m.clubExt, m.competition ?? null, m.poule ?? null, m.saisonId ?? null);
-        if (eq) { m.equipeExtId = eq.id; changed = true; }
+        if (eq) {
+          m.equipeExtId = eq.id;
+          changed = true;
+        }
       }
       if (changed) toUpdate.push(m);
     }
@@ -1336,11 +1409,15 @@ export class DerivationService implements OnApplicationBootstrap {
       for (const s of ss) (staff.get(s.matchId) ?? staff.set(s.matchId, []).get(s.matchId)!).push(s);
     }
     const nomDe = (nom: string, prenom?: string | null) => `${nom ?? ""} ${prenom ?? ""}`.trim();
-    const aReclasser = cartons.filter((e) => estCartonDuStaff(
-      { joueur: e.joueur },
-      (compos.get(e.matchId) ?? []).filter((c) => c.cote === e.equipe).map((c) => ({ licence: c.licence, nom: nomDe(c.nom, c.prenom) })),
-      (staff.get(e.matchId) ?? []).filter((s) => s.cote === e.equipe && s.coach).map((s) => ({ licence: s.coach.licence, nom: nomDe(s.coach.nom, s.coach.prenom) })),
-    ));
+    const aReclasser = cartons.filter((e) =>
+      estCartonDuStaff(
+        { joueur: e.joueur },
+        (compos.get(e.matchId) ?? []).filter((c) => c.cote === e.equipe).map((c) => ({ licence: c.licence, nom: nomDe(c.nom, c.prenom) })),
+        (staff.get(e.matchId) ?? [])
+          .filter((s) => s.cote === e.equipe && s.coach)
+          .map((s) => ({ licence: s.coach.licence, nom: nomDe(s.coach.nom, s.coach.prenom) })),
+      ),
+    );
     if (aReclasser.length === 0) return 0;
     await this.evenementsRepo.save(aReclasser.map((e) => ({ ...e, type: "carton_staff" })));
     return aReclasser.length;
@@ -1356,8 +1433,9 @@ export class DerivationService implements OnApplicationBootstrap {
    * (joueurs, arbitres, entraineurs) sont recalculees.
    */
   async reclasserCartonsVerts(appliquer = false) {
-    const candidats = (await this.evenementsRepo.find({ where: { type: "carton" } }))
-      .filter((e) => (e.sousType ?? "jaune") !== "rouge" && !(e.motif ?? "").trim());
+    const candidats = (await this.evenementsRepo.find({ where: { type: "carton" } })).filter(
+      (e) => (e.sousType ?? "jaune") !== "rouge" && !(e.motif ?? "").trim(),
+    );
     const total = await this.evenementsRepo.count({ where: { type: "carton" } });
     const rapport = {
       appliquer,
@@ -1389,7 +1467,10 @@ export class DerivationService implements OnApplicationBootstrap {
       const dejaPris = new Set((await tactiques.find({ where: { matchId: retenu.id } })).map((t) => t.equipeId));
       for (const t of await tactiques.find({ where: { matchId: supprimer.id } })) {
         if (dejaPris.has(t.equipeId)) await tactiques.delete(t.id);
-        else { await tactiques.update(t.id, { matchId: retenu.id }); dejaPris.add(t.equipeId); }
+        else {
+          await tactiques.update(t.id, { matchId: retenu.id });
+          dejaPris.add(t.equipeId);
+        }
       }
     }
     await this.matchs.delete(doublons.map((d) => d.supprimer.id));

@@ -19,12 +19,19 @@ config();
 
 async function main() {
   const args = process.argv.slice(2);
-  const valeur = (nom: string) => { const i = args.indexOf(nom); return i >= 0 ? args[i + 1] : undefined; };
+  const valeur = (nom: string) => {
+    const i = args.indexOf(nom);
+    return i >= 0 ? args[i + 1] : undefined;
+  };
   const chemin = valeur("--sqlite");
   if (!chemin) throw new Error("Usage : npm run db:copier -- --sqlite <fichier.sqlite> [--ecraser]");
 
   const source = await new DataSource({
-    type: "sqljs", database: readFileSync(chemin), autoSave: false, ...OPTIONS_ENTITES, synchronize: false,
+    type: "sqljs",
+    database: readFileSync(chemin),
+    autoSave: false,
+    ...OPTIONS_ENTITES,
+    synchronize: false,
   }).initialize();
 
   const options = connexionPostgres({ ...process.env, DB_MIGRATIONS_RUN: "false" });
@@ -41,4 +48,7 @@ async function main() {
   }
 }
 
-main().catch((e) => { console.error(`\nECHEC : ${e.message}`); process.exit(1); });
+main().catch((e) => {
+  console.error(`\nECHEC : ${e.message}`);
+  process.exit(1);
+});

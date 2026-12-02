@@ -1,13 +1,9 @@
 // src/features/joueurs/joueurs.dto.ts
-import {
-  ArrayMaxSize, IsArray, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min,
-} from "class-validator";
+import { ArrayMaxSize, IsArray, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from "class-validator";
 
 import { POSTES_FICHE, STATUTS_SITUATION } from "./recherche-avancee";
 
-const STATUTS_VALIDES = [
-  "Pas mutation", "Mutation", "Mutation hors delai", "Non connu",
-];
+const STATUTS_VALIDES = ["Pas mutation", "Mutation", "Mutation hors delai", "Non connu"];
 const PIEDS_VALIDES = ["droit", "gauche", "ambidextre"];
 
 export class CreateJoueurDto {

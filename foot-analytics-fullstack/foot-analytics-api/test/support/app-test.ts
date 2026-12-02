@@ -49,7 +49,10 @@ import { AuditModule } from "@/features/audit/audit.module";
 
 import { fabriques, optionsBaseTest } from "./test-db";
 
-interface Reponse<T = any> { statut: number; corps: T }
+interface Reponse<T = any> {
+  statut: number;
+  corps: T;
+}
 type Appeler = (methode: string, chemin: string, corps?: unknown) => Promise<Reponse>;
 
 export interface AppTest {
@@ -64,18 +67,39 @@ export interface AppTest {
 }
 
 export async function creerAppTest(): Promise<AppTest> {
-  process.env.AUTO_SEED = "false";             // pas de donnees de demonstration : le test construit son propre monde
-  process.env.ENTRETIEN_AUTO = "false";        // pas d'entretien planifie des comptes : les tests l'appellent a la main
+  process.env.AUTO_SEED = "false"; // pas de donnees de demonstration : le test construit son propre monde
+  process.env.ENTRETIEN_AUTO = "false"; // pas d'entretien planifie des comptes : les tests l'appellent a la main
   const { options, supprimer } = await optionsBaseTest();
 
   @Module({
     imports: [
       ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }),
       TypeOrmModule.forRoot(options),
-      AccesModule, SeedModule, ClubsModule, EquipesModule, CalendrierFffModule, JoueursModule, MatchsModule, EntrainementsModule,
-      BlessuresModule, ScoutingModule, ClassementModule, StatsModule, FmiModule, DerivationModule, ArbitresModule,
-      AnalyseModule, CoachsModule, SaisonsModule, AuthModule, UtilisateursModule, TactiquesModule, IaModule, SanteModule,
-      LimitesModule, AuditModule,
+      AccesModule,
+      SeedModule,
+      ClubsModule,
+      EquipesModule,
+      CalendrierFffModule,
+      JoueursModule,
+      MatchsModule,
+      EntrainementsModule,
+      BlessuresModule,
+      ScoutingModule,
+      ClassementModule,
+      StatsModule,
+      FmiModule,
+      DerivationModule,
+      ArbitresModule,
+      AnalyseModule,
+      CoachsModule,
+      SaisonsModule,
+      AuthModule,
+      UtilisateursModule,
+      TactiquesModule,
+      IaModule,
+      SanteModule,
+      LimitesModule,
+      AuditModule,
     ],
     providers: [
       { provide: APP_GUARD, useClass: JwtAuthGuard },
@@ -95,13 +119,23 @@ export async function creerAppTest(): Promise<AppTest> {
   const auth = app.get(AuthService);
 
   return {
-    app, ds, f: fabriques(ds),
+    app,
+    ds,
+    f: fabriques(ds),
     async compte(extra) {
       const repo = ds.getRepository(Utilisateur);
-      const user = await repo.save(repo.create({
-        prenom: extra.login.slice(0, 1), nom: extra.login.slice(1), passwordHash: "x", mustChangePassword: false,
-        equipeIds: [], toutesSaisons: true, saisonIds: null, ...extra,
-      } as DeepPartial<Utilisateur>));
+      const user = await repo.save(
+        repo.create({
+          prenom: extra.login.slice(0, 1),
+          nom: extra.login.slice(1),
+          passwordHash: "x",
+          mustChangePassword: false,
+          equipeIds: [],
+          toutesSaisons: true,
+          saisonIds: null,
+          ...extra,
+        } as DeepPartial<Utilisateur>),
+      );
       return { user, jeton: auth.sign(user) };
     },
     appel(compte) {
@@ -113,7 +147,11 @@ export async function creerAppTest(): Promise<AppTest> {
         });
         const texte = await res.text();
         let json: any = null;
-        try { json = texte ? JSON.parse(texte) : null; } catch { json = texte; }
+        try {
+          json = texte ? JSON.parse(texte) : null;
+        } catch {
+          json = texte;
+        }
         return { statut: res.status, corps: json };
       };
     },

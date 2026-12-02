@@ -10,7 +10,12 @@
 
 import { normaliser } from "@/common/fuzzy";
 
-export interface JoueurRef { id: string; nom: string; prenom?: string | null; licence?: string | null }
+export interface JoueurRef {
+  id: string;
+  nom: string;
+  prenom?: string | null;
+  licence?: string | null;
+}
 
 export interface LigneFeuille {
   nom: string;
@@ -35,12 +40,12 @@ type RolePrevu = "titulaire" | "remplacant" | null;
 /** `entre` : remplacant entre en jeu ; `banc` : sur la feuille mais sans minute ; `absent` : pas sur la feuille. */
 type RoleReel = "titulaire" | "entre" | "banc" | "absent";
 type Ecart =
-  | "conforme"     // titulaire prevu qui demarre, ou remplacant prevu (entre ou reste au banc)
-  | "promu"        // prevu remplacant, demarre le match
-  | "relegue"      // prevu titulaire, sur le banc (entre ou non)
-  | "absent"       // prevu (titulaire ou remplacant), absent de la feuille
-  | "surprise"     // non prevu, titulaire
-  | "non_prevu";   // non prevu, entre en jeu
+  | "conforme" // titulaire prevu qui demarre, ou remplacant prevu (entre ou reste au banc)
+  | "promu" // prevu remplacant, demarre le match
+  | "relegue" // prevu titulaire, sur le banc (entre ou non)
+  | "absent" // prevu (titulaire ou remplacant), absent de la feuille
+  | "surprise" // non prevu, titulaire
+  | "non_prevu"; // non prevu, entre en jeu
 
 interface LigneComparaison {
   joueurId: string | null;
@@ -74,7 +79,11 @@ export interface ComparaisonPlanRealise {
 const libelle = (nom: string, prenom?: string | null) => [prenom, nom].filter(Boolean).join(" ").trim();
 /** Cle de rapprochement : mots du nom complet, sans accent ni casse, tries (ordre nom / prenom indifferent). */
 const cleNom = (nom: string, prenom?: string | null) =>
-  normaliser(`${nom} ${prenom ?? ""}`).split(" ").filter(Boolean).sort().join(" ");
+  normaliser(`${nom} ${prenom ?? ""}`)
+    .split(" ")
+    .filter(Boolean)
+    .sort()
+    .join(" ");
 const cleLicence = (l?: string | null) => (l ?? "").replace(/\s+/g, "");
 
 export function comparerPlanRealise(e: {
@@ -95,8 +104,14 @@ export function comparerPlanRealise(e: {
   const titulairesPrevus = plan.titulaires.filter(Boolean);
   if (feuille.length === 0) {
     return {
-      etat: "feuille_vide", formation, capitaine: { prevu: null, reel: null, identique: null },
-      titulairesPrevus: titulairesPrevus.length, titulairesConformes: 0, adequation: null, lignes: [], observations: [],
+      etat: "feuille_vide",
+      formation,
+      capitaine: { prevu: null, reel: null, identique: null },
+      titulairesPrevus: titulairesPrevus.length,
+      titulairesConformes: 0,
+      adequation: null,
+      lignes: [],
+      observations: [],
     };
   }
 
@@ -122,9 +137,16 @@ export function comparerPlanRealise(e: {
     if (!j) return; // joueur sorti de la base : rien a afficher
     const l = trouver(j);
     const reel = roleReel(l);
-    const ecart: Ecart = reel === "absent" ? "absent"
-      : prevu === "titulaire" ? (reel === "titulaire" ? "conforme" : "relegue")
-      : (reel === "titulaire" ? "promu" : "conforme");
+    const ecart: Ecart =
+      reel === "absent"
+        ? "absent"
+        : prevu === "titulaire"
+          ? reel === "titulaire"
+            ? "conforme"
+            : "relegue"
+          : reel === "titulaire"
+            ? "promu"
+            : "conforme";
     lignes.push({ joueurId: id, nom: libelle(j.nom, j.prenom), prevu, reel, minutes: l ? (l.minutes ?? null) : null, ecart });
   };
   titulairesPrevus.forEach((id) => ajouterPrevu(id, "titulaire"));
@@ -138,8 +160,12 @@ export function comparerPlanRealise(e: {
     const reel = roleReel(l);
     if (reel === "banc") continue;
     lignes.push({
-      joueurId: connus.get(cleNom(l.nom, l.prenom))?.id ?? null, nom: libelle(l.nom, l.prenom),
-      prevu: null, reel, minutes: l.minutes ?? null, ecart: reel === "titulaire" ? "surprise" : "non_prevu",
+      joueurId: connus.get(cleNom(l.nom, l.prenom))?.id ?? null,
+      nom: libelle(l.nom, l.prenom),
+      prevu: null,
+      reel,
+      minutes: l.minutes ?? null,
+      ecart: reel === "titulaire" ? "surprise" : "non_prevu",
     });
   }
 
@@ -147,19 +173,26 @@ export function comparerPlanRealise(e: {
   const adequation = titulairesPrevus.length > 0 ? Math.round((conformes / titulairesPrevus.length) * 100) : null;
 
   // Capitaine.
-  const capPrevu = plan.capitaineId ? parId.get(plan.capitaineId) ?? null : null;
+  const capPrevu = plan.capitaineId ? (parId.get(plan.capitaineId) ?? null) : null;
   const capLigne = feuille.find((l) => l.capitaine) ?? null;
   const capitaine = {
     prevu: capPrevu ? libelle(capPrevu.nom, capPrevu.prenom) : null,
     reel: capLigne ? libelle(capLigne.nom, capLigne.prenom) : null,
-    identique: capPrevu && capLigne
-      ? cleNom(capPrevu.nom, capPrevu.prenom) === cleNom(capLigne.nom, capLigne.prenom) || (!!capPrevu.licence && cleLicence(capPrevu.licence) === cleLicence(capLigne.licence))
-      : null,
+    identique:
+      capPrevu && capLigne
+        ? cleNom(capPrevu.nom, capPrevu.prenom) === cleNom(capLigne.nom, capLigne.prenom) ||
+          (!!capPrevu.licence && cleLicence(capPrevu.licence) === cleLicence(capLigne.licence))
+        : null,
   };
 
   return {
-    etat: "ok", formation, capitaine,
-    titulairesPrevus: titulairesPrevus.length, titulairesConformes: conformes, adequation, lignes,
+    etat: "ok",
+    formation,
+    capitaine,
+    titulairesPrevus: titulairesPrevus.length,
+    titulairesConformes: conformes,
+    adequation,
+    lignes,
     observations: observer({ lignes, formation, capitaine, adequation, prevus: titulairesPrevus.length, conformes }),
   };
 }
@@ -167,8 +200,12 @@ export function comparerPlanRealise(e: {
 const liste = (l: LigneComparaison[]) => l.map((x) => x.nom).join(", ");
 
 function observer(c: {
-  lignes: LigneComparaison[]; formation: ComparaisonPlanRealise["formation"];
-  capitaine: ComparaisonPlanRealise["capitaine"]; adequation: number | null; prevus: number; conformes: number;
+  lignes: LigneComparaison[];
+  formation: ComparaisonPlanRealise["formation"];
+  capitaine: ComparaisonPlanRealise["capitaine"];
+  adequation: number | null;
+  prevus: number;
+  conformes: number;
 }): Observation[] {
   const obs: Observation[] = [];
   const de = (ecart: Ecart, prevu?: RolePrevu) => c.lignes.filter((l) => l.ecart === ecart && (prevu === undefined || l.prevu === prevu));
@@ -183,7 +220,8 @@ function observer(c: {
   const absents = de("absent").filter((l) => l.prevu === "titulaire");
   if (absents.length > 0) {
     obs.push({
-      ton: "vigilance", importance: 3,
+      ton: "vigilance",
+      importance: 3,
       titre: `${absents.length} titulaire${absents.length > 1 ? "s" : ""} prevu${absents.length > 1 ? "s" : ""} absent${absents.length > 1 ? "s" : ""} de la feuille`,
       detail: `${liste(absents)} ne figure${absents.length > 1 ? "nt" : ""} pas sur la feuille de match : indisponibilite de derniere minute, ou plan a mettre a jour plus tot.`,
     });
@@ -191,7 +229,8 @@ function observer(c: {
   const releguesBanc = de("relegue");
   if (releguesBanc.length > 0) {
     obs.push({
-      ton: "info", importance: 2,
+      ton: "info",
+      importance: 2,
       titre: `Prevu${releguesBanc.length > 1 ? "s" : ""} titulaire${releguesBanc.length > 1 ? "s" : ""}, finalement au banc`,
       detail: `${releguesBanc.map((l) => `${l.nom}${l.reel === "entre" ? ` (entre en jeu${l.minutes ? `, ${l.minutes} min` : ""})` : " (non utilise)"}`).join(", ")}.`,
     });
@@ -199,7 +238,8 @@ function observer(c: {
   const surprises = de("surprise");
   if (surprises.length > 0) {
     obs.push({
-      ton: "info", importance: 2,
+      ton: "info",
+      importance: 2,
       titre: `${surprises.length} titulaire${surprises.length > 1 ? "s" : ""} non prevu${surprises.length > 1 ? "s" : ""}`,
       detail: `${liste(surprises)} ${surprises.length > 1 ? "ont" : "a"} demarre sans figurer dans le onze prepare.`,
     });
@@ -207,7 +247,9 @@ function observer(c: {
   const promus = de("promu");
   if (promus.length > 0) {
     obs.push({
-      ton: "info", importance: 1, titre: "Remplacant prevu promu titulaire",
+      ton: "info",
+      importance: 1,
+      titre: "Remplacant prevu promu titulaire",
       detail: `${liste(promus)} ${promus.length > 1 ? "etaient" : "etait"} prevu${promus.length > 1 ? "s" : ""} sur le banc et ${promus.length > 1 ? "ont" : "a"} demarre.`,
     });
   }
@@ -215,15 +257,27 @@ function observer(c: {
   if (entrees.length > 0) {
     const prevus = entrees.filter((l) => l.prevu === "remplacant").length;
     obs.push({
-      ton: "info", importance: 1, titre: "Remplacements",
+      ton: "info",
+      importance: 1,
+      titre: "Remplacements",
       detail: `${entrees.length} joueur${entrees.length > 1 ? "s" : ""} entre${entrees.length > 1 ? "s" : ""} en jeu, dont ${prevus} prevu${prevus > 1 ? "s" : ""} sur le banc.`,
     });
   }
   if (c.capitaine.identique === false) {
-    obs.push({ ton: "info", importance: 1, titre: "Capitaine different", detail: `Prevu : ${c.capitaine.prevu}. Sur la feuille : ${c.capitaine.reel}.` });
+    obs.push({
+      ton: "info",
+      importance: 1,
+      titre: "Capitaine different",
+      detail: `Prevu : ${c.capitaine.prevu}. Sur la feuille : ${c.capitaine.reel}.`,
+    });
   }
   if (c.formation.identique === false) {
-    obs.push({ ton: "info", importance: 2, titre: "Dispositif different", detail: `Prevu en ${c.formation.prevue}, joue en ${c.formation.reelle}.` });
+    obs.push({
+      ton: "info",
+      importance: 2,
+      titre: "Dispositif different",
+      detail: `Prevu en ${c.formation.prevue}, joue en ${c.formation.reelle}.`,
+    });
   }
   return obs.sort((a, b) => b.importance - a.importance);
 }

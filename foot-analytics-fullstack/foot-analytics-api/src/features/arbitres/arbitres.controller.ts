@@ -1,5 +1,8 @@
 // src/features/arbitres/arbitres.controller.ts
 
+import { ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
+import { ResultatLibreDto, SuppressionDto } from "@/openapi/reponses.dto";
+import { Arbitre } from "@/features/arbitres/arbitre.entity";
 import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
 
 import { AdminGuard } from "@/features/auth/auth.guards";
@@ -15,12 +18,17 @@ import { ArbitresService } from "./arbitres.service";
  * les matchs arbitres. Les totaux de carriere, denormalises, ne se decoupent pas par saison et restent.
  */
 function sansSaisonsFermees<T extends { participations?: unknown; liensMatchs?: { match?: { saisonId?: string | null } }[] }>(
-  a: T, ctx: ContexteAcces,
+  a: T,
+  ctx: ContexteAcces,
 ): T {
   if (!ctx.saisonsRestreintes) return a;
   const brut = a.participations;
   let liste: { saisonId?: string | null }[] = [];
-  try { liste = typeof brut === "string" ? JSON.parse(brut) : Array.isArray(brut) ? brut : []; } catch { liste = []; }
+  try {
+    liste = typeof brut === "string" ? JSON.parse(brut) : Array.isArray(brut) ? brut : [];
+  } catch {
+    liste = [];
+  }
   const gardees = liste.filter((p) => ctx.voitSaison(p.saisonId));
   const participations = typeof brut === "string" ? (gardees.length ? JSON.stringify(gardees) : null) : gardees;
   const copie: T = { ...a, participations };
@@ -30,28 +38,35 @@ function sansSaisonsFermees<T extends { participations?: unknown; liensMatchs?: 
 
 @Controller("arbitres")
 export class ArbitresController {
-  constructor(private svc: ArbitresService, private acces: AccesService) {}
+  constructor(
+    private svc: ArbitresService,
+    private acces: AccesService,
+  ) {}
 
   // Les arbitres sont une donnee de championnat : lisibles par tous, hors saisons fermees au compte.
   @Get() async find(@Acces() ctx: ContexteAcces, @Query("q") q?: string) {
     return (await this.svc.findAll(q)).map((a) => sansSaisonsFermees(a, ctx));
   }
-  @Get(":id") async one(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: Arbitre }) @Get(":id") async one(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     return sansSaisonsFermees(await this.svc.findOne(id), ctx);
   }
   // Un arbitre se cree depuis la fiche d'un match (tout compte) ; le renommer ou le supprimer touche tous les clubs : admin.
-  @Post() create(@Body() dto: CreateArbitreDto) { return this.svc.create(dto); }
+  @Post() create(@Body() dto: CreateArbitreDto) {
+    return this.svc.create(dto);
+  }
   @Patch(":id") update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: UpdateArbitreDto) {
     this.acces.exigerAdmin(ctx);
     return this.svc.update(id, dto);
   }
-  @Delete(":id") remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     this.acces.exigerAdmin(ctx);
     return this.svc.remove(id);
   }
 
   // Maintenance (admin) : simulation par defaut, ?appliquer=true pour supprimer.
-  @Post("maintenance/delegues") @UseGuards(AdminGuard)
+  @ApiCreatedResponse({ type: ResultatLibreDto })
+  @Post("maintenance/delegues")
+  @UseGuards(AdminGuard)
   nettoyerDelegues(@Query("appliquer") appliquer?: string) {
     return this.svc.nettoyerDelegues(appliquer === "true");
   }
@@ -69,7 +84,7 @@ export class ArbitresController {
     await this.acces.matchGere(ctx, (await this.svc.lien(id)).matchId);
     return this.svc.updateJoin(id, dto);
   }
-  @Delete("link/:id") async deleteLink(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: SuppressionDto }) @Delete("link/:id") async deleteLink(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     await this.acces.matchGere(ctx, (await this.svc.lien(id)).matchId);
     return this.svc.removeJoin(id);
   }

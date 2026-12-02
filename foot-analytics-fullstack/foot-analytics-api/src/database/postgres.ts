@@ -19,7 +19,11 @@ const HOTES_LOCAUX = new Set(["localhost", "127.0.0.1", "::1", "[::1]", ""]);
 
 /** Hote d'une URL de connexion : vide pour une socket Unix, null si l'URL est illisible. */
 export function hoteDe(url: string | undefined): string | null {
-  try { return new URL(url ?? "").hostname.toLowerCase(); } catch { return null; }
+  try {
+    return new URL(url ?? "").hostname.toLowerCase();
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -37,7 +41,10 @@ export function modeSsl(url: string | undefined, env: Record<string, string | un
 }
 
 /** Certificat PEM, donne en clair (variable d'environnement d'un hebergeur) ou sous forme de chemin de fichier. */
-export function lireCertificat(valeur: string | undefined, lire: (chemin: string) => string = (c) => readFileSync(c, "utf8")): string | undefined {
+export function lireCertificat(
+  valeur: string | undefined,
+  lire: (chemin: string) => string = (c) => readFileSync(c, "utf8"),
+): string | undefined {
   const v = valeur?.trim();
   if (!v) return undefined;
   return v.includes("-----BEGIN") ? v.replace(/\\n/g, "\n") : lire(v);

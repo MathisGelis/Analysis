@@ -11,5 +11,7 @@ import { ClassementService } from "./classement.service";
 export class ClassementController {
   constructor(private svc: ClassementService) {}
   // Les classements des saisons fermees au compte ne sont pas renvoyes.
-  @Get() async list(@Acces() ctx: ContexteAcces) { return ctx.filtrerSaison(await this.svc.findAll(), (l) => l.saisonId); }
+  @Get() async list(@Acces() ctx: ContexteAcces) {
+    return ctx.filtrerSaison(await this.svc.findAll(), (l) => l.saisonId);
+  }
 }

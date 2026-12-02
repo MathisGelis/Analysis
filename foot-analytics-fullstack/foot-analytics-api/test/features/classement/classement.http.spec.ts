@@ -7,7 +7,10 @@ import { creerMonde, Monde } from "@test/support/monde";
 describe("API : le classement suit les ecritures de matchs", () => {
   let t: AppTest;
   let m: Monde;
-  beforeEach(async () => { t = await creerAppTest(); m = await creerMonde(t); });
+  beforeEach(async () => {
+    t = await creerAppTest();
+    m = await creerMonde(t);
+  });
   afterEach(() => t.fermer());
 
   const ligne = async (admin: { jeton: string }, equipeId: string) =>
@@ -24,8 +27,16 @@ describe("API : le classement suit les ecritures de matchs", () => {
 
     // Creation d'un second match joue, gagne par mon equipe.
     const cree = await appel("POST", "/matchs", {
-      clubDom: m.ol.id, clubExt: m.mions.id, equipeDomId: m.sen26.id, equipeExtId: m.mionsSen26.id, saisonId: m.s26.id,
-      date: "2026-10-18", journee: "2", scoreDom: 4, scoreExt: 0, statut: "joue",
+      clubDom: m.ol.id,
+      clubExt: m.mions.id,
+      equipeDomId: m.sen26.id,
+      equipeExtId: m.mionsSen26.id,
+      saisonId: m.s26.id,
+      date: "2026-10-18",
+      journee: "2",
+      scoreDom: 4,
+      scoreExt: 0,
+      statut: "joue",
     });
     expect(cree.statut).toBe(201);
     expect(await ligne(admin, m.sen26.id)).toMatchObject({ joues: 2, v: 1, d: 1, bp: 4, bc: 3, pts: 3, forme: ["D", "V"] });

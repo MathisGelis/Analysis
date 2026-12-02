@@ -1,0 +1,7884 @@
+{
+  "components": {
+    "schemas": {
+      "AdresseCalendrierDto": {
+        "properties": {
+          "url": {
+            "maxLength": 300,
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "AdresseCalendrierReponseDto": {
+        "properties": {
+          "calendrierSynchroLe": {
+            "nullable": true,
+            "type": "string"
+          },
+          "calendrierUrl": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendrierUrl",
+          "calendrierSynchroLe"
+        ],
+        "type": "object"
+      },
+      "Arbitre": {
+        "properties": {
+          "cartonsJaunesDonnes": {
+            "type": "number"
+          },
+          "cartonsRougesDonnes": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "matchsAssistant": {
+            "type": "number"
+          },
+          "matchsAutre": {
+            "type": "number"
+          },
+          "matchsOfficies": {
+            "type": "number"
+          },
+          "matchsPrincipal": {
+            "type": "number"
+          },
+          "motifsTop": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "noteMoyenne": {
+            "type": "number"
+          },
+          "participations": {
+            "type": "string"
+          },
+          "participationsLies": {
+            "items": {
+              "$ref": "#/components/schemas/ArbitreMatch"
+            },
+            "type": "array"
+          },
+          "prenom": {
+            "type": "string"
+          },
+          "profil": {
+            "type": "string"
+          },
+          "roles": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "prenom",
+          "matchsOfficies",
+          "cartonsJaunesDonnes",
+          "cartonsRougesDonnes",
+          "matchsPrincipal",
+          "matchsAssistant",
+          "matchsAutre",
+          "roles",
+          "profil",
+          "motifsTop",
+          "noteMoyenne",
+          "participations",
+          "createdAt",
+          "participationsLies"
+        ],
+        "type": "object"
+      },
+      "ArbitreMatch": {
+        "properties": {
+          "arbitre": {
+            "$ref": "#/components/schemas/Arbitre"
+          },
+          "arbitreId": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "match": {
+            "$ref": "#/components/schemas/Match"
+          },
+          "matchId": {
+            "type": "string"
+          },
+          "note": {
+            "type": "number"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "match",
+          "matchId",
+          "arbitre",
+          "arbitreId",
+          "role",
+          "note"
+        ],
+        "type": "object"
+      },
+      "Blessure": {
+        "properties": {
+          "clubId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "dateDebut": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "gravite": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "joueurId": {
+            "type": "string"
+          },
+          "localisation": {
+            "type": "string"
+          },
+          "retourEstime": {
+            "type": "string"
+          },
+          "statut": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "joueurId",
+          "clubId",
+          "localisation",
+          "gravite",
+          "dateDebut",
+          "retourEstime",
+          "statut",
+          "details",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "CguDto": {
+        "properties": {
+          "version": {
+            "maxLength": 32,
+            "type": "string"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "type": "object"
+      },
+      "ChangePasswordDto": {
+        "properties": {
+          "newPassword": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "oldPassword": {
+            "maxLength": 256,
+            "type": "string"
+          }
+        },
+        "required": [
+          "oldPassword",
+          "newPassword"
+        ],
+        "type": "object"
+      },
+      "ChangementMotDePasseDto": {
+        "properties": {
+          "expiresIn": {
+            "description": "Duree de validite du jeton d'acces, en secondes.",
+            "type": "number"
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "refreshToken": {
+            "description": "Null : le client garde le jeton de rafraichissement deja recu.",
+            "nullable": true,
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/ProfilUtilisateurDto"
+          }
+        },
+        "required": [
+          "token",
+          "refreshToken",
+          "expiresIn",
+          "user",
+          "ok"
+        ],
+        "type": "object"
+      },
+      "CloneSaisonDto": {
+        "properties": {
+          "clubId": {
+            "type": "string"
+          },
+          "fromSaisonId": {
+            "type": "string"
+          },
+          "toSaisonId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clubId",
+          "fromSaisonId",
+          "toSaisonId"
+        ],
+        "type": "object"
+      },
+      "Club": {
+        "properties": {
+          "abbr": {
+            "type": "string"
+          },
+          "couleur": {
+            "type": "string"
+          },
+          "creeLe": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "equipes": {
+            "items": {
+              "$ref": "#/components/schemas/Equipe"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "joueurs": {
+            "items": {
+              "$ref": "#/components/schemas/Joueur"
+            },
+            "type": "array"
+          },
+          "logoUrl": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "numeroFff": {
+            "type": "string"
+          },
+          "ville": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "numeroFff",
+          "nom",
+          "ville",
+          "abbr",
+          "couleur",
+          "logoUrl",
+          "creeLe",
+          "equipes",
+          "joueurs"
+        ],
+        "type": "object"
+      },
+      "Coach": {
+        "properties": {
+          "cartonsJaunes": {
+            "type": "number"
+          },
+          "cartonsRouges": {
+            "type": "number"
+          },
+          "categorie": {
+            "type": "string"
+          },
+          "club": {
+            "$ref": "#/components/schemas/Club"
+          },
+          "clubId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "d": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "matchsPresent": {
+            "type": "number"
+          },
+          "motifsTop": {
+            "type": "string"
+          },
+          "n": {
+            "type": "number"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "participations": {
+            "items": {
+              "$ref": "#/components/schemas/StaffMatch"
+            },
+            "type": "array"
+          },
+          "prenom": {
+            "type": "string"
+          },
+          "v": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "prenom",
+          "licence",
+          "club",
+          "clubId",
+          "matchsPresent",
+          "v",
+          "n",
+          "d",
+          "categorie",
+          "cartonsJaunes",
+          "cartonsRouges",
+          "motifsTop",
+          "createdAt",
+          "participations"
+        ],
+        "type": "object"
+      },
+      "Composition": {
+        "properties": {
+          "capitaine": {
+            "type": "boolean"
+          },
+          "cote": {
+            "enum": [
+              "dom",
+              "ext"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "match": {
+            "$ref": "#/components/schemas/Match"
+          },
+          "matchId": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "number"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "note": {
+            "type": "number"
+          },
+          "numero": {
+            "type": "number"
+          },
+          "prenom": {
+            "type": "string"
+          },
+          "titulaire": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "match",
+          "matchId",
+          "cote",
+          "numero",
+          "nom",
+          "prenom",
+          "licence",
+          "titulaire",
+          "capitaine",
+          "minutes",
+          "note"
+        ],
+        "type": "object"
+      },
+      "CompteCreeDto": {
+        "properties": {
+          "actif": {
+            "type": "boolean"
+          },
+          "cguAccepteesLe": {
+            "nullable": true,
+            "type": "string"
+          },
+          "cguVersion": {
+            "nullable": true,
+            "type": "string"
+          },
+          "clubId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "createdById": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createur": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreateurCompteDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "createurSupprime": {
+            "type": "boolean"
+          },
+          "derniereActivite": {
+            "nullable": true,
+            "type": "string"
+          },
+          "desactiveLe": {
+            "nullable": true,
+            "type": "string"
+          },
+          "equipeIds": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "initialPassword": {
+            "description": "Mot de passe initial, renvoye une seule fois a la creation.",
+            "type": "string"
+          },
+          "login": {
+            "type": "string"
+          },
+          "mustChangePassword": {
+            "type": "boolean"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "saisonIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "toutesSaisons": {
+            "type": "boolean"
+          },
+          "verrouille": {
+            "type": "boolean"
+          },
+          "verrouilleJusqua": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "login",
+          "prenom",
+          "nom",
+          "role",
+          "clubId",
+          "equipeIds",
+          "toutesSaisons",
+          "saisonIds",
+          "mustChangePassword",
+          "cguVersion",
+          "actif",
+          "verrouille",
+          "createdById",
+          "createdAt",
+          "derniereActivite",
+          "desactiveLe",
+          "verrouilleJusqua",
+          "cguAccepteesLe",
+          "createur",
+          "createurSupprime",
+          "initialPassword"
+        ],
+        "type": "object"
+      },
+      "CompteDto": {
+        "properties": {
+          "actif": {
+            "type": "boolean"
+          },
+          "cguAccepteesLe": {
+            "nullable": true,
+            "type": "string"
+          },
+          "cguVersion": {
+            "nullable": true,
+            "type": "string"
+          },
+          "clubId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "createdById": {
+            "nullable": true,
+            "type": "string"
+          },
+          "createur": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CreateurCompteDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "createurSupprime": {
+            "type": "boolean"
+          },
+          "derniereActivite": {
+            "nullable": true,
+            "type": "string"
+          },
+          "desactiveLe": {
+            "nullable": true,
+            "type": "string"
+          },
+          "equipeIds": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "login": {
+            "type": "string"
+          },
+          "mustChangePassword": {
+            "type": "boolean"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "saisonIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "toutesSaisons": {
+            "type": "boolean"
+          },
+          "verrouille": {
+            "type": "boolean"
+          },
+          "verrouilleJusqua": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "login",
+          "prenom",
+          "nom",
+          "role",
+          "clubId",
+          "equipeIds",
+          "toutesSaisons",
+          "saisonIds",
+          "mustChangePassword",
+          "cguVersion",
+          "actif",
+          "verrouille",
+          "createdById",
+          "createdAt",
+          "derniereActivite",
+          "desactiveLe",
+          "verrouilleJusqua",
+          "cguAccepteesLe",
+          "createur",
+          "createurSupprime"
+        ],
+        "type": "object"
+      },
+      "ConfirmationDto": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "type": "object"
+      },
+      "CreateArbitreDto": {
+        "properties": {
+          "nom": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom"
+        ],
+        "type": "object"
+      },
+      "CreateArbitreMatchDto": {
+        "properties": {
+          "arbitreId": {
+            "type": "string"
+          },
+          "matchId": {
+            "type": "string"
+          },
+          "note": {
+            "maximum": 10,
+            "minimum": 0,
+            "type": "number"
+          },
+          "role": {
+            "enum": [
+              "principal",
+              "assistant1",
+              "assistant2",
+              "4e"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "matchId",
+          "arbitreId",
+          "role"
+        ],
+        "type": "object"
+      },
+      "CreateCoachDto": {
+        "properties": {
+          "clubId": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom"
+        ],
+        "type": "object"
+      },
+      "CreateEntrainementDto": {
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "dureeMin": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "equipeId": {
+            "type": "string"
+          },
+          "espace": {
+            "type": "string"
+          },
+          "heure": {
+            "type": "string"
+          },
+          "intensite": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "joueursPresents": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "jour": {
+            "type": "string"
+          },
+          "presents": {
+            "type": "number"
+          },
+          "terrain": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "CreateJoueurDto": {
+        "properties": {
+          "buts": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "cartonsJaunes": {
+            "type": "number"
+          },
+          "cartonsRouges": {
+            "type": "number"
+          },
+          "clubId": {
+            "type": "string"
+          },
+          "commentaire": {
+            "type": "string"
+          },
+          "dateNaissance": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "matchs": {
+            "type": "number"
+          },
+          "minutes": {
+            "type": "number"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "noteMoyenne": {
+            "type": "number"
+          },
+          "numeroFavori": {
+            "maximum": 99,
+            "minimum": 1,
+            "type": "number"
+          },
+          "passesDecisives": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "piedFort": {
+            "enum": [
+              "droit",
+              "gauche",
+              "ambidextre"
+            ],
+            "type": "string"
+          },
+          "poidsKg": {
+            "maximum": 160,
+            "minimum": 30,
+            "type": "number"
+          },
+          "poste": {
+            "type": "string"
+          },
+          "postes": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          },
+          "statutMutation": {
+            "enum": [
+              "Pas mutation",
+              "Mutation",
+              "Mutation hors delai",
+              "Non connu"
+            ],
+            "type": "string"
+          },
+          "tailleCm": {
+            "maximum": 230,
+            "minimum": 100,
+            "type": "number"
+          },
+          "titularisations": {
+            "type": "number"
+          },
+          "typeDiscipline": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom",
+          "clubId"
+        ],
+        "type": "object"
+      },
+      "CreateSaisonDto": {
+        "properties": {
+          "actif": {
+            "type": "boolean"
+          },
+          "anneeDebut": {
+            "type": "number"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "statut": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom",
+          "anneeDebut"
+        ],
+        "type": "object"
+      },
+      "CreateStaffMatchDto": {
+        "properties": {
+          "coachId": {
+            "type": "string"
+          },
+          "cote": {
+            "enum": [
+              "dom",
+              "ext"
+            ],
+            "type": "string"
+          },
+          "fonctions": {
+            "type": "string"
+          },
+          "matchId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "matchId",
+          "coachId",
+          "cote"
+        ],
+        "type": "object"
+      },
+      "CreateUserDto": {
+        "properties": {
+          "clubId": {
+            "type": "string"
+          },
+          "equipeIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "referent",
+              "user"
+            ],
+            "type": "string"
+          },
+          "saisonIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "toutesSaisons": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "prenom",
+          "nom"
+        ],
+        "type": "object"
+      },
+      "CreateurCompteDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "login": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "login",
+          "prenom",
+          "nom"
+        ],
+        "type": "object"
+      },
+      "DispositifsMatchDto": {
+        "properties": {
+          "formationDom": {
+            "type": "string"
+          },
+          "formationExt": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "DroitsMatchDto": {
+        "properties": {
+          "dispositifs": {
+            "enum": [
+              "libre",
+              "renseigner"
+            ],
+            "type": "string"
+          },
+          "modifier": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "modifier",
+          "dispositifs"
+        ],
+        "type": "object"
+      },
+      "EnregistrerTactiqueDto": {
+        "properties": {
+          "capitaineId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "equipeId": {
+            "type": "string"
+          },
+          "formation": {
+            "type": "string"
+          },
+          "matchId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "remplacants": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "titulaires": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "equipeId",
+          "formation",
+          "titulaires",
+          "remplacants"
+        ],
+        "type": "object"
+      },
+      "Entrainement": {
+        "properties": {
+          "charge": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "dureeMin": {
+            "type": "number"
+          },
+          "equipeId": {
+            "type": "string"
+          },
+          "espace": {
+            "type": "string"
+          },
+          "heure": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "intensite": {
+            "type": "number"
+          },
+          "joueursPresents": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "jour": {
+            "type": "string"
+          },
+          "presents": {
+            "type": "number"
+          },
+          "terrain": {
+            "type": "string"
+          },
+          "theme": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "equipeId",
+          "date",
+          "jour",
+          "heure",
+          "type",
+          "theme",
+          "dureeMin",
+          "intensite",
+          "charge",
+          "terrain",
+          "espace",
+          "presents",
+          "total",
+          "joueursPresents",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "Equipe": {
+        "properties": {
+          "calendrierSynchroLe": {
+            "nullable": true,
+            "type": "string"
+          },
+          "calendrierUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "categorie": {
+            "type": "string"
+          },
+          "club": {
+            "$ref": "#/components/schemas/Club"
+          },
+          "clubId": {
+            "type": "string"
+          },
+          "coach": {
+            "type": "string"
+          },
+          "competitionLibelle": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "division": {
+            "type": "string"
+          },
+          "formationDef": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "poule": {
+            "type": "string"
+          },
+          "saison": {
+            "$ref": "#/components/schemas/Saison"
+          },
+          "saisonId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "club",
+          "clubId",
+          "nom",
+          "categorie",
+          "division",
+          "poule",
+          "competitionLibelle",
+          "saison",
+          "saisonId",
+          "coach",
+          "formationDef",
+          "calendrierUrl",
+          "calendrierSynchroLe",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "EvenementMatch": {
+        "properties": {
+          "arret": {
+            "type": "number"
+          },
+          "equipe": {
+            "enum": [
+              "dom",
+              "ext"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "joueur": {
+            "type": "string"
+          },
+          "joueur2": {
+            "type": "string"
+          },
+          "match": {
+            "$ref": "#/components/schemas/Match"
+          },
+          "matchId": {
+            "type": "string"
+          },
+          "minute": {
+            "type": "number"
+          },
+          "motif": {
+            "type": "string"
+          },
+          "sousType": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "match",
+          "matchId",
+          "type",
+          "sousType",
+          "motif",
+          "minute",
+          "arret",
+          "joueur",
+          "joueur2",
+          "equipe"
+        ],
+        "type": "object"
+      },
+      "FichierUniqueDto": {
+        "properties": {
+          "file": {
+            "format": "binary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "FichiersMultiplesDto": {
+        "properties": {
+          "files": {
+            "items": {
+              "format": "binary",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "type": "object"
+      },
+      "JetonsDto": {
+        "properties": {
+          "expiresIn": {
+            "description": "Duree de validite du jeton d'acces, en secondes.",
+            "type": "number"
+          },
+          "refreshToken": {
+            "description": "Null : le client garde le jeton de rafraichissement deja recu.",
+            "nullable": true,
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "refreshToken",
+          "expiresIn"
+        ],
+        "type": "object"
+      },
+      "Joueur": {
+        "properties": {
+          "acwr": {
+            "type": "number"
+          },
+          "blessuresAnt": {
+            "type": "number"
+          },
+          "buts": {
+            "type": "number"
+          },
+          "cartonsJaunes": {
+            "type": "number"
+          },
+          "cartonsRouges": {
+            "type": "number"
+          },
+          "chargeAcute7j": {
+            "type": "number"
+          },
+          "chargeChronic28j": {
+            "type": "number"
+          },
+          "club": {
+            "$ref": "#/components/schemas/Club"
+          },
+          "clubId": {
+            "type": "string"
+          },
+          "commentaire": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "dateNaissance": {
+            "type": "string"
+          },
+          "equipesAttachees": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "fatigueDetail": {
+            "type": "string"
+          },
+          "fatigueEntree": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "matchs": {
+            "type": "number"
+          },
+          "minutes": {
+            "type": "number"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "noteMoyenne": {
+            "type": "number"
+          },
+          "numeroFavori": {
+            "type": "number"
+          },
+          "passesDecisives": {
+            "type": "number"
+          },
+          "piedFort": {
+            "type": "string"
+          },
+          "poidsKg": {
+            "type": "number"
+          },
+          "poste": {
+            "type": "string"
+          },
+          "postes": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          },
+          "scoreFatigue": {
+            "type": "number"
+          },
+          "statutMutation": {
+            "type": "string"
+          },
+          "statutMutationSaisi": {
+            "type": "boolean"
+          },
+          "tailleCm": {
+            "type": "number"
+          },
+          "titularisations": {
+            "type": "number"
+          },
+          "typeDiscipline": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "licence",
+          "nom",
+          "prenom",
+          "club",
+          "clubId",
+          "equipesAttachees",
+          "poste",
+          "numeroFavori",
+          "statutMutation",
+          "statutMutationSaisi",
+          "commentaire",
+          "dateNaissance",
+          "tailleCm",
+          "poidsKg",
+          "piedFort",
+          "matchs",
+          "titularisations",
+          "minutes",
+          "cartonsJaunes",
+          "cartonsRouges",
+          "buts",
+          "passesDecisives",
+          "blessuresAnt",
+          "noteMoyenne",
+          "scoreFatigue",
+          "fatigueEntree",
+          "fatigueDetail",
+          "acwr",
+          "chargeAcute7j",
+          "chargeChronic28j",
+          "postes",
+          "typeDiscipline",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "LancerEntrainementDto": {
+        "properties": {
+          "optimiser": {
+            "type": "boolean"
+          },
+          "saisonIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "LigneClassement": {
+        "properties": {
+          "bc": {
+            "type": "number"
+          },
+          "bp": {
+            "type": "number"
+          },
+          "clubId": {
+            "type": "string"
+          },
+          "d": {
+            "type": "number"
+          },
+          "equipeId": {
+            "type": "string"
+          },
+          "forme": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "joues": {
+            "type": "number"
+          },
+          "n": {
+            "type": "number"
+          },
+          "pts": {
+            "type": "number"
+          },
+          "rang": {
+            "type": "number"
+          },
+          "saisonId": {
+            "type": "string"
+          },
+          "v": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "clubId",
+          "equipeId",
+          "saisonId",
+          "rang",
+          "joues",
+          "v",
+          "n",
+          "d",
+          "bp",
+          "bc",
+          "pts",
+          "forme"
+        ],
+        "type": "object"
+      },
+      "LoginDto": {
+        "properties": {
+          "login": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 256,
+            "type": "string"
+          }
+        },
+        "required": [
+          "login",
+          "password"
+        ],
+        "type": "object"
+      },
+      "Match": {
+        "properties": {
+          "arbitre": {
+            "type": "string"
+          },
+          "arbitres": {
+            "items": {
+              "$ref": "#/components/schemas/ArbitreMatch"
+            },
+            "type": "array"
+          },
+          "calendrierDisparu": {
+            "type": "boolean"
+          },
+          "clubDom": {
+            "type": "string"
+          },
+          "clubExt": {
+            "type": "string"
+          },
+          "competition": {
+            "type": "string"
+          },
+          "compositions": {
+            "items": {
+              "$ref": "#/components/schemas/Composition"
+            },
+            "type": "array"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "equipeDomId": {
+            "type": "string"
+          },
+          "equipeExtId": {
+            "type": "string"
+          },
+          "evenements": {
+            "items": {
+              "$ref": "#/components/schemas/EvenementMatch"
+            },
+            "type": "array"
+          },
+          "fmiImporteeLe": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fmiImporteePar": {
+            "nullable": true,
+            "type": "string"
+          },
+          "formationDom": {
+            "type": "string"
+          },
+          "formationExt": {
+            "type": "string"
+          },
+          "heure": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "idFff": {
+            "nullable": true,
+            "type": "string"
+          },
+          "journee": {
+            "type": "string"
+          },
+          "numeroFmi": {
+            "type": "string"
+          },
+          "poule": {
+            "type": "string"
+          },
+          "saisonId": {
+            "type": "string"
+          },
+          "scoreDom": {
+            "type": "number"
+          },
+          "scoreExt": {
+            "type": "number"
+          },
+          "statut": {
+            "type": "string"
+          },
+          "terrain": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "numeroFmi",
+          "journee",
+          "date",
+          "heure",
+          "competition",
+          "poule",
+          "terrain",
+          "clubDom",
+          "clubExt",
+          "equipeDomId",
+          "equipeExtId",
+          "saisonId",
+          "scoreDom",
+          "scoreExt",
+          "arbitre",
+          "formationDom",
+          "formationExt",
+          "statut",
+          "fmiImporteeLe",
+          "fmiImporteePar",
+          "idFff",
+          "calendrierDisparu",
+          "createdAt",
+          "compositions",
+          "evenements",
+          "arbitres"
+        ],
+        "type": "object"
+      },
+      "MatchDetailDto": {
+        "properties": {
+          "arbitre": {
+            "type": "string"
+          },
+          "arbitres": {
+            "items": {
+              "$ref": "#/components/schemas/ArbitreMatch"
+            },
+            "type": "array"
+          },
+          "calendrierDisparu": {
+            "type": "boolean"
+          },
+          "clubDom": {
+            "type": "string"
+          },
+          "clubExt": {
+            "type": "string"
+          },
+          "competition": {
+            "type": "string"
+          },
+          "compositions": {
+            "items": {
+              "$ref": "#/components/schemas/Composition"
+            },
+            "type": "array"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "droits": {
+            "$ref": "#/components/schemas/DroitsMatchDto"
+          },
+          "equipeDomId": {
+            "type": "string"
+          },
+          "equipeExtId": {
+            "type": "string"
+          },
+          "evenements": {
+            "items": {
+              "$ref": "#/components/schemas/EvenementMatch"
+            },
+            "type": "array"
+          },
+          "fmiImporteeLe": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fmiImporteePar": {
+            "nullable": true,
+            "type": "string"
+          },
+          "formationDom": {
+            "type": "string"
+          },
+          "formationExt": {
+            "type": "string"
+          },
+          "heure": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "idFff": {
+            "nullable": true,
+            "type": "string"
+          },
+          "journee": {
+            "type": "string"
+          },
+          "numeroFmi": {
+            "type": "string"
+          },
+          "poule": {
+            "type": "string"
+          },
+          "saisonId": {
+            "type": "string"
+          },
+          "scoreDom": {
+            "type": "number"
+          },
+          "scoreExt": {
+            "type": "number"
+          },
+          "statut": {
+            "type": "string"
+          },
+          "terrain": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "droits",
+          "id",
+          "numeroFmi",
+          "journee",
+          "date",
+          "heure",
+          "competition",
+          "poule",
+          "terrain",
+          "clubDom",
+          "clubExt",
+          "equipeDomId",
+          "equipeExtId",
+          "saisonId",
+          "scoreDom",
+          "scoreExt",
+          "arbitre",
+          "formationDom",
+          "formationExt",
+          "statut",
+          "fmiImporteeLe",
+          "fmiImporteePar",
+          "idFff",
+          "calendrierDisparu",
+          "createdAt",
+          "compositions",
+          "evenements",
+          "arbitres"
+        ],
+        "type": "object"
+      },
+      "MatchListeDto": {
+        "properties": {
+          "arbitre": {
+            "type": "string"
+          },
+          "arbitres": {
+            "items": {
+              "$ref": "#/components/schemas/ArbitreMatch"
+            },
+            "type": "array"
+          },
+          "calendrierDisparu": {
+            "type": "boolean"
+          },
+          "clubDom": {
+            "type": "string"
+          },
+          "clubExt": {
+            "type": "string"
+          },
+          "competition": {
+            "type": "string"
+          },
+          "compositions": {
+            "items": {
+              "$ref": "#/components/schemas/Composition"
+            },
+            "type": "array"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "equipeDomId": {
+            "type": "string"
+          },
+          "equipeExtId": {
+            "type": "string"
+          },
+          "evenements": {
+            "items": {
+              "$ref": "#/components/schemas/EvenementMatch"
+            },
+            "type": "array"
+          },
+          "fmiImporteeLe": {
+            "nullable": true,
+            "type": "string"
+          },
+          "fmiImporteePar": {
+            "nullable": true,
+            "type": "string"
+          },
+          "formationDom": {
+            "type": "string"
+          },
+          "formationExt": {
+            "type": "string"
+          },
+          "heure": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "idFff": {
+            "nullable": true,
+            "type": "string"
+          },
+          "journee": {
+            "type": "string"
+          },
+          "modifiable": {
+            "description": "Le compte peut modifier ce match.",
+            "type": "boolean"
+          },
+          "numeroFmi": {
+            "type": "string"
+          },
+          "poule": {
+            "type": "string"
+          },
+          "saisonId": {
+            "type": "string"
+          },
+          "scoreDom": {
+            "type": "number"
+          },
+          "scoreExt": {
+            "type": "number"
+          },
+          "statut": {
+            "type": "string"
+          },
+          "terrain": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "modifiable",
+          "id",
+          "numeroFmi",
+          "journee",
+          "date",
+          "heure",
+          "competition",
+          "poule",
+          "terrain",
+          "clubDom",
+          "clubExt",
+          "equipeDomId",
+          "equipeExtId",
+          "saisonId",
+          "scoreDom",
+          "scoreExt",
+          "arbitre",
+          "formationDom",
+          "formationExt",
+          "statut",
+          "fmiImporteeLe",
+          "fmiImporteePar",
+          "idFff",
+          "calendrierDisparu",
+          "createdAt",
+          "compositions",
+          "evenements",
+          "arbitres"
+        ],
+        "type": "object"
+      },
+      "PageRapportDto": {
+        "properties": {
+          "contenu": {
+            "type": "string"
+          },
+          "groupe": {
+            "enum": [
+              "modele",
+              "analyse"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "titre": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "titre",
+          "contenu",
+          "groupe"
+        ],
+        "type": "object"
+      },
+      "PlanningDto": {
+        "properties": {
+          "actif": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "actif"
+        ],
+        "type": "object"
+      },
+      "ProfilUtilisateurDto": {
+        "properties": {
+          "cguVersion": {
+            "nullable": true,
+            "type": "string"
+          },
+          "clubId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "equipeIds": {
+            "items": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "login": {
+            "type": "string"
+          },
+          "mustChangePassword": {
+            "type": "boolean"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "saisonIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "toutesSaisons": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "login",
+          "prenom",
+          "nom",
+          "role",
+          "clubId",
+          "equipeIds",
+          "toutesSaisons",
+          "saisonIds",
+          "mustChangePassword",
+          "cguVersion"
+        ],
+        "type": "object"
+      },
+      "RapportScouting": {
+        "properties": {
+          "auteur": {
+            "type": "string"
+          },
+          "bilan": {
+            "type": "string"
+          },
+          "bilanDom": {
+            "type": "string"
+          },
+          "bilanExt": {
+            "type": "string"
+          },
+          "butsEncaisses": {
+            "type": "number"
+          },
+          "butsMarques": {
+            "type": "number"
+          },
+          "capitaine": {
+            "type": "string"
+          },
+          "cartonsJaunes": {
+            "type": "number"
+          },
+          "cartonsRouges": {
+            "type": "number"
+          },
+          "classement": {
+            "type": "string"
+          },
+          "clubId": {
+            "type": "string"
+          },
+          "commentaires": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "dernier11": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "dispositifAttendu": {
+            "type": "string"
+          },
+          "equipeNom": {
+            "type": "string"
+          },
+          "faiblesses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "forces": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "joueursCles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "joueursSuspendus": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "points": {
+            "type": "number"
+          },
+          "resultats": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "clubId",
+          "equipeNom",
+          "auteur",
+          "date",
+          "classement",
+          "points",
+          "bilan",
+          "bilanDom",
+          "bilanExt",
+          "butsMarques",
+          "butsEncaisses",
+          "cartonsJaunes",
+          "cartonsRouges",
+          "dispositifAttendu",
+          "commentaires",
+          "capitaine",
+          "joueursSuspendus",
+          "joueursCles",
+          "forces",
+          "faiblesses",
+          "resultats",
+          "dernier11",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "RechercheAvanceeDto": {
+        "properties": {
+          "categorie": {
+            "maxLength": 40,
+            "type": "string"
+          },
+          "clubId": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "division": {
+            "maxLength": 40,
+            "type": "string"
+          },
+          "minMatchs": {
+            "maximum": 60,
+            "minimum": 1,
+            "type": "number"
+          },
+          "postes": {
+            "items": {
+              "enum": [
+                "GB",
+                "DD",
+                "DG",
+                "DC",
+                "MD",
+                "MC",
+                "MO",
+                "MIL",
+                "AG",
+                "AD",
+                "AT"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "saisonId": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "situation": {
+            "enum": [
+              "indifferent",
+              "sans_club",
+              "meme_club",
+              "autre_club"
+            ],
+            "type": "string"
+          },
+          "situationSaisonId": {
+            "maxLength": 64,
+            "type": "string"
+          }
+        },
+        "required": [
+          "saisonId"
+        ],
+        "type": "object"
+      },
+      "RechercheCoachDto": {
+        "properties": {
+          "q": {
+            "maxLength": 100,
+            "type": "string"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "type": "object"
+      },
+      "RechercheDto": {
+        "properties": {
+          "q": {
+            "maxLength": 100,
+            "type": "string"
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "type": "object"
+      },
+      "RefreshDto": {
+        "properties": {
+          "refreshToken": {
+            "maxLength": 256,
+            "type": "string"
+          }
+        },
+        "required": [
+          "refreshToken"
+        ],
+        "type": "object"
+      },
+      "ResultatLibreDto": {
+        "additionalProperties": true,
+        "description": "Objet JSON dont la forme n'est pas figee.",
+        "type": "object"
+      },
+      "Saison": {
+        "properties": {
+          "actif": {
+            "type": "boolean"
+          },
+          "anneeDebut": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "statut": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "anneeDebut",
+          "actif",
+          "statut",
+          "createdAt"
+        ],
+        "type": "object"
+      },
+      "SessionOuverteDto": {
+        "properties": {
+          "expiresIn": {
+            "description": "Duree de validite du jeton d'acces, en secondes.",
+            "type": "number"
+          },
+          "refreshToken": {
+            "description": "Null : le client garde le jeton de rafraichissement deja recu.",
+            "nullable": true,
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/ProfilUtilisateurDto"
+          }
+        },
+        "required": [
+          "token",
+          "refreshToken",
+          "expiresIn",
+          "user"
+        ],
+        "type": "object"
+      },
+      "StaffMatch": {
+        "properties": {
+          "coach": {
+            "$ref": "#/components/schemas/Coach"
+          },
+          "coachId": {
+            "type": "string"
+          },
+          "cote": {
+            "enum": [
+              "dom",
+              "ext"
+            ],
+            "type": "string"
+          },
+          "fonctions": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "match": {
+            "$ref": "#/components/schemas/Match"
+          },
+          "matchId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "match",
+          "matchId",
+          "coach",
+          "coachId",
+          "cote",
+          "fonctions"
+        ],
+        "type": "object"
+      },
+      "StatEquipeDto": {
+        "properties": {
+          "buts": {
+            "maximum": 200,
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "passesDecisives": {
+            "maximum": 200,
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "StatEquipeReponseDto": {
+        "properties": {
+          "buts": {
+            "nullable": true,
+            "type": "number"
+          },
+          "equipeId": {
+            "type": "string"
+          },
+          "joueurId": {
+            "type": "string"
+          },
+          "passesDecisives": {
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "joueurId",
+          "equipeId",
+          "buts",
+          "passesDecisives"
+        ],
+        "type": "object"
+      },
+      "SuppressionDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "id"
+        ],
+        "type": "object"
+      },
+      "SuppressionTactiqueDto": {
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "supprime": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "supprime"
+        ],
+        "type": "object"
+      },
+      "Tactique": {
+        "properties": {
+          "capitaineId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "creeLe": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "equipeId": {
+            "type": "string"
+          },
+          "formation": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "matchId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "modifieLe": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "remplacants": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "titulaires": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "equipeId",
+          "matchId",
+          "formation",
+          "titulaires",
+          "remplacants",
+          "capitaineId",
+          "notes",
+          "creeLe",
+          "modifieLe"
+        ],
+        "type": "object"
+      },
+      "UpdateArbitreDto": {
+        "properties": {
+          "nom": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateArbitreMatchDto": {
+        "properties": {
+          "note": {
+            "maximum": 10,
+            "minimum": 0,
+            "type": "number"
+          },
+          "role": {
+            "enum": [
+              "principal",
+              "assistant1",
+              "assistant2",
+              "4e"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateCoachDto": {
+        "properties": {
+          "clubId": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateJoueurDto": {
+        "properties": {
+          "buts": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "cartonsJaunes": {
+            "type": "number"
+          },
+          "cartonsRouges": {
+            "type": "number"
+          },
+          "clubId": {
+            "type": "string"
+          },
+          "commentaire": {
+            "type": "string"
+          },
+          "dateNaissance": {
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "matchs": {
+            "type": "number"
+          },
+          "minutes": {
+            "type": "number"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "noteMoyenne": {
+            "type": "number"
+          },
+          "numeroFavori": {
+            "maximum": 99,
+            "minimum": 1,
+            "type": "number"
+          },
+          "passesDecisives": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "piedFort": {
+            "enum": [
+              "droit",
+              "gauche",
+              "ambidextre"
+            ],
+            "type": "string"
+          },
+          "poidsKg": {
+            "maximum": 160,
+            "minimum": 30,
+            "type": "number"
+          },
+          "poste": {
+            "type": "string"
+          },
+          "postes": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          },
+          "statutMutation": {
+            "enum": [
+              "Pas mutation",
+              "Mutation",
+              "Mutation hors delai",
+              "Non connu"
+            ],
+            "type": "string"
+          },
+          "tailleCm": {
+            "maximum": 230,
+            "minimum": 100,
+            "type": "number"
+          },
+          "titularisations": {
+            "type": "number"
+          },
+          "typeDiscipline": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateMatchDto": {
+        "properties": {
+          "arbitre": {
+            "type": "string"
+          },
+          "clubDom": {
+            "type": "string"
+          },
+          "clubExt": {
+            "type": "string"
+          },
+          "competition": {
+            "type": "string"
+          },
+          "compositions": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "date": {
+            "type": "string"
+          },
+          "equipeDomId": {
+            "type": "string"
+          },
+          "equipeExtId": {
+            "type": "string"
+          },
+          "evenements": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "formationDom": {
+            "type": "string"
+          },
+          "formationExt": {
+            "type": "string"
+          },
+          "heure": {
+            "type": "string"
+          },
+          "journee": {
+            "type": "string"
+          },
+          "numeroFmi": {
+            "type": "string"
+          },
+          "poule": {
+            "type": "string"
+          },
+          "saisonId": {
+            "type": "string"
+          },
+          "scoreDom": {
+            "type": "number"
+          },
+          "scoreExt": {
+            "type": "number"
+          },
+          "statut": {
+            "type": "string"
+          },
+          "terrain": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateSaisonDto": {
+        "properties": {
+          "actif": {
+            "type": "boolean"
+          },
+          "anneeDebut": {
+            "type": "number"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "statut": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UpdateUserDto": {
+        "properties": {
+          "actif": {
+            "type": "boolean"
+          },
+          "clubId": {
+            "type": "string"
+          },
+          "equipeIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          },
+          "reinitialiserMotDePasse": {
+            "type": "boolean"
+          },
+          "role": {
+            "enum": [
+              "admin",
+              "referent",
+              "user"
+            ],
+            "type": "string"
+          },
+          "saisonIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "toutesSaisons": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "UpsertBlessureDto": {
+        "properties": {
+          "dateDebut": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "forcer": {
+            "type": "boolean"
+          },
+          "gravite": {
+            "type": "string"
+          },
+          "joueurId": {
+            "type": "string"
+          },
+          "localisation": {
+            "type": "string"
+          },
+          "retourEstime": {
+            "type": "string"
+          },
+          "statut": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "joueurId"
+        ],
+        "type": "object"
+      },
+      "UpsertClubDto": {
+        "properties": {
+          "abbr": {
+            "type": "string"
+          },
+          "couleur": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "logoUrl": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "numeroFff": {
+            "type": "string"
+          },
+          "ville": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom"
+        ],
+        "type": "object"
+      },
+      "UpsertEquipeDto": {
+        "properties": {
+          "categorie": {
+            "type": "string"
+          },
+          "clubId": {
+            "type": "string"
+          },
+          "coach": {
+            "type": "string"
+          },
+          "competitionLibelle": {
+            "type": "string"
+          },
+          "division": {
+            "type": "string"
+          },
+          "formationDef": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "poule": {
+            "type": "string"
+          },
+          "saisonId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clubId",
+          "nom"
+        ],
+        "type": "object"
+      },
+      "UpsertMatchDto": {
+        "properties": {
+          "arbitre": {
+            "type": "string"
+          },
+          "clubDom": {
+            "type": "string"
+          },
+          "clubExt": {
+            "type": "string"
+          },
+          "competition": {
+            "type": "string"
+          },
+          "compositions": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "date": {
+            "type": "string"
+          },
+          "equipeDomId": {
+            "type": "string"
+          },
+          "equipeExtId": {
+            "type": "string"
+          },
+          "evenements": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "formationDom": {
+            "type": "string"
+          },
+          "formationExt": {
+            "type": "string"
+          },
+          "heure": {
+            "type": "string"
+          },
+          "journee": {
+            "type": "string"
+          },
+          "numeroFmi": {
+            "type": "string"
+          },
+          "poule": {
+            "type": "string"
+          },
+          "saisonId": {
+            "type": "string"
+          },
+          "scoreDom": {
+            "type": "number"
+          },
+          "scoreExt": {
+            "type": "number"
+          },
+          "statut": {
+            "type": "string"
+          },
+          "terrain": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clubDom",
+          "clubExt"
+        ],
+        "type": "object"
+      },
+      "UpsertRapportDto": {
+        "properties": {
+          "auteur": {
+            "type": "string"
+          },
+          "bilan": {
+            "type": "string"
+          },
+          "bilanDom": {
+            "type": "string"
+          },
+          "bilanExt": {
+            "type": "string"
+          },
+          "butsEncaisses": {
+            "type": "number"
+          },
+          "butsMarques": {
+            "type": "number"
+          },
+          "capitaine": {
+            "type": "string"
+          },
+          "cartonsJaunes": {
+            "type": "number"
+          },
+          "cartonsRouges": {
+            "type": "number"
+          },
+          "classement": {
+            "type": "string"
+          },
+          "clubId": {
+            "type": "string"
+          },
+          "commentaires": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "dernier11": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "dispositifAttendu": {
+            "type": "string"
+          },
+          "equipeNom": {
+            "type": "string"
+          },
+          "faiblesses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "forces": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "joueursCles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "joueursSuspendus": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "points": {
+            "type": "number"
+          },
+          "resultats": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "clubId",
+          "equipeNom"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {},
+    "description": "API du back-office Foot Analytics. Authentification par jeton Bearer (JWT) ; les routes @Public() font exception.",
+    "title": "Foot Analytics API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.0.0",
+  "paths": {
+    "/analyse/club/{clubId}": {
+      "get": {
+        "operationId": "Analyse_rapport",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clubId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saisonId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Analyse"
+        ]
+      }
+    },
+    "/analyse/club/{clubId}/situation": {
+      "get": {
+        "operationId": "Analyse_situation",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clubId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saisonId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Analyse"
+        ]
+      }
+    },
+    "/analyse/poule": {
+      "get": {
+        "operationId": "Analyse_poule",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Analyse"
+        ]
+      }
+    },
+    "/analyse/prematch": {
+      "get": {
+        "operationId": "Analyse_prematch",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "adversaireId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "matchId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Analyse"
+        ]
+      }
+    },
+    "/analyse/prematch/export": {
+      "get": {
+        "operationId": "Analyse_prematchExport",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "adversaireId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "matchId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pages",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/vnd.openxmlformats-officedocument.presentationml.presentation": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Fichier .pptx"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Analyse"
+        ]
+      }
+    },
+    "/analyse/prematch/pages": {
+      "get": {
+        "operationId": "Analyse_pagesRapport",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PageRapportDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Analyse"
+        ]
+      }
+    },
+    "/arbitres": {
+      "get": {
+        "operationId": "Arbitres_find",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Arbitre"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Arbitres"
+        ]
+      },
+      "post": {
+        "operationId": "Arbitres_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateArbitreDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Arbitre"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Arbitres"
+        ]
+      }
+    },
+    "/arbitres/link": {
+      "post": {
+        "operationId": "Arbitres_link",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateArbitreMatchDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArbitreMatch"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Arbitres"
+        ]
+      }
+    },
+    "/arbitres/link/{id}": {
+      "delete": {
+        "operationId": "Arbitres_deleteLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Arbitres"
+        ]
+      },
+      "patch": {
+        "operationId": "Arbitres_updateLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateArbitreMatchDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArbitreMatch"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Arbitres"
+        ]
+      }
+    },
+    "/arbitres/maintenance/delegues": {
+      "post": {
+        "operationId": "Arbitres_nettoyerDelegues",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "appliquer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Arbitres"
+        ]
+      }
+    },
+    "/arbitres/match/{matchId}": {
+      "get": {
+        "operationId": "Arbitres_byMatch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ArbitreMatch"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Arbitres"
+        ]
+      }
+    },
+    "/arbitres/{id}": {
+      "delete": {
+        "operationId": "Arbitres_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Arbitres"
+        ]
+      },
+      "get": {
+        "operationId": "Arbitres_one",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Arbitre"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Arbitres"
+        ]
+      },
+      "patch": {
+        "operationId": "Arbitres_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateArbitreDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Arbitre"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Arbitres"
+        ]
+      }
+    },
+    "/audit": {
+      "get": {
+        "operationId": "Audit_lister",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "utilisateurId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "depuis",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "jusqua",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "parPage",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Audit"
+        ]
+      }
+    },
+    "/auth/cgu": {
+      "post": {
+        "operationId": "Auth_cgu",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CguDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfilUtilisateurDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/change-password": {
+      "post": {
+        "operationId": "Auth_changePassword",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangementMotDePasseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "Auth_login",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOuverteDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "operationId": "Auth_logout",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmationDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/logout-all": {
+      "post": {
+        "operationId": "Auth_logoutAll",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmationDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "Auth_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfilUtilisateurDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "operationId": "Auth_refresh",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JetonsDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/blessures": {
+      "get": {
+        "operationId": "Blessures_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "joueurId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Blessure"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Blessures"
+        ]
+      },
+      "post": {
+        "operationId": "Blessures_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertBlessureDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Blessure"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Blessures"
+        ]
+      }
+    },
+    "/blessures/{id}": {
+      "delete": {
+        "operationId": "Blessures_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Blessures"
+        ]
+      },
+      "get": {
+        "operationId": "Blessures_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Blessure"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Blessures"
+        ]
+      },
+      "patch": {
+        "operationId": "Blessures_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertBlessureDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Blessure"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Blessures"
+        ]
+      }
+    },
+    "/calendrier-fff/equipes/{equipeId}/adresse": {
+      "put": {
+        "operationId": "CalendrierFff_adresse",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdresseCalendrierDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdresseCalendrierReponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "CalendrierFff"
+        ]
+      }
+    },
+    "/calendrier-fff/equipes/{equipeId}/importer": {
+      "post": {
+        "operationId": "CalendrierFff_importer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FichierUniqueDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "CalendrierFff"
+        ]
+      }
+    },
+    "/calendrier-fff/equipes/{equipeId}/synchroniser": {
+      "post": {
+        "operationId": "CalendrierFff_synchroniser",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "CalendrierFff"
+        ]
+      }
+    },
+    "/classement": {
+      "get": {
+        "operationId": "Classement_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LigneClassement"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Classement"
+        ]
+      }
+    },
+    "/clubs": {
+      "get": {
+        "operationId": "Clubs_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Club"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Clubs"
+        ]
+      },
+      "post": {
+        "operationId": "Clubs_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertClubDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Club"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Clubs"
+        ]
+      }
+    },
+    "/clubs/{id}": {
+      "delete": {
+        "operationId": "Clubs_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Clubs"
+        ]
+      },
+      "get": {
+        "operationId": "Clubs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Club"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Clubs"
+        ]
+      },
+      "patch": {
+        "operationId": "Clubs_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertClubDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Club"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Clubs"
+        ]
+      }
+    },
+    "/coachs": {
+      "get": {
+        "operationId": "Coachs_find",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "clubId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Coach"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Coachs"
+        ]
+      },
+      "post": {
+        "operationId": "Coachs_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCoachDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Coach"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Coachs"
+        ]
+      }
+    },
+    "/coachs/link": {
+      "post": {
+        "operationId": "Coachs_link",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStaffMatchDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffMatch"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Coachs"
+        ]
+      }
+    },
+    "/coachs/link/{id}": {
+      "delete": {
+        "operationId": "Coachs_deleteLink",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Coachs"
+        ]
+      }
+    },
+    "/coachs/match/{matchId}": {
+      "get": {
+        "operationId": "Coachs_byMatch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StaffMatch"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Coachs"
+        ]
+      }
+    },
+    "/coachs/recherche": {
+      "post": {
+        "operationId": "Coachs_recherche",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RechercheCoachDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResultatLibreDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Coachs"
+        ]
+      }
+    },
+    "/coachs/{id}": {
+      "delete": {
+        "operationId": "Coachs_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Coachs"
+        ]
+      },
+      "get": {
+        "operationId": "Coachs_one",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Coach"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Coachs"
+        ]
+      },
+      "patch": {
+        "operationId": "Coachs_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCoachDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Coach"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Coachs"
+        ]
+      }
+    },
+    "/coachs/{id}/fiche": {
+      "get": {
+        "operationId": "Coachs_fiche",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saisonId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Coachs"
+        ]
+      }
+    },
+    "/derivation/classement": {
+      "post": {
+        "operationId": "Derivation_classement",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Derivation"
+        ]
+      }
+    },
+    "/derivation/joueurs": {
+      "post": {
+        "operationId": "Derivation_joueurs",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Derivation"
+        ]
+      }
+    },
+    "/derivation/maintenance/cartons-verts": {
+      "post": {
+        "operationId": "Derivation_cartonsVerts",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "appliquer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Derivation"
+        ]
+      }
+    },
+    "/derivation/maintenance/formations-inventees": {
+      "post": {
+        "operationId": "Derivation_formationsInventees",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "appliquer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Derivation"
+        ]
+      }
+    },
+    "/derivation/rebuild": {
+      "post": {
+        "operationId": "Derivation_rebuild",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Derivation"
+        ]
+      }
+    },
+    "/derivation/rebuild/tache": {
+      "post": {
+        "operationId": "Derivation_lancerReconstruction",
+        "parameters": [],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Derivation"
+        ]
+      }
+    },
+    "/derivation/rebuild/tache/{id}": {
+      "get": {
+        "operationId": "Derivation_etatReconstruction",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Derivation"
+        ]
+      }
+    },
+    "/entrainements": {
+      "get": {
+        "operationId": "Entrainements_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Entrainement"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Entrainements"
+        ]
+      },
+      "post": {
+        "operationId": "Entrainements_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEntrainementDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entrainement"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Entrainements"
+        ]
+      }
+    },
+    "/entrainements/{id}": {
+      "delete": {
+        "operationId": "Entrainements_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Entrainements"
+        ]
+      },
+      "get": {
+        "operationId": "Entrainements_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entrainement"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Entrainements"
+        ]
+      },
+      "patch": {
+        "operationId": "Entrainements_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEntrainementDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Entrainement"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Entrainements"
+        ]
+      }
+    },
+    "/equipes": {
+      "get": {
+        "operationId": "Equipes_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "clubId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saisonId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Equipe"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Equipes"
+        ]
+      },
+      "post": {
+        "operationId": "Equipes_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertEquipeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Equipe"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Equipes"
+        ]
+      }
+    },
+    "/equipes/clone-saison": {
+      "post": {
+        "operationId": "Equipes_cloneSaison",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloneSaisonDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Equipes"
+        ]
+      }
+    },
+    "/equipes/maintenance/reconcilier": {
+      "post": {
+        "operationId": "Equipes_reconcilier",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "appliquer",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saisonId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Equipes"
+        ]
+      }
+    },
+    "/equipes/{id}": {
+      "delete": {
+        "operationId": "Equipes_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Equipes"
+        ]
+      },
+      "get": {
+        "operationId": "Equipes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Equipe"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Equipes"
+        ]
+      },
+      "patch": {
+        "operationId": "Equipes_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertEquipeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Equipe"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Equipes"
+        ]
+      }
+    },
+    "/fmi/import": {
+      "post": {
+        "operationId": "Fmi_import",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "recompute",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FichierUniqueDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Fmi"
+        ]
+      }
+    },
+    "/fmi/import-batch": {
+      "post": {
+        "operationId": "Fmi_importBatch",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FichiersMultiplesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Fmi"
+        ]
+      }
+    },
+    "/fmi/parse": {
+      "post": {
+        "operationId": "Fmi_parseDebug",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/FichierUniqueDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Fmi"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "Sante_sante",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmationDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [],
+        "tags": [
+          "Sante"
+        ]
+      }
+    },
+    "/ia/entrainements": {
+      "get": {
+        "operationId": "Ia_liste",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResultatLibreDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Ia"
+        ]
+      },
+      "post": {
+        "operationId": "Ia_lancer",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LancerEntrainementDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Ia"
+        ]
+      }
+    },
+    "/ia/entrainements/{id}": {
+      "get": {
+        "operationId": "Ia_detail",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Ia"
+        ]
+      }
+    },
+    "/ia/entrainements/{id}/annuler": {
+      "post": {
+        "operationId": "Ia_annuler",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Ia"
+        ]
+      }
+    },
+    "/ia/entrainements/{id}/resume": {
+      "get": {
+        "operationId": "Ia_resume",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Ia"
+        ]
+      }
+    },
+    "/ia/etat": {
+      "get": {
+        "operationId": "Ia_etat",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Ia"
+        ]
+      }
+    },
+    "/ia/modeles": {
+      "get": {
+        "operationId": "Ia_modeles",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResultatLibreDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Ia"
+        ]
+      }
+    },
+    "/ia/modeles/desactiver": {
+      "post": {
+        "operationId": "Ia_desactiver",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Ia"
+        ]
+      }
+    },
+    "/ia/modeles/{id}": {
+      "delete": {
+        "operationId": "Ia_supprimer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Ia"
+        ]
+      }
+    },
+    "/ia/modeles/{id}/activer": {
+      "post": {
+        "operationId": "Ia_activer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Ia"
+        ]
+      }
+    },
+    "/ia/planning": {
+      "get": {
+        "operationId": "Ia_planning",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Ia"
+        ]
+      },
+      "put": {
+        "operationId": "Ia_definirPlanning",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanningDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Ia"
+        ]
+      }
+    },
+    "/joueurs": {
+      "get": {
+        "operationId": "Joueurs_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "clubId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "poste",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Joueur"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      },
+      "post": {
+        "operationId": "Joueurs_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateJoueurDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Joueur"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      }
+    },
+    "/joueurs/championnat": {
+      "get": {
+        "operationId": "Joueurs_championnat",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResultatLibreDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      }
+    },
+    "/joueurs/effectif": {
+      "get": {
+        "operationId": "Joueurs_effectif",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResultatLibreDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      }
+    },
+    "/joueurs/equipe/{equipeId}/attach/{joueurId}": {
+      "delete": {
+        "operationId": "Joueurs_detach",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "joueurId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Joueur"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      },
+      "post": {
+        "operationId": "Joueurs_attach",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "joueurId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Joueur"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      }
+    },
+    "/joueurs/equipe/{equipeId}/create": {
+      "post": {
+        "operationId": "Joueurs_createDansEquipe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "type": "object"
+              }
+            }
+          },
+          "description": "Champs libres, non valides par le pipe : memes champs que POST /joueurs ; hors administrateur, clubId est force au club de l'equipe.",
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Joueur"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      }
+    },
+    "/joueurs/recherche": {
+      "post": {
+        "operationId": "Joueurs_search",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RechercheDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResultatLibreDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      }
+    },
+    "/joueurs/recherche-avancee": {
+      "post": {
+        "operationId": "Joueurs_rechercheAvancee",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RechercheAvanceeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      }
+    },
+    "/joueurs/recherche-avancee/options": {
+      "get": {
+        "operationId": "Joueurs_optionsRecherche",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      }
+    },
+    "/joueurs/{id}": {
+      "delete": {
+        "operationId": "Joueurs_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      },
+      "get": {
+        "operationId": "Joueurs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Joueur"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      },
+      "patch": {
+        "operationId": "Joueurs_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateJoueurDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Joueur"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      }
+    },
+    "/joueurs/{id}/historique": {
+      "get": {
+        "operationId": "Joueurs_historique",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResultatLibreDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      }
+    },
+    "/joueurs/{id}/matchs": {
+      "get": {
+        "operationId": "Joueurs_matchs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saisonId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResultatLibreDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      }
+    },
+    "/joueurs/{id}/numeros": {
+      "get": {
+        "operationId": "Joueurs_numeros",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      }
+    },
+    "/joueurs/{id}/stats-equipe/{equipeId}": {
+      "put": {
+        "operationId": "Joueurs_definirStatEquipe",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StatEquipeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatEquipeReponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Joueurs"
+        ]
+      }
+    },
+    "/matchs": {
+      "get": {
+        "operationId": "Matchs_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "clubId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MatchListeDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Matchs"
+        ]
+      },
+      "post": {
+        "operationId": "Matchs_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertMatchDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Match"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Matchs"
+        ]
+      }
+    },
+    "/matchs/{id}": {
+      "delete": {
+        "operationId": "Matchs_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Matchs"
+        ]
+      },
+      "get": {
+        "operationId": "Matchs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchDetailDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Matchs"
+        ]
+      },
+      "patch": {
+        "operationId": "Matchs_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMatchDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Match"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Matchs"
+        ]
+      }
+    },
+    "/matchs/{id}/dispositifs": {
+      "patch": {
+        "operationId": "Matchs_dispositifs",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispositifsMatchDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Match"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Matchs"
+        ]
+      }
+    },
+    "/saisons": {
+      "get": {
+        "operationId": "Saisons_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Saison"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Saisons"
+        ]
+      },
+      "post": {
+        "operationId": "Saisons_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSaisonDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saison"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Saisons"
+        ]
+      }
+    },
+    "/saisons/active": {
+      "get": {
+        "operationId": "Saisons_active",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saison"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Saisons"
+        ]
+      }
+    },
+    "/saisons/{id}": {
+      "delete": {
+        "operationId": "Saisons_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Saisons"
+        ]
+      },
+      "get": {
+        "operationId": "Saisons_one",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saison"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Saisons"
+        ]
+      },
+      "patch": {
+        "operationId": "Saisons_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSaisonDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saison"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Saisons"
+        ]
+      }
+    },
+    "/saisons/{id}/activer": {
+      "patch": {
+        "operationId": "Saisons_activer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saison"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Saisons"
+        ]
+      }
+    },
+    "/saisons/{id}/auto-clone": {
+      "post": {
+        "operationId": "Saisons_autoClone",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "clubId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Saisons"
+        ]
+      }
+    },
+    "/scouting": {
+      "get": {
+        "operationId": "Scouting_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "clubId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saisonId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RapportScouting"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Scouting"
+        ]
+      },
+      "post": {
+        "operationId": "Scouting_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertRapportDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RapportScouting"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Scouting"
+        ]
+      }
+    },
+    "/scouting/club/{clubId}": {
+      "get": {
+        "operationId": "Scouting_byClub",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clubId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saisonId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RapportScouting"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Scouting"
+        ]
+      }
+    },
+    "/scouting/{id}": {
+      "delete": {
+        "operationId": "Scouting_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Scouting"
+        ]
+      },
+      "get": {
+        "operationId": "Scouting_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RapportScouting"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Scouting"
+        ]
+      },
+      "patch": {
+        "operationId": "Scouting_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertRapportDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RapportScouting"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Scouting"
+        ]
+      }
+    },
+    "/seed/reset": {
+      "post": {
+        "operationId": "Seed_reset",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Seed"
+        ]
+      }
+    },
+    "/stats/bilan/{clubId}": {
+      "get": {
+        "operationId": "Stats_bilan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clubId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saisonId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Stats"
+        ]
+      }
+    },
+    "/tactiques": {
+      "delete": {
+        "operationId": "Tactiques_supprimer",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "matchId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionTactiqueDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Tactiques"
+        ]
+      },
+      "get": {
+        "operationId": "Tactiques_lire",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "matchId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tactique"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Tactiques"
+        ]
+      },
+      "put": {
+        "operationId": "Tactiques_enregistrer",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnregistrerTactiqueDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tactique"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Tactiques"
+        ]
+      }
+    },
+    "/tactiques/comparaison": {
+      "get": {
+        "operationId": "Tactiques_comparer",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "matchId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Tactiques"
+        ]
+      }
+    },
+    "/utilisateurs": {
+      "get": {
+        "operationId": "Utilisateurs_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CompteDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Utilisateurs"
+        ]
+      },
+      "post": {
+        "operationId": "Utilisateurs_create",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompteCreeDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Utilisateurs"
+        ]
+      }
+    },
+    "/utilisateurs/{id}": {
+      "delete": {
+        "operationId": "Utilisateurs_remove",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Utilisateurs"
+        ]
+      },
+      "get": {
+        "operationId": "Utilisateurs_one",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompteDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Utilisateurs"
+        ]
+      },
+      "patch": {
+        "operationId": "Utilisateurs_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompteCreeDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Utilisateurs"
+        ]
+      }
+    }
+  },
+  "servers": [],
+  "tags": []
+}

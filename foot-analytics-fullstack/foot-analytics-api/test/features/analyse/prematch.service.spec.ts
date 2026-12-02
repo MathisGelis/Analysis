@@ -3,8 +3,6 @@ import { DataSource } from "typeorm";
 import { Arbitre } from "@/features/arbitres/arbitre.entity";
 import { Club } from "@/features/clubs/club.entity";
 
-
-
 import { Equipe } from "@/features/equipes/equipe.entity";
 
 import { Joueur } from "@/features/joueurs/joueur.entity";
@@ -35,13 +33,22 @@ describe("PrematchService.rapport", () => {
   beforeEach(async () => {
     ds = await creerBaseTest();
     const analyse = new AnalyseService(
-      ds.getRepository(Club), ds.getRepository(Match), ds.getRepository(Joueur),
-      ds.getRepository(StaffMatch), ds.getRepository(Equipe),
-      ds.getRepository(LigneClassement), ds.getRepository(Saison),
+      ds.getRepository(Club),
+      ds.getRepository(Match),
+      ds.getRepository(Joueur),
+      ds.getRepository(StaffMatch),
+      ds.getRepository(Equipe),
+      ds.getRepository(LigneClassement),
+      ds.getRepository(Saison),
     );
     svc = new PrematchService(
-      analyse, ds.getRepository(Match), ds.getRepository(Equipe), ds.getRepository(Club),
-      ds.getRepository(LigneClassement), ds.getRepository(Saison), ds.getRepository(Arbitre),
+      analyse,
+      ds.getRepository(Match),
+      ds.getRepository(Equipe),
+      ds.getRepository(Club),
+      ds.getRepository(LigneClassement),
+      ds.getRepository(Saison),
+      ds.getRepository(Arbitre),
     );
     f = fabriques(ds);
   });
@@ -59,8 +66,15 @@ describe("PrematchService.rapport", () => {
     const eTiers = await f.equipe({ clubId: tiers.id, nom: "Seniors", ...commun });
     const jouer = (dom: Club, ext: Club, eDom: Equipe, eExt: Equipe, date: string, sd: number, se: number, extra: object = {}) =>
       f.match({
-        clubDom: dom.id, clubExt: ext.id, equipeDomId: eDom.id, equipeExtId: eExt.id, saisonId: s.id,
-        date, scoreDom: sd, scoreExt: se, ...extra,
+        clubDom: dom.id,
+        clubExt: ext.id,
+        equipeDomId: eDom.id,
+        equipeExtId: eExt.id,
+        saisonId: s.id,
+        date,
+        scoreDom: sd,
+        scoreExt: se,
+        ...extra,
       });
     return { moi, adv, tiers, s, eMoi, eAdv, eTiers, jouer };
   }
@@ -113,15 +127,29 @@ describe("PrematchService.rapport", () => {
     expect(sans.lieux.domicile).toEqual({ joues: 2, v: 2, n: 0, d: 0, bp: 5, bc: 1 });
     expect(sans.lieux.exterieur).toEqual({ joues: 2, v: 0, n: 1, d: 1, bp: 1, bc: 3 });
     expect(sans.derniersMatchs.map((m) => [m.date, m.adversaire, m.domicile, m.bp, m.bc, m.issue])).toEqual([
-      ["28/09/2025", "OL Sud", true, 2, 1, "V"], ["21/09/2025", "Tiers AS", false, 0, 2, "D"],
-      ["14/09/2025", "Tiers AS", false, 1, 1, "N"], ["07/09/2025", "Tiers AS", true, 3, 0, "V"],
+      ["28/09/2025", "OL Sud", true, 2, 1, "V"],
+      ["21/09/2025", "Tiers AS", false, 0, 2, "D"],
+      ["14/09/2025", "Tiers AS", false, 1, 1, "N"],
+      ["07/09/2025", "Tiers AS", true, 3, 0, "V"],
     ]);
 
     // Avec une ligne de classement : ses valeurs font foi (elle couvre des matchs que la base n'a pas).
-    await ds.getRepository(LigneClassement).save({ clubId: c.adv.id, equipeId: c.eAdv.id, saisonId: c.s.id, rang: 5, joues: 7, v: 4, n: 0, d: 3, bp: 14, bc: 9, pts: 12 } as any);
+    await ds.getRepository(LigneClassement).save({
+      clubId: c.adv.id,
+      equipeId: c.eAdv.id,
+      saisonId: c.s.id,
+      rang: 5,
+      joues: 7,
+      v: 4,
+      n: 0,
+      d: 3,
+      bp: 14,
+      bc: 9,
+      pts: 12,
+    } as any);
     const avec = (await svc.rapport(c.eMoi.id, c.adv.id)).adversaire;
     expect(avec.bilan).toEqual({ joues: 7, v: 4, n: 0, d: 3, bp: 14, bc: 9, pts: 12, rang: 5, source: "classement" });
-    expect(avec.lieux.domicile.joues).toBe(2);              // les lieux restent ceux des matchs connus
+    expect(avec.lieux.domicile.joues).toBe(2); // les lieux restent ceux des matchs connus
   });
 
   it("meilleurs buteurs de l'adversaire : ses buts seulement, hors contre son camp, au nom de la feuille", async () => {
@@ -132,13 +160,21 @@ describe("PrematchService.rapport", () => {
     await f.compo({ matchId: m1.id, cote: "dom", nom: "MENEUR", prenom: "Tom", numero: 10 });
     await f.compo({ matchId: m2.id, cote: "ext", nom: "AVANT", prenom: "Leo", numero: 9 });
     for (const [m, joueur, equipe, sousType] of [
-      [m1, "AVANT Leo", "dom", "normal"], [m1, "AVANT Leo", "dom", "normal"], [m1, "TIERS Zed", "ext", "normal"],
-      [m2, "AVANT Leo", "ext", "normal"], [m2, "AVANT Leo", "ext", "csc"], [m2, "MENEUR Tom", "ext", "normal"],
-    ] as const) await f.evenement({ matchId: m.id, type: "but", sousType, joueur, equipe, minute: 30 });
+      [m1, "AVANT Leo", "dom", "normal"],
+      [m1, "AVANT Leo", "dom", "normal"],
+      [m1, "TIERS Zed", "ext", "normal"],
+      [m2, "AVANT Leo", "ext", "normal"],
+      [m2, "AVANT Leo", "ext", "csc"],
+      [m2, "MENEUR Tom", "ext", "normal"],
+    ] as const)
+      await f.evenement({ matchId: m.id, type: "but", sousType, joueur, equipe, minute: 30 });
 
     const r = await svc.rapport(c.eMoi.id, c.adv.id);
 
-    expect(r.analyse!.buteurs).toEqual([{ nom: "Leo AVANT", buts: 3 }, { nom: "Tom MENEUR", buts: 1 }]);
+    expect(r.analyse!.buteurs).toEqual([
+      { nom: "Leo AVANT", buts: 3 },
+      { nom: "Tom MENEUR", buts: 1 },
+    ]);
   });
 
   it("match programme : arbitre designe repris tel qu'il est saisi, meme sans profil connu", async () => {
@@ -178,9 +214,17 @@ describe("PrematchService.rapport", () => {
 
   it("arbitre : retrouve son profil par nom (prenom nom ou nom prenom)", async () => {
     const c = await contexte();
-    await ds.getRepository(Arbitre).save(ds.getRepository(Arbitre).create({
-      nom: "DUPONT", prenom: "Jean", matchsPrincipal: 10, cartonsJaunesDonnes: 50, cartonsRougesDonnes: 5, profil: "Strict", motifsTop: "Contestation",
-    }));
+    await ds.getRepository(Arbitre).save(
+      ds.getRepository(Arbitre).create({
+        nom: "DUPONT",
+        prenom: "Jean",
+        matchsPrincipal: 10,
+        cartonsJaunesDonnes: 50,
+        cartonsRougesDonnes: 5,
+        profil: "Strict",
+        motifsTop: "Contestation",
+      }),
+    );
     const m = await c.jouer(c.moi, c.adv, c.eMoi, c.eAdv, "20/12/2030", 0, 0, { statut: "prevu", arbitre: "Jean Dupont" });
     const r = await svc.rapport(c.eMoi.id, c.adv.id, m.id);
     expect(r.arbitre).toMatchObject({ nom: "Jean DUPONT", profil: "Strict", matchsPrincipal: 10, cartonsParMatch: 5.5 });
@@ -242,13 +286,17 @@ describe("PrematchService.rapport", () => {
       expect(r.systemeAdverse.prediction).toBeNull();
       expect(r.systemeAdverse.probable).toMatchObject({ systeme: "4-4-2", source: "numeros", observations: 0, matchsNumeros: 4 });
       expect(r.systemeAdverse.probable!.confiance).toBeLessThanOrEqual(70);
-      expect(r.systemeAdverse.probable!.disposition).toEqual([[2, 4, 5, 3], [7, 6, 8, 11], [9, 10]]);
+      expect(r.systemeAdverse.probable!.disposition).toEqual([
+        [2, 4, 5, 3],
+        [7, 6, 8, 11],
+        [9, 10],
+      ]);
       expect(r.numeros!.indices.map((i) => i.regle)).toEqual(expect.arrayContaining(["lateral-axe", "deux-attaquants"]));
       expect(r.pistes.find((x) => x.titre === "Systeme probable : 4-4-2")!.detail).toMatch(/changements de numero sur 4 feuilles/);
       // Les numeros donnent aussi le onze : le gardien au 1.
-      expect(r.analyse!.compoProbable).toEqual(expect.arrayContaining([
-        expect.objectContaining({ numero: 1, poste: "GB", nom: "Gil GARDIEN" }),
-      ]));
+      expect(r.analyse!.compoProbable).toEqual(
+        expect.arrayContaining([expect.objectContaining({ numero: 1, poste: "GB", nom: "Gil GARDIEN" })]),
+      );
     });
 
     it("des changements de numero qui ne tranchent pas : pas de systeme, mais les indices et les notes", async () => {
@@ -287,14 +335,16 @@ describe("PrematchService.rapport", () => {
       expect(r.systemeAdverse.probable).toBeNull();
       expect(r.numeros!.fiabilite.exploitable).toBe(false);
       expect(r.numeros!.notes[0]).toMatch(/Numeros peu fiables/);
-      expect(r.analyse!.compoProbable).toHaveLength(1);       // repli : les titulaires les plus utilises
+      expect(r.analyse!.compoProbable).toHaveLength(1); // repli : les titulaires les plus utilises
     });
 
     it("le couple 4-4-2 / 4-2-3-1 ecrit en dur par l'ancien import n'est jamais une observation", async () => {
       const c = await contexte();
       for (const [i, date] of ["07/09/2025", "14/09/2025", "21/09/2025"].entries()) {
-        await c.jouer(i % 2 ? c.tiers : c.adv, i % 2 ? c.adv : c.tiers, i % 2 ? c.eTiers : c.eAdv, i % 2 ? c.eAdv : c.eTiers, date, 1, 1,
-          { formationDom: "4-4-2", formationExt: "4-2-3-1" });
+        await c.jouer(i % 2 ? c.tiers : c.adv, i % 2 ? c.adv : c.tiers, i % 2 ? c.eTiers : c.eAdv, i % 2 ? c.eAdv : c.eTiers, date, 1, 1, {
+          formationDom: "4-4-2",
+          formationExt: "4-2-3-1",
+        });
       }
 
       const r = await svc.rapport(c.eMoi.id, c.adv.id);
@@ -316,7 +366,7 @@ describe("PrematchService.rapport", () => {
 
       expect(p.pV + p.pN + p.pD).toBe(100);
       expect(p.matchs).toBe(5);
-      expect(p.pV).toBeGreaterThan(p.pD);       // je marque plus et encaisse moins que l'adversaire
+      expect(p.pV).toBeGreaterThan(p.pD); // je marque plus et encaisse moins que l'adversaire
     });
   });
 });

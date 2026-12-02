@@ -3,8 +3,16 @@ import { formationValide } from "@/features/matchs/systeme";
 
 describe("dispositionDe", () => {
   it("place les numeros selon le dispositif : 4-4-2, 4-3-3, 4-2-3-1", () => {
-    expect(dispositionDe("4-4-2")).toEqual([[2, 4, 5, 3], [7, 6, 8, 11], [9, 10]]);
-    expect(dispositionDe("4-3-3")).toEqual([[2, 4, 5, 3], [6, 8, 10], [7, 9, 11]]);
+    expect(dispositionDe("4-4-2")).toEqual([
+      [2, 4, 5, 3],
+      [7, 6, 8, 11],
+      [9, 10],
+    ]);
+    expect(dispositionDe("4-3-3")).toEqual([
+      [2, 4, 5, 3],
+      [6, 8, 10],
+      [7, 9, 11],
+    ]);
     expect(dispositionDe("4-2-3-1")).toEqual([[2, 4, 5, 3], [6, 8], [7, 10, 11], [9]]);
   });
 
@@ -21,7 +29,23 @@ describe("dispositionDe", () => {
   });
 
   it("dispositif habituel ou non : dix numeros de champ, tous distincts, lignes de la taille du dispositif", () => {
-    for (const f of ["4-4-2", "4-3-3", "4-2-3-1", "4-1-4-1", "4-5-1", "4-4-1-1", "3-5-2", "3-4-3", "5-3-2", "5-4-1", "4-1-2-1-2", "4-3-1-2", "3-4-1-2", "4-2-4", "3-3-3-1"]) {
+    for (const f of [
+      "4-4-2",
+      "4-3-3",
+      "4-2-3-1",
+      "4-1-4-1",
+      "4-5-1",
+      "4-4-1-1",
+      "3-5-2",
+      "3-4-3",
+      "5-3-2",
+      "5-4-1",
+      "4-1-2-1-2",
+      "4-3-1-2",
+      "3-4-1-2",
+      "4-2-4",
+      "3-3-3-1",
+    ]) {
       expect(formationValide(f)).toBe(true);
       const d = dispositionDe(f);
       expect(d.map((l) => l.length)).toEqual(f.split("-").map(Number));
@@ -34,7 +58,12 @@ describe("dispositionDe", () => {
   });
 
   it("absent, illisible ou impossible : la disposition du 4-4-2", () => {
-    for (const f of [null, undefined, "", "n/a", "4-4-3", "7-2-1"]) expect(dispositionDe(f)).toEqual([[2, 4, 5, 3], [7, 6, 8, 11], [9, 10]]);
+    for (const f of [null, undefined, "", "n/a", "4-4-3", "7-2-1"])
+      expect(dispositionDe(f)).toEqual([
+        [2, 4, 5, 3],
+        [7, 6, 8, 11],
+        [9, 10],
+      ]);
   });
 });
 
