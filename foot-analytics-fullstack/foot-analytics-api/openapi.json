@@ -806,47 +806,28 @@
       },
       "CreateJoueurDansEquipeDto": {
         "properties": {
-          "buts": {
-            "minimum": 0,
-            "type": "number"
-          },
-          "cartonsJaunes": {
-            "type": "number"
-          },
-          "cartonsRouges": {
-            "type": "number"
-          },
           "clubId": {
+            "maxLength": 64,
             "type": "string"
           },
           "commentaire": {
+            "maxLength": 2000,
             "type": "string"
           },
           "dateNaissance": {
             "type": "string"
           },
           "licence": {
+            "maxLength": 30,
             "type": "string"
-          },
-          "matchs": {
-            "type": "number"
-          },
-          "minutes": {
-            "type": "number"
           },
           "nom": {
+            "maxLength": 100,
             "type": "string"
-          },
-          "noteMoyenne": {
-            "type": "number"
           },
           "numeroFavori": {
             "maximum": 99,
             "minimum": 1,
-            "type": "number"
-          },
-          "passesDecisives": {
-            "minimum": 0,
             "type": "number"
           },
           "piedFort": {
@@ -863,12 +844,11 @@
             "type": "number"
           },
           "poste": {
-            "type": "string"
-          },
-          "postes": {
+            "maxLength": 20,
             "type": "string"
           },
           "prenom": {
+            "maxLength": 100,
             "type": "string"
           },
           "statutMutation": {
@@ -884,12 +864,6 @@
             "maximum": 230,
             "minimum": 100,
             "type": "number"
-          },
-          "titularisations": {
-            "type": "number"
-          },
-          "typeDiscipline": {
-            "type": "string"
           }
         },
         "required": [

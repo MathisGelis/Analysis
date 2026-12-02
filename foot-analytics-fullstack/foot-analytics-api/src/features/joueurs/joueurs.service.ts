@@ -4,9 +4,9 @@ import { randomUUID } from "node:crypto";
 import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
-import { QueryDeepPartialEntity } from "typeorm/query-builder/QueryPartialEntity";
 
 import { Composition } from "@/features/matchs/composition.entity";
+import { Club } from "@/features/clubs/club.entity";
 import { Equipe } from "@/features/equipes/equipe.entity";
 import { EvenementMatch } from "@/features/matchs/evenement-match.entity";
 import { Match } from "@/features/matchs/match.entity";
@@ -823,21 +823,28 @@ export class JoueursService {
     if (!data.nom || !data.nom.trim()) {
       throw new BadRequestException(`Le nom du joueur est requis`);
     }
-    // `null` -> `undefined` (le front envoie des null pour les champs vides).
-    // On ne garde que les champs du DTO : jamais d'id ni de champ interne venant du client.
-    const cleaned: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(data)) {
-      if (k === "id") continue;
-      cleaned[k] = v === null ? undefined : v;
+    // Admin : clubId optionnel ; une chaine vide n'est pas un club. Le club doit exister (sinon 400, pas d'erreur de cle etrangere).
+    const clubDemande = data.clubId?.trim() || undefined;
+    if (clubDemande && !(await this.equipesRepo.manager.existsBy(Club, { id: clubDemande }))) {
+      throw new BadRequestException("Club introuvable");
     }
-    const payload = {
-      ...cleaned,
-      // Id genere cote serveur, explicitement : insert() ne doit jamais cibler une ligne existante.
-      id: randomUUID(),
+    // Champs nommes un a un : jamais d'id ni de champ interne venant du client. `null` -> `undefined` (le front envoie des null).
+    const id = randomUUID();
+    await this.repo.insert({
+      id, // genere cote serveur : insert() ne peut pas cibler une ligne existante
       nom: data.nom.trim(),
       prenom: data.prenom?.trim() || undefined,
-      clubId: data.clubId ?? eq.clubId,
+      clubId: clubDemande ?? eq.clubId,
       equipesAttachees: [equipeId],
+      poste: data.poste ?? undefined,
+      numeroFavori: data.numeroFavori ?? undefined,
+      licence: data.licence ?? undefined,
+      statutMutation: data.statutMutation ?? undefined,
+      commentaire: data.commentaire ?? undefined,
+      dateNaissance: data.dateNaissance ?? undefined,
+      tailleCm: data.tailleCm ?? undefined,
+      poidsKg: data.poidsKg ?? undefined,
+      piedFort: data.piedFort ?? undefined,
       // Stats a zero, calculees ensuite par derivation au prochain match.
       matchs: 0,
       titularisations: 0,
@@ -847,9 +854,8 @@ export class JoueursService {
       cartonsJaunes: 0,
       cartonsRouges: 0,
       blessuresAnt: 0,
-    } as QueryDeepPartialEntity<Joueur> & { id: string };
-    await this.repo.insert(payload);
-    return this.findOne(payload.id);
+    });
+    return this.findOne(id);
   }
 
   async findOne(id: string) {

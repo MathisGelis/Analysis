@@ -12,7 +12,7 @@ The global `ValidationPipe` runs with `whitelist: true` and `forbidNonWhiteliste
 
 ## Decision
 
-Interceptors run before pipes and see the raw body. For routes that must refuse unknown fields, use `@UseInterceptors(CorpsStrict(SomeDto))` (`src/common/corps-strict.interceptor.ts`). It compares the raw body keys with the class-validator properties of the DTO and returns 400 with a count only, never key names or values. The global pipe stays unchanged and still validates types and rules.
+Interceptors run before pipes and see the raw body. For routes that must refuse unknown fields, use `@UseInterceptors(CorpsStrict(SomeDto))` (`src/common/corps-strict.interceptor.ts`). It compares the raw body keys with the class-validator properties of the DTO and returns 400 with a count only, never key names or values. A body that is not a plain object (null, array, string) is rejected too. The global pipe stays unchanged and still validates types and rules.
 
 ## Alternatives considered
 

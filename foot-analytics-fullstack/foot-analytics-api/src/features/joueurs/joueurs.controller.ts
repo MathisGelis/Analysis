@@ -139,7 +139,7 @@ export class JoueursController {
   @Post("equipe/:equipeId/create")
   async createDansEquipe(@Acces() ctx: ContexteAcces, @Param("equipeId") equipeId: string, @Body() body: CreateJoueurDansEquipeDto) {
     const equipe = await this.acces.equipeGeree(ctx, equipeId);
-    return this.svc.createDansEquipe(equipeId, ctx.admin ? body : { ...body, clubId: equipe.clubId });
+    return ctx.masquerPrive(await this.svc.createDansEquipe(equipeId, ctx.admin ? body : { ...body, clubId: equipe.clubId }));
   }
 
   // La fiche d'un joueur d'un autre club est tracee (journal d'audit) : des consultations en serie levent une alerte.

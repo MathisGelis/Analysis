@@ -1,5 +1,18 @@
 // src/features/joueurs/joueurs.dto.ts
-import { ArrayMaxSize, IsArray, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from "class-validator";
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsIn,
+  IsInt,
+  IsISO8601,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from "class-validator";
 
 import { POSTES_FICHE, STATUTS_SITUATION } from "./recherche-avancee";
 
@@ -31,30 +44,24 @@ export class CreateJoueurDto {
   @IsOptional() @IsString() typeDiscipline?: string;
 }
 
-/** Creation d'un joueur dans une equipe : ni id ni champ interne ; clubId est force au club de l'equipe hors administrateur. */
+/**
+ * Creation d'un joueur dans une equipe : ni id, ni stat (matchs, buts, minutes... demarrent a zero et se calculent ensuite),
+ * ni champ derive ou interne. clubId n'est lu que pour l'administrateur ; hors administrateur il est force au club de l'equipe.
+ * Les champs optionnels acceptent null (le front en envoie). Tout champ absent de cette classe est refuse (400).
+ */
 export class CreateJoueurDansEquipeDto {
-  @IsString() nom: string;
-  @IsOptional() @IsString() prenom?: string;
-  @IsOptional() @IsString() clubId?: string;
-  @IsOptional() @IsString() poste?: string;
+  @IsString() @IsNotEmpty() @MaxLength(100) nom: string;
+  @IsOptional() @IsString() @MaxLength(100) prenom?: string;
+  @IsOptional() @IsString() @IsNotEmpty() @MaxLength(64) clubId?: string;
+  @IsOptional() @IsString() @MaxLength(20) poste?: string;
   @IsOptional() @IsInt() @Min(1) @Max(99) numeroFavori?: number;
-  @IsOptional() @IsString() licence?: string;
+  @IsOptional() @IsString() @MaxLength(30) licence?: string;
   @IsOptional() @IsIn(STATUTS_VALIDES) statutMutation?: string;
-  @IsOptional() @IsString() commentaire?: string;
-  @IsOptional() @IsString() dateNaissance?: string;
+  @IsOptional() @IsString() @MaxLength(2000) commentaire?: string;
+  @IsOptional() @IsISO8601({ strict: true }) dateNaissance?: string;
   @IsOptional() @IsInt() @Min(100) @Max(230) tailleCm?: number;
   @IsOptional() @IsInt() @Min(30) @Max(160) poidsKg?: number;
   @IsOptional() @IsIn(PIEDS_VALIDES) piedFort?: string;
-  @IsOptional() @IsInt() matchs?: number;
-  @IsOptional() @IsInt() titularisations?: number;
-  @IsOptional() @IsInt() minutes?: number;
-  @IsOptional() @IsInt() cartonsJaunes?: number;
-  @IsOptional() @IsInt() cartonsRouges?: number;
-  @IsOptional() @IsInt() @Min(0) buts?: number;
-  @IsOptional() @IsInt() @Min(0) passesDecisives?: number;
-  @IsOptional() @IsNumber() noteMoyenne?: number;
-  @IsOptional() @IsString() postes?: string;
-  @IsOptional() @IsString() typeDiscipline?: string;
 }
 
 // Toutes les proprietes optionnelles pour la mise a jour partielle (PATCH).
