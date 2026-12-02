@@ -1,8 +1,10 @@
 // src/features/joueurs/joueurs.service.ts
 
-import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
+import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
+import { QueryDeepPartialEntity } from "typeorm/query-builder/QueryPartialEntity";
 
 import { Composition } from "@/features/matchs/composition.entity";
 import { Equipe } from "@/features/equipes/equipe.entity";
@@ -17,7 +19,7 @@ import { parseDateFlexible, trierChronologiquement } from "@/common/dates";
 
 import { Joueur } from "./joueur.entity";
 import { StatJoueurEquipe } from "./stat-joueur-equipe.entity";
-import { CreateJoueurDto, RechercheAvanceeDto, StatEquipeDto, UpdateJoueurDto } from "./joueurs.dto";
+import { CreateJoueurDto, CreateJoueurDansEquipeDto, RechercheAvanceeDto, StatEquipeDto, UpdateJoueurDto } from "./joueurs.dto";
 import { noteIndicative } from "./indicateurs";
 import {
   Apparition,
@@ -815,23 +817,23 @@ export class JoueursService {
    * buts, etc.) -> elles se constitueront automatiquement quand des
    * FMI seront importees.
    */
-  async createDansEquipe(equipeId: string, data: Partial<Joueur>): Promise<Joueur> {
+  async createDansEquipe(equipeId: string, data: CreateJoueurDansEquipeDto): Promise<Joueur> {
     const eq = await this.equipesRepo.findOne({ where: { id: equipeId } });
     if (!eq) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
     if (!data.nom || !data.nom.trim()) {
-      throw new NotFoundException(`Le nom du joueur est requis`);
+      throw new BadRequestException(`Le nom du joueur est requis`);
     }
-    // On normalise : `null` -> `undefined`. Le front envoie des `null`
-    // pour les champs vides (apres JSON.stringify), mais TypeORM/TS
-    // attendent `undefined` pour les colonnes nullables. Sinon, l'overload
-    // de `repo.create(...)` ne trouve pas le bon prototype et bascule
-    // sur celui qui attend un Joueur[].
-    const cleaned: any = {};
+    // `null` -> `undefined` (le front envoie des null pour les champs vides).
+    // On ne garde que les champs du DTO : jamais d'id ni de champ interne venant du client.
+    const cleaned: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(data)) {
+      if (k === "id") continue;
       cleaned[k] = v === null ? undefined : v;
     }
-    const payload: Partial<Joueur> = {
+    const payload = {
       ...cleaned,
+      // Id genere cote serveur, explicitement : insert() ne doit jamais cibler une ligne existante.
+      id: randomUUID(),
       nom: data.nom.trim(),
       prenom: data.prenom?.trim() || undefined,
       clubId: data.clubId ?? eq.clubId,
@@ -845,9 +847,9 @@ export class JoueursService {
       cartonsJaunes: 0,
       cartonsRouges: 0,
       blessuresAnt: 0,
-    };
-    const j = this.repo.create(payload);
-    return await this.repo.save(j);
+    } as QueryDeepPartialEntity<Joueur> & { id: string };
+    await this.repo.insert(payload);
+    return this.findOne(payload.id);
   }
 
   async findOne(id: string) {
