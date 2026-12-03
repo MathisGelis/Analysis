@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Date: 2026-12-03
-- Related: #42, #45
+- Related: #42, #45, #51
 
 ## Context
 
@@ -28,5 +28,8 @@ A blessure has no team column. The only link between a player and a team is `jou
 
 - A player attached only to teams of a closed or hidden season, or to no team, is invisible to non-administrators. This fails closed.
 - A non-administrator can attach a club player who is in no team to a team they manage, and then read that player's injuries. The action is audited. Restricting it, or alerting on it, is a follow-up decision.
-- Derived health fields in `joueurs` responses (`scoreFatigue`, `fatigueDetail`, `blessuresAnt`, `finDerniereBlessure`) are still scoped by club only. A separate issue tracks the same team scoping for them.
+- Derived health fields in `joueurs` responses (`scoreFatigue`, `fatigueDetail`, `fatigueEntree`, `blessuresAnt`, `finDerniereBlessure`) follow the same team scope since #51: they are set to null for a player outside the managed teams, and the player stays in the response. The web shows "not available" for a null value and never reads it as 0.
+- The club analysis aggregate `fatigueMoy` is returned only when the caller is an administrator, or the analysed team is managed, or every club team in the analysed played matches is managed. It is null otherwise.
+- `acwr`, `chargeAcute7j` and `chargeChronic28j` (training load) are not covered: they come from training sessions, already limited by the `entrainements` routes. A follow-up decides whether they follow the same scope.
+- A masked player and a player with no recent load both show "not available": the API returns the same null for both.
 - Denied accesses (404) are not written to the audit log.
