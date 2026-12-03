@@ -19,7 +19,7 @@
 
 import { anneeDebutPourDate } from "@/common/saison-date";
 
-import { sansChampsPrives } from "./visibilite";
+import { sansChampsPrives, sansSanteDerivee } from "./visibilite";
 
 export interface CompteAcces {
   id: string;
@@ -209,8 +209,15 @@ export class ContexteAcces {
     return true;
   }
 
-  /** Retire d'un joueur d'un autre club ce qui est prive ; le joueur de mon club (et tout pour un admin) reste complet. */
-  masquerPrive<T extends { clubId?: string | null }>(joueur: T): T {
-    return this.gereClub(joueur.clubId) ? joueur : sansChampsPrives(joueur);
+  /**
+   * Retire d'un joueur d'un autre club ce qui est prive. Pour un joueur de mon club, les champs de sante derives des
+   * blessures ne restent que si le joueur est d'une equipe que je gere : `idsMesEquipes` (AccesService.idsJoueursDeMesEquipes,
+   * calcule une fois par requete) ; null = pas de limite (administrateur) ; omis = regle de club seule. Un joueur sans id connu est masque.
+   */
+  masquerPrive<T extends { id?: string | null; clubId?: string | null }>(joueur: T, idsMesEquipes?: ReadonlySet<string> | null): T {
+    if (!this.gereClub(joueur.clubId)) return sansChampsPrives(joueur);
+    if (this.admin || idsMesEquipes === undefined || idsMesEquipes === null || (joueur.id != null && idsMesEquipes.has(joueur.id)))
+      return joueur;
+    return sansSanteDerivee(joueur);
   }
 }

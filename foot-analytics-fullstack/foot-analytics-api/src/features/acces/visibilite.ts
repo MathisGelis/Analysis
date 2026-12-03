@@ -58,12 +58,31 @@ export const MATRICE_VISIBILITE: readonly LigneMatrice[] = [
 /** Champs reserves au club du joueur : jamais montres a un autre club. */
 export const CHAMPS_PRIVES_JOUEUR: readonly string[] = MATRICE_VISIBILITE.filter((l) => l.autreClub === "club").flatMap((l) => l.champs);
 
+/**
+ * Champs de sante derives des blessures : en plus de la regle de club, ils suivent la portee des equipes gerees
+ * (comme les blessures elles-memes). Un joueur d'une equipe hors perimetre reste visible, ces champs a null.
+ */
+export const CHAMPS_SANTE_DERIVEE_JOUEUR: readonly string[] = [
+  "scoreFatigue",
+  "fatigueDetail",
+  "fatigueEntree",
+  "blessuresAnt",
+  "finDerniereBlessure",
+];
+
 const PRIVES = new Set(CHAMPS_PRIVES_JOUEUR);
 
 /** Retire les champs prives d'un objet (copie). */
 export function sansChampsPrives<T extends object>(objet: T): T {
   const copie: Record<string, unknown> = { ...(objet as Record<string, unknown>) };
   for (const champ of CHAMPS_PRIVES_JOUEUR) if (champ in copie && copie[champ] != null) copie[champ] = null;
+  return copie as T;
+}
+
+/** Passe a null les champs de sante derives des blessures (copie, uniquement les cles presentes). */
+export function sansSanteDerivee<T extends object>(objet: T): T {
+  const copie: Record<string, unknown> = { ...(objet as Record<string, unknown>) };
+  for (const champ of CHAMPS_SANTE_DERIVEE_JOUEUR) if (champ in copie && copie[champ] != null) copie[champ] = null;
   return copie as T;
 }
 
