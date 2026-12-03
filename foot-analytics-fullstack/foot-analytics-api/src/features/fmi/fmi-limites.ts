@@ -2,7 +2,7 @@
 //
 // Lecture des limites d'import FMI et execution bornee du parseur Python.
 
-import { execFile, ExecFileOptions } from "child_process";
+import { ChildProcess, execFile, ExecFileOptions } from "child_process";
 
 /** Entier strictement positif (nombre ou chaine), sinon la valeur par defaut. */
 export function entierPositif(valeur: unknown, defaut: number): number {
@@ -32,24 +32,37 @@ export function executerParseur(
     const arreter = () => {
       if (etat.minuteur) clearTimeout(etat.minuteur);
     };
-    const enfant = execFile(python, args, { maxBuffer: options.maxBuffer, detached: true } as ExecFileOptions, (erreur, stdout) => {
-      arreter();
-      if (delaiDepasse) return reject(new DelaiParseurDepasse());
-      if (erreur) return reject(erreur);
-      resolve({ stdout: String(stdout) });
-    });
-    etat.minuteur = setTimeout(() => {
-      delaiDepasse = true;
+    const tuerGroupe = (e?: ChildProcess) => {
       try {
-        if (enfant?.pid) process.kill(-enfant.pid, "SIGKILL");
-        else enfant?.kill("SIGKILL");
+        if (e?.pid) process.kill(-e.pid, "SIGKILL");
+        else e?.kill("SIGKILL");
       } catch {
         try {
-          enfant?.kill("SIGKILL");
+          e?.kill("SIGKILL");
         } catch {
           /* deja termine */
         }
       }
+    };
+    const enfant: ChildProcess | undefined = execFile(
+      python,
+      args,
+      { maxBuffer: options.maxBuffer, detached: true } as ExecFileOptions,
+      (erreur, stdout, stderr) => {
+        arreter();
+        if (delaiDepasse) return reject(new DelaiParseurDepasse());
+        if (erreur) {
+          // Comme util.promisify : stdout/stderr restent sur l'erreur (resumeErreur en tire le type, sans donnee personnelle).
+          Object.assign(erreur, { stdout, stderr });
+          tuerGroupe(enfant); // un depassement de maxBuffer peut laisser des processus fils vivants
+          return reject(erreur);
+        }
+        resolve({ stdout: String(stdout) });
+      },
+    );
+    etat.minuteur = setTimeout(() => {
+      delaiDepasse = true;
+      tuerGroupe(enfant);
     }, options.delaiMs);
   });
 }
