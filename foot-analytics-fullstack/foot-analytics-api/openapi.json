@@ -1403,6 +1403,7 @@
             "type": "number"
           },
           "blessuresAnt": {
+            "nullable": true,
             "type": "number"
           },
           "buts": {
@@ -1443,9 +1444,11 @@
             "type": "array"
           },
           "fatigueDetail": {
+            "nullable": true,
             "type": "string"
           },
           "fatigueEntree": {
+            "nullable": true,
             "type": "string"
           },
           "id": {
@@ -1488,6 +1491,7 @@
             "type": "string"
           },
           "scoreFatigue": {
+            "nullable": true,
             "type": "number"
           },
           "statutMutation": {
@@ -1530,11 +1534,7 @@
           "cartonsRouges",
           "buts",
           "passesDecisives",
-          "blessuresAnt",
           "noteMoyenne",
-          "scoreFatigue",
-          "fatigueEntree",
-          "fatigueDetail",
           "acwr",
           "chargeAcute7j",
           "chargeChronic28j",

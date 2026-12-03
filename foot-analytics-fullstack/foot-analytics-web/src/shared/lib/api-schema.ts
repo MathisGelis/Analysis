@@ -1836,7 +1836,7 @@ export interface components {
         };
         Joueur: {
             acwr: number;
-            blessuresAnt: number;
+            blessuresAnt?: number | null;
             buts: number;
             cartonsJaunes: number;
             cartonsRouges: number;
@@ -1849,8 +1849,8 @@ export interface components {
             createdAt: string;
             dateNaissance: string;
             equipesAttachees: string[];
-            fatigueDetail: string;
-            fatigueEntree: string;
+            fatigueDetail?: string | null;
+            fatigueEntree?: string | null;
             id: string;
             licence: string;
             matchs: number;
@@ -1864,7 +1864,7 @@ export interface components {
             poste: string;
             postes: string;
             prenom: string;
-            scoreFatigue: number;
+            scoreFatigue?: number | null;
             statutMutation: string;
             statutMutationSaisi: boolean;
             tailleCm: number;
