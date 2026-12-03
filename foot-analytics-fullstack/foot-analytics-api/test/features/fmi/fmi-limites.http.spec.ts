@@ -63,7 +63,10 @@ function mockExecFile(...args: any[]) {
     c === "suspendu"
       ? undefined
       : c === "maxbuffer"
-        ? setTimeout(() => finir(Object.assign(new RangeError("stdout maxBuffer length exceeded"), { code: "ERR_CHILD_PROCESS_STDIO_MAXBUFFER" })), 5)
+        ? setTimeout(
+            () => finir(Object.assign(new RangeError("stdout maxBuffer length exceeded"), { code: "ERR_CHILD_PROCESS_STDIO_MAXBUFFER" })),
+            5,
+          )
         : c === "tueExterne"
           ? setTimeout(() => finir(Object.assign(new Error("Command failed"), { killed: false, signal: "SIGKILL" })), 5)
           : setTimeout(() => finir(null, JSON.stringify(neuville), ""), c === "lent" ? mockParser.delaiMs : 5);
@@ -111,7 +114,17 @@ const LIMITES = [
 ];
 
 function reinitialiserParser() {
-  Object.assign(mockParser, { appels: 0, actifs: 0, maxActifs: 0, tues: 0, signaux: [], fils: new Map(), options: [], comportement: "ok", delaiMs: 60 });
+  Object.assign(mockParser, {
+    appels: 0,
+    actifs: 0,
+    maxActifs: 0,
+    tues: 0,
+    signaux: [],
+    fils: new Map(),
+    options: [],
+    comportement: "ok",
+    delaiMs: 60,
+  });
 }
 
 describe("FMI : limites de depot (valeurs configurees)", () => {
@@ -305,7 +318,7 @@ describe("FMI : limites par defaut (10 Mo, 20 fichiers, 2 parsers, 30 s)", () =>
     try {
       const reponse = deposer(t, jeton, "import", [{ nom: "a.pdf", contenu: PDF_ANONYME }]);
       // Laisse la requete atteindre le parser avant d'avancer l'horloge.
-      for (let i = 0; i < 200 && mockParser.appels === 0; i++) await new Promise((r) => setImmediate(r));
+      for (let i = 0; i < 200_000 && mockParser.appels === 0; i++) await new Promise((r) => setImmediate(r));
       expect(mockParser.appels).toBe(1);
       await jest.advanceTimersByTimeAsync(29_000);
       expect(mockParser.tues).toBe(0);
@@ -397,11 +410,13 @@ describe("FMI : liberation des places, file d'attente et plafond de lot", () => 
     expect(mockParser.signaux[0].signal).toBe("SIGKILL");
   });
 
-  it("un depassement de maxBuffer n'est pas un timeout : 400, pas 504, aucun groupe tue", async () => {
+  it("un depassement de maxBuffer n'est pas un timeout : 400, pas 504, mais le groupe de processus est tue (-pid, SIGKILL)", async () => {
     mockParser.comportement = "maxbuffer";
     const r = await un();
     expect(r.statut).toBe(400);
-    expect(mockParser.signaux).toHaveLength(0);
+    expect(mockParser.signaux).toHaveLength(1);
+    expect(mockParser.signaux[0].cible).toBeLessThan(0);
+    expect(mockParser.signaux[0].signal).toBe("SIGKILL");
   });
 
   it("un parseur tue de l'exterieur n'est pas un timeout : 400, pas 504", async () => {
