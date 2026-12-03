@@ -207,6 +207,17 @@ export class AccesService {
     return j;
   }
 
+  /**
+   * Un joueur de mon club que je peux rattacher ou detacher d'une equipe : il est deja dans une equipe que je gere, ou
+   * dans aucune equipe (admin : sans limite). 403 pour un autre club, 404 pour un joueur d'une equipe hors de mon perimetre.
+   */
+  async joueurRattachable(ctx: ContexteAcces, id: string): Promise<Joueur> {
+    const j = await this.joueurDuClub(ctx, id);
+    const ids = await this.idsJoueursDeMesEquipes(ctx);
+    if (ids && !ids.has(id) && (j.equipesAttachees ?? []).length > 0) throw new NotFoundException(`Joueur ${id} introuvable`);
+    return j;
+  }
+
   /** Ids des equipes de mon club que je gere (saisons ouvertes) : la portee des donnees privees (seances...). */
   async equipesGerees(ctx: ContexteAcces): Promise<Equipe[]> {
     if (ctx.admin) return this.equipes.find();

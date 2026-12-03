@@ -1,7 +1,8 @@
 // src/features/blessures/blessures.controller.ts
 //
-// Donnees medicales : etanches par club. Une blessure appartient au club qui l'a saisie (clubId) : seuls les comptes
-// de ce club la lisent ou la modifient (l'administrateur aussi), elle ne suit pas le joueur s'il change de club, et
+// Donnees medicales : etanches par club puis par equipe. Une blessure appartient au club qui l'a saisie (clubId) : seuls
+// les comptes de ce club la lisent ou la modifient, et hors administrateur seulement pour les joueurs d'une equipe
+// qu'ils gerent (aucune equipe geree : aucune blessure). Elle ne suit pas le joueur s'il change de club, et
 // aucune autre route (stats, exports, recherche, fiches, IA) ne la restitue. Chaque lecture et ecriture est tracee dans
 // le journal d'audit (sans le contenu medical).
 
@@ -29,9 +30,10 @@ export class BlessuresController {
   /** La blessure saisie par mon club, d'une saison ouverte (404 sinon : on ne revele pas qu'elle existe). */
   private async exigerBlessure(ctx: ContexteAcces, id: string): Promise<Blessure> {
     const b = await this.svc.findOne(id);
-    if (!ctx.gereClub(b.clubId) || !ctx.voitDate(b.dateDebut)) throw new NotFoundException(`Blessure ${id} introuvable`);
     const ids = await this.acces.idsJoueursDeMesEquipes(ctx);
-    if (ids && !ids.has(b.joueurId)) throw new NotFoundException(`Blessure ${id} introuvable`);
+    if (!ctx.gereClub(b.clubId) || !ctx.voitDate(b.dateDebut) || (ids && !ids.has(b.joueurId))) {
+      throw new NotFoundException(`Blessure ${id} introuvable`);
+    }
     return b;
   }
 

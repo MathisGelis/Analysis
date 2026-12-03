@@ -117,18 +117,34 @@ export class JoueursController {
     return r;
   }
 
+  /** Trace un rattachement ou detachement : identifiants techniques seulement. */
+  private tracerRattachement(ctx: ContexteAcces, action: string, joueurId: string, equipeId: string) {
+    return this.journal.noter(action, {
+      acteur: ctx.compte,
+      cible: `joueur:${joueurId}`,
+      cibleClubId: ctx.clubId,
+      details: { equipeId },
+    });
+  }
+
   // Attache un joueur existant a une equipe (de mon perimetre).
   @Post("equipe/:equipeId/attach/:joueurId")
   async attach(@Acces() ctx: ContexteAcces, @Param("equipeId") equipeId: string, @Param("joueurId") joueurId: string) {
     await this.acces.equipeGeree(ctx, equipeId);
-    return ctx.masquerPrive(await this.svc.attachEquipe(joueurId, equipeId));
+    await this.acces.joueurRattachable(ctx, joueurId);
+    const r = await this.svc.attachEquipe(joueurId, equipeId);
+    await this.tracerRattachement(ctx, "joueur.rattachement_equipe", joueurId, equipeId);
+    return ctx.masquerPrive(r);
   }
 
   // Detache un joueur d'une equipe (le joueur reste en base).
   @Delete("equipe/:equipeId/attach/:joueurId")
   async detach(@Acces() ctx: ContexteAcces, @Param("equipeId") equipeId: string, @Param("joueurId") joueurId: string) {
     await this.acces.equipeGeree(ctx, equipeId);
-    return ctx.masquerPrive(await this.svc.detachEquipe(joueurId, equipeId));
+    await this.acces.joueurRattachable(ctx, joueurId);
+    const r = await this.svc.detachEquipe(joueurId, equipeId);
+    await this.tracerRattachement(ctx, "joueur.detachement_equipe", joueurId, equipeId);
+    return ctx.masquerPrive(r);
   }
 
   // Cree un nouveau joueur ET l'attache a l'equipe : il est toujours du club de l'equipe.
@@ -190,6 +206,7 @@ export class JoueursController {
     @Body() dto: StatEquipeDto,
   ) {
     await this.acces.equipeGeree(ctx, equipeId);
+    await this.acces.joueurRattachable(ctx, id);
     return this.svc.definirStatEquipe(id, equipeId, dto);
   }
 
