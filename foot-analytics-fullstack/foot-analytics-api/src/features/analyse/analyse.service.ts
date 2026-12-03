@@ -91,7 +91,7 @@ export class AnalyseService {
   async rapportClub(
     clubId: string,
     portee: { equipeId?: string; saisonId?: string } = {},
-    options: { donneesPrivees?: boolean } = {},
+    options: { donneesPrivees?: boolean; equipesGerees?: ReadonlySet<string> | null } = {},
   ): Promise<RapportEquipe> {
     const club = await this.clubs.findOne({ where: { id: clubId } });
     if (!club) throw new NotFoundException(`Club ${clubId} introuvable`);
@@ -573,7 +573,10 @@ export class AnalyseService {
     // venir elle n'a pas de sens, on ne la montre pas et elle ne pese pas dans le score de danger. Les
     // joueurs sans donnee ne comptent pas (jamais un 50 invente).
     const fatigues = titulairesPresumes.map((j) => j.scoreFatigue).filter((f): f is number => typeof f === "number");
-    const fatigueMoy = options.donneesPrivees && saison?.actif && fatigues.length > 0 ? +avg(fatigues).toFixed(0) : null;
+    // La fatigue moyenne derive de donnees de sante : seulement pour une equipe que le demandeur gere
+    // (equipesGerees null = administrateur ; non fourni = aucune).
+    const equipeGeree = options.equipesGerees === null || (!!equipeRef && !!options.equipesGerees?.has(equipeRef.id));
+    const fatigueMoy = options.donneesPrivees && equipeGeree && saison?.actif && fatigues.length > 0 ? +avg(fatigues).toFixed(0) : null;
     const scoreDanger = Math.round(
       clamp(
         40 +

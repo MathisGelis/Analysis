@@ -229,17 +229,18 @@ export class JoueursController {
   }
 
   @Post()
-  create(@Acces() ctx: ContexteAcces, @Body() dto: CreateJoueurDto) {
+  async create(@Acces() ctx: ContexteAcces, @Body() dto: CreateJoueurDto) {
     // Un compte non admin ne cree des joueurs que pour son club.
     this.acces.exigerClub(ctx, dto.clubId);
-    return this.svc.create(dto);
+    return this.masquerUn(ctx, await this.svc.create(dto));
   }
 
   @Patch(":id")
   async update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: UpdateJoueurDto) {
-    await this.acces.joueurDuClub(ctx, id);
+    // 403 autre club ; 404 joueur d'une equipe hors de mon perimetre (comme le rattachement) ; sans equipe : modifiable.
+    await this.acces.joueurRattachable(ctx, id);
     if (dto.clubId !== undefined) this.acces.exigerClub(ctx, dto.clubId); // pas de transfert vers un autre club
-    return this.svc.update(id, dto);
+    return this.masquerUn(ctx, await this.svc.update(id, dto));
   }
 
   @ApiOkResponse({ type: SuppressionDto })

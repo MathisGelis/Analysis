@@ -82,7 +82,7 @@ export function sansChampsPrives<T extends object>(objet: T): T {
 /** Passe a null les champs de sante derives des blessures (copie, uniquement les cles presentes). */
 export function sansSanteDerivee<T extends object>(objet: T): T {
   const copie: Record<string, unknown> = { ...(objet as Record<string, unknown>) };
-  for (const champ of CHAMPS_SANTE_DERIVEE_JOUEUR) if (champ in copie && copie[champ] != null) copie[champ] = null;
+  for (const champ of CHAMPS_SANTE_DERIVEE_JOUEUR) if (champ in copie) copie[champ] = null;
   return copie as T;
 }
 
