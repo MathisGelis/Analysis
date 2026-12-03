@@ -341,21 +341,40 @@ describe("AnalyseService.rapportClub", () => {
         await f.joueur({ nom, prenom: "Jo", clubId: actif.moi.id, ...(fatigue === null ? {} : { scoreFatigue: fatigue }) });
         for (const m of actif.matchs.slice(0, 4)) await f.compo({ matchId: m.id, cote: "dom", nom, prenom: "Jo", numero: i + 2 });
       }
-      const r1 = await svc.rapportClub(actif.moi.id, { equipeId: actif.eq.id }, { donneesPrivees: true });
+      const r1 = await svc.rapportClub(actif.moi.id, { equipeId: actif.eq.id }, { donneesPrivees: true, equipesGerees: null });
       expect(r1.perimetre).toMatchObject({ equipeNom: "Seniors D2 Poule C", saisonNom: "2025-2026", saisonActive: true, poule: "C" });
       expect(r1.fatigueMoy).toBe(50); // moyenne de 30, 50, 70 : DELTA n'a aucune donnee, il ne compte pas
       // Rapport demande par un autre club : la fatigue (donnee privee du club analyse) n'y entre pas.
       expect((await svc.rapportClub(actif.moi.id, { equipeId: actif.eq.id })).fatigueMoy).toBeNull();
 
       const archive = await saisonEnDeuxTemps(false, " archive");
-      const r2 = await svc.rapportClub(archive.moi.id, { equipeId: archive.eq.id }, { donneesPrivees: true });
+      const r2 = await svc.rapportClub(archive.moi.id, { equipeId: archive.eq.id }, { donneesPrivees: true, equipesGerees: null });
       expect(r2.perimetre.saisonActive).toBe(false);
       expect(r2.fatigueMoy).toBeNull();
     });
 
     it("fatigue moyenne : null sans aucune donnee, jamais un 50 invente", async () => {
       const actif = await saisonEnDeuxTemps(true);
-      expect((await svc.rapportClub(actif.moi.id, { equipeId: actif.eq.id }, { donneesPrivees: true })).fatigueMoy).toBeNull();
+      expect(
+        (await svc.rapportClub(actif.moi.id, { equipeId: actif.eq.id }, { donneesPrivees: true, equipesGerees: null })).fatigueMoy,
+      ).toBeNull();
+    });
+
+    it("fatigue moyenne : seulement pour une equipe geree (ensemble), toujours pour l'administrateur (null), jamais si omis", async () => {
+      const actif = await saisonEnDeuxTemps(true);
+      for (const [i, nom] of ["ALPHA", "BRAVO", "CHARLIE"].entries()) {
+        await f.joueur({ nom, prenom: "Jo", clubId: actif.moi.id, scoreFatigue: 40 + i * 10 });
+        for (const m of actif.matchs.slice(0, 4)) await f.compo({ matchId: m.id, cote: "dom", nom, prenom: "Jo", numero: i + 2 });
+      }
+      const portee = { equipeId: actif.eq.id };
+      const moy = async (equipesGerees?: ReadonlySet<string> | null) =>
+        (await svc.rapportClub(actif.moi.id, portee, { donneesPrivees: true, ...(equipesGerees === undefined ? {} : { equipesGerees }) }))
+          .fatigueMoy;
+      expect(await moy(new Set([actif.eq.id]))).toBe(50);
+      expect(await moy(null)).toBe(50);
+      expect(await moy(new Set(["autre-equipe"]))).toBeNull();
+      expect(await moy(new Set())).toBeNull();
+      expect(await moy()).toBeNull();
     });
 
     it("niveau des adversaires : rang au classement de la poule", async () => {

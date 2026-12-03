@@ -59,15 +59,36 @@ describe("composition avec une fatigue masquee", () => {
     matchs: 10, titularisations: 10, minutes: 900, noteMoyenne: 6, scoreFatigue: 40, ...extra,
   });
 
-  it("suggestion : une fatigue masquee n'est ni un bonus ni un malus (pas de classement artificiel)", () => {
-    const gb = joueur("GB");
-    const masque = joueur("DC", { titularisations: 10, scoreFatigue: null });
-    const frais = joueur("DC", { titularisations: 10, scoreFatigue: 20 });
-    const fatigue = joueur("DC", { titularisations: 10, scoreFatigue: 90 });
-    const r = suggererOnze({ formation: "4-4-2", joueurs: [gb, fatigue, masque, frais] });
-    const ordre = r.titulaires.filter((id) => id && [masque.id, frais.id, fatigue.id].includes(id));
-    // Le joueur en surcharge passe derriere le masque : le masque n'est pas puni comme un joueur fatigue.
-    expect(ordre.indexOf(masque.id)).toBeLessThan(ordre.indexOf(fatigue.id));
+  // Deux defenseurs centraux de meme niveau sportif, le seul ecart est la fatigue. Le onze a un seul gardien et deux DC.
+  const titulairesDC = (joueurs: JoueurTactique[]) => {
+    const r = suggererOnze({ formation: "4-4-2", joueurs: [joueur("GB"), ...joueurs] });
+    return r.titulaires.filter((id): id is string => !!id && joueurs.some((x) => x.id === id));
+  };
+
+  it("suggestion : une fatigue masquee se comporte comme un joueur frais, le temps de jeu departage", () => {
+    const masque = joueur("DC", { scoreFatigue: null, titularisations: 10 });
+    const frais = joueur("DC", { scoreFatigue: 20, titularisations: 9 });
+    expect(titulairesDC([masque, frais])).toEqual([masque.id, frais.id]);
+    expect(titulairesDC([frais, masque])).toEqual([masque.id, frais.id]);
+    // Et inversement : un frais un peu plus utilise passe devant le masque (aucun bonus ni malus lie au masquage).
+    const frais2 = { ...frais, titularisations: 11 };
+    expect(titulairesDC([masque, frais2])).toEqual([frais2.id, masque.id]);
+  });
+
+  it("suggestion : une fatigue masquee n'est pas demotee derriere un joueur a fatigue moderee (60) ni en surcharge (90)", () => {
+    const masque = joueur("DC", { scoreFatigue: null });
+    const moderee = joueur("DC", { scoreFatigue: 60 });
+    const surcharge = joueur("DC", { scoreFatigue: 90 });
+    expect(titulairesDC([moderee, surcharge, masque])[0]).toBe(masque.id);
+    expect(titulairesDC([surcharge, moderee, masque])[0]).toBe(masque.id);
+    expect(titulairesDC([moderee, masque]).indexOf(masque.id)).toBe(0);
+  });
+
+  it("suggestion : fatigue masquee (null) et fatigue absente (undefined) donnent le meme onze", () => {
+    const base = Array.from({ length: 6 }, (_, i) => joueur("DC", { titularisations: 10 - i }));
+    const avecNull = base.map((x, i) => (i % 2 ? { ...x, scoreFatigue: null } : x));
+    const avecAbsent = base.map((x, i) => (i % 2 ? { ...x, scoreFatigue: undefined } : x));
+    expect(titulairesDC(avecNull)).toEqual(titulairesDC(avecAbsent));
   });
 
   it("vigilances : un joueur dont la fatigue est masquee ne declenche aucune alerte de surcharge", () => {

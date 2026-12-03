@@ -7,8 +7,12 @@ import { Joueur } from "@/features/joueurs/joueur.entity";
 import { AppTest, creerAppTest } from "@test/support/app-test";
 import { creerMonde, Monde } from "@test/support/monde";
 
-const CHAMPS_SANTE = ["scoreFatigue", "fatigueDetail", "fatigueEntree", "blessuresAnt", "finDerniereBlessure"] as const;
-const CHAMPS_ECRITS = ["scoreFatigue", "fatigueDetail", "fatigueEntree", "blessuresAnt"] as const;
+// finDerniereBlessure n'est ni une colonne ni une propriete des reponses joueur (elle ne vit que dans le JSON `fatigueEntree`) :
+// on verifie qu'elle n'apparait jamais avec une valeur. Les quatre autres champs sont des proprietes de la reponse.
+// L'effectif (`GET /joueurs/effectif`) est une projection qui n'a pas `fatigueEntree` ; toutes les autres routes l'ont.
+const CLES = ["scoreFatigue", "fatigueDetail", "fatigueEntree", "blessuresAnt"] as const;
+const CLES_EFFECTIF = ["scoreFatigue", "fatigueDetail", "blessuresAnt"] as const;
+type Cle = (typeof CLES)[number];
 
 describe("API : champs de sante derives limites aux equipes gerees", () => {
   let t: AppTest;
@@ -40,17 +44,18 @@ describe("API : champs de sante derives limites aux equipes gerees", () => {
   }
 
   const trouve = (r: { corps: any }, id: string) => (r.corps as any[]).find((j) => j.id === id);
-  const masque = (j: any) => {
+  const masque = (j: any, cles: readonly Cle[] = CLES) => {
     expect(j).toBeDefined();
-    for (const c of CHAMPS_SANTE) expect([c, j[c] ?? null]).toEqual([c, null]);
-    for (const c of CHAMPS_ECRITS) if (c !== "fatigueEntree" || c in j) expect(j).toHaveProperty(c, null); // la cle reste presente
+    for (const c of cles) expect(j).toHaveProperty(c, null); // la cle reste presente, a null
+    if (cles === CLES) expect(Object.keys(j)).toEqual(expect.arrayContaining([...CLES]));
+    else expect(j).not.toHaveProperty("fatigueEntree");
+    expect(j.finDerniereBlessure ?? null).toBeNull();
   };
-  const visible = (j: any) => {
+  const visible = (j: any, cles: readonly Cle[] = CLES) => {
     expect(j).toBeDefined();
-    expect(j.scoreFatigue).toBe(remplis.scoreFatigue);
-    expect(j.fatigueDetail).toBe(remplis.fatigueDetail);
-    if ("fatigueEntree" in j) expect(j.fatigueEntree).toBe(remplis.fatigueEntree); // absent de certaines projections de liste
-    expect(j.blessuresAnt).toBe(remplis.blessuresAnt);
+    for (const c of cles) expect([c, j[c]]).toEqual([c, remplis[c]]);
+    if (cles !== CLES) expect(j).not.toHaveProperty("fatigueEntree");
+    expect(j.finDerniereBlessure ?? null).toBeNull();
   };
   const liste = async (c: { jeton: string }, clubId: string) => {
     const r = await t.appel(c)("GET", `/joueurs?clubId=${clubId}`);
@@ -100,10 +105,10 @@ describe("API : champs de sante derives limites aux equipes gerees", () => {
     const s = await scene();
     const propre = await t.appel(s.educA)("GET", `/joueurs/effectif?equipeId=${m.sen26.id}`);
     expect(propre.statut).toBe(200);
-    visible(trouve(propre, s.joueurA.id));
+    visible(trouve(propre, s.joueurA.id), CLES_EFFECTIF);
     const adv = await t.appel(s.educA)("GET", `/joueurs/effectif?equipeId=${m.mionsSen26.id}`);
     expect(adv.statut).toBe(200);
-    masque(trouve(adv, s.adverse.id));
+    masque(trouve(adv, s.adverse.id), CLES_EFFECTIF);
     expect(trouve(adv, s.adverse.id)).toMatchObject({ nom: "GENERE-M" });
   });
 
@@ -111,22 +116,38 @@ describe("API : champs de sante derives limites aux equipes gerees", () => {
     const s = await scene();
     const double = await t.f.joueur({ nom: "GENERE-AB", prenom: "Dora", clubId: m.ol.id, equipesAttachees: [m.sen26.id, m.u20.id] } as any);
     await t.ds.getRepository(Joueur).update(double.id, remplis as any);
-    visible(trouve(await t.appel(s.educA)("GET", `/joueurs/effectif?equipeId=${m.sen26.id}`), double.id));
+    visible(trouve(await t.appel(s.educA)("GET", `/joueurs/effectif?equipeId=${m.sen26.id}`), double.id), CLES_EFFECTIF);
   });
 
-  it("championnat : equipe A visible, equipe adverse masquee", async () => {
-    const s = await scene();
-    const propre = await t.appel(s.educA)("GET", `/joueurs/championnat?equipeId=${m.sen26.id}`);
-    expect(propre.statut).toBe(200);
-    const mien = trouve(propre, s.joueurA.id);
-    if (mien) visible(mien);
+  /** Feuille de match de la saison actuelle : les trois joueurs generes y figurent, le championnat les liste. */
+  async function seedChampionnat(s: Awaited<ReturnType<typeof scene>>) {
+    await t.f.compo({ matchId: m.m26.id, cote: "dom", nom: "GENERE-A", prenom: "Alex", numero: 7 } as any);
+    await t.f.compo({ matchId: m.m26.id, cote: "dom", nom: "GENERE-B", prenom: "Bob", numero: 8 } as any);
+    await t.f.compo({ matchId: m.m26.id, cote: "ext", nom: "GENERE-M", prenom: "Max", numero: 9 } as any);
+    return s;
+  }
+
+  // Le championnat est une projection de statistiques : il ne porte que `scoreFatigue` et `fatigueDetail`, toujours a null
+  // (jamais de donnee de sante, quel que soit le compte). Les cles restent presentes et les joueurs listes.
+  it("championnat : aucune donnee de sante n'en sort, ni pour l'equipe A ni pour une equipe adverse, ni pour l'administrateur", async () => {
+    const s = await seedChampionnat(await scene());
+    for (const [compte, equipeId] of [
+      [s.educA, m.sen26.id],
+      [s.educA, m.mionsSen26.id],
+      [s.admin, m.sen26.id],
+      [s.admin, m.mionsSen26.id],
+    ] as const) {
+      const r = await t.appel(compte)("GET", `/joueurs/championnat?equipeId=${equipeId}`);
+      expect(r.statut).toBe(200);
+      expect((r.corps as any[]).length).toBeGreaterThan(0);
+      for (const ligne of r.corps as any[]) {
+        expect(ligne).toHaveProperty("scoreFatigue", null);
+        expect(ligne).toHaveProperty("fatigueDetail", null);
+        expect(ligne).not.toHaveProperty("fatigueEntree", expect.anything());
+      }
+    }
     const adv = await t.appel(s.educA)("GET", `/joueurs/championnat?equipeId=${m.mionsSen26.id}`);
-    expect(adv.statut).toBe(200);
-    // Le championnat ne liste que les joueurs ayant des donnees de match : toute ligne renvoyee pour l'equipe adverse est masquee.
-    for (const ligne of adv.corps as any[]) masque(ligne);
-    // Aucun joueur de l'equipe B (hors perimetre) ne fuite dans le championnat avec ses champs de sante.
-    const b = trouve(propre, s.joueurB.id);
-    if (b) masque(b);
+    expect(trouve(adv, s.adverse.id)).toMatchObject({ nom: "GENERE-M", scoreFatigue: null });
   });
 
   it("educateur sans equipe attribuee : champs visibles pour tous les joueurs du club (equipes A et B)", async () => {
@@ -136,7 +157,7 @@ describe("API : champs de sante derives limites aux equipes gerees", () => {
     visible(trouve(r, s.joueurB.id));
     const fiche = await t.appel(s.libre)("GET", `/joueurs/${s.joueurB.id}`);
     visible(fiche.corps);
-    visible(trouve(await t.appel(s.libre)("GET", `/joueurs/effectif?equipeId=${m.sen26.id}`), s.joueurA.id));
+    visible(trouve(await t.appel(s.libre)("GET", `/joueurs/effectif?equipeId=${m.sen26.id}`), s.joueurA.id), CLES_EFFECTIF);
   });
 
   it("administrateur (avec ou sans club) : champs visibles pour tous les joueurs, equipes A et B", async () => {
@@ -157,6 +178,117 @@ describe("API : champs de sante derives limites aux equipes gerees", () => {
     }
     // L'administrateur, lui, n'est pas filtre.
     visible((await t.appel(s.admin)("GET", `/joueurs/${m.joueurMions.id}`)).corps);
+  });
+
+  describe("ecritures : PATCH, POST, rattachement, detachement, creation dans l'equipe", () => {
+    it("PATCH d'un joueur de l'equipe B par l'educateur A : 404, rien n'est modifie ni divulgue", async () => {
+      const s = await scene();
+      const r = await t.appel(s.educA)("PATCH", `/joueurs/${s.joueurB.id}`, { commentaire: "piratage" });
+      expect(r.statut).toBe(404);
+      expect(JSON.stringify(r.corps)).not.toContain("GENERE-B");
+      expect((await t.ds.getRepository(Joueur).findOneByOrFail({ id: s.joueurB.id })).commentaire).not.toBe("piratage");
+    });
+
+    it("PATCH d'un joueur d'un autre club : 403", async () => {
+      const s = await scene();
+      expect((await t.appel(s.educA)("PATCH", `/joueurs/${s.adverse.id}`, { commentaire: "x" })).statut).toBe(403);
+    });
+
+    it("PATCH d'un joueur de l'equipe A : accepte, reponse avec les champs de sante visibles", async () => {
+      const s = await scene();
+      const r = await t.appel(s.educA)("PATCH", `/joueurs/${s.joueurA.id}`, { commentaire: "ok" });
+      expect(r.statut).toBe(200);
+      expect(r.corps).toMatchObject({ id: s.joueurA.id, commentaire: "ok" });
+      visible(r.corps);
+    });
+
+    it("PATCH d'un joueur sans equipe : accepte, reponse masquee pour un educateur limite a une equipe", async () => {
+      const s = await scene();
+      const sans = await t.f.joueur({ nom: "GENERE-C", prenom: "Chris", clubId: m.ol.id } as any);
+      await t.ds.getRepository(Joueur).update(sans.id, remplis as any);
+      const r = await t.appel(s.educA)("PATCH", `/joueurs/${sans.id}`, { commentaire: "ok" });
+      expect(r.statut).toBe(200);
+      masque(r.corps);
+    });
+
+    it("PATCH par l'administrateur : accepte sur un joueur de l'equipe B, champs visibles", async () => {
+      const s = await scene();
+      const r = await t.appel(s.admin)("PATCH", `/joueurs/${s.joueurB.id}`, { commentaire: "admin" });
+      expect(r.statut).toBe(200);
+      visible(r.corps);
+    });
+
+    it("POST /joueurs : la reponse porte les cinq champs a null (cle presente) pour un educateur", async () => {
+      const s = await scene();
+      const r = await t.appel(s.educA)("POST", "/joueurs", { nom: "GENERE-N", clubId: m.ol.id });
+      expect(r.statut).toBe(201);
+      masque(r.corps);
+    });
+
+    it("rattachement et detachement d'un joueur de l'equipe A a l'equipe A : reponses avec champs visibles", async () => {
+      const s = await scene();
+      const att = await t.appel(s.educA)("POST", `/joueurs/equipe/${m.sen26.id}/attach/${s.joueurA.id}`);
+      expect(att.statut).toBe(201);
+      visible(att.corps);
+      const det = await t.appel(s.educA)("DELETE", `/joueurs/equipe/${m.sen26.id}/attach/${s.joueurA.id}`);
+      expect(det.statut).toBe(200);
+      // Detache de toute equipe : hors perimetre de l'educateur, la reponse est masquee.
+      masque(det.corps);
+    });
+
+    it("rattachement d'un joueur de l'equipe B a l'equipe A : 404", async () => {
+      const s = await scene();
+      expect((await t.appel(s.educA)("POST", `/joueurs/equipe/${m.sen26.id}/attach/${s.joueurB.id}`)).statut).toBe(404);
+    });
+
+    it("rattachement par l'administrateur d'un joueur de l'equipe B a l'equipe A : champs visibles", async () => {
+      const s = await scene();
+      const r = await t.appel(s.admin)("POST", `/joueurs/equipe/${m.sen26.id}/attach/${s.joueurB.id}`);
+      expect(r.statut).toBe(201);
+      visible(r.corps);
+    });
+
+    it("creation dans l'equipe A : la reponse est conforme au perimetre (cles presentes)", async () => {
+      const s = await scene();
+      const r = await t.appel(s.educA)("POST", `/joueurs/equipe/${m.sen26.id}/create`, { nom: "GENERE-NEW" });
+      expect(r.statut).toBe(201);
+      for (const c of CLES) expect(r.corps).toHaveProperty(c);
+      expect(r.corps.scoreFatigue ?? null).toBeNull(); // joueur neuf : aucune donnee de sante
+    });
+  });
+
+  describe("fatigueMoy de l'analyse du club", () => {
+    async function titulairesFatigues(s: Awaited<ReturnType<typeof scene>>) {
+      // Quatre titulaires types de l'equipe A (feuilles de la saison active) avec une fatigue connue.
+      const repo = t.ds.getRepository(Joueur);
+      for (const [i, nom] of ["FA1", "FA2", "FA3"].entries()) {
+        const j = await t.f.joueur({ nom, prenom: "Jo", clubId: m.ol.id, equipesAttachees: [m.sen26.id], scoreFatigue: 40 } as any);
+        await repo.update(j.id, { scoreFatigue: 40 });
+        await t.f.compo({ matchId: m.m26.id, cote: "dom", nom, prenom: "Jo", numero: i + 2 } as any);
+      }
+      return s;
+    }
+    const fatigueMoy = async (c: { jeton: string }, equipeId: string) => {
+      const r = await t.appel(c)("GET", `/analyse/club/${m.ol.id}?equipeId=${equipeId}`);
+      expect(r.statut).toBe(200);
+      return r.corps.fatigueMoy as number | null;
+    };
+
+    it("educateur de l'equipe A : valeur pour l'equipe A, equipe B du club non consultable (404)", async () => {
+      const s = await titulairesFatigues(await scene());
+      expect(await fatigueMoy(s.educA, m.sen26.id)).toBe(40);
+      expect((await t.appel(s.educA)("GET", `/analyse/club/${m.ol.id}?equipeId=${m.u20.id}`)).statut).toBe(404);
+    });
+
+    it("administrateur : valeur", async () => {
+      const s = await titulairesFatigues(await scene());
+      expect(await fatigueMoy(s.admin, m.sen26.id)).toBe(40);
+    });
+
+    it("educateur sans equipe attribuee : valeur pour l'equipe A", async () => {
+      const s = await titulairesFatigues(await scene());
+      expect(await fatigueMoy(s.libre, m.sen26.id)).toBe(40);
+    });
   });
 
   it("sans jeton : 401", async () => {
