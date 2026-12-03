@@ -83,7 +83,7 @@ export class FmiController {
   @ApiConsumes("multipart/form-data")
   @ApiBody({ type: FichiersMultiplesDto })
   @Post("import-batch")
-  @UseInterceptors(FilesInterceptor("files", 1000))
+  @UseInterceptors(FilesInterceptor("files"))
   async importBatch(@Acces() ctx: ContexteAcces, @UploadedFiles() files: Express.Multer.File[]) {
     if (!files?.length) {
       throw new BadRequestException("Aucun fichier recu (champ 'files').");

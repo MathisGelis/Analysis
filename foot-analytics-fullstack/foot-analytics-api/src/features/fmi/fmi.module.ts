@@ -12,13 +12,9 @@ import { CoachsModule } from "@/features/coachs/coachs.module";
 import { EquipesModule } from "@/features/equipes/equipes.module";
 import { SaisonsModule } from "@/features/saisons/saisons.module";
 
+import { entierPositif } from "./fmi-limites";
 import { FmiService } from "./fmi.service";
 import { FmiController } from "./fmi.controller";
-
-function positif(v: unknown, defaut: number): number {
-  const n = Number(v);
-  return Number.isFinite(n) && n > 0 ? Math.floor(n) : defaut;
-}
 
 @Module({
   imports: [
@@ -27,8 +23,8 @@ function positif(v: unknown, defaut: number): number {
       inject: [ConfigService],
       useFactory: (cfg: ConfigService) => ({
         limits: {
-          fileSize: positif(cfg.get("FMI_MAX_FILE_BYTES"), 10 * 1024 * 1024),
-          files: positif(cfg.get("FMI_MAX_FILES"), 20),
+          fileSize: entierPositif(cfg.get("FMI_MAX_FILE_BYTES"), 10 * 1024 * 1024),
+          files: entierPositif(cfg.get("FMI_MAX_FILES"), 20),
         },
       }),
     }),
