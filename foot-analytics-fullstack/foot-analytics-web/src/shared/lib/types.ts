@@ -127,7 +127,7 @@ export interface Joueur {
   buts?: number;
   passesDecisives?: number;
   // historique de blessures (alimente par la derivation backend).
-  blessuresAnt?: number;
+  blessuresAnt?: number | null;
   // donnees morphologiques (saisie manuelle, mon effectif).
   tailleCm?: number;
   poidsKg?: number;

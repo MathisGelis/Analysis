@@ -115,7 +115,7 @@ export function SuiviEffectif({ effectif, blessures, saisonEnCours }: Props) {
         )}
         {sansScore.length > 0 && suivis.length > 0 && (
           <p className="mt-2 text-[11px] text-faint">
-            {sansScore.length} joueur{sansScore.length > 1 ? "s" : ""} sans score (blessé, ou aucune charge sur 28 jours).
+            {sansScore.length} joueur{sansScore.length > 1 ? "s" : ""} sans score (blessé, aucune charge sur 28 jours, ou donnée non disponible).
           </p>
         )}
         {saisonEnCours && <div className="mt-4 border-t border-line pt-3"><FatigueLegende /></div>}

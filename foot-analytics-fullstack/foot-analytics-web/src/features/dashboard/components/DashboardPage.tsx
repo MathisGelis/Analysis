@@ -313,7 +313,7 @@ export default async function Dashboard() {
             : "La fatigue est un instantané : elle n'existe que sur la saison active."}
           items={topFatigue.map((j: any) => ({
             id: j.id, nom: `${j.prenom ?? ""} ${j.nom}`.trim(),
-            poste: j.poste, valeur: j.scoreFatigue ?? 0, valeurLabel: "/100",
+            poste: j.poste, valeur: j.scoreFatigue as number, valeurLabel: "/100",
           }))}
           max={100}
         />

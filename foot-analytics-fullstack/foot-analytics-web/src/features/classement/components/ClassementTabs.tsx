@@ -466,9 +466,13 @@ function useSortable<T>(
     const get = (r: T): any => ex ? ex(r) : (r as any)[sortKey];
     return [...rows].sort((a, b) => {
       const av = get(a); const bv = get(b);
+      // Valeur absente (ex. fatigue masquee) : toujours en fin de liste, jamais lue comme 0.
+      if (av == null && bv == null) return 0;
+      if (av == null) return 1;
+      if (bv == null) return -1;
       const cmp = typeof av === "string"
         ? av.localeCompare(typeof bv === "string" ? bv : "")
-        : (av ?? 0) - (bv ?? 0);
+        : av - bv;
       return sortDir === "asc" ? cmp : -cmp;
     });
   }, [rows, sortKey, sortDir]);

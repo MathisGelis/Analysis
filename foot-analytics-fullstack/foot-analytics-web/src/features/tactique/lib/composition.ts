@@ -102,8 +102,9 @@ function valeurJoueur(j: JoueurTactique, max: { titularisations: number; minutes
   const titu = ((j.titularisations ?? 0) / Math.max(1, max.titularisations)) * 40;
   const minutes = ((j.minutes ?? 0) / Math.max(1, max.minutes)) * 20;
   const note = ((j.noteMoyenne ?? 5.5) - 5.5) * 8;
-  const f = j.scoreFatigue ?? 0;
-  const fatigue = f >= 75 ? -20 : f >= 55 ? -6 : 0;
+  // Fatigue absente (donnee masquee ou non calculee) : ni malus ni bonus, jamais lue comme 0.
+  const f = j.scoreFatigue;
+  const fatigue = f == null ? 0 : f >= 75 ? -20 : f >= 55 ? -6 : 0;
   return titu + minutes + note + fatigue;
 }
 
@@ -191,7 +192,7 @@ export function vigilances(entree: {
   }
   const indispos = [...presents, ...banc].filter((j) => j.indisponible);
   if (indispos.length > 0) v.push({ niveau: "alerte", texte: `Indisponible${indispos.length > 1 ? "s" : ""} dans le groupe : ${indispos.map((j) => (j.suspendu ? `${nom(j)} (suspendu, rouge au dernier match)` : nom(j))).join(", ")}.` });
-  const fatigues = presents.filter((j) => (j.scoreFatigue ?? 0) >= 75);
+  const fatigues = presents.filter((j) => typeof j.scoreFatigue === "number" && j.scoreFatigue >= 75);
   if (fatigues.length > 0) v.push({ niveau: "alerte", texte: `Fatigue en surcharge chez ${fatigues.map(nom).join(", ")} : envisager de les ménager.` });
   const reprises = [...presents, ...banc].filter((j) => j.enReprise && !j.indisponible);
   if (reprises.length > 0) v.push({ niveau: "info", texte: `Retour de blessure : ${reprises.map(nom).join(", ")}.` });
