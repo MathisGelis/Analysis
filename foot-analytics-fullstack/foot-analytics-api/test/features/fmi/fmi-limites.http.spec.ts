@@ -4,13 +4,12 @@
 import { spawnSync } from "child_process";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { promisify } from "util";
 import { EventEmitter } from "events";
 
 import { AppTest, creerAppTest } from "@test/support/app-test";
 import neuville from "@test/support/fixtures/fmi-reference.parsed.json";
 
-type Comportement = "ok" | "lent" | "suspendu" | "reel";
+type Comportement = "ok" | "lent" | "suspendu" | "reel" | "maxbuffer" | "tueExterne";
 
 /** Etat du faux parser, partage avec la fabrique de mock (prefixe `mock` exige par jest). */
 const mockParser = {
@@ -18,6 +17,9 @@ const mockParser = {
   actifs: 0,
   maxActifs: 0,
   tues: 0,
+  signaux: [] as { cible: number; signal: any }[],
+  fils: new Map<number, any>(),
+  prochainPid: 900_000,
   options: [] as any[],
   comportement: "ok" as Comportement,
   delaiMs: 60,
@@ -33,40 +35,48 @@ function mockExecFile(...args: any[]) {
   mockParser.maxActifs = Math.max(mockParser.maxActifs, mockParser.actifs);
 
   const child: any = new EventEmitter();
+  child.pid = mockParser.prochainPid++;
+  mockParser.fils.set(child.pid, child);
   let fini = false;
   const finir = (err: any, stdout = "", stderr = "") => {
     if (fini) return;
     fini = true;
     mockParser.actifs--;
-    clearTimeout(minuteur);
+    mockParser.fils.delete(child.pid);
     clearTimeout(delai);
     cb?.(err, stdout, stderr);
   };
-  child.kill = jest.fn(() => {
+  child.tuer = () => {
     mockParser.tues++;
-    finir(Object.assign(new Error("Command failed: python3 /secret/path/parser.py"), { killed: true, signal: "SIGTERM" }));
+    finir(Object.assign(new Error("Command failed: python3 /secret/path/parser.py"), { killed: true, signal: "SIGKILL" }));
+  };
+  child.kill = jest.fn(() => {
+    child.tuer();
     return true;
   });
   child.stdout = new EventEmitter();
   child.stderr = new EventEmitter();
   child.stdin = { end: jest.fn(), write: jest.fn(), on: jest.fn() };
 
-  // Comme Node : un `timeout` passe a execFile tue le fils.
-  const minuteur = opts.timeout ? setTimeout(() => child.kill(), opts.timeout) : undefined;
+  const c = mockParser.comportement;
   const delai =
-    mockParser.comportement === "suspendu"
+    c === "suspendu"
       ? undefined
-      : setTimeout(() => finir(null, JSON.stringify(neuville), ""), mockParser.comportement === "lent" ? mockParser.delaiMs : 5);
+      : c === "maxbuffer"
+        ? setTimeout(() => finir(Object.assign(new RangeError("stdout maxBuffer length exceeded"), { code: "ERR_CHILD_PROCESS_STDIO_MAXBUFFER" })), 5)
+        : c === "tueExterne"
+          ? setTimeout(() => finir(Object.assign(new Error("Command failed"), { killed: false, signal: "SIGKILL" })), 5)
+          : setTimeout(() => finir(null, JSON.stringify(neuville), ""), c === "lent" ? mockParser.delaiMs : 5);
   return child;
 }
-// `promisify(execFile)` doit rendre { stdout, stderr } comme le vrai execFile.
-(mockExecFile as any)[promisify.custom] = (...args: any[]) =>
-  new Promise((resolve, reject) => {
-    const enfant = mockExecFile(...args, (err: any, stdout: string, stderr: string) =>
-      err ? reject(Object.assign(err, { stdout, stderr })) : resolve({ stdout, stderr }),
-    );
-    void enfant;
-  });
+// Le service tue le groupe de processus (process.kill(-pid, ...)) : on intercepte, sans jamais signaler un vrai processus.
+function installerEspionKill() {
+  return jest.spyOn(process, "kill").mockImplementation(((pid: number, signal?: any) => {
+    mockParser.signaux.push({ cible: pid, signal });
+    mockParser.fils.get(Math.abs(pid))?.tuer();
+    return true;
+  }) as any);
+}
 
 jest.mock("child_process", () => ({ ...jest.requireActual("child_process"), execFile: (...a: any[]) => mockExecFile(...a) }));
 jest.mock("node:child_process", () => ({ ...jest.requireActual("child_process"), execFile: (...a: any[]) => mockExecFile(...a) }));
@@ -91,10 +101,17 @@ async function deposer(t: AppTest, jeton: string, route: "import" | "import-batc
   return { statut: res.status, corps, texte };
 }
 
-const LIMITES = ["FMI_MAX_FILE_BYTES", "FMI_MAX_FILES", "FMI_PARSE_TIMEOUT_MS", "FMI_MAX_CONCURRENT_PARSES"];
+const LIMITES = [
+  "FMI_MAX_FILE_BYTES",
+  "FMI_MAX_FILES",
+  "FMI_PARSE_TIMEOUT_MS",
+  "FMI_MAX_CONCURRENT_PARSES",
+  "FMI_MAX_QUEUE",
+  "FMI_BATCH_MAX_TIMEOUT_MS",
+];
 
 function reinitialiserParser() {
-  Object.assign(mockParser, { appels: 0, actifs: 0, maxActifs: 0, tues: 0, options: [], comportement: "ok", delaiMs: 60 });
+  Object.assign(mockParser, { appels: 0, actifs: 0, maxActifs: 0, tues: 0, signaux: [], fils: new Map(), options: [], comportement: "ok", delaiMs: 60 });
 }
 
 describe("FMI : limites de depot (valeurs configurees)", () => {
@@ -114,7 +131,11 @@ describe("FMI : limites de depot (valeurs configurees)", () => {
     await t.fermer();
     for (const k of LIMITES) delete process.env[k];
   });
-  beforeEach(reinitialiserParser);
+  beforeEach(() => {
+    reinitialiserParser();
+    installerEspionKill();
+  });
+  afterEach(() => jest.restoreAllMocks());
 
   it("un fichier au-dessus de la taille limite : 413, le parser n'est pas lance", async () => {
     const r = await deposer(t, jeton, "import", [{ nom: "gros.pdf", contenu: faussePdf(100_000 + 1024) }]);
@@ -221,7 +242,7 @@ describe("FMI : limites de depot (valeurs configurees)", () => {
     const reponses = await Promise.all(
       Array.from({ length: 5 }, (_, i) => deposer(t, jeton, "import", [{ nom: `s${i}.pdf`, contenu: faussePdf(100) }])),
     );
-    expect(reponses.every((r) => r.statut < 500)).toBe(true);
+    expect(reponses.map((r) => r.statut)).toEqual(Array(5).fill(201));
     expect(mockParser.appels).toBe(5);
     expect(mockParser.maxActifs).toBeLessThanOrEqual(2);
     expect(mockParser.actifs).toBe(0);
@@ -252,7 +273,11 @@ describe("FMI : limites par defaut (10 Mo, 20 fichiers, 2 parsers, 30 s)", () =>
     jeton = (await t.compte({ login: "ADEFAUT", role: "admin" })).jeton;
   });
   afterAll(() => t.fermer());
-  beforeEach(reinitialiserParser);
+  beforeEach(() => {
+    reinitialiserParser();
+    installerEspionKill();
+  });
+  afterEach(() => jest.restoreAllMocks());
 
   it("10 Mo + 1 octet : 413 sans parser", async () => {
     const r = await deposer(t, jeton, "import", [{ nom: "enorme.pdf", contenu: faussePdf(10 * 1024 * 1024 + 1) }]);
@@ -268,8 +293,119 @@ describe("FMI : limites par defaut (10 Mo, 20 fichiers, 2 parsers, 30 s)", () =>
     expect(mockParser.appels).toBe(0);
   });
 
-  it("le parser est lance avec un delai de 30 s par defaut", async () => {
+  it("le parser est lance dans son propre groupe de processus (detached), sans option timeout", async () => {
     await deposer(t, jeton, "import", [{ nom: "a.pdf", contenu: PDF_ANONYME }]);
-    expect(mockParser.options[0]?.timeout).toBe(30_000);
+    expect(mockParser.options[0]?.detached).toBe(true);
+    expect(mockParser.options[0]?.timeout).toBeUndefined();
+  });
+
+  it("un parse sans fin est tue apres le delai par defaut de 30 s (minuteurs simules)", async () => {
+    mockParser.comportement = "suspendu";
+    jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "queueMicrotask"] });
+    try {
+      const reponse = deposer(t, jeton, "import", [{ nom: "a.pdf", contenu: PDF_ANONYME }]);
+      // Laisse la requete atteindre le parser avant d'avancer l'horloge.
+      for (let i = 0; i < 200 && mockParser.appels === 0; i++) await new Promise((r) => setImmediate(r));
+      expect(mockParser.appels).toBe(1);
+      await jest.advanceTimersByTimeAsync(29_000);
+      expect(mockParser.tues).toBe(0);
+      await jest.advanceTimersByTimeAsync(2_000);
+      expect(mockParser.tues).toBe(1);
+      expect((await reponse).statut).toBe(504);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+});
+
+describe("FMI : liberation des places, file d'attente et plafond de lot", () => {
+  let t: AppTest;
+  let jeton: string;
+
+  beforeAll(async () => {
+    for (const k of LIMITES) delete process.env[k];
+    process.env.FMI_MAX_FILES = "10";
+    process.env.FMI_PARSE_TIMEOUT_MS = "200";
+    process.env.FMI_MAX_CONCURRENT_PARSES = "1";
+    process.env.FMI_MAX_QUEUE = "2";
+    process.env.FMI_BATCH_MAX_TIMEOUT_MS = "300";
+    t = await creerAppTest();
+    jeton = (await t.compte({ login: "AFILE", role: "admin" })).jeton;
+  });
+  afterAll(async () => {
+    await t.fermer();
+    for (const k of LIMITES) delete process.env[k];
+  });
+  beforeEach(() => {
+    reinitialiserParser();
+    installerEspionKill();
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  const un = () => deposer(t, jeton, "import", [{ nom: "a.pdf", contenu: faussePdf(100) }]);
+
+  it("apres un parse qui depasse le delai (504), la place est liberee : le suivant est traite", async () => {
+    mockParser.comportement = "suspendu";
+    expect((await un()).statut).toBe(504);
+    mockParser.comportement = "ok";
+    expect((await un()).statut).toBe(201);
+    expect(mockParser.appels).toBe(2);
+  });
+
+  it("apres un parse en echec (400), la place est liberee : le suivant est traite", async () => {
+    mockParser.comportement = "maxbuffer";
+    expect((await un()).statut).toBe(400);
+    mockParser.comportement = "ok";
+    expect((await un()).statut).toBe(201);
+  });
+
+  it("file pleine : les requetes en trop recoivent 503 tout de suite, les autres sont servies", async () => {
+    mockParser.comportement = "lent";
+    mockParser.delaiMs = 150;
+    // 1 en cours + 2 en attente (FMI_MAX_QUEUE=2) = 3 servies ; les 3 suivantes sont refusees.
+    const debut = Date.now();
+    const reponses = await Promise.all(Array.from({ length: 6 }, un));
+    const statuts = reponses.map((r) => r.statut).sort();
+    expect(statuts.filter((s) => s === 503)).toHaveLength(3);
+    expect(statuts.filter((s) => s === 201)).toHaveLength(3);
+    expect(mockParser.appels).toBe(3);
+    expect(mockParser.maxActifs).toBe(1);
+    expect(Date.now() - debut).toBeLessThan(5_000);
+  });
+
+  it("le delai d'un lot est plafonne par FMI_BATCH_MAX_TIMEOUT_MS meme avec beaucoup de fichiers", async () => {
+    mockParser.comportement = "suspendu";
+    const debut = Date.now();
+    const r = await deposer(
+      t,
+      jeton,
+      "import-batch",
+      Array.from({ length: 10 }, (_, i) => ({ nom: `f${i}.pdf`, contenu: faussePdf(100) })),
+    ); // 10 x 200 ms = 2 s sans plafond ; le plafond est de 300 ms
+    const duree = Date.now() - debut;
+    expect(r.statut).toBe(504);
+    expect(mockParser.tues).toBe(1);
+    expect(duree).toBeGreaterThanOrEqual(250);
+    expect(duree).toBeLessThan(1_500);
+  });
+
+  it("le timeout tue tout le groupe de processus : process.kill(-pid, SIGKILL)", async () => {
+    mockParser.comportement = "suspendu";
+    await un();
+    expect(mockParser.signaux).toHaveLength(1);
+    expect(mockParser.signaux[0].cible).toBeLessThan(0);
+    expect(mockParser.signaux[0].signal).toBe("SIGKILL");
+  });
+
+  it("un depassement de maxBuffer n'est pas un timeout : 400, pas 504, aucun groupe tue", async () => {
+    mockParser.comportement = "maxbuffer";
+    const r = await un();
+    expect(r.statut).toBe(400);
+    expect(mockParser.signaux).toHaveLength(0);
+  });
+
+  it("un parseur tue de l'exterieur n'est pas un timeout : 400, pas 504", async () => {
+    mockParser.comportement = "tueExterne";
+    expect((await un()).statut).toBe(400);
   });
 });
