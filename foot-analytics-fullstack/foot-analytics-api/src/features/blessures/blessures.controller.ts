@@ -30,6 +30,8 @@ export class BlessuresController {
   private async exigerBlessure(ctx: ContexteAcces, id: string): Promise<Blessure> {
     const b = await this.svc.findOne(id);
     if (!ctx.gereClub(b.clubId) || !ctx.voitDate(b.dateDebut)) throw new NotFoundException(`Blessure ${id} introuvable`);
+    const ids = await this.acces.idsJoueursDeMesEquipes(ctx);
+    if (ids && !ids.has(b.joueurId)) throw new NotFoundException(`Blessure ${id} introuvable`);
     return b;
   }
 
@@ -49,7 +51,8 @@ export class BlessuresController {
 
   @Get() async list(@Acces() ctx: ContexteAcces, @Query("joueurId") joueurId?: string) {
     const toutes = await this.svc.findAll(joueurId);
-    const miennes = toutes.filter((b) => ctx.gereClub(b.clubId) && ctx.voitDate(b.dateDebut));
+    const ids = await this.acces.idsJoueursDeMesEquipes(ctx); // une seule fois par requete
+    const miennes = toutes.filter((b) => ctx.gereClub(b.clubId) && ctx.voitDate(b.dateDebut) && (!ids || ids.has(b.joueurId)));
     await this.journal.noter("medical.lecture", {
       acteur: ctx.compte,
       cibleClubId: ctx.clubId,
@@ -65,7 +68,7 @@ export class BlessuresController {
   }
 
   @Post() async create(@Acces() ctx: ContexteAcces, @Body() dto: UpsertBlessureDto) {
-    const joueur = await this.acces.joueurDuClub(ctx, dto.joueurId);
+    const joueur = await this.acces.joueurDeMesEquipes(ctx, dto.joueurId);
     if (!ctx.voitDate(dto.dateDebut)) throw new NotFoundException("Saison introuvable");
     // Le club qui saisit est le proprietaire de la donnee (l'administrateur saisit pour le club du joueur).
     const cree = await this.svc.create({ ...dto, clubId: ctx.admin ? joueur.clubId : ctx.clubId });
@@ -75,7 +78,7 @@ export class BlessuresController {
 
   @Patch(":id") async update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: UpsertBlessureDto) {
     await this.exigerBlessure(ctx, id);
-    if (dto.joueurId) await this.acces.joueurDuClub(ctx, dto.joueurId); // pas de transfert vers le joueur d'un autre club
+    if (dto.joueurId) await this.acces.joueurDeMesEquipes(ctx, dto.joueurId); // pas de transfert vers un joueur hors de mes equipes
     if (dto.dateDebut !== undefined && !ctx.voitDate(dto.dateDebut)) throw new NotFoundException("Saison introuvable");
     const maj = await this.svc.update(id, dto);
     await this.tracer(ctx, "medical.ecriture", maj, { operation: "modification" });
