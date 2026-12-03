@@ -7,7 +7,7 @@
 // automatiquement a partir des matchs (sauf si recompute=false, utile pour
 // les gros lots ou l'on recalcule une seule fois a la fin).
 
-import { BadRequestException, Injectable, Logger, Optional } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger, Optional, GatewayTimeoutException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { execFile } from "child_process";
 import { promisify } from "util";
@@ -52,6 +52,18 @@ export function resumeErreur(e: any): string {
   return [type, code].filter(Boolean).join(", ");
 }
 
+const PDF_MAGIC = Buffer.from("%PDF-");
+
+/** Vrai si le contenu commence par la signature d'un PDF ("%PDF-"). */
+export function estPdf(buffer?: Buffer | null): boolean {
+  return !!buffer && buffer.length >= PDF_MAGIC.length && buffer.subarray(0, PDF_MAGIC.length).equals(PDF_MAGIC);
+}
+
+/** Erreur d'un parseur tue apres depassement du delai (execFile : killed + signal). */
+function estDelaiDepasse(e: any): boolean {
+  return e?.killed === true && !!e?.signal;
+}
+
 type CacheClubs = {
   clubsByCleanedName: Map<string, string>;
   clubsByFff: Map<string, string>;
@@ -89,8 +101,44 @@ export class FmiService {
     });
   }
 
+  /** Entier strictement positif lu en config, sinon la valeur par defaut. */
+  private entierConfig(cle: string, defaut: number): number {
+    const n = Number(this.cfg.get<string | number>(cle, defaut));
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : defaut;
+  }
+
+  private parsesActifs = 0;
+  private readonly fileAttente: (() => void)[] = [];
+
+  /** Limite le nombre de parseurs Python simultanes (FMI_MAX_CONCURRENT_PARSES) ; les autres attendent leur tour. */
+  private async avecLimite<T>(tache: () => Promise<T>): Promise<T> {
+    const max = this.entierConfig("FMI_MAX_CONCURRENT_PARSES", 2);
+    if (this.parsesActifs >= max) {
+      await new Promise<void>((resolve) => this.fileAttente.push(resolve));
+    } else {
+      this.parsesActifs++;
+    }
+    try {
+      return await tache();
+    } finally {
+      const suivant = this.fileAttente.shift();
+      if (suivant)
+        suivant(); // la place est transmise directement au suivant
+      else this.parsesActifs--;
+    }
+  }
+
+  /** Erreur HTTP sans detail interne pour un parseur tue sur delai. */
+  private erreurDelai(): GatewayTimeoutException {
+    return new GatewayTimeoutException("Le traitement du PDF a depasse le delai autorise.");
+  }
+
   /** Execute le parser Python sur un buffer PDF et renvoie le JSON parse. */
   async parseBuffer(buffer: Buffer, filename: string): Promise<any> {
+    return this.avecLimite(() => this.parseBufferSansLimite(buffer, filename));
+  }
+
+  private async parseBufferSansLimite(buffer: Buffer, filename: string): Promise<any> {
     const python = this.cfg.get<string>("PYTHON_BIN", "python3");
     const parser = this.cfg.get<string>("FMI_PARSER_PATH", "parser/parse_fmi.py");
     const dir = await mkdtemp(join(tmpdir(), "fmi-"));
@@ -99,10 +147,13 @@ export class FmiService {
       await writeFile(pdfPath, buffer);
       const { stdout } = await execFileAsync(python, [parser, pdfPath], {
         maxBuffer: 1024 * 1024 * 20,
+        timeout: this.entierConfig("FMI_PARSE_TIMEOUT_MS", 30000),
+        killSignal: "SIGKILL",
       });
       return JSON.parse(stdout);
     } catch (e: any) {
       this.log.error(`Echec parsing FMI : ${resumeErreur(e)}`);
+      if (estDelaiDepasse(e)) throw this.erreurDelai();
       throw new BadRequestException(
         "Impossible de parser ce PDF. Verifiez qu'il s'agit bien d'une FMI FFF " +
           "et que Python + pdfplumber sont installes (voir parser/requirements.txt).",
@@ -123,6 +174,12 @@ export class FmiService {
     files: { buffer: Buffer; originalname: string }[],
   ): Promise<{ originalname: string; parsed: any | null; error?: string }[]> {
     if (files.length === 0) return [];
+    return this.avecLimite(() => this.parseBuffersBatchSansLimite(files));
+  }
+
+  private async parseBuffersBatchSansLimite(
+    files: { buffer: Buffer; originalname: string }[],
+  ): Promise<{ originalname: string; parsed: any | null; error?: string }[]> {
     const python = this.cfg.get<string>("PYTHON_BIN", "python3");
     const parser = this.cfg.get<string>("FMI_PARSER_PATH", "parser/parse_fmi.py");
     const dir = await mkdtemp(join(tmpdir(), "fmi-batch-"));
@@ -147,6 +204,9 @@ export class FmiService {
       // Lancement unique : python parse_fmi.py --batch <inDir> --output <outDir>
       await execFileAsync(python, [parser, inDir, "--batch", "--output", outDir], {
         maxBuffer: 1024 * 1024 * 100, // jusqu'a 100MB de stdout (pour les logs)
+        // Delai de base par fichier, multiplie par la taille du lot.
+        timeout: this.entierConfig("FMI_PARSE_TIMEOUT_MS", 30000) * files.length,
+        killSignal: "SIGKILL",
       });
 
       // Lecture des JSON produits.
@@ -177,6 +237,7 @@ export class FmiService {
       return results;
     } catch (e: any) {
       this.log.error(`Echec parsing batch FMI : ${resumeErreur(e)}`);
+      if (estDelaiDepasse(e)) throw this.erreurDelai();
       throw new BadRequestException("Impossible de parser ces PDF en batch. Verifiez Python + pdfplumber.");
     } finally {
       await rm(dir, { recursive: true, force: true });
