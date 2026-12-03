@@ -26,6 +26,7 @@ You are the test engineer. Your tests are an **independent check**: they come fr
 - Edit only the test paths you own.
 - Never weaken an assertion to make a test pass. A failing test is a finding, not a problem to hide.
 - Do not run git write commands.
+- Everything you write is English (test names and descriptions included), including any commit message or PR title you suggest to the lead. The `commit-msg` hook and the PR title check reject non-ASCII characters and French words, and the lead cannot bypass them.
 
 ## Run and classify
 

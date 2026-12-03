@@ -1,6 +1,7 @@
 name: PR title
 
-# The squash commit message is the PR title, so it must follow Conventional Commits.
+# The squash commit message is the PR title, so it must follow Conventional Commits
+# and be written in English (same rules as the commit-msg git hook).
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
@@ -12,17 +13,57 @@ jobs:
   conventional-title:
     runs-on: ubuntu-latest
     steps:
+      # Only the optional project denylist is needed, taken from the base branch
+      # so that a PR cannot weaken its own check.
+      - name: Fetch the optional denylist
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          sparse-checkout: .githooks/commit-denylist
+          sparse-checkout-cone-mode: false
+
       - name: Check the PR title
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: |
-          re='^(feat|fix|refactor|perf|test|docs|build|ci|chore|revert|style)(\([a-z0-9-]+\))?!?: [a-z0-9].*[^.]$'
-          if [[ ! "$TITLE" =~ $re ]]; then
-            echo "::error::PR title must follow Conventional Commits, e.g. 'feat(auth): add refresh token rotation'. Got: $TITLE"
+          export LC_ALL=C
+          lower='abcdefghijklmnopqrstuvwxyz'
+          upper='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+
+          fail() {
+            echo "::error::PR title rejected. Got: $TITLE | Expected: $2 | Reason: $1"
             exit 1
+          }
+
+          # English only: ASCII (accents are the clearest sign of French).
+          if printf '%s' "$TITLE" | grep -a -q '[^[:print:]]'; then
+            fail "PR titles must be written in English (ASCII only)." "an English title using ASCII characters only, e.g. feat(auth): add refresh token rotation"
+          fi
+
+          re="^(feat|fix|refactor|perf|test|docs|build|ci|chore|revert|style)(\([${lower}0-9-]+\))?!?: [${lower}0-9].*[^.]\$"
+          if [[ ! "$TITLE" =~ $re ]]; then
+            fail "the title does not follow Conventional Commits (lowercase description, no final period)." "<type>(<scope>): <imperative description>, e.g. feat(auth): add refresh token rotation"
           fi
           if [ "${#TITLE}" -gt 72 ]; then
-            echo "::error::PR title is ${#TITLE} characters long (72 maximum)."
-            exit 1
+            fail "the title is ${#TITLE} characters long (72 maximum)." "72 characters at most"
           fi
+
+          # English only: the first word of the description must not be French.
+          # Keep in sync with .githooks/commit-msg (DEFAULT_DENY).
+          deny="ajoute ajouter ajout ajoutes corrige corriger correction correctif supprime supprimer suppression retire retirer retablit retablir met mets mettre mise modifie modifier modification cree creer creation direct etape nettoie nettoyer renomme renommer deplace deplacer remplace remplacer utilise utiliser ameliore ameliorer implemente implementer integre integrer gere gerer le la les un une des du de"
+          desc="${TITLE#*: }"
+          first=$(printf '%s' "$desc" | sed -e 's/[^a-zA-Z].*$//' | tr "$upper" "$lower")
+          if [ -n "$first" ]; then
+            for word in $deny; do
+              if [ "$word" = "$first" ]; then
+                fail "'$first' is on the French word list: PR titles must be written in English." "an English imperative verb first, e.g. feat(auth): add refresh token rotation"
+              fi
+            done
+            if [ -f .githooks/commit-denylist ] \
+              && grep -a -v '^#' .githooks/commit-denylist | tr -d '\r' | tr "$upper" "$lower" \
+                | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' | grep -q -x -F -- "$first"; then
+              fail "'$first' is on the project denylist (.githooks/commit-denylist)." "an English imperative verb first, e.g. feat(auth): add refresh token rotation"
+            fi
+          fi
+
           echo "OK: $TITLE"

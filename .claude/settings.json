@@ -1,6 +1,5 @@
 {
   "permissions": {
-    "defaultMode": "acceptEdits",
     "allow": [
       "Bash(git status *)",
       "Bash(git diff *)",
@@ -36,7 +35,14 @@
       "Bash(npx playwright test *)",
       "Bash(pytest *)",
       "Bash(k6 run *)",
-      "Bash(scripts/verifier-depot.sh *)"
+      "Bash(scripts/verifier-depot.sh *)",
+      "Bash(npm audit)",
+      "Bash(npm audit *)",
+      "Bash(npm ls *)",
+      "Bash(scripts/verifier-depot.sh)",
+      "Bash(scripts/verifier-depot.sh *)",
+      "Bash(npm audit --*)",
+      "Bash(npm ls)"
     ],
     "deny": [
       "Read(.env)",
