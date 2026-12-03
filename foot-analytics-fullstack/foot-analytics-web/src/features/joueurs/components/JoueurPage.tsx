@@ -326,7 +326,7 @@ export default async function JoueurPage({
               <div>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <Mini icon={<Activity size={14}/>} label="Fatigue"
-                    value={fatigue != null ? `${fatigue}/100` : "Non disponible"}/>
+                    value={fatigue != null ? `${fatigue}/100` : saisonActive ? "Non disponible" : "—"}/>
                   <Mini icon={<Activity size={14}/>} label="Minutes jouées 7j"
                     value={saisonActive && detailFatigue ? detailFatigue.minutes7j : "—"}/>
                   <Mini icon={<Activity size={14}/>} label="Charge 28j (UA / sem.)"
