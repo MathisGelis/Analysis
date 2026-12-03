@@ -67,6 +67,7 @@ export async function creerMonde(t: AppTest) {
     nom: "DURAND",
     prenom: "Luc",
     clubId: ol.id,
+    equipesAttachees: [sen26.id], // rattache a Seniors D2 : les blessures sont limitees aux equipes gerees
     commentaire: "gaucher, rapide",
     tailleCm: 181,
     scoreFatigue: 70,

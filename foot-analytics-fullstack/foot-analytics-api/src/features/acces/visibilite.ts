@@ -15,7 +15,7 @@
 //   Date de naissance, taille, poids, pied fort    | oui                   | jamais
 //   Sante, fatigue, charge, presences, commentaire | oui (comptes du club) | jamais
 //
-// Les blessures (table blessures) et les seances (presences) sont rangees par club et ne sortent jamais d'un autre
+// Les blessures (table blessures) et les seances (presences) sont rangees par club (blessures : puis par equipe geree) et ne sortent jamais d'un autre
 // club : voir BlessuresController, EntrainementsController. Fonctions pures, sans dependance.
 
 export type NiveauVisibilite = "partage" | "club";

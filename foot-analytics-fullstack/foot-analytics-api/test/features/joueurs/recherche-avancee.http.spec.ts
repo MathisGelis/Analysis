@@ -15,7 +15,8 @@ describe("POST /joueurs/recherche-avancee", () => {
     t = await creerAppTest();
     m = await creerMonde(t);
     const joueurs = t.ds.getRepository(Joueur);
-    await joueurs.update(m.joueurOl.id, { licence: "LICOL0001", poste: "AT", dateNaissance: "2009-02-03" });
+    // DURAND n'a plus d'equipe cette saison (le monde le rattache a Seniors D2 pour les tests de blessures).
+    await joueurs.update(m.joueurOl.id, { licence: "LICOL0001", poste: "AT", dateNaissance: "2009-02-03", equipesAttachees: [] });
     await joueurs.update(m.joueurMions.id, { licence: "LICMI0002", poste: "AT" });
     // 2025-2026 : les deux jouent (Seniors D2). 2026-2027 : seul MARTIN (Mions) a une feuille.
     await t.f.compo({ matchId: m.m25.id, cote: "dom", numero: 9, nom: "DURAND", prenom: "Luc", licence: "LICOL0001" });
