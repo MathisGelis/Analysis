@@ -1,5 +1,5 @@
 {
-  "kitVersion": "0.1.0",
+  "kitVersion": "0.1.3",
   "profile": "pro",
   "mode": "committed",
   "layers": [
@@ -11,7 +11,7 @@
     ".claude/agents/chef.md": {
       "kind": "static",
       "template": "agents/chef.md",
-      "sha256": "e4da26f4b0d71528ed1a6f7dabcaf384387e0b7f88ed90f4d921c24515f18896"
+      "sha256": "cdbdc20095ff9662e4bbc8ca633e02e1ff5c8f29bc099127744d8b1335e7e962"
     },
     ".claude/agents/Explore.md": {
       "kind": "static",
@@ -21,12 +21,12 @@
     ".claude/agents/tester.md": {
       "kind": "static",
       "template": "agents/tester.md",
-      "sha256": "d3ed31d06d9ac4b419641db5b81e048461e758216bba6d38bba7d0660788c3a8"
+      "sha256": "41d0a2a7dcd8efb12d6dd6bfd91146611d3d77c69b70a31830fc0e7e763e21c7"
     },
     ".claude/agents/pr-reporter.md": {
       "kind": "static",
       "template": "agents/pr-reporter.md",
-      "sha256": "0ab328adb3f2dacd927556ce7493642c09d7d598c8a5087336e250175b72aa9e"
+      "sha256": "bed7dd5fb34a4640479cfaa3ccc52a6c506c58b7fa1ca34b6de819297b944520"
     },
     ".claude/agents/security.md": {
       "kind": "static",
@@ -36,7 +36,7 @@
     ".claude/agents/dev-back.md": {
       "kind": "static",
       "template": "agents/dev-back.md",
-      "sha256": "719a6e7a883b5c8d2130444125e522414b5ad9915a6292a350bf88390713ed15"
+      "sha256": "e7e04073f0cf5f43e1f2f1f8e771c7e17fe1cfb2e743ef5f9b7204fa282e539d"
     },
     ".claude/agents/reviewer-back.md": {
       "kind": "static",
@@ -56,7 +56,7 @@
     ".claude/agents/dev-front.md": {
       "kind": "static",
       "template": "agents/dev-front.md",
-      "sha256": "7da2e453e74454fb68178ef1958dd04e9b18df743d525c8cd5dbceacf783f9b3"
+      "sha256": "2feb98bd3299814a7f79616e34d1b9f33ad7c4c712ca8329fe44b2e4f83167f6"
     },
     ".claude/agents/reviewer-front.md": {
       "kind": "static",
@@ -81,7 +81,7 @@
     ".claude/hooks/devteam/pr-gate.sh": {
       "kind": "static",
       "template": "hooks/pr-gate.sh",
-      "sha256": "2f282e92f6b79c0f184965278a6c07e36686d4c1dbae4a5830c7bb21d337fe5b"
+      "sha256": "d544aa605499aad676e7a63a4843b8f203936400c85322c94e03a15e9e100a9f"
     },
     ".claude/devteam/report-template.md": {
       "kind": "static",
@@ -91,7 +91,7 @@
     ".githooks/commit-msg": {
       "kind": "static",
       "template": "githooks/commit-msg",
-      "sha256": "84e5e990c2f9289fa0f7fe2f52f21ef48fc253185b58385270b7ed2a12ef0340"
+      "sha256": "96d0b06d882c6d85be3403c091c387fb5b13872faf00036c6cc2df870ef262b3"
     },
     ".githooks/pre-push": {
       "kind": "static",
@@ -131,19 +131,19 @@
     ".github/workflows/devteam-pr-title.yml": {
       "kind": "static",
       "template": "github/workflows/pr-title.yml",
-      "sha256": "0eec08dbc79fcf35ef0ad66a246174f5dc7bcf88e8ddeba04bf119c6e85f6387"
+      "sha256": "60f7ff76243ea893efc8eb10f85f5b2b3e94676837fbfb9c9282d840628f3530"
     },
     ".claude/devteam/project.md": {
       "kind": "rendered",
-      "sha256": "98279f1549d37c385350055df68e01da4f8d14348e6e52c6a31f1c82fd8a245f"
+      "sha256": "6749480bdd4dd6aef8c32fc88b262b8f8bccea7aa9e6bf51081fcd00ce55a7a0"
     },
     ".claude/devteam/checks.sh": {
       "kind": "rendered",
-      "sha256": "89a4e80ab008c3c02eba7b2214c7fc00dacd9ee4eef979d1be726b0748b9e052"
+      "sha256": "5ed2de7ca9edc5124e8976e723383000daca619513ae4bd91a24c2c720d92ec1"
     },
     ".claude/rules/git-workflow.md": {
       "kind": "rendered",
-      "sha256": "b251cb072ac7dec7fbd830e8b6f9fb0795470821758fba4e5b71b59e68bbf8bf"
+      "sha256": "72b85837296f019ecc265da36113676f892556244a02618fbb8c0a3df0ba0e2e"
     },
     ".claude/rules/nestjs.md": {
       "kind": "rendered",
@@ -167,7 +167,7 @@
     },
     ".claude/settings.json": {
       "kind": "rendered",
-      "sha256": "897648b7645bb3063d14563e66c0254b9494a50b7ad279accf7f36e338eaf9b5"
+      "sha256": "6d5e0ee08962b2635e640b96092ddd5bc73cdca118669ce767b9748895237fdd"
     },
     ".githooks/commit-scopes": {
       "kind": "rendered",

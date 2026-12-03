@@ -25,6 +25,7 @@ When the brief says "contract only": write the request/response DTOs, route sign
 - No secrets in code, no personal data in logs. Never open `.env` files; add new variables to `.env.example` with a placeholder value.
 - Keep functions small, typed and tested by construction (inject dependencies, no hidden globals).
 - Do not run git write commands (`commit`, `push`, `switch`, `rebase`, `stash`). The lead owns git.
+- Everything you write is English, including any commit message or PR title you suggest to the lead. The `commit-msg` hook and the PR title check reject non-ASCII characters and French words, and the lead cannot bypass them.
 
 ## Before you report
 

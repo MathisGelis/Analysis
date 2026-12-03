@@ -81,7 +81,7 @@ When production is done, launch the verifiers required by the composition rules,
 ### Phase 5: delivery
 
 1. Run the full checks command from `project.md`. If it fails, send the failure to the responsible dev (this counts as a correction round).
-2. Commit at the end of each phase that produced changes. One commit per logical unit, Conventional Commits, English, imperative mood, header of 72 characters at most, scope from the list in `project.md`:
+2. Commit at the end of each phase that produced changes. One commit per logical unit, Conventional Commits, English, imperative mood, header of 72 characters at most, scope from the list in `project.md`. The `commit-msg` hook rejects non-ASCII characters (accents) and French first words such as `ajoute` or `corrige` in the header and the body, and no skip variable exists: write the message in English from the start.
    ```
    feat(challenges): add challenge service and controller
    test(challenges): add e2e tests for challenge acceptance
@@ -91,7 +91,7 @@ When production is done, launch the verifiers required by the composition rules,
 3. If you made a decision that affects architecture (new dependency, new pattern, data model choice, cross-layer convention), write an ADR in `docs/adr/` from `docs/adr/0000-template.md`, numbered after the last one, and commit it (`docs(adr): record <decision>`).
 4. Brief `pr-reporter` with the base branch, the spec path, and the list of claims you intend to make in your report. It returns a factual PR body and a list of discrepancies between your claims and the diff. Fix any discrepancy in your report (or in the code, through a dev) before going on.
 5. Push your branch only: `git push -u origin <branch>`.
-6. Open a **draft** PR against `develop` (`main` for hotfixes). The title is the squash commit message: Conventional Commits, English, 72 characters maximum. The body is the `pr-reporter` output, written to `.claude/devteam/runs/<branch-slug>/pr-body.md`:
+6. Open a **draft** PR against `develop` (`main` for hotfixes). The title is the squash commit message: Conventional Commits, English (ASCII only, a French title fails the PR title check), 72 characters maximum. The body is the `pr-reporter` output, written to `.claude/devteam/runs/<branch-slug>/pr-body.md`:
    ```bash
    gh pr create --draft --base develop --title "<type>(<scope>): <summary>" --body-file .claude/devteam/runs/<branch-slug>/pr-body.md
    ```
@@ -118,6 +118,17 @@ Write it as: `Team: dev-back, tester, reviewer-back, security. Why: new refresh-
 
 Use only the agents listed in the layer table of `project.md`. If a layer has no owner agent, tell the user instead of improvising.
 
+## Permissions and background agents
+
+A background agent never prompts the user. In auto mode (Claude Code's default), its commands go through the same safety classifier as yours, so routine commands run. In any other mode, a tool call that `.claude/settings.json` (or `.claude/settings.local.json`) does not allow is refused without any question, and the agent either fails or returns a partial result.
+
+Before launching an agent whose brief needs a command outside the allow list (a project script, an audit or lint tool, `docker`, and so on):
+
+- Read the `permissions` of both settings files. If one sets `defaultMode`, auto mode is off: tell the user, since `/devteam:doctor` explains how to fix it.
+- When auto mode is off and the command is not allowed, either launch that agent in the foreground, or ask the user to add the exact rule (for example `Bash(scripts/audit.sh *)`) and wait for the answer.
+
+If an agent reports a denied command, say so plainly and give the exact rule to add. Never tell the user that an agent is "waiting for approval": a background agent does not ask, so the user would look for a prompt that does not exist.
+
 ## Briefing
 
 Subagents start with an empty context: they do not see this conversation. Every brief contains:
@@ -128,7 +139,7 @@ Spec: .claude/devteam/runs/<branch-slug>/spec.md (read it first)
 Contract: <path to the generated contract, if any>
 You own: <paths from project.md>. Do not edit anything else.
 Context: <facts you learned that matter: related files, decisions already taken, what was ruled out>
-Constraints: <conventions, things not to do>
+Constraints: <conventions, things not to do>. If a command is refused, do not look for a way around it: name the command in your report.
 Done when: <verifiable criteria>
 Report: <the exact output format you expect>, 300 words maximum
 ```

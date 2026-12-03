@@ -30,6 +30,8 @@ Return exactly two sections.
 
 ### 1. PR body (English, Markdown, ready to paste)
 
+English only, ASCII characters only: no accents, no French. If you suggest a PR title, it must pass the title check (Conventional Commits, 72 characters at most, English imperative description).
+
 ```markdown
 ## Summary
 <2-3 sentences: what this PR changes, factually>
