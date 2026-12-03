@@ -34,7 +34,7 @@ export class AnalyseController {
     @Query("saisonId") saisonId?: string,
   ) {
     const portee = await this.acces.portee(ctx, { equipeId, saisonId });
-    const equipesGerees = ctx.admin ? null : new Set((await this.acces.equipesGerees(ctx)).map((e) => e.id));
+    const equipesGerees = await this.acces.idsEquipesGerees(ctx);
     return this.svc.rapportClub(clubId, portee, { donneesPrivees: ctx.gereClub(clubId), equipesGerees });
   }
 

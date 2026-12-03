@@ -187,7 +187,7 @@ export class AccesService {
    */
   async idsJoueursDeMesEquipes(ctx: ContexteAcces): Promise<Set<string> | null> {
     if (ctx.admin) return null;
-    const mesEquipes = new Set((await this.equipesGerees(ctx)).map((e) => e.id));
+    const mesEquipes = (await this.idsEquipesGerees(ctx)) ?? new Set<string>();
     if (!ctx.clubId || mesEquipes.size === 0) return new Set();
     // Sans filtre de club : une blessure suit son club saisisseur (clubId), pas le club actuel du joueur.
     const qb = this.joueurs.createQueryBuilder("j").select(["j.id", "j.equipesAttachees"]);
@@ -216,6 +216,12 @@ export class AccesService {
     const ids = await this.idsJoueursDeMesEquipes(ctx);
     if (ids && !ids.has(id) && (j.equipesAttachees ?? []).length > 0) throw new NotFoundException(`Joueur ${id} introuvable`);
     return j;
+  }
+
+  /** Ids des equipes que je gere (null pour un admin : toutes), a calculer une fois par requete. */
+  async idsEquipesGerees(ctx: ContexteAcces): Promise<Set<string> | null> {
+    if (ctx.admin) return null;
+    return new Set((await this.equipesGerees(ctx)).map((e) => e.id));
   }
 
   /** Ids des equipes de mon club que je gere (saisons ouvertes) : la portee des donnees privees (seances...). */
