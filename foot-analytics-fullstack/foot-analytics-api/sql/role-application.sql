@@ -51,6 +51,8 @@ DECLARE t record;
 BEGIN
   FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'migrations' LOOP
     EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t.tablename);
+    -- Note : USING (true) n'isole rien entre clubs. Cette politique ne fait qu'exclure les roles anon/authenticated ;
+    -- l'isolation par club/equipe est appliquee par l'application, pas par la base.
     IF NOT EXISTS (SELECT 1 FROM pg_policies WHERE schemaname = 'public' AND tablename = t.tablename AND policyname = 'foot_app_donnees') THEN
       EXECUTE format('CREATE POLICY foot_app_donnees ON public.%I TO foot_app USING (true) WITH CHECK (true)', t.tablename);
     END IF;
