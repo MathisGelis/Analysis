@@ -225,12 +225,12 @@ export class AuthService {
       v: u.versionJeton ?? 0,
       ...(u.mustChangePassword ? { doitChanger: true as const } : {}),
     };
-    return jwt.sign(payload, JWT_SECRET, { expiresIn: DUREE_ACCES_S });
+    return jwt.sign(payload, JWT_SECRET, { expiresIn: DUREE_ACCES_S, algorithm: "HS256" });
   }
 
   verify(token: string): JwtPayload {
     try {
-      return jwt.verify(token, JWT_SECRET) as JwtPayload;
+      return jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] }) as JwtPayload;
     } catch {
       throw new UnauthorizedException("Token invalide ou expire");
     }
@@ -359,6 +359,11 @@ export class AuthService {
     const count = await this.repo.count();
     if (count > 0) return;
     const fourni = process.env.ADMIN_INITIAL_PASSWORD?.trim();
+    const production = process.env.NODE_ENV?.trim().toLowerCase() === "production";
+    if (!fourni && production) {
+      this.log.warn("Aucun compte administrateur cree : definir ADMIN_INITIAL_PASSWORD pour creer le compte AADMIN au prochain demarrage");
+      return;
+    }
     const motDePasse = fourni || motDePasseTemporaire();
     const u = this.repo.create({
       login: "AADMIN",
