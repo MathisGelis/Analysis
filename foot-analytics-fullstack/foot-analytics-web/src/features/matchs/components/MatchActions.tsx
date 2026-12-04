@@ -15,6 +15,7 @@ import { DatePicker } from "@/shared/ui/DatePicker";
 import { Select } from "@/shared/ui/Select";
 import type { Match } from "@/shared/lib/types";
 import { useFeedback } from "@/shared/lib/feedback-context";
+import { useReconstruction } from "@/features/fmi/lib/reconstruire-si-admin";
 
 const STATUTS = [
   { valeur: "joue", libelle: "Joué" },
@@ -26,6 +27,7 @@ const STATUTS = [
 export function MatchActions({ match }: { match: Match }) {
   const { notifier, confirmer } = useFeedback();
   const router = useRouter();
+  const { reconstruire } = useReconstruction();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +53,7 @@ export function MatchActions({ match }: { match: Match }) {
     setSaving(true); setError(null);
     try {
       await api.updateMatch(match.id, form as any);
-      await api.rebuildDerivation().catch(() => undefined);
+      await reconstruire().catch(() => undefined);
       setOpen(false);
       router.refresh();
     } catch (e) {
@@ -68,7 +70,7 @@ export function MatchActions({ match }: { match: Match }) {
     }))) return;
     try {
       await api.deleteMatch(match.id);
-      await api.rebuildDerivation().catch(() => undefined);
+      await reconstruire().catch(() => undefined);
       router.push("/matchs");
     } catch (e) {
       notifier.erreur("Suppression impossible : " + (e as Error).message);
