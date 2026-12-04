@@ -22,6 +22,7 @@ import { connexionPostgres } from "./postgres";
             DATABASE_URL: cfg.get<string>("DATABASE_URL"),
             DB_SSL: cfg.get<string>("DB_SSL"),
             DB_SSL_CA: cfg.get<string>("DB_SSL_CA"),
+            NODE_ENV: cfg.get<string>("NODE_ENV"),
             DB_POOL_MAX: cfg.get<string>("DB_POOL_MAX"),
             DB_MIGRATIONS_RUN: cfg.get<string>("DB_MIGRATIONS_RUN"),
           });
