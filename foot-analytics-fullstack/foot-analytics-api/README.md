@@ -39,9 +39,9 @@ pip install -r parser/requirements.txt
 | `PORT` | `4000` | Port d'ecoute |
 | `CORS_ORIGIN` | `http://localhost:3000` (aucune en production) | Origines autorisees ; le navigateur passe par le serveur Next (BFF), l'API n'en a normalement pas besoin |
 | `JWT_SECRET` | secret de dev | **Obligatoire en production** (32 caracteres min., `openssl rand -hex 32`) |
-| `ADMIN_INITIAL_PASSWORD` | aleatoire | Base vide : mot de passe a usage unique du compte `AADMIN` (sinon tire au hasard et affiche une fois) |
-| `BFF_SECRET` | — | **Obligatoire en production** (l'API refuse de demarrer sinon ; `openssl rand -hex 32`). Meme valeur que `BFF_SECRET` du front : l'API croit l'adresse IP transmise par le BFF (limites de connexion) |
-| `TRUST_PROXY` | — | Nombre de proxys devant l'API (Render : `1`) ; requis seulement derriere un proxy |
+| `ADMIN_INITIAL_PASSWORD` | aleatoire hors production | Base vide : mot de passe a usage unique du compte `AADMIN`. **Obligatoire en production** (sans lui, aucun admin n'est cree) ; hors production, tire au hasard et affiche une fois |
+| `BFF_SECRET` | — | Secret partage avec le front : l'API croit l'adresse IP transmise par le BFF (limites de connexion) |
+| `TRUST_PROXY` | — | Nombre de proxys devant l'API (Render : `1`) |
 | `SESSION_JOURS` | `30` | Duree de vie glissante d'une session (jeton de rafraichissement) |
 | `INACTIVITE_MOIS` | `12` | Comptes educateur/referent desactives apres ce delai sans connexion |
 | `AUDIT_RETENTION_MOIS` | `12` | Conservation du journal d'audit |
