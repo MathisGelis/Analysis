@@ -888,6 +888,7 @@
             "type": "string"
           },
           "commentaire": {
+            "maxLength": 2000,
             "type": "string"
           },
           "dateNaissance": {
@@ -1016,6 +1017,7 @@
       "CreateUserDto": {
         "properties": {
           "clubId": {
+            "maxLength": 100,
             "type": "string"
           },
           "equipeIds": {
@@ -1025,9 +1027,11 @@
             "type": "array"
           },
           "nom": {
+            "maxLength": 100,
             "type": "string"
           },
           "prenom": {
+            "maxLength": 100,
             "type": "string"
           },
           "role": {
@@ -2642,6 +2646,7 @@
             "type": "string"
           },
           "commentaire": {
+            "maxLength": 2000,
             "type": "string"
           },
           "dateNaissance": {
@@ -2810,6 +2815,7 @@
             "type": "boolean"
           },
           "clubId": {
+            "maxLength": 100,
             "type": "string"
           },
           "equipeIds": {
@@ -2819,9 +2825,11 @@
             "type": "array"
           },
           "nom": {
+            "maxLength": 100,
             "type": "string"
           },
           "prenom": {
+            "maxLength": 100,
             "type": "string"
           },
           "reinitialiserMotDePasse": {
@@ -2853,6 +2861,7 @@
             "type": "string"
           },
           "details": {
+            "maxLength": 2000,
             "type": "string"
           },
           "forcer": {
