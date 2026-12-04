@@ -557,7 +557,7 @@ describe("JoueursService", () => {
       const j = await f.joueur({ ...p, clubId: mions.id, statutMutation: "Non connu" });
       await jouerL(mions, "07/12/2025", p);
 
-      const r = await svc.attachEquipe(j.id, seniors26.id);
+      const r = await svc.attachEquipe(j.id, seniors26.id, { admin: true });
 
       expect(r.statutMutation).toBe("Mutation");
       expect(c.moi.id).toBeTruthy();
@@ -575,12 +575,12 @@ describe("JoueursService", () => {
     it("sans parcours connu, le statut en place n'est pas touche ; une saisie du staff n'est pas ecrasee", async () => {
       const { mions, seniors26, jouerL } = await saisonsEtEquipes();
       const inconnu = await f.joueur({ nom: "NEUF", prenom: "Zed", clubId: mions.id, statutMutation: "Pas mutation" });
-      expect((await svc.attachEquipe(inconnu.id, seniors26.id)).statutMutation).toBe("Pas mutation");
+      expect((await svc.attachEquipe(inconnu.id, seniors26.id, { admin: true })).statutMutation).toBe("Pas mutation");
 
       const p = { nom: "VOULU", prenom: "Pas", licence: "222" };
       const voulu = await f.joueur({ ...p, clubId: mions.id, statutMutation: "Pas mutation", statutMutationSaisi: true });
       await jouerL(mions, "07/12/2025", p);
-      expect((await svc.attachEquipe(voulu.id, seniors26.id)).statutMutation).toBe("Pas mutation");
+      expect((await svc.attachEquipe(voulu.id, seniors26.id, { admin: true })).statutMutation).toBe("Pas mutation");
     });
 
     it("modifier le statut a la main pose le drapeau de saisie ; renvoyer la meme valeur ne le pose pas", async () => {
@@ -639,7 +639,7 @@ describe("JoueursService", () => {
 
     it("effectif : le joueur attache a la main ET present sur une feuille n'apparait qu'une fois", async () => {
       const { fiche, seniors26 } = await arrive();
-      await svc.attachEquipe(fiche.id, seniors26.id);
+      await svc.attachEquipe(fiche.id, seniors26.id, { admin: true });
 
       const rows = await svc.effectif(seniors26.id);
 

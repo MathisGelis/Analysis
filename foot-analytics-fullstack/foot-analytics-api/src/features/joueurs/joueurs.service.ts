@@ -1,7 +1,7 @@
 // src/features/joueurs/joueurs.service.ts
 
 import { randomUUID } from "node:crypto";
-import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 
@@ -497,10 +497,11 @@ export class JoueursService {
    * `undefined` laisse la valeur en l'etat, `null` l'efface (retour au calcul
    * depuis les feuilles). Une ligne devenue vide est supprimee.
    */
-  async definirStatEquipe(joueurId: string, equipeId: string, dto: StatEquipeDto) {
-    await this.findOne(joueurId);
+  async definirStatEquipe(joueurId: string, equipeId: string, dto: StatEquipeDto, opts: { admin?: boolean } = {}) {
+    const j = await this.findOne(joueurId);
     const eq = await this.equipesRepo.findOne({ where: { id: equipeId } });
     if (!eq) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
+    if (!opts.admin) this.exigerMemeClub(j, eq);
     const ligne =
       (await this.statsEquipeRepo.findOne({ where: { joueurId, equipeId } })) ??
       this.statsEquipeRepo.create({ joueurId, equipeId, buts: null, passesDecisives: null });
@@ -790,12 +791,18 @@ export class JoueursService {
     return this.repo.save(j);
   }
 
+  /** Defense en profondeur : le controleur verifie deja le perimetre, le service refuse toute ecriture entre deux clubs. */
+  private exigerMemeClub(j: Pick<Joueur, "clubId">, eq: Pick<Equipe, "clubId">): void {
+    if (!j.clubId || j.clubId !== eq.clubId) throw new ForbiddenException("Ce joueur n'est pas de ton club.");
+  }
+
   /** Attache un joueur existant a une equipe. */
-  async attachEquipe(joueurId: string, equipeId: string): Promise<Joueur> {
+  async attachEquipe(joueurId: string, equipeId: string, opts: { admin?: boolean } = {}): Promise<Joueur> {
     const j = await this.repo.findOne({ where: { id: joueurId } });
     if (!j) throw new NotFoundException(`Joueur ${joueurId} introuvable`);
     const eq = await this.equipesRepo.findOne({ where: { id: equipeId } });
     if (!eq) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
+    if (!opts.admin) this.exigerMemeClub(j, eq);
     const list = new Set(j.equipesAttachees ?? []);
     list.add(equipeId);
     j.equipesAttachees = [...list];
