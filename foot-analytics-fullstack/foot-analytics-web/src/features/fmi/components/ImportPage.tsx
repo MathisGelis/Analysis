@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
+import { useReconstruction } from "@/features/fmi/lib/reconstruire-si-admin";
 
 type Status = "queued" | "parsing" | "ok" | "error";
 interface UploadItem {
@@ -40,6 +41,7 @@ const LIBELLE_ECHEC: Record<string, string> = {
 export default function ImportPage() {
   const [items, setItems] = useState<UploadItem[]>([]);
   const [busy, setBusy] = useState(false);
+  const { estAdmin, reconstruire } = useReconstruction();
   const [derive, setDerive] = useState<string | null>(null);
   const [progression, setProgression] = useState<string | null>(null);
   const folderInput = useRef<HTMLInputElement>(null);
@@ -95,9 +97,10 @@ export default function ImportPage() {
 
     // reconstruction unique des effectifs + classement
     const bilan = `${pdfs.length} feuille(s) : ${nouveaux} nouvelle(s), ${misAJour} mise(s) à jour, ${echecs} echec(s).`;
-    setProgression("Reconstruction des effectifs et du classement…");
+    setProgression(estAdmin ? "Reconstruction des effectifs et du classement…" : null);
     try {
-      const d = await api.rebuildDerivation();
+      const d = await reconstruire();
+      if (!d) { setDerive(bilan); setProgression(null); setBusy(false); return; }
       setDerive(`${bilan} Effectifs et classement reconstruits (${d.joueurs} joueurs, ${d.classement} équipes).`);
     } catch (e) {
       setDerive(`${bilan} Reconstruction effectifs/classement : ${(e as Error).message}. Relance "Recalculer effectifs + classement".`);
@@ -117,7 +120,8 @@ export default function ImportPage() {
     setBusy(true);
     setProgression("Reconstruction des effectifs et du classement…");
     try {
-      const d = await api.rebuildDerivation();
+      const d = await reconstruire();
+      if (!d) { setProgression(null); setBusy(false); return; }
       setDerive(`Reconstruit : ${d.joueurs} joueurs, ${d.classement} équipes.`);
     } catch (e) {
       setDerive("Reconstruction impossible : " + (e as Error).message);
@@ -134,9 +138,9 @@ export default function ImportPage() {
           <h1 className="font-display text-2xl font-bold text-ink">Import FMI</h1>
         </div>
         <div className="flex items-center gap-2">
-          <button className="btn text-xs" onClick={rebuildNow} disabled={busy}>
+          {estAdmin && <button className="btn text-xs" onClick={rebuildNow} disabled={busy}>
             <RefreshCw size={12} /> Recalculer effectifs + classement
-          </button>
+          </button>}
         </div>
       </header>
 

@@ -4,6 +4,7 @@ import { ApiCreatedResponse, ApiOkResponse, ApiResponse } from "@nestjs/swagger"
 import { ResultatLibreDto } from "@/openapi/reponses.dto";
 import { Controller, Get, HttpCode, NotFoundException, Param, Post, Query, UseGuards } from "@nestjs/common";
 
+import { AdministrateurGuard } from "@/features/acces/administrateur.guard";
 import { AdminGuard } from "@/features/auth/auth.guards";
 
 import { DerivationService } from "./derivation.service";
@@ -20,6 +21,7 @@ export class DerivationController {
   // passe par la tache de fond ci-dessous : derriere le relais Vercel, une requete de plus de 2 minutes est coupee (502).
   @ApiCreatedResponse({ type: ResultatLibreDto })
   @Post("rebuild")
+  @UseGuards(AdministrateurGuard)
   rebuild() {
     return this.svc.rebuildAll();
   }
@@ -27,6 +29,7 @@ export class DerivationController {
   // Lance la reconstruction en tache de fond (ou rejoint celle en cours) : 202 et l'etat de la tache, a suivre ci-dessous.
   @ApiResponse({ status: 202, type: ResultatLibreDto })
   @Post("rebuild/tache")
+  @UseGuards(AdministrateurGuard)
   @HttpCode(202)
   lancerReconstruction() {
     return this.taches.lancer();
@@ -42,12 +45,14 @@ export class DerivationController {
 
   @ApiCreatedResponse({ type: ResultatLibreDto })
   @Post("joueurs")
+  @UseGuards(AdministrateurGuard)
   joueurs() {
     return this.svc.recomputeJoueurs();
   }
 
   @ApiCreatedResponse({ type: ResultatLibreDto })
   @Post("classement")
+  @UseGuards(AdministrateurGuard)
   classement() {
     return this.svc.rebuildClassement();
   }
