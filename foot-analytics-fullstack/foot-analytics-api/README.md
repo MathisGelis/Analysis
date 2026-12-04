@@ -52,8 +52,8 @@ pip install -r parser/requirements.txt
 | `DB_TYPE` | `sqlite` | `sqlite` (sql.js) ou `postgres` |
 | `SQLITE_PATH` | `foot-analytics.sqlite` | Fichier SQLite |
 | `DATABASE_URL` | — | Connexion Postgres/Supabase si `DB_TYPE=postgres` (voir ci-dessous) |
-| `DB_SSL` | `require` (`off` en local) | `off`, `require` (chiffre, sans verifier le certificat) ou `verify` (avec `DB_SSL_CA`) |
-| `DB_SSL_CA` | — | Certificat de l'autorite (PEM, ou chemin du fichier) pour `DB_SSL=verify` |
+| `DB_SSL` | `require` (`off` en local) | `off` ; `require` (chiffre et verifie le certificat, `DB_SSL_CA` facultatif) ; `verify` (idem, `DB_SSL_CA` obligatoire) ; `require-insecure` (sans verification, refuse si `NODE_ENV=production`) |
+| `DB_SSL_CA` | — | Certificat de l'autorite (PEM, ou chemin du fichier) ; obligatoire pour `verify`, utilise aussi par `require` |
 | `DB_POOL_MAX` | `10` | Taille du pool de connexions Postgres |
 | `DB_MIGRATIONS_RUN` | `true` | `false` : ne pas appliquer les migrations au demarrage (Postgres) |
 | `SEED_FORCE` | — | `true` autorise le peuplement de demo a vider une base Postgres (a eviter) |
@@ -80,8 +80,16 @@ restent dans cette API.
    ```
 
    Un mot de passe contenant `@`, `#` ou `/` doit etre encode (`%40`, `%23`, `%2F`).
-3. **SSL** : chiffre par defaut sans verifier le certificat. Pour verifier la chaine, telecharger le certificat
-   (*Project Settings > Database > SSL configuration*) et regler `DB_SSL=verify` + `DB_SSL_CA=/chemin/prod-ca.crt`.
+3. **SSL** : par defaut (hote non local, `DB_SSL` absent), la connexion est chiffree et le certificat du serveur est
+   **verifie** (`require`), avec les autorites du systeme ou `DB_SSL_CA` si elle est definie. Pour une autorite privee,
+   telecharger le certificat (*Project Settings > Database > SSL configuration*) et regler
+   `DB_SSL_CA=/chemin/prod-ca.crt` (`DB_SSL=verify` rend ce certificat obligatoire).
+   `DB_SSL=require-insecure` desactive la verification (ancien comportement de `require`) : il est reserve au
+   developpement et l'API refuse de demarrer avec en `NODE_ENV=production`.
+
+   **Migration** : avant ce changement, `require` ne verifiait pas le certificat. Un deploiement avec un certificat
+   auto-signe ou une autorite privee doit maintenant definir `DB_SSL_CA` ou, hors production uniquement,
+   `DB_SSL=require-insecure`.
 4. **Schema** : il evolue par **migrations** (`src/database/migrations`), appliquees au demarrage ; jamais de `synchronize`
    sur Postgres.
 5. **Donnees** : copier un fichier SQLite existant vers la base (applique les migrations, puis copie tout dans une

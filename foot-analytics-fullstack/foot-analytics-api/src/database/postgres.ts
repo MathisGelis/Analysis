@@ -2,8 +2,8 @@
 //
 // Connexion Postgres (Supabase ou autre), partagee par l'application et la ligne de commande des migrations.
 //
-// Variables : DATABASE_URL (obligatoire), DB_SSL (off | require | verify), DB_SSL_CA (certificat PEM ou chemin,
-// pour verify), DB_POOL_MAX, DB_MIGRATIONS_RUN (false pour ne pas migrer au demarrage).
+// Variables : DATABASE_URL (obligatoire), DB_SSL (off | require | verify | require-insecure), DB_SSL_CA (certificat PEM ou
+// chemin, obligatoire pour verify, optionnel pour require), DB_POOL_MAX, DB_MIGRATIONS_RUN (false pour ne pas migrer au demarrage).
 // Chez Supabase, utiliser le pooler en mode "session" (port 5432) ou la connexion directe, pas le mode
 // "transaction" (6543) : les migrations et les transactions TypeORM supposent une session stable.
 
@@ -13,7 +13,9 @@ import type { PostgresConnectionOptions } from "typeorm/driver/postgres/Postgres
 
 import { OPTIONS_ENTITES } from "./entities";
 
-export type ModeSsl = "off" | "require" | "verify";
+export type ModeSsl = "off" | "require" | "verify" | "require-insecure";
+
+const MODES_SSL: readonly ModeSsl[] = ["off", "require", "verify", "require-insecure"];
 
 const HOTES_LOCAUX = new Set(["localhost", "127.0.0.1", "::1", "[::1]", ""]);
 
@@ -27,14 +29,19 @@ export function hoteDe(url: string | undefined): string | null {
 }
 
 /**
- * off : base locale (aucun chiffrement). require : chiffre sans verifier le certificat (comportement historique,
- * suffisant derriere un pooler gere). verify : chiffre et verifie la chaine avec DB_SSL_CA.
- * Sans reglage explicite : off pour une base locale, require pour toute autre.
+ * off : base locale (aucun chiffrement). require : chiffre et verifie le certificat du serveur, avec DB_SSL_CA si
+ * elle est definie, sinon avec les autorites de confiance du systeme. verify : comme require, mais DB_SSL_CA est
+ * obligatoire. require-insecure : chiffre sans verifier le certificat (ancien comportement de require, expose a
+ * l'interception) ; refuse en production par connexionPostgres.
+ * Sans reglage explicite : off pour une base locale, require (donc verifie) pour toute autre.
  */
 export function modeSsl(url: string | undefined, env: Record<string, string | undefined>): ModeSsl {
   const demande = (env.DB_SSL ?? "").trim().toLowerCase();
-  if (demande === "off" || demande === "require" || demande === "verify") return demande;
-  if (demande) throw new Error(`DB_SSL doit valoir off, require ou verify (recu : "${env.DB_SSL}")`);
+  const mode = MODES_SSL.find((m) => m === demande);
+  if (mode) return mode;
+  if (demande) {
+    throw new Error(`DB_SSL doit valoir off, require, verify ou require-insecure (recu : "${env.DB_SSL}")`);
+  }
   // Hote inconnu (URL illisible) : on chiffre, la connexion echouera de toute facon si l'URL est fausse.
   const hote = hoteDe(url);
   return hote !== null && HOTES_LOCAUX.has(hote) ? "off" : "require";
@@ -52,7 +59,8 @@ export function lireCertificat(
 
 export function optionsSsl(mode: ModeSsl, ca?: string): PostgresConnectionOptions["ssl"] {
   if (mode === "off") return false;
-  if (mode === "require") return { rejectUnauthorized: false };
+  if (mode === "require-insecure") return { rejectUnauthorized: false };
+  if (mode === "require") return ca ? { rejectUnauthorized: true, ca } : { rejectUnauthorized: true };
   if (!ca) throw new Error("DB_SSL=verify demande le certificat de l'autorite dans DB_SSL_CA (PEM ou chemin)");
   return { rejectUnauthorized: true, ca };
 }
@@ -66,10 +74,16 @@ export const MIGRATIONS = [join(__dirname, "migrations", "[0-9]*.{ts,js}")];
 export function connexionPostgres(env: Record<string, string | undefined> = process.env): PostgresConnectionOptions {
   const url = env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL est obligatoire quand DB_TYPE=postgres");
+  const mode = modeSsl(url, env);
+  if (mode === "require-insecure" && env.NODE_ENV === "production") {
+    throw new Error(
+      "DB_SSL=require-insecure (certificat non verifie) est interdit en production : utiliser DB_SSL=require ou verify avec DB_SSL_CA",
+    );
+  }
   return {
     type: "postgres",
     url,
-    ssl: optionsSsl(modeSsl(url, env), lireCertificat(env.DB_SSL_CA)),
+    ssl: optionsSsl(mode, lireCertificat(env.DB_SSL_CA)),
     ...OPTIONS_ENTITES,
     // Le schema ne change que par migration : jamais de synchronisation automatique sur une vraie base.
     synchronize: false,
