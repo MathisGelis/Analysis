@@ -1,7 +1,7 @@
 import { join } from "node:path";
 
 import { ALL_ENTITIES } from "@/database/entities";
-import { connexionPostgres, hoteDe, lireCertificat, MIGRATIONS, modeSsl, optionsSsl } from "@/database/postgres";
+import { connexionPostgres, hoteDe, lireCertificat, MIGRATIONS, modeSsl, optionsSsl, urlSansParametresTls } from "@/database/postgres";
 
 const CA_PEM = "-----BEGIN CERTIFICATE-----\nABC\n-----END CERTIFICATE-----";
 
@@ -118,6 +118,43 @@ describe("connexionPostgres", () => {
     expect(o.extra).toEqual({ max: 4 });
     expect((o.entities as unknown[]).length).toBe(ALL_ENTITIES.length);
     expect(o.subscribers).toHaveLength(1);
+  });
+});
+
+describe("urlSansParametresTls", () => {
+  it("retire les parametres TLS (cles insensibles a la casse, ou encodees) et garde le reste a l'identique", () => {
+    const base = "postgres://u:p%40ss%3Aw%2Frd!@db.exemple.fr:5432/foot";
+    expect(urlSansParametresTls(`${base}?sslmode=require&application_name=foot&sslrootcert=x`)).toBe(`${base}?application_name=foot`);
+    expect(urlSansParametresTls(`${base}?SSLMode=no-verify&ssl=true&sslcert=a&sslkey=b&uselibpqcompat=true&x=1`)).toBe(`${base}?x=1`);
+    expect(urlSansParametresTls(`${base}?%73slmode=disable&x=1`)).toBe(`${base}?x=1`);
+    expect(urlSansParametresTls(`${base}?x=1&sslmode=require#frag`)).toBe(`${base}?x=1#frag`);
+  });
+
+  it("supprime le ? quand il ne reste aucun parametre ; URL sans requete inchangee", () => {
+    expect(urlSansParametresTls("postgres://u@db.exemple.fr/foot?sslmode=require")).toBe("postgres://u@db.exemple.fr/foot");
+    expect(urlSansParametresTls("postgres://u@db.exemple.fr/foot?sslmode=require#f")).toBe("postgres://u@db.exemple.fr/foot#f");
+    expect(urlSansParametresTls("postgres://u:p%23w@db.exemple.fr/foot")).toBe("postgres://u:p%23w@db.exemple.fr/foot");
+  });
+});
+
+describe("connexionPostgres : parametres TLS de l'URL", () => {
+  it("mode non off : url nettoyee, verification activee, sans erreur", () => {
+    const o = connexionPostgres({ DATABASE_URL: "postgres://u@db.exemple.fr/foot?sslmode=no-verify", DB_SSL: "require" });
+    expect(o).toMatchObject({ url: "postgres://u@db.exemple.fr/foot", ssl: { rejectUnauthorized: true } });
+    const p = connexionPostgres({ DATABASE_URL: "postgres://u@db.exemple.fr/foot?sslmode=require&sslrootcert=x", DB_SSL: "require" });
+    expect(p).toMatchObject({ url: "postgres://u@db.exemple.fr/foot", ssl: { rejectUnauthorized: true } });
+  });
+
+  it("mode off (hote local) : url laissee intacte", () => {
+    const url = "postgres://u@localhost/foot?sslmode=disable";
+    expect(connexionPostgres({ DATABASE_URL: url })).toMatchObject({ url, ssl: false });
+  });
+
+  it("NODE_ENV est normalise (espaces, casse) avant le refus de require-insecure", () => {
+    const url = "postgres://u@db.exemple.fr/foot";
+    for (const NODE_ENV of [" Production ", "PRODUCTION"]) {
+      expect(() => connexionPostgres({ DATABASE_URL: url, DB_SSL: "require-insecure", NODE_ENV })).toThrow(/require-insecure/);
+    }
   });
 });
 
