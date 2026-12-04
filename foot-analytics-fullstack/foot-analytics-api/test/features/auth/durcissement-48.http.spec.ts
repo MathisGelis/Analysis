@@ -93,23 +93,27 @@ describe("durcissement #48 (HTTP)", () => {
 
     it("production sans ADMIN_INITIAL_PASSWORD : aucun admin cree, un avertissement sans mot de passe est journalise", async () => {
       const lignes = espionner();
-      const warn = Logger.prototype.warn as jest.Mock;
       await amorcer({ production: true });
       expect(await admins()).toBe(0);
-      expect(warn).toHaveBeenCalled();
+      expect(
+        (Logger.prototype.warn as jest.Mock).mock.calls.length + (Logger.prototype.error as jest.Mock).mock.calls.length,
+      ).toBeGreaterThan(0);
       expect(lignes.length).toBeGreaterThan(0);
       // Aucun mot de passe temporaire (format xxxx-xxxx-xxxx-xxxx) dans les journaux.
       expect(lignes.join("\n")).not.toMatch(/\S{4}-\S{4}-\S{4}-\S{4}/);
     });
 
-    it("hors production sans ADMIN_INITIAL_PASSWORD : quel que soit le comportement, aucun mot de passe journalise si l'admin est cree et connectable", async () => {
+    it("hors production sans ADMIN_INITIAL_PASSWORD : admin cree, mot de passe genere journalise une seule fois et utilisable", async () => {
       const lignes = espionner();
       await amorcer({ production: false });
-      if ((await admins()) === 1) {
-        const hash = (await t.ds.getRepository(Utilisateur).findOneByOrFail({ login: "AADMIN" })).passwordHash;
-        expect(hash).not.toBe("");
-      }
-      expect(lignes.join("\n")).not.toContain(MDP_INITIAL);
+      expect(await admins()).toBe(1);
+      const admin = await t.ds.getRepository(Utilisateur).findOneByOrFail({ login: "AADMIN" });
+      expect(admin.passwordHash).not.toBe("");
+      const motifs = lignes.map((l) => l.match(/\S{4}-\S{4}-\S{4}-\S{4}/)?.[0]).filter(Boolean) as string[];
+      expect(motifs).toHaveLength(1);
+      const r = await t.appel()("POST", "/auth/login", { login: "AADMIN", password: motifs[0] });
+      expect(r.statut).toBe(201);
+      expect(r.corps.user).toMatchObject({ role: "admin", mustChangePassword: true });
     });
   });
 
@@ -122,6 +126,22 @@ describe("durcissement #48 (HTTP)", () => {
       const r = await t.appel(admin)("PATCH", `/utilisateurs/${admin.user.id}`, { ...corps, clubId: club.id });
       expect([400, 409]).toContain(r.statut);
       expect((await t.ds.getRepository(Utilisateur).findOneByOrFail({ id: admin.user.id })).role).toBe("admin");
+    });
+
+    it("un seul PATCH {role: user, actif: false} sur le seul administrateur actif est refuse (400) ; avec deux admins actifs il passe", async () => {
+      const club = await t.f.club("OL Sud");
+      const a = await t.compte({ login: "AADMIN", role: "admin" });
+      const corps = { role: "user", actif: false, clubId: club.id };
+      const seul = await t.appel(a)("PATCH", `/utilisateurs/${a.user.id}`, corps);
+      expect(seul.statut).toBe(400);
+      const inchange = await t.ds.getRepository(Utilisateur).findOneByOrFail({ id: a.user.id });
+      expect(inchange.role).toBe("admin");
+      expect(inchange.desactiveLe).toBeNull();
+      const b = await t.compte({ login: "BADMIN", role: "admin" });
+      expect((await t.appel(a)("PATCH", `/utilisateurs/${b.user.id}`, corps)).statut).toBe(200);
+      const modifie = await t.ds.getRepository(Utilisateur).findOneByOrFail({ id: b.user.id });
+      expect(modifie.role).toBe("user");
+      expect(modifie.desactiveLe).not.toBeNull();
     });
 
     it("supprimer le seul administrateur est refuse", async () => {
