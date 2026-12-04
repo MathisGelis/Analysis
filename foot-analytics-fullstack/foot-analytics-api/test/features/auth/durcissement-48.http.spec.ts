@@ -1,0 +1,203 @@
+// Durcissement (#48) : algorithme du jeton epingle, aucun mot de passe dans les journaux, dernier administrateur
+// protege, limites de longueur des textes libres. Test face a l'API REELLE.
+
+import { Logger } from "@nestjs/common";
+import * as jwt from "jsonwebtoken";
+
+import { AuthService } from "@/features/auth/auth.service";
+import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
+import { AppTest, creerAppTest } from "@test/support/app-test";
+
+const SECRET = process.env.JWT_SECRET || "dev-secret-foot-analytics-change-me";
+const MDP_INITIAL = "Mot de passe initial de test 48";
+
+describe("durcissement #48 (HTTP)", () => {
+  let t: AppTest;
+
+  beforeEach(async () => {
+    t = await creerAppTest();
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    return t.fermer();
+  });
+
+  describe("algorithme du jeton d'acces", () => {
+    async function charge() {
+      const { user, jeton } = await t.compte({ login: "AADMIN", role: "admin" });
+      const { iat, exp, ...payload } = jwt.decode(jeton) as Record<string, unknown>;
+      return { user, jeton, payload };
+    }
+    const me = (jeton: string) => t.appel({ jeton })("GET", "/auth/me");
+
+    it("un jeton HS256 normal est accepte", async () => {
+      const { jeton } = await charge();
+      expect((await me(jeton)).statut).toBe(200);
+    });
+
+    it("un jeton signe en HS512 avec le meme secret est refuse (401)", async () => {
+      const { payload } = await charge();
+      const forge = jwt.sign(payload, SECRET, { algorithm: "HS512", expiresIn: 600 });
+      expect((await me(forge)).statut).toBe(401);
+    });
+
+    it("un jeton sans signature (alg none) est refuse (401)", async () => {
+      const { payload } = await charge();
+      const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
+      const forge = `${b64({ alg: "none", typ: "JWT" })}.${b64({ ...payload, exp: Math.floor(Date.now() / 1000) + 600 })}.`;
+      expect((await me(forge)).statut).toBe(401);
+    });
+
+    it("AuthService.verify refuse HS512 et accepte le jeton qu'il a signe", async () => {
+      const { user, payload } = await charge();
+      const auth = t.app.get(AuthService);
+      expect(() => auth.verify(jwt.sign(payload, SECRET, { algorithm: "HS512" }))).toThrow();
+      expect(auth.verify(auth.sign(user))).toMatchObject({ sub: user.id });
+    });
+  });
+
+  describe("compte administrateur initial et journaux", () => {
+    function espionner() {
+      const lignes: string[] = [];
+      for (const niveau of ["log", "warn", "error", "debug", "verbose", "fatal"] as const) {
+        jest.spyOn(Logger.prototype, niveau).mockImplementation((...args: unknown[]) => {
+          lignes.push(args.map((a) => (typeof a === "string" ? a : JSON.stringify(a))).join(" "));
+        });
+      }
+      return lignes;
+    }
+    async function amorcer(env: { production: boolean; mdp?: string }) {
+      const avant = { node: process.env.NODE_ENV, mdp: process.env.ADMIN_INITIAL_PASSWORD };
+      if (env.production) process.env.NODE_ENV = "production";
+      if (env.mdp === undefined) delete process.env.ADMIN_INITIAL_PASSWORD;
+      else process.env.ADMIN_INITIAL_PASSWORD = env.mdp;
+      try {
+        await t.app.get(AuthService).bootstrapAdmin();
+      } finally {
+        process.env.NODE_ENV = avant.node;
+        if (avant.mdp === undefined) delete process.env.ADMIN_INITIAL_PASSWORD;
+        else process.env.ADMIN_INITIAL_PASSWORD = avant.mdp;
+      }
+    }
+    const admins = () => t.ds.getRepository(Utilisateur).count({ where: { login: "AADMIN" } });
+
+    it("production avec ADMIN_INITIAL_PASSWORD : admin cree, mot de passe accepte, absent des journaux", async () => {
+      const lignes = espionner();
+      await amorcer({ production: true, mdp: MDP_INITIAL });
+      expect(await admins()).toBe(1);
+      const r = await t.appel()("POST", "/auth/login", { login: "AADMIN", password: MDP_INITIAL });
+      expect(r.statut).toBe(201);
+      expect(r.corps.user).toMatchObject({ role: "admin", mustChangePassword: true });
+      expect(lignes.join("\n")).not.toContain(MDP_INITIAL);
+    });
+
+    it("production sans ADMIN_INITIAL_PASSWORD : aucun admin cree, un avertissement sans mot de passe est journalise", async () => {
+      const lignes = espionner();
+      const warn = Logger.prototype.warn as jest.Mock;
+      await amorcer({ production: true });
+      expect(await admins()).toBe(0);
+      expect(warn).toHaveBeenCalled();
+      expect(lignes.length).toBeGreaterThan(0);
+      // Aucun mot de passe temporaire (format xxxx-xxxx-xxxx-xxxx) dans les journaux.
+      expect(lignes.join("\n")).not.toMatch(/\S{4}-\S{4}-\S{4}-\S{4}/);
+    });
+
+    it("hors production sans ADMIN_INITIAL_PASSWORD : quel que soit le comportement, aucun mot de passe journalise si l'admin est cree et connectable", async () => {
+      const lignes = espionner();
+      await amorcer({ production: false });
+      if ((await admins()) === 1) {
+        const hash = (await t.ds.getRepository(Utilisateur).findOneByOrFail({ login: "AADMIN" })).passwordHash;
+        expect(hash).not.toBe("");
+      }
+      expect(lignes.join("\n")).not.toContain(MDP_INITIAL);
+    });
+  });
+
+  describe("dernier administrateur", () => {
+    const corps = { role: "user", clubId: "" };
+
+    it("retirer le role admin au seul administrateur est refuse", async () => {
+      const club = await t.f.club("OL Sud");
+      const admin = await t.compte({ login: "AADMIN", role: "admin" });
+      const r = await t.appel(admin)("PATCH", `/utilisateurs/${admin.user.id}`, { ...corps, clubId: club.id });
+      expect([400, 409]).toContain(r.statut);
+      expect((await t.ds.getRepository(Utilisateur).findOneByOrFail({ id: admin.user.id })).role).toBe("admin");
+    });
+
+    it("supprimer le seul administrateur est refuse", async () => {
+      const admin = await t.compte({ login: "AADMIN", role: "admin" });
+      const r = await t.appel(admin)("DELETE", `/utilisateurs/${admin.user.id}`);
+      expect([400, 409]).toContain(r.statut);
+      expect(await t.ds.getRepository(Utilisateur).countBy({ id: admin.user.id })).toBe(1);
+    });
+
+    it("avec deux administrateurs, on retire le role a un compte et on en supprime un autre ; le dernier reste protege", async () => {
+      const club = await t.f.club("OL Sud");
+      const a = await t.compte({ login: "AADMIN", role: "admin" });
+      const b = await t.compte({ login: "BADMIN", role: "admin" });
+      const c = await t.compte({ login: "CADMIN", role: "admin" });
+      const appel = t.appel(a);
+      expect((await appel("PATCH", `/utilisateurs/${b.user.id}`, { role: "user", clubId: club.id })).statut).toBe(200);
+      expect((await appel("DELETE", `/utilisateurs/${c.user.id}`)).statut).toBe(200);
+      // Il ne reste que A : le dernier est protege.
+      expect([400, 409]).toContain((await appel("DELETE", `/utilisateurs/${a.user.id}`)).statut);
+    });
+  });
+
+  describe("validation des comptes", () => {
+    it("equipeIds avec des valeurs non textuelles : 400 (creation et modification)", async () => {
+      const club = await t.f.club("OL Sud");
+      const admin = await t.compte({ login: "AADMIN", role: "admin" });
+      const cible = await t.compte({ login: "EEDUC", role: "user", clubId: club.id });
+      const a = t.appel(admin);
+      expect(
+        (await a("POST", "/utilisateurs", { prenom: "Jean", nom: "Petit", role: "user", clubId: club.id, equipeIds: [1] })).statut,
+      ).toBe(400);
+      expect((await a("PATCH", `/utilisateurs/${cible.user.id}`, { equipeIds: [1] })).statut).toBe(400);
+    });
+
+    it("prenom ou nom trop longs : 400 ; valeurs normales : 201", async () => {
+      const club = await t.f.club("OL Sud");
+      const admin = await t.compte({ login: "AADMIN", role: "admin" });
+      const a = t.appel(admin);
+      const long = "A".repeat(101);
+      expect((await a("POST", "/utilisateurs", { prenom: long, nom: "Petit", role: "user", clubId: club.id })).statut).toBe(400);
+      expect((await a("POST", "/utilisateurs", { prenom: "Jean", nom: long, role: "user", clubId: club.id })).statut).toBe(400);
+      expect((await a("POST", "/utilisateurs", { prenom: "Jean", nom: "Petit", role: "user", clubId: club.id })).statut).toBe(201);
+      const cible = await t.compte({ login: "EEDUC", role: "user", clubId: club.id });
+      expect((await a("PATCH", `/utilisateurs/${cible.user.id}`, { prenom: long })).statut).toBe(400);
+      expect((await a("PATCH", `/utilisateurs/${cible.user.id}`, { nom: long })).statut).toBe(400);
+    });
+  });
+
+  describe("limites des textes libres", () => {
+    it("blessure : details de 2001 caracteres -> 400, de 2000 -> accepte", async () => {
+      const club = await t.f.club("OL Sud");
+      const joueur = await t.f.joueur({ nom: "GENERE", prenom: "Alex", clubId: club.id } as any);
+      const admin = await t.compte({ login: "AADMIN", role: "admin" });
+      const corps = (details: string) => ({
+        joueurId: joueur.id,
+        localisation: "Dos",
+        dateDebut: "2026-10-10",
+        statut: "Indisponible",
+        forcer: true,
+        details,
+      });
+      const a = t.appel(admin);
+      expect((await a("POST", "/blessures", corps("x".repeat(2001)))).statut).toBe(400);
+      const ok = await a("POST", "/blessures", corps("x".repeat(2000)));
+      expect(ok.statut).toBe(201);
+      expect((await a("PATCH", `/blessures/${ok.corps.id}`, corps("y".repeat(2001)))).statut).toBe(400);
+      expect((await a("PATCH", `/blessures/${ok.corps.id}`, corps("y".repeat(2000)))).statut).toBe(200);
+    });
+
+    it("joueur : commentaire de 2001 caracteres -> 400, de 2000 -> accepte", async () => {
+      const club = await t.f.club("OL Sud");
+      const joueur = await t.f.joueur({ nom: "GENERE", prenom: "Alex", clubId: club.id } as any);
+      const admin = await t.compte({ login: "AADMIN", role: "admin" });
+      const a = t.appel(admin);
+      expect((await a("PATCH", `/joueurs/${joueur.id}`, { commentaire: "c".repeat(2001) })).statut).toBe(400);
+      expect((await a("PATCH", `/joueurs/${joueur.id}`, { commentaire: "c".repeat(2000) })).statut).toBe(200);
+    });
+  });
+});
