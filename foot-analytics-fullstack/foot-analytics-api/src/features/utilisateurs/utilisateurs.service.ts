@@ -182,6 +182,9 @@ export class UtilisateursService {
       throw new ForbiddenException("Tu ne peux pas changer un compte de club.");
     }
     const roleNew = dto.role ?? u.role;
+    if (u.role === "admin" && roleNew !== "admin" && !u.desactiveLe && (await this.adminsActifs()) <= 1) {
+      throw new BadRequestException("Impossible de retirer le role administrateur au dernier compte administrateur actif.");
+    }
     const clubNew = roleAvecClub(roleNew) ? (dto.clubId !== undefined ? dto.clubId : u.clubId) : null;
     if (roleAvecClub(roleNew) && !clubNew) throw new BadRequestException("Ce compte doit etre associe a un club.");
     if (dto.equipeIds !== undefined) await this.verifierEquipes(acteur, dto.equipeIds);
@@ -254,7 +257,7 @@ export class UtilisateursService {
     // Garde-fou : interdire la suppression du dernier admin.
     if (u.role === "admin") {
       const nbAdmins = await this.repo.count({ where: { role: "admin" } });
-      if (nbAdmins <= 1) {
+      if (nbAdmins <= 1 || (!u.desactiveLe && (await this.adminsActifs()) <= 1)) {
         throw new BadRequestException("Impossible de supprimer le dernier compte administrateur.");
       }
     }
