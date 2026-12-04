@@ -8,12 +8,13 @@ import { AuthService } from "@/features/auth/auth.service";
 import { BootstrapService } from "@/features/saisons/bootstrap.service";
 import { niveauxDeLog } from "@/common/log-level";
 import { EquipesService } from "@/features/equipes/equipes.service";
-import { confianceProxy } from "@/features/limites/ip-client";
+import { confianceProxy, verifierBffSecret } from "@/features/limites/ip-client";
 import { helmetApi, monterDocs } from "@/openapi/openapi";
 
 import { AppModule } from "./app.module";
 
 async function bootstrap() {
+  verifierBffSecret();
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: niveauxDeLog() });
   const production = process.env.NODE_ENV === "production";
 
