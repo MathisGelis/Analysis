@@ -352,8 +352,9 @@ export class AuthService {
 
   /**
    * Base vide : cree le compte administrateur initial (login AADMIN), a mot de passe a usage unique. Le mot de passe
-   * vient de ADMIN_INITIAL_PASSWORD s'il est defini (jamais ecrit dans les journaux) ; sinon il est tire au hasard et
-   * affiche une seule fois, faute d'autre canal sur une installation neuve.
+   * vient de ADMIN_INITIAL_PASSWORD s'il est defini (jamais ecrit dans les journaux). En production il est obligatoire :
+   * sans lui, aucun compte n'est cree (erreur journalisee). Hors production, il est tire au hasard et affiche une
+   * seule fois, faute d'autre canal sur une installation neuve.
    */
   async bootstrapAdmin(): Promise<void> {
     const count = await this.repo.count();
@@ -361,7 +362,7 @@ export class AuthService {
     const fourni = process.env.ADMIN_INITIAL_PASSWORD?.trim();
     const production = process.env.NODE_ENV?.trim().toLowerCase() === "production";
     if (!fourni && production) {
-      this.log.warn("Aucun compte administrateur cree : definir ADMIN_INITIAL_PASSWORD pour creer le compte AADMIN au prochain demarrage");
+      this.log.error("Aucun compte administrateur cree : definir ADMIN_INITIAL_PASSWORD pour creer le compte AADMIN au prochain demarrage");
       return;
     }
     const motDePasse = fourni || motDePasseTemporaire();

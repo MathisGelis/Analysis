@@ -175,6 +175,7 @@ export class UtilisateursService {
 
   async update(acteur: Acteur, id: string, dto: UpdateUserDto) {
     const u = await this.cible(acteur, id);
+    const etaitAdmin = u.role === "admin";
     if (dto.role !== undefined && (!estRole(dto.role) || !rolesAttribuables(acteur).includes(dto.role))) {
       throw new ForbiddenException(`Tu ne peux pas donner le role "${dto.role}".`);
     }
@@ -182,7 +183,7 @@ export class UtilisateursService {
       throw new ForbiddenException("Tu ne peux pas changer un compte de club.");
     }
     const roleNew = dto.role ?? u.role;
-    if (u.role === "admin" && roleNew !== "admin" && !u.desactiveLe && (await this.adminsActifs()) <= 1) {
+    if (etaitAdmin && roleNew !== "admin" && !u.desactiveLe && (await this.adminsActifs()) <= 1) {
       throw new BadRequestException("Impossible de retirer le role administrateur au dernier compte administrateur actif.");
     }
     const clubNew = roleAvecClub(roleNew) ? (dto.clubId !== undefined ? dto.clubId : u.clubId) : null;
@@ -222,7 +223,7 @@ export class UtilisateursService {
     }
     if (dto.actif === false && !u.desactiveLe) {
       if (u.id === acteur.id) throw new BadRequestException("Tu ne peux pas desactiver ton propre compte.");
-      if (u.role === "admin" && (await this.adminsActifs()) <= 1) {
+      if (etaitAdmin && (await this.adminsActifs()) <= 1) {
         throw new BadRequestException("Impossible de desactiver le dernier compte administrateur actif.");
       }
       u.desactiveLe = new Date().toISOString();
