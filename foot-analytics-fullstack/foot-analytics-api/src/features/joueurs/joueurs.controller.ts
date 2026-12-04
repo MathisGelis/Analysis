@@ -142,7 +142,7 @@ export class JoueursController {
   async attach(@Acces() ctx: ContexteAcces, @Param("equipeId") equipeId: string, @Param("joueurId") joueurId: string) {
     await this.acces.equipeGeree(ctx, equipeId);
     await this.acces.joueurRattachable(ctx, joueurId);
-    const r = await this.svc.attachEquipe(joueurId, equipeId);
+    const r = await this.svc.attachEquipe(joueurId, equipeId, { admin: ctx.admin });
     await this.tracerRattachement(ctx, "joueur.rattachement_equipe", joueurId, equipeId);
     return this.masquerUn(ctx, r);
   }
@@ -217,7 +217,7 @@ export class JoueursController {
   ) {
     await this.acces.equipeGeree(ctx, equipeId);
     await this.acces.joueurRattachable(ctx, id);
-    return this.svc.definirStatEquipe(id, equipeId, dto);
+    return this.svc.definirStatEquipe(id, equipeId, dto, { admin: ctx.admin });
   }
 
   /** GET /joueurs/:id/historique : parcours du joueur par saison
