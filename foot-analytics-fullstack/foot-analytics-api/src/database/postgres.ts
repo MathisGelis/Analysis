@@ -71,18 +71,44 @@ export function optionsSsl(mode: ModeSsl, ca?: string): PostgresConnectionOption
  */
 export const MIGRATIONS = [join(__dirname, "migrations", "[0-9]*.{ts,js}")];
 
+const PARAMETRES_TLS = new Set(["sslmode", "ssl", "sslrootcert", "sslcert", "sslkey", "uselibpqcompat"]);
+
+/**
+ * Retire de l'URL les parametres TLS (sslmode, ssl, sslrootcert, sslcert, sslkey, uselibpqcompat) : pg les applique
+ * apres l'option `ssl` et pourraient desactiver la verification. Seule la chaine de requete brute est modifiee
+ * (le reste de l'URL, mot de passe compris, reste identique) ; les autres parametres sont conserves.
+ */
+export function urlSansParametresTls(url: string): string {
+  const debutRequete = url.indexOf("?");
+  if (debutRequete === -1) return url;
+  const finRequete = url.indexOf("#", debutRequete);
+  const requete = url.slice(debutRequete + 1, finRequete === -1 ? undefined : finRequete);
+  const reste = finRequete === -1 ? "" : url.slice(finRequete);
+  const gardes = requete.split("&").filter((p) => {
+    if (!p) return false;
+    let cle = p.split("=")[0];
+    try {
+      cle = decodeURIComponent(cle);
+    } catch {
+      // cle illisible : comparee telle quelle
+    }
+    return !PARAMETRES_TLS.has(cle.trim().toLowerCase());
+  });
+  return url.slice(0, debutRequete) + (gardes.length ? `?${gardes.join("&")}` : "") + reste;
+}
+
 export function connexionPostgres(env: Record<string, string | undefined> = process.env): PostgresConnectionOptions {
   const url = env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL est obligatoire quand DB_TYPE=postgres");
   const mode = modeSsl(url, env);
-  if (mode === "require-insecure" && env.NODE_ENV === "production") {
+  if (mode === "require-insecure" && (env.NODE_ENV ?? "").trim().toLowerCase() === "production") {
     throw new Error(
       "DB_SSL=require-insecure (certificat non verifie) est interdit en production : utiliser DB_SSL=require ou verify avec DB_SSL_CA",
     );
   }
   return {
     type: "postgres",
-    url,
+    url: mode === "off" ? url : urlSansParametresTls(url),
     ssl: optionsSsl(mode, lireCertificat(env.DB_SSL_CA)),
     ...OPTIONS_ENTITES,
     // Le schema ne change que par migration : jamais de synchronisation automatique sur une vraie base.
