@@ -91,7 +91,7 @@ export class AnalyseService {
   async rapportClub(
     clubId: string,
     portee: { equipeId?: string; saisonId?: string } = {},
-    options: { donneesPrivees?: boolean } = {},
+    options: { donneesPrivees?: boolean; equipesGerees?: ReadonlySet<string> | null } = {},
   ): Promise<RapportEquipe> {
     const club = await this.clubs.findOne({ where: { id: clubId } });
     if (!club) throw new NotFoundException(`Club ${clubId} introuvable`);
@@ -573,7 +573,17 @@ export class AnalyseService {
     // venir elle n'a pas de sens, on ne la montre pas et elle ne pese pas dans le score de danger. Les
     // joueurs sans donnee ne comptent pas (jamais un 50 invente).
     const fatigues = titulairesPresumes.map((j) => j.scoreFatigue).filter((f): f is number => typeof f === "number");
-    const fatigueMoy = options.donneesPrivees && saison?.actif && fatigues.length > 0 ? +avg(fatigues).toFixed(0) : null;
+    // La fatigue moyenne est une agregation de donnees de sante (dont des mineurs) sur les titulaires de TOUTES les
+    // equipes des matchs analyses : elle n'est rendue que si le demandeur est admin, ou gere l'equipe demandee
+    // (equipeId), ou gere chaque equipe du club presente dans ces matchs. Jamais l'equipe "la plus frequente".
+    const equipesAnalysees = matchsDuClub
+      .filter((m) => dansPortee(m) && estMatchJoue(m))
+      .map((m) => (m.clubDom === clubId ? m.equipeDomId : m.equipeExtId));
+    const gerees = options.equipesGerees;
+    const equipeGeree =
+      gerees === null ||
+      (!!gerees && (portee.equipeId ? gerees.has(portee.equipeId) : equipesAnalysees.every((id) => !!id && gerees.has(id))));
+    const fatigueMoy = options.donneesPrivees && equipeGeree && saison?.actif && fatigues.length > 0 ? +avg(fatigues).toFixed(0) : null;
     const scoreDanger = Math.round(
       clamp(
         40 +

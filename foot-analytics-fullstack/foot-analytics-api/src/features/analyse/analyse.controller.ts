@@ -33,7 +33,9 @@ export class AnalyseController {
     @Query("equipeId") equipeId?: string,
     @Query("saisonId") saisonId?: string,
   ) {
-    return this.svc.rapportClub(clubId, await this.acces.portee(ctx, { equipeId, saisonId }), { donneesPrivees: ctx.gereClub(clubId) });
+    const portee = await this.acces.portee(ctx, { equipeId, saisonId });
+    const equipesGerees = await this.acces.idsEquipesGerees(ctx);
+    return this.svc.rapportClub(clubId, portee, { donneesPrivees: ctx.gereClub(clubId), equipesGerees });
   }
 
   /** Dispositif joue (d'apres les matchs renseignes) et dernier onze d'un club, ou de l'une de ses equipes. */

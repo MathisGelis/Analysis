@@ -43,13 +43,23 @@ export class JoueursController {
     private journal: JournalAuditService,
   ) {}
 
+  /** Masque une liste de joueurs : la portee des equipes gerees est calculee une seule fois pour toute la liste. */
+  private async masquer<T extends { id?: string | null; clubId?: string | null }>(ctx: ContexteAcces, joueurs: T[]): Promise<T[]> {
+    const ids = await this.acces.idsJoueursDeMesEquipes(ctx);
+    return joueurs.map((j) => ctx.masquerPrive(j, ids));
+  }
+
+  private async masquerUn<T extends { id?: string | null; clubId?: string | null }>(ctx: ContexteAcces, joueur: T): Promise<T> {
+    return ctx.masquerPrive(joueur, await this.acces.idsJoueursDeMesEquipes(ctx));
+  }
+
   // Les fiches de joueurs sont des donnees de championnat (scouting) : lisibles par tous. Ce que le staff d'un club a saisi
   // ou calcule en prive (commentaire, fatigue, morphologie...) n'est montre que pour les joueurs de SON club.
   // Anti-extraction : un club a la fois (la base entiere d'un coup est reservee a l'administrateur).
   @Get()
   async list(@Acces() ctx: ContexteAcces, @Query("clubId") clubId?: string, @Query("poste") poste?: string) {
     if (!clubId && !ctx.admin) throw new BadRequestException("Precise le club (clubId).");
-    return (await this.svc.findAll(clubId, poste)).map((j) => ctx.masquerPrive(j));
+    return await this.masquer(ctx, await this.svc.findAll(clubId, poste));
   }
 
   /** GET /joueurs/effectif?equipeId=... : effectif d'une equipe avec
@@ -59,7 +69,7 @@ export class JoueursController {
   @Get("effectif")
   async effectif(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string) {
     await this.acces.equipe(ctx, equipeId);
-    return (await this.svc.effectif(equipeId)).map((j) => ctx.masquerPrive(j));
+    return await this.masquer(ctx, await this.svc.effectif(equipeId));
   }
 
   // Stats joueurs du championnat (= meme saison + competition + poule
@@ -70,7 +80,7 @@ export class JoueursController {
   @Get("championnat")
   async championnat(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string) {
     await this.acces.equipe(ctx, equipeId);
-    return (await this.svc.championnat(equipeId)).map((j) => ctx.masquerPrive(j));
+    return await this.masquer(ctx, await this.svc.championnat(equipeId));
   }
 
   // Recherche libre par nom (modal d'ajout de joueur, recherche globale). En POST : le nom cherche ne doit pas
@@ -79,7 +89,7 @@ export class JoueursController {
   @Post("recherche")
   @HttpCode(200)
   async search(@Acces() ctx: ContexteAcces, @Body() dto: RechercheDto) {
-    return (await this.svc.search(dto.q ?? "", 20, { licencesDuClub: ctx.admin ? undefined : ctx.clubId })).map((j) => ctx.masquerPrive(j));
+    return await this.masquer(ctx, await this.svc.search(dto.q ?? "", 20, { licencesDuClub: ctx.admin ? undefined : ctx.clubId }));
   }
 
   /** Valeurs du formulaire de recherche avancee : saisons ouvertes au compte, niveaux (categorie, division) de chacune. */
@@ -134,7 +144,7 @@ export class JoueursController {
     await this.acces.joueurRattachable(ctx, joueurId);
     const r = await this.svc.attachEquipe(joueurId, equipeId);
     await this.tracerRattachement(ctx, "joueur.rattachement_equipe", joueurId, equipeId);
-    return ctx.masquerPrive(r);
+    return this.masquerUn(ctx, r);
   }
 
   // Detache un joueur d'une equipe (le joueur reste en base).
@@ -144,7 +154,7 @@ export class JoueursController {
     await this.acces.joueurRattachable(ctx, joueurId);
     const r = await this.svc.detachEquipe(joueurId, equipeId);
     await this.tracerRattachement(ctx, "joueur.detachement_equipe", joueurId, equipeId);
-    return ctx.masquerPrive(r);
+    return this.masquerUn(ctx, r);
   }
 
   // Cree un nouveau joueur ET l'attache a l'equipe : il est toujours du club de l'equipe.
@@ -155,7 +165,7 @@ export class JoueursController {
   @Post("equipe/:equipeId/create")
   async createDansEquipe(@Acces() ctx: ContexteAcces, @Param("equipeId") equipeId: string, @Body() body: CreateJoueurDansEquipeDto) {
     const equipe = await this.acces.equipeGeree(ctx, equipeId);
-    return ctx.masquerPrive(await this.svc.createDansEquipe(equipeId, ctx.admin ? body : { ...body, clubId: equipe.clubId }));
+    return this.masquerUn(ctx, await this.svc.createDansEquipe(equipeId, ctx.admin ? body : { ...body, clubId: equipe.clubId }));
   }
 
   // La fiche d'un joueur d'un autre club est tracee (journal d'audit) : des consultations en serie levent une alerte.
@@ -169,7 +179,7 @@ export class JoueursController {
         cibleClubId: j.clubId ?? null,
       });
     }
-    return ctx.masquerPrive(j);
+    return this.masquerUn(ctx, j);
   }
 
   /** GET /joueurs/:id/numeros : { "6": 3, "8": 5 } repartition des
@@ -219,17 +229,18 @@ export class JoueursController {
   }
 
   @Post()
-  create(@Acces() ctx: ContexteAcces, @Body() dto: CreateJoueurDto) {
+  async create(@Acces() ctx: ContexteAcces, @Body() dto: CreateJoueurDto) {
     // Un compte non admin ne cree des joueurs que pour son club.
     this.acces.exigerClub(ctx, dto.clubId);
-    return this.svc.create(dto);
+    return this.masquerUn(ctx, await this.svc.create(dto));
   }
 
   @Patch(":id")
   async update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: UpdateJoueurDto) {
-    await this.acces.joueurDuClub(ctx, id);
+    // 403 autre club ; 404 joueur d'une equipe hors de mon perimetre (comme le rattachement) ; sans equipe : modifiable.
+    await this.acces.joueurRattachable(ctx, id);
     if (dto.clubId !== undefined) this.acces.exigerClub(ctx, dto.clubId); // pas de transfert vers un autre club
-    return this.svc.update(id, dto);
+    return this.masquerUn(ctx, await this.svc.update(id, dto));
   }
 
   @ApiOkResponse({ type: SuppressionDto })
