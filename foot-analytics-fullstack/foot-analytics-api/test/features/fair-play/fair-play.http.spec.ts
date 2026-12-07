@@ -1,5 +1,6 @@
 // Fair-play points over HTTP: the table of a league, saving the counts by hand, and who may read or write it.
 
+import { PointsFairPlay } from "@/features/fair-play/points-fair-play.entity";
 import { AppTest, creerAppTest } from "@test/support/app-test";
 import { creerMonde, Monde } from "@test/support/monde";
 
@@ -67,6 +68,47 @@ describe("fair-play points: routes", () => {
     const vu = await t.appel(autre)("GET", url(m.mionsSen26.id));
     expect(vu.statut).toBe(200);
     expect(vu.corps.lignes.every((l: any) => l.total === 0)).toBe(true); // nothing entered by OL Sud is visible
+  });
+
+  it("counts a club once when its short and full names were imported as two teams", async () => {
+    const court = await t.f.club("FCLCR");
+    const complet = await t.f.club("FC Lyon Croix Rousse");
+    const meme = { saisonId: m.s26.id, categorie: "Seniors", division: "D2", poule: "A", competitionLibelle: "Seniors D2 / Phase Unique" };
+    const eqCourt = await t.f.equipe({ clubId: court.id, nom: "Seniors D2 Poule A", ...meme });
+    const eqComplet = await t.f.equipe({ clubId: complet.id, nom: "Seniors D2 Poule A", ...meme });
+    const appeler = t.appel(await referent());
+
+    const avant = await appeler("GET", url(m.sen26.id));
+    const noms = avant.corps.lignes.map((l: any) => l.nom);
+    expect(noms.filter((n: string) => /FCLCR|Croix Rousse/.test(n))).toEqual(["FC Lyon Croix Rousse"]); // one line, the full name
+    const ligneClub = avant.corps.lignes.find((l: any) => l.nom === "FC Lyon Croix Rousse");
+    expect(ligneClub.equipeId).toBe(eqComplet.id);
+
+    // Counts typed on the short-name team are stored under the club, and the duplicate holds nothing of its own.
+    const r = await appeler("PUT", url(m.sen26.id), { lignes: [{ equipeId: eqCourt.id, sanctions: [2, 0, 0, 0, 0, 0] }] });
+    expect(r.statut).toBe(200);
+    expect(r.corps.lignes.find((l: any) => l.nom === "FC Lyon Croix Rousse")).toMatchObject({ total: 4, sanctions: [2, 0, 0, 0, 0, 0] });
+    const lignes = await t.ds.getRepository(PointsFairPlay).find({ where: { equipeSaisieId: m.sen26.id } });
+    expect(lignes.filter((x) => [eqCourt.id, eqComplet.id].includes(x.equipeId)).map((x) => x.equipeId)).toEqual([eqComplet.id]);
+  });
+
+  it("adds up the counts of a club that had been entered under both names, then keeps a single row", async () => {
+    const court = await t.f.club("USML");
+    const complet = await t.f.club("US Meyzieu Lyon");
+    const meme = { saisonId: m.s26.id, categorie: "Seniors", division: "D2", poule: "A", competitionLibelle: "Seniors D2 / Phase Unique" };
+    const eqCourt = await t.f.equipe({ clubId: court.id, nom: "Seniors D2 Poule A", ...meme });
+    const eqComplet = await t.f.equipe({ clubId: complet.id, nom: "Seniors D2 Poule A", ...meme });
+    const ref = await referent();
+    const repo = t.ds.getRepository(PointsFairPlay);
+    await repo.save([
+      repo.create({ clubId: m.ol.id, equipeSaisieId: m.sen26.id, equipeId: eqCourt.id, s1: 1 }),
+      repo.create({ clubId: m.ol.id, equipeSaisieId: m.sen26.id, equipeId: eqComplet.id, s1: 2, s2: 1 }),
+    ]);
+    const lu = await t.appel(ref)("GET", url(m.sen26.id));
+    expect(lu.corps.lignes.find((l: any) => l.nom === "US Meyzieu Lyon")).toMatchObject({ sanctions: [3, 1, 0, 0, 0, 0], total: 10 });
+    await t.appel(ref)("PUT", url(m.sen26.id), { lignes: [{ equipeId: eqComplet.id, sanctions: [3, 1, 0, 0, 0, 0] }] });
+    const restantes = await repo.find({ where: { equipeSaisieId: m.sen26.id } });
+    expect(restantes.filter((x) => [eqCourt.id, eqComplet.id].includes(x.equipeId))).toHaveLength(1);
   });
 
   it("needs an account", async () => {
