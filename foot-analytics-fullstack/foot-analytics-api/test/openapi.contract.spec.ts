@@ -22,7 +22,19 @@ for (const [route, item] of Object.entries<any>(doc.paths ?? {})) {
 }
 const label = (o: Op) => `${o.method.toUpperCase()} ${o.route}`;
 
-const PUBLIC = ["GET /health", "POST /auth/login", "POST /auth/logout", "POST /auth/refresh"].sort();
+// The /saisie routes are the guest entry of a live match: they carry no account bearer, but every one of them except
+// `ouvrir` (which consumes the single-use link token) is behind InvitationGuard, and the guest only sees one match.
+const PUBLIC = [
+  "GET /health",
+  "POST /auth/login",
+  "POST /auth/logout",
+  "POST /auth/refresh",
+  "POST /saisie/ouvrir",
+  "GET /saisie/etat",
+  "PUT /saisie/evenements/{id}",
+  "DELETE /saisie/evenements/{id}",
+  "POST /saisie/chrono",
+].sort();
 
 function collectRefs(node: any, schemas: Record<string, any>, seen: Set<string>, out: any[]) {
   if (!node || typeof node !== "object") return;

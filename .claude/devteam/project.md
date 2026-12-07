@@ -37,7 +37,7 @@ Run from the repository root unless a working directory is given.
 | Lint (front) | `npm run lint` in `foot-analytics-fullstack/foot-analytics-web` |
 | Typecheck (back) | `npx tsc --noEmit -p .` in `foot-analytics-fullstack/foot-analytics-api` |
 | Typecheck (front) | `npx tsc --noEmit -p .` in `foot-analytics-fullstack/foot-analytics-web` |
-| Unit tests (back) | `npx jest --ci` in `foot-analytics-fullstack/foot-analytics-api` (Postgres too when `TEST_DATABASE_URL` is set) |
+| Unit tests (back) | `npm test -- --ci` in `foot-analytics-fullstack/foot-analytics-api` (Postgres too when `TEST_DATABASE_URL` is set) |
 | Unit tests (front) | `npx vitest run` in `foot-analytics-fullstack/foot-analytics-web` |
 | Unit tests (parser) | `pytest tests` in `foot-analytics-fullstack/foot-analytics-api/parser` |
 | E2E tests | `npx playwright test` in `foot-analytics-fullstack/foot-analytics-web` (starts its own API on port 4100 and front on 3100; needs Python + pdfplumber; `E2E_DATABASE_URL` for Postgres) |

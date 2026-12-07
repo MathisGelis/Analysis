@@ -18,8 +18,8 @@
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "seed": "ts-node -r tsconfig-paths/register src/features/seed/seed.cli.ts",
-    "test": "jest",
-    "test:watch": "jest --watch",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
     "typeorm": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js -d src/database/data-source.ts",
     "migration:generate": "npm run typeorm -- migration:generate",
     "migration:run": "npm run typeorm -- migration:run",
@@ -44,6 +44,7 @@
     "helmet": "8.3.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "8.18.0",
+    "pptxgenjs": "4.0.1",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",
     "sql.js": "1.14.2",
@@ -75,6 +76,9 @@
     "js-yaml": {
       "argparse": "^2.0.1"
     },
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "pptxgenjs": {
+      "image-size": "^2.0.3"
+    }
   }
 }

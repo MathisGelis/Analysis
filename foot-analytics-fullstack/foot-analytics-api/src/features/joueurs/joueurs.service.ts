@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { estMatchJoue } from "@/features/matchs/match-joue";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 
@@ -12,11 +13,12 @@ import { EvenementMatch } from "@/features/matchs/evenement-match.entity";
 import { Match } from "@/features/matchs/match.entity";
 import { Saison } from "@/features/saisons/saison.entity";
 import { equipeDuCote, isEquipeSurCote } from "@/features/matchs/matching-cote";
-import { normaliser, scoreRecherche } from "@/common/fuzzy";
+import { normaliser } from "@/common/fuzzy";
 import { minutesJouees } from "@/features/matchs/minutes";
 import { cumuler, statsDuMatch, STATS_MATCH_VIDES, StatsMatch } from "@/features/matchs/stats-match";
 import { parseDateFlexible, trierChronologiquement } from "@/common/dates";
 
+import { chercherParLicence, chercherParNom, IndexJoueurs } from "./index-recherche";
 import { Joueur } from "./joueur.entity";
 import { StatJoueurEquipe } from "./stat-joueur-equipe.entity";
 import { CreateJoueurDto, CreateJoueurDansEquipeDto, RechercheAvanceeDto, StatEquipeDto, UpdateJoueurDto } from "./joueurs.dto";
@@ -58,6 +60,8 @@ export type JoueurRecherche = Omit<Joueur, "rafraichirFatigue"> & {
 @Injectable()
 export class JoueursService {
   private readonly log = new Logger(JoueursService.name);
+  /** Les noms de tous les joueurs, deja normalises, pour la barre de recherche (voir index-recherche.ts). */
+  private readonly indexNoms = new IndexJoueurs();
 
   constructor(
     @InjectRepository(Joueur) private repo: Repository<Joueur>,
@@ -533,21 +537,14 @@ export class JoueursService {
     const parLicence = /^\d{3,}$/.test(needle);
     if (parLicence && "licencesDuClub" in options && options.licencesDuClub !== undefined && !options.licencesDuClub) return [];
 
-    const tous = await this.repo.find(parLicence && options.licencesDuClub ? { where: { clubId: options.licencesDuClub } } : {});
-    const trouves = tous
-      .map((j) => ({
-        j,
-        score: parLicence
-          ? (j.licence ?? "").startsWith(needle)
-            ? 1
-            : 0
-          : scoreRecherche(needle, [`${j.nom} ${j.prenom ?? ""}`, `${j.prenom ?? ""} ${j.nom}`]),
-      }))
-      .filter((x) => x.score >= SEUIL_RECHERCHE)
-      .sort((a, b) => b.score - a.score || (a.j.nom ?? "").localeCompare(b.j.nom ?? ""))
-      .slice(0, limit)
-      .map((x) => x.j);
-    return this.avecParcours(trouves);
+    // L'index des noms (calcule une fois, pas a chaque frappe) donne les identifiants des meilleurs ; seules ces fiches sont lues.
+    const index = await this.indexNoms.obtenir(() => this.repo.find({ select: ["id", "nom", "prenom", "licence", "clubId"] }));
+    const ids = parLicence
+      ? chercherParLicence(index, needle, options.licencesDuClub, limit)
+      : chercherParNom(index, needle, SEUIL_RECHERCHE, limit);
+    if (ids.length === 0) return [];
+    const fiches = new Map((await this.repo.find({ where: { id: In(ids) } })).map((j) => [j.id, j]));
+    return this.avecParcours(ids.map((id) => fiches.get(id)).filter((j): j is Joueur => !!j));
   }
 
   /**
@@ -865,6 +862,7 @@ export class JoueursService {
       cartonsRouges: 0,
       blessuresAnt: 0,
     });
+    this.indexNoms.invalider();
     return this.findOne(id);
   }
 
@@ -947,7 +945,7 @@ export class JoueursService {
     const lignes: any[] = [];
     for (const c of composJoueur) {
       const m = matchById.get(c.matchId);
-      if (!m) continue;
+      if (!m || !estMatchJoue(m)) continue; // un match a venir n'entre dans aucune ligne de la fiche
       const evtsDuMatch = evtsByMatch.get(m.id) ?? [];
       const minutes = minutesJouees(c, evtsDuMatch);
       if (!c.titulaire && minutes === 0) continue; // reste sur le banc
@@ -1170,9 +1168,11 @@ export class JoueursService {
     return result;
   }
 
-  create(dto: CreateJoueurDto) {
+  async create(dto: CreateJoueurDto) {
     const j = this.repo.create(dto);
-    return this.repo.save(j);
+    const cree = await this.repo.save(j);
+    this.indexNoms.invalider();
+    return cree;
   }
 
   async update(id: string, dto: UpdateJoueurDto) {
@@ -1181,12 +1181,15 @@ export class JoueursService {
     const statutModifie = dto.statutMutation !== undefined && dto.statutMutation !== j.statutMutation;
     Object.assign(j, dto);
     if (statutModifie) j.statutMutationSaisi = true;
-    return this.repo.save(j);
+    const modifie = await this.repo.save(j);
+    this.indexNoms.invalider();
+    return modifie;
   }
 
   async remove(id: string) {
     const j = await this.findOne(id);
     await this.repo.remove(j);
+    this.indexNoms.invalider();
     return { ok: true, id };
   }
 }

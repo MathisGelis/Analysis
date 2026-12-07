@@ -30,6 +30,7 @@ export const PAGES_RAPPORT = [
   "polyvalence",
   "joueurs",
   "face",
+  "observations",
   "ambiance",
   "cles",
 ] as const;
@@ -74,6 +75,12 @@ export const DESCRIPTION_PAGES: Readonly<Record<PageRapport, { titre: string; co
     groupe: "analyse",
   },
   face: { titre: "Face-a-face & arbitre", contenu: "Toutes les rencontres passees et le profil de l'arbitre", groupe: "analyse" },
+  observations: {
+    titre: "Ce qu'on a observe",
+    contenu:
+      "Nos observations de cet adversaire apres nos matchs contre lui : dispositif, points forts, pressing, coups de pied arretes...",
+    groupe: "analyse",
+  },
   ambiance: { titre: "Ambiance & infos", contenu: "Public, dernieres confrontations, arbitrage, infos pratiques", groupe: "modele" },
   cles: { titre: "Nos 3 cles du match", contenu: "Trois consignes et le message du coach", groupe: "modele" },
 };

@@ -10,6 +10,7 @@ import "@fontsource-variable/instrument-sans";
 import "@fontsource-variable/jetbrains-mono";
 
 import "./globals.css";
+import "./design-unslop.css";
 
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
@@ -19,7 +20,7 @@ import { EnregistrementPwa } from "@/features/shell/components/EnregistrementPwa
 import { NavProgress } from "@/features/shell/components/NavProgress";
 import { FeedbackProvider } from "@/shared/lib/feedback-context";
 import { ThemeProvider } from "@/features/shell/lib/theme-context";
-import { getServerTheme, themeBootstrapScript } from "@/features/shell/lib/theme-server";
+import { getServerDesign, getServerTheme, themeBootstrapScript } from "@/features/shell/lib/theme-server";
 import { OwnEquipeProvider } from "@/features/equipes/lib/own-equipe-context";
 import { OwnClubProvider } from "@/features/equipes/lib/own-club-context";
 import { getOwnClubIdServer } from "@/features/equipes/lib/own-club";
@@ -64,6 +65,7 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const initialTheme = await getServerTheme();
+  const initialDesign = await getServerDesign();
   // Utilisateur connecte (jeton present et non expire) : la coquille de l'app
   // (barre laterale, recherche, selecteur d'equipe) n'a de sens qu'apres
   // connexion. Sur /login elle affichait "Non connecte" et declenchait des
@@ -87,12 +89,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang="fr" data-theme={initialTheme} suppressHydrationWarning>
+    <html lang="fr" data-theme={initialTheme} data-design={initialDesign} suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
       </head>
       <body>
-        <ThemeProvider initialTheme={initialTheme}>
+        <ThemeProvider initialTheme={initialTheme} initialDesign={initialDesign}>
           <SessionProvider utilisateur={profil}>
           <OwnClubProvider value={initialClubId}>
             <OwnEquipeProvider

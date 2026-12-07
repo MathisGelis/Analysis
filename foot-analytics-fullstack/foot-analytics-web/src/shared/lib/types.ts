@@ -148,6 +148,8 @@ export interface TactiquePlan {
   /** 11 cases dans l'ordre des postes du terrain : id du joueur, "" = poste vide. */
   titulaires: string[];
   remplacants: string[];
+  /** Numero porte par chaque joueur retenu pour ce match (id -> numero). */
+  numeros?: Record<string, number> | null;
   capitaineId: string | null;
   notes: string | null;
   modifieLe: string;
@@ -245,6 +247,34 @@ export interface RapportScouting {
   faiblesses: string[];
   resultats: MatchResultat[];
   dernier11: { numero: number; nom: string; prenom: string; note?: string | null }[];
+}
+
+/** Une equipe du classement final predit (simulation de la fin de saison). */
+export interface LignePredite {
+  equipeId: string;
+  clubId: string;
+  nom: string;
+  actuel: { rang: number; joues: number; pts: number; diff: number };
+  restants: number;
+  ptsAttendus: number;
+  ptsBas: number;
+  ptsHaut: number;
+  rangAttendu: number;
+  rangProbable: number;
+  /** Les clubs regroupes sur cette ligne quand le meme club existait en deux exemplaires (sigle et nom complet). */
+  clubIdsRegroupes?: string[];
+  /** Part des simulations ou l'equipe finit a chaque rang (index 0 = 1er). */
+  rangs: number[];
+}
+
+export interface ClassementPredit {
+  equipes: LignePredite[];
+  simulations: number;
+  matchsJoues: number;
+  matchsRestants: number;
+  /** "ia" : buts attendus par le score appris ; "poisson" : modele de depart lisse. */
+  source: "ia" | "poisson";
+  modele: string | null;
 }
 
 export interface LigneClassement {

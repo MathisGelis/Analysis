@@ -44,6 +44,7 @@ import { Tactique } from "@/features/tactiques/tactique.entity";
 import { noteIndicative } from "@/features/joueurs/indicateurs";
 import { champsFatigue, Effort, RPE_MATCH } from "@/features/joueurs/fatigue";
 import { anneeDebutPourDate, nomSaison } from "@/common/saison-date";
+import { estMatchJoue } from "@/features/matchs/match-joue";
 import { doublonsProgrammes } from "@/features/matchs/programme";
 import { posteFiche } from "@/features/matchs/numeros-postes";
 
@@ -211,6 +212,7 @@ export class DerivationService implements OnApplicationBootstrap {
       licence ? `lic:${licence}` : nameKey(nom, prenom, clubId);
 
     for (const m of matchs) {
+      if (!estMatchJoue(m)) continue; // un match a venir (0-0) ne compte dans aucun cumul
       const comps = m.compositions ?? [];
       const evts = m.evenements ?? [];
       const matchDate = parseDateAny(m.date);
@@ -744,7 +746,7 @@ export class DerivationService implements OnApplicationBootstrap {
     const matchsById = new Map(matchs.map((m) => [m.id, m]));
     for (const am of arbMatchs) {
       const m = matchsById.get(am.matchId);
-      if (!m) continue;
+      if (!m || !estMatchJoue(m)) continue; // un arbitre designe sur un match a venir n'a pas encore officie
       const g = ensureG(am.arbitreId);
       g.matchsOfficies++;
 
@@ -957,7 +959,7 @@ export class DerivationService implements OnApplicationBootstrap {
 
     for (const sm of staffMatchs) {
       const m = matchById.get(sm.matchId);
-      if (!m) continue;
+      if (!m || !estMatchJoue(m)) continue;
       const fonctions = (sm.fonctions ?? "").split("/").map((s) => s.trim().toUpperCase());
       // DR = delegue de rencontre, on l'ignore pour les cumuls coach.
       const fctValides = fonctions.filter((f) => f && f !== "DR");
@@ -1160,6 +1162,13 @@ export class DerivationService implements OnApplicationBootstrap {
 
     const toUpdate: Match[] = [];
     let totalAffectees = 0;
+    // Une journee deja connue (calendrier FFF, saisie a la main) fait foi : la deduction par les dates n'est qu'un repli pour les
+    // matchs qui n'en ont pas (feuilles de match importees). Elle ne doit jamais ecraser le reste : avec plus de « vagues » de dates
+    // que de journees estimees, elle rattachait toutes les dernieres a la meme journee.
+    const sansJournee = (m: Match) => {
+      const j = (m.journee ?? "").trim();
+      return j === "" || j === "—";
+    };
 
     for (const ms of groupes.values()) {
       // Combien d'equipes distinctes ?
@@ -1206,7 +1215,7 @@ export class DerivationService implements OnApplicationBootstrap {
       if (vagues.length === journeesEstimees) {
         vagues.forEach((v, i) => {
           for (const m of v.matchs) {
-            if (m.journee !== String(i + 1)) {
+            if (sansJournee(m) && m.journee !== String(i + 1)) {
               m.journee = String(i + 1);
               toUpdate.push(m);
               totalAffectees++;
@@ -1248,7 +1257,7 @@ export class DerivationService implements OnApplicationBootstrap {
       for (const v of vagues) {
         const j = String(journeeDeVague.get(v) ?? 1);
         for (const m of v.matchs) {
-          if (m.journee !== j) {
+          if (sansJournee(m) && m.journee !== j) {
             m.journee = j;
             toUpdate.push(m);
             totalAffectees++;
@@ -1371,7 +1380,12 @@ export class DerivationService implements OnApplicationBootstrap {
     // L'ancien import ecrivait "4-4-2" (recevant) et "4-2-3-1" (visiteur) sur CHAQUE feuille : la FMI ne contient
     // aucun dispositif. Seules les feuilles importees portant exactement ce couple sont concernees.
     const concernes = await this.matchs.find({
-      where: { formationDom: FORMATION_INVENTEE.dom, formationExt: FORMATION_INVENTEE.ext, numeroFmi: Not(IsNull()) },
+      where: {
+        formationDom: FORMATION_INVENTEE.dom,
+        formationExt: FORMATION_INVENTEE.ext,
+        numeroFmi: Not(IsNull()),
+        dispositifsSaisis: false,
+      },
     });
     const total = await this.matchs.count({ where: { numeroFmi: Not(IsNull()) } });
     if (appliquer && concernes.length > 0) {

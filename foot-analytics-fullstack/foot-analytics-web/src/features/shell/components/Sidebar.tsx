@@ -161,7 +161,7 @@ export function Sidebar({ replie, onBasculerReplie, mobileOuvert, onFermerMobile
     <>
       {/* Bureau : colonne collante, largeur animee entre menu complet et rail d'icones. */}
       <aside
-        className={`relative z-20 hidden lg:block print:hidden! shrink-0 border-r border-line glass transition-[width] duration-300 ease-smooth
+        className={`shell-sidebar relative z-20 hidden lg:block print:hidden! shrink-0 border-r border-line glass transition-[width] duration-300 ease-smooth
           ${replie ? "w-[84px]" : "w-[268px]"}`}
       >
         <div className="sticky top-0 h-screen">
@@ -179,7 +179,7 @@ export function Sidebar({ replie, onBasculerReplie, mobileOuvert, onFermerMobile
           className={`absolute inset-0 bg-black/55 backdrop-blur-sm transition-opacity duration-300 ${mobileOuvert ? "opacity-100" : "opacity-0"}`}
         />
         <aside
-          className={`absolute inset-y-0 left-0 w-[300px] max-w-[86vw] border-r border-line bg-panel shadow-pop transition-transform duration-300 ease-smooth
+          className={`shell-sidebar absolute inset-y-0 left-0 w-[300px] max-w-[86vw] border-r border-line bg-panel shadow-pop transition-transform duration-300 ease-smooth
             ${mobileOuvert ? "translate-x-0" : "-translate-x-full"}`}
         >
           {bureau === false && (

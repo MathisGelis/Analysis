@@ -1,6 +1,31 @@
 {
   "components": {
     "schemas": {
+      "ActionChronoDto": {
+        "properties": {
+          "action": {
+            "enum": [
+              "demarrer",
+              "pause",
+              "reprendre",
+              "mi_temps",
+              "deuxieme_periode",
+              "fin",
+              "corriger"
+            ],
+            "type": "string"
+          },
+          "minute": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
       "AdresseCalendrierDto": {
         "properties": {
           "url": {
@@ -136,6 +161,26 @@
           "role",
           "note"
         ],
+        "type": "object"
+      },
+      "BilanDto": {
+        "properties": {
+          "aTravailler": {
+            "maxLength": 2000,
+            "nullable": true,
+            "type": "string"
+          },
+          "bilan": {
+            "maxLength": 4000,
+            "nullable": true,
+            "type": "string"
+          },
+          "positifs": {
+            "maxLength": 2000,
+            "nullable": true,
+            "type": "string"
+          }
+        },
         "type": "object"
       },
       "Blessure": {
@@ -1146,6 +1191,13 @@
             "nullable": true,
             "type": "string"
           },
+          "numeros": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "nullable": true,
+            "type": "object"
+          },
           "remplacants": {
             "items": {
               "type": "string"
@@ -1312,6 +1364,250 @@
         ],
         "type": "object"
       },
+      "EvenementDirect": {
+        "properties": {
+          "auteurId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "contextes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "cote": {
+            "enum": [
+              "dom",
+              "ext"
+            ],
+            "type": "string"
+          },
+          "creeLe": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "joueur2Id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "joueur2Nom": {
+            "nullable": true,
+            "type": "string"
+          },
+          "joueur2Numero": {
+            "nullable": true,
+            "type": "number"
+          },
+          "joueurId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "joueurNom": {
+            "nullable": true,
+            "type": "string"
+          },
+          "joueurNumero": {
+            "nullable": true,
+            "type": "number"
+          },
+          "matchId": {
+            "type": "string"
+          },
+          "minute": {
+            "type": "number"
+          },
+          "modifieLe": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "periode": {
+            "type": "number"
+          },
+          "resultat": {
+            "nullable": true,
+            "type": "string"
+          },
+          "supprimeLe": {
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "zoneCadre": {
+            "nullable": true,
+            "type": "number"
+          },
+          "zoneCouloir": {
+            "nullable": true,
+            "type": "number"
+          },
+          "zoneTier": {
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "matchId",
+          "cote",
+          "type",
+          "resultat",
+          "periode",
+          "minute",
+          "joueurNumero",
+          "joueurNom",
+          "joueurId",
+          "joueur2Numero",
+          "joueur2Nom",
+          "joueur2Id",
+          "zoneTier",
+          "zoneCouloir",
+          "zoneCadre",
+          "contextes",
+          "auteurId",
+          "supprimeLe",
+          "creeLe",
+          "modifieLe"
+        ],
+        "type": "object"
+      },
+      "EvenementDirectDto": {
+        "properties": {
+          "contextes": {
+            "items": {
+              "maxLength": 40,
+              "type": "string"
+            },
+            "maxItems": 11,
+            "type": "array"
+          },
+          "cote": {
+            "enum": [
+              "dom",
+              "ext"
+            ],
+            "type": "string"
+          },
+          "joueur2Id": {
+            "nullable": true,
+            "type": "string"
+          },
+          "joueur2Nom": {
+            "maxLength": 80,
+            "nullable": true,
+            "type": "string"
+          },
+          "joueur2Numero": {
+            "maximum": 99,
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "joueurId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "joueurNom": {
+            "maxLength": 80,
+            "nullable": true,
+            "type": "string"
+          },
+          "joueurNumero": {
+            "maximum": 99,
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "minute": {
+            "maximum": 200,
+            "minimum": 0,
+            "type": "number"
+          },
+          "periode": {
+            "maximum": 4,
+            "minimum": 1,
+            "type": "number"
+          },
+          "resultat": {
+            "maxLength": 20,
+            "nullable": true,
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "tir",
+              "arret",
+              "corner",
+              "coup_franc",
+              "penalty",
+              "faute",
+              "hors_jeu",
+              "carton_jaune",
+              "carton_rouge",
+              "remplacement",
+              "blessure",
+              "systeme"
+            ],
+            "type": "string"
+          },
+          "zoneCadre": {
+            "maximum": 5,
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "zoneCouloir": {
+            "maximum": 4,
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "zoneTier": {
+            "maximum": 2,
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "cote",
+          "type",
+          "periode",
+          "minute"
+        ],
+        "type": "object"
+      },
+      "EvenementEquipeDto": {
+        "properties": {
+          "date": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "heure": {
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "type": "string"
+          },
+          "titre": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "titre"
+        ],
+        "type": "object"
+      },
       "EvenementMatch": {
         "properties": {
           "arret": {
@@ -1419,6 +1715,26 @@
         },
         "required": [
           "files"
+        ],
+        "type": "object"
+      },
+      "InvitationDto": {
+        "properties": {
+          "dureeHeures": {
+            "maximum": 48,
+            "minimum": 1,
+            "type": "number"
+          },
+          "libelle": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "peutChrono": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "libelle"
         ],
         "type": "object"
       },
@@ -1777,6 +2093,9 @@
           "date": {
             "type": "string"
           },
+          "dispositifsSaisis": {
+            "type": "boolean"
+          },
           "equipeDomId": {
             "type": "string"
           },
@@ -1857,6 +2176,7 @@
           "arbitre",
           "formationDom",
           "formationExt",
+          "dispositifsSaisis",
           "statut",
           "fmiImporteeLe",
           "fmiImporteePar",
@@ -1904,6 +2224,9 @@
           },
           "date": {
             "type": "string"
+          },
+          "dispositifsSaisis": {
+            "type": "boolean"
           },
           "droits": {
             "$ref": "#/components/schemas/DroitsMatchDto"
@@ -1989,6 +2312,7 @@
           "arbitre",
           "formationDom",
           "formationExt",
+          "dispositifsSaisis",
           "statut",
           "fmiImporteeLe",
           "fmiImporteePar",
@@ -2036,6 +2360,9 @@
           },
           "date": {
             "type": "string"
+          },
+          "dispositifsSaisis": {
+            "type": "boolean"
           },
           "equipeDomId": {
             "type": "string"
@@ -2122,6 +2449,7 @@
           "arbitre",
           "formationDom",
           "formationExt",
+          "dispositifsSaisis",
           "statut",
           "fmiImporteeLe",
           "fmiImporteePar",
@@ -2132,6 +2460,26 @@
           "evenements",
           "arbitres"
         ],
+        "type": "object"
+      },
+      "NoteJoueurDto": {
+        "properties": {
+          "commentaire": {
+            "maxLength": 500,
+            "nullable": true,
+            "type": "string"
+          },
+          "note": {
+            "maximum": 10,
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "type": "object"
+      },
+      "OuvrirDto": {
+        "properties": {},
         "type": "object"
       },
       "PageRapportDto": {
@@ -2656,6 +3004,13 @@
             "nullable": true,
             "type": "string"
           },
+          "numeros": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "nullable": true,
+            "type": "object"
+          },
           "remplacants": {
             "items": {
               "type": "string"
@@ -2676,6 +3031,7 @@
           "formation",
           "titulaires",
           "remplacants",
+          "numeros",
           "capitaineId",
           "notes",
           "creeLe",
@@ -3238,6 +3594,389 @@
   },
   "openapi": "3.0.0",
   "paths": {
+    "/analyse-jeu/adversaire": {
+      "get": {
+        "operationId": "AnalyseJeu_adversaire",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "adversaireId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "AnalyseJeu"
+        ]
+      }
+    },
+    "/analyse-jeu/club/{clubId}/croisements": {
+      "get": {
+        "operationId": "AnalyseJeu_croisements",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clubId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "derniers",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "in": "query",
+            "name": "lieu",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "in": "query",
+            "name": "saisonId",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": false,
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "AnalyseJeu"
+        ]
+      }
+    },
+    "/analyse-jeu/club/{clubId}/data-hub": {
+      "get": {
+        "operationId": "AnalyseJeu_dataHub",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clubId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "derniers",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "in": "query",
+            "name": "lieu",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "in": "query",
+            "name": "saisonId",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": false,
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "AnalyseJeu"
+        ]
+      }
+    },
+    "/analyse-jeu/club/{clubId}/jeu": {
+      "get": {
+        "operationId": "AnalyseJeu_jeu",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "clubId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "derniers",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "in": "query",
+            "name": "lieu",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "in": "query",
+            "name": "saisonId",
+            "required": false,
+            "schema": {}
+          },
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": false,
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "AnalyseJeu"
+        ]
+      }
+    },
+    "/analyse-jeu/joueurs/{joueurId}/stats": {
+      "get": {
+        "operationId": "AnalyseJeu_statsJoueur",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "joueurId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "saisonId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "AnalyseJeu"
+        ]
+      }
+    },
+    "/analyse-jeu/matchs/{matchId}/export": {
+      "get": {
+        "operationId": "AnalyseJeu_exportApresMatch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "application/vnd.openxmlformats-officedocument.presentationml.presentation": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Fichier .pptx ou .pdf"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "AnalyseJeu"
+        ]
+      }
+    },
+    "/analyse-jeu/matchs/{matchId}/mi-temps": {
+      "get": {
+        "operationId": "AnalyseJeu_miTemps",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "AnalyseJeu"
+        ]
+      }
+    },
+    "/analyse-jeu/matchs/{matchId}/resume": {
+      "get": {
+        "operationId": "AnalyseJeu_resume",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "AnalyseJeu"
+        ]
+      }
+    },
     "/analyse/club/{clubId}": {
       "get": {
         "operationId": "Analyse_rapport",
@@ -3461,6 +4200,22 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "apercu",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -3512,6 +4267,217 @@
         ],
         "tags": [
           "Analyse"
+        ]
+      }
+    },
+    "/apres-match/matchs/{matchId}": {
+      "get": {
+        "operationId": "ApresMatch_etat",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ApresMatch"
+        ]
+      }
+    },
+    "/apres-match/matchs/{matchId}/adversaire": {
+      "get": {
+        "operationId": "ApresMatch_adversaire",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ApresMatch"
+        ]
+      }
+    },
+    "/apres-match/matchs/{matchId}/adversaire/{section}": {
+      "put": {
+        "operationId": "ApresMatch_observer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "section",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ApresMatch"
+        ]
+      }
+    },
+    "/apres-match/matchs/{matchId}/bilan": {
+      "put": {
+        "operationId": "ApresMatch_bilan",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BilanDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ApresMatch"
+        ]
+      }
+    },
+    "/apres-match/matchs/{matchId}/joueurs/{joueurId}": {
+      "put": {
+        "operationId": "ApresMatch_noter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "joueurId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteJoueurDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "ApresMatch"
         ]
       }
     },
@@ -4517,6 +5483,41 @@
         ]
       }
     },
+    "/classement/predit/{equipeId}": {
+      "get": {
+        "operationId": "Classement_predit",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Classement"
+        ]
+      }
+    },
     "/clubs": {
       "get": {
         "operationId": "Clubs_list",
@@ -5271,6 +6272,367 @@
         ],
         "tags": [
           "Derivation"
+        ]
+      }
+    },
+    "/direct/matchs/{matchId}": {
+      "get": {
+        "operationId": "Direct_etat",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Direct"
+        ]
+      }
+    },
+    "/direct/matchs/{matchId}/chrono": {
+      "post": {
+        "operationId": "Direct_chrono",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionChronoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Direct"
+        ]
+      }
+    },
+    "/direct/matchs/{matchId}/cloture": {
+      "post": {
+        "operationId": "Direct_cloturer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Direct"
+        ]
+      }
+    },
+    "/direct/matchs/{matchId}/evenements/{id}": {
+      "delete": {
+        "operationId": "Direct_supprimer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Direct"
+        ]
+      },
+      "put": {
+        "operationId": "Direct_enregistrer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvenementDirectDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvenementDirect"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Direct"
+        ]
+      }
+    },
+    "/direct/matchs/{matchId}/invitations": {
+      "get": {
+        "operationId": "Direct_invitationsDuMatch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Direct"
+        ]
+      },
+      "post": {
+        "operationId": "Direct_inviter",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Direct"
+        ]
+      }
+    },
+    "/direct/matchs/{matchId}/invitations/{id}": {
+      "delete": {
+        "operationId": "Direct_revoquer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Direct"
+        ]
+      }
+    },
+    "/direct/matchs/{matchId}/reouverture": {
+      "post": {
+        "operationId": "Direct_rouvrir",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "matchId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Direct"
         ]
       }
     },
@@ -7207,6 +8569,322 @@
         ],
         "tags": [
           "Matchs"
+        ]
+      }
+    },
+    "/planning-equipe/{equipeId}": {
+      "get": {
+        "operationId": "PlanningEquipe_lire",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PlanningEquipe"
+        ]
+      }
+    },
+    "/planning-equipe/{equipeId}/autres/{id}": {
+      "delete": {
+        "operationId": "PlanningEquipe_supprimer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PlanningEquipe"
+        ]
+      },
+      "put": {
+        "operationId": "PlanningEquipe_evenement",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvenementEquipeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PlanningEquipe"
+        ]
+      }
+    },
+    "/planning-equipe/{equipeId}/planning": {
+      "put": {
+        "operationId": "PlanningEquipe_planning",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanningDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PlanningEquipe"
+        ]
+      }
+    },
+    "/saisie/chrono": {
+      "post": {
+        "operationId": "Saisie_chrono",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionChronoDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [],
+        "tags": [
+          "Saisie"
+        ]
+      }
+    },
+    "/saisie/etat": {
+      "get": {
+        "operationId": "Saisie_etat",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [],
+        "tags": [
+          "Saisie"
+        ]
+      }
+    },
+    "/saisie/evenements/{id}": {
+      "delete": {
+        "operationId": "Saisie_supprimer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [],
+        "tags": [
+          "Saisie"
+        ]
+      },
+      "put": {
+        "operationId": "Saisie_enregistrer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvenementDirectDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [],
+        "tags": [
+          "Saisie"
+        ]
+      }
+    },
+    "/saisie/ouvrir": {
+      "post": {
+        "operationId": "Saisie_ouvrir",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OuvrirDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [],
+        "tags": [
+          "Saisie"
         ]
       }
     },

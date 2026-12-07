@@ -4,6 +4,134 @@
  */
 
 export interface paths {
+    "/analyse-jeu/adversaire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AnalyseJeu_adversaire"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analyse-jeu/club/{clubId}/croisements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AnalyseJeu_croisements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analyse-jeu/club/{clubId}/data-hub": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AnalyseJeu_dataHub"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analyse-jeu/club/{clubId}/jeu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AnalyseJeu_jeu"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analyse-jeu/joueurs/{joueurId}/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AnalyseJeu_statsJoueur"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analyse-jeu/matchs/{matchId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AnalyseJeu_exportApresMatch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analyse-jeu/matchs/{matchId}/mi-temps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AnalyseJeu_miTemps"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analyse-jeu/matchs/{matchId}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AnalyseJeu_resume"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analyse/club/{clubId}": {
         parameters: {
             query?: never;
@@ -93,6 +221,86 @@ export interface paths {
         };
         get: operations["Analyse_pagesRapport"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/apres-match/matchs/{matchId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ApresMatch_etat"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/apres-match/matchs/{matchId}/adversaire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ApresMatch_adversaire"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/apres-match/matchs/{matchId}/adversaire/{section}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ApresMatch_observer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/apres-match/matchs/{matchId}/bilan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ApresMatch_bilan"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/apres-match/matchs/{matchId}/joueurs/{joueurId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["ApresMatch_noter"];
         post?: never;
         delete?: never;
         options?: never;
@@ -420,6 +628,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/classement/predit/{equipeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Classement_predit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/clubs": {
         parameters: {
             query?: never;
@@ -670,6 +894,118 @@ export interface paths {
         get: operations["Derivation_etatReconstruction"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/direct/matchs/{matchId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Direct_etat"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/direct/matchs/{matchId}/chrono": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Direct_chrono"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/direct/matchs/{matchId}/cloture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Direct_cloturer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/direct/matchs/{matchId}/evenements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["Direct_enregistrer"];
+        post?: never;
+        delete: operations["Direct_supprimer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/direct/matchs/{matchId}/invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Direct_invitationsDuMatch"];
+        put?: never;
+        post: operations["Direct_inviter"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/direct/matchs/{matchId}/invitations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["Direct_revoquer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/direct/matchs/{matchId}/reouverture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Direct_rouvrir"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1268,6 +1604,118 @@ export interface paths {
         patch: operations["Matchs_dispositifs"];
         trace?: never;
     };
+    "/planning-equipe/{equipeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlanningEquipe_lire"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/planning-equipe/{equipeId}/autres/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["PlanningEquipe_evenement"];
+        post?: never;
+        delete: operations["PlanningEquipe_supprimer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/planning-equipe/{equipeId}/planning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["PlanningEquipe_planning"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/saisie/chrono": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Saisie_chrono"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/saisie/etat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Saisie_etat"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/saisie/evenements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["Saisie_enregistrer"];
+        post?: never;
+        delete: operations["Saisie_supprimer"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/saisie/ouvrir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Saisie_ouvrir"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/saisons": {
         parameters: {
             query?: never;
@@ -1496,6 +1944,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActionChronoDto: {
+            /** @enum {string} */
+            action: "demarrer" | "pause" | "reprendre" | "mi_temps" | "deuxieme_periode" | "fin" | "corriger";
+            minute?: number;
+        };
         AdresseCalendrierDto: {
             url?: string | null;
         };
@@ -1530,6 +1983,11 @@ export interface components {
             matchId: string;
             note: number;
             role: string;
+        };
+        BilanDto: {
+            aTravailler?: string | null;
+            bilan?: string | null;
+            positifs?: string | null;
         };
         Blessure: {
             clubId: string | null;
@@ -1785,6 +2243,9 @@ export interface components {
             formation: string;
             matchId?: string | null;
             notes?: string | null;
+            numeros?: {
+                [key: string]: number;
+            } | null;
             remplacants: string[];
             titulaires: Record<string, never>[];
         };
@@ -1825,6 +2286,57 @@ export interface components {
             saison: components["schemas"]["Saison"];
             saisonId: string;
         };
+        EvenementDirect: {
+            auteurId: string | null;
+            contextes: string[];
+            /** @enum {string} */
+            cote: "dom" | "ext";
+            /** Format: date-time */
+            creeLe: string;
+            id: string;
+            joueur2Id: string | null;
+            joueur2Nom: string | null;
+            joueur2Numero: number | null;
+            joueurId: string | null;
+            joueurNom: string | null;
+            joueurNumero: number | null;
+            matchId: string;
+            minute: number;
+            /** Format: date-time */
+            modifieLe: string;
+            periode: number;
+            resultat: string | null;
+            supprimeLe: string | null;
+            type: string;
+            zoneCadre: number | null;
+            zoneCouloir: number | null;
+            zoneTier: number | null;
+        };
+        EvenementDirectDto: {
+            contextes?: string[];
+            /** @enum {string} */
+            cote: "dom" | "ext";
+            joueur2Id?: string | null;
+            joueur2Nom?: string | null;
+            joueur2Numero?: number | null;
+            joueurId?: string | null;
+            joueurNom?: string | null;
+            joueurNumero?: number | null;
+            minute: number;
+            periode: number;
+            resultat?: string | null;
+            /** @enum {string} */
+            type: "tir" | "arret" | "corner" | "coup_franc" | "penalty" | "faute" | "hors_jeu" | "carton_jaune" | "carton_rouge" | "remplacement" | "blessure" | "systeme";
+            zoneCadre?: number | null;
+            zoneCouloir?: number | null;
+            zoneTier?: number | null;
+        };
+        EvenementEquipeDto: {
+            date: string;
+            description?: string;
+            heure?: string;
+            titre: string;
+        };
         EvenementMatch: {
             arret: number;
             /** @enum {string} */
@@ -1850,6 +2362,11 @@ export interface components {
         };
         FichiersMultiplesDto: {
             files: string[];
+        };
+        InvitationDto: {
+            dureeHeures?: number;
+            libelle: string;
+            peutChrono?: boolean;
         };
         JetonsDto: {
             /** @description Duree de validite du jeton d'acces, en secondes. */
@@ -1941,6 +2458,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             date: string;
+            dispositifsSaisis: boolean;
             equipeDomId: string;
             equipeExtId: string;
             evenements: components["schemas"]["EvenementMatch"][];
@@ -1971,6 +2489,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             date: string;
+            dispositifsSaisis: boolean;
             droits: components["schemas"]["DroitsMatchDto"];
             equipeDomId: string;
             equipeExtId: string;
@@ -2002,6 +2521,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             date: string;
+            dispositifsSaisis: boolean;
             equipeDomId: string;
             equipeExtId: string;
             evenements: components["schemas"]["EvenementMatch"][];
@@ -2023,6 +2543,11 @@ export interface components {
             statut: string;
             terrain: string;
         };
+        NoteJoueurDto: {
+            commentaire?: string | null;
+            note?: number | null;
+        };
+        OuvrirDto: Record<string, never>;
         PageRapportDto: {
             contenu: string;
             /** @enum {string} */
@@ -2153,6 +2678,9 @@ export interface components {
             /** Format: date-time */
             modifieLe: string;
             notes: string | null;
+            numeros: {
+                [key: string]: number;
+            } | null;
             remplacants: string[];
             titulaires: string[];
         };
@@ -2322,6 +2850,196 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    AnalyseJeu_adversaire: {
+        parameters: {
+            query: {
+                equipeId: string;
+                adversaireId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    AnalyseJeu_croisements: {
+        parameters: {
+            query?: {
+                derniers?: unknown;
+                lieu?: unknown;
+                saisonId?: unknown;
+                equipeId?: unknown;
+            };
+            header?: never;
+            path: {
+                clubId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    AnalyseJeu_dataHub: {
+        parameters: {
+            query?: {
+                derniers?: unknown;
+                lieu?: unknown;
+                saisonId?: unknown;
+                equipeId?: unknown;
+            };
+            header?: never;
+            path: {
+                clubId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    AnalyseJeu_jeu: {
+        parameters: {
+            query?: {
+                derniers?: unknown;
+                lieu?: unknown;
+                saisonId?: unknown;
+                equipeId?: unknown;
+            };
+            header?: never;
+            path: {
+                clubId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    AnalyseJeu_statsJoueur: {
+        parameters: {
+            query?: {
+                saisonId?: string;
+            };
+            header?: never;
+            path: {
+                joueurId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    AnalyseJeu_exportApresMatch: {
+        parameters: {
+            query?: {
+                format?: string;
+            };
+            header?: never;
+            path: {
+                matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fichier .pptx ou .pdf */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                    "application/vnd.openxmlformats-officedocument.presentationml.presentation": string;
+                };
+            };
+        };
+    };
+    AnalyseJeu_miTemps: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    AnalyseJeu_resume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
     Analyse_rapport: {
         parameters: {
             query?: {
@@ -2421,6 +3139,8 @@ export interface operations {
                 adversaireId: string;
                 matchId?: string;
                 pages?: string;
+                format?: string;
+                apercu?: string;
             };
             header?: never;
             path?: never;
@@ -2454,6 +3174,121 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageRapportDto"][];
+                };
+            };
+        };
+    };
+    ApresMatch_etat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    ApresMatch_adversaire: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    ApresMatch_observer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+                section: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    ApresMatch_bilan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BilanDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    ApresMatch_noter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+                joueurId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteJoueurDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
                 };
             };
         };
@@ -3060,6 +3895,27 @@ export interface operations {
             };
         };
     };
+    Classement_predit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                equipeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
     Clubs_list: {
         parameters: {
             query?: never;
@@ -3515,6 +4371,208 @@ export interface operations {
             header?: never;
             path: {
                 id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Direct_etat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Direct_chrono: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionChronoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Direct_cloturer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Direct_enregistrer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvenementDirectDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvenementDirect"];
+                };
+            };
+        };
+    };
+    Direct_supprimer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Direct_invitationsDuMatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>[];
+                };
+            };
+        };
+    };
+    Direct_inviter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InvitationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Direct_revoquer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    Direct_rouvrir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                matchId: string;
             };
             cookie?: never;
         };
@@ -4693,6 +5751,207 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Match"];
+                };
+            };
+        };
+    };
+    PlanningEquipe_lire: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                equipeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    PlanningEquipe_evenement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                equipeId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvenementEquipeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    PlanningEquipe_supprimer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                equipeId: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PlanningEquipe_planning: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                equipeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanningDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Saisie_chrono: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionChronoDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Saisie_etat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Saisie_enregistrer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EvenementDirectDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    Saisie_supprimer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    Saisie_ouvrir: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OuvrirDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
                 };
             };
         };

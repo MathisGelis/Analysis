@@ -25,6 +25,10 @@ import { AuthService } from "@/features/auth/auth.service";
 import { JwtAuthGuard } from "@/features/auth/auth.guards";
 import { ClubsModule } from "@/features/clubs/clubs.module";
 import { CalendrierFffModule } from "@/features/calendrier-fff/calendrier-fff.module";
+import { AnalyseJeuModule } from "@/features/analyse-jeu/analyse-jeu.module";
+import { ApresMatchModule } from "@/features/apres-match/apres-match.module";
+import { PlanningEquipeModule } from "@/features/planning-equipe/planning-equipe.module";
+import { DirectModule } from "@/features/direct/direct.module";
 import { FairPlayModule } from "@/features/fair-play/fair-play.module";
 import { EquipesModule } from "@/features/equipes/equipes.module";
 import { JoueursModule } from "@/features/joueurs/joueurs.module";
@@ -64,6 +68,8 @@ export interface AppTest {
   compte(extra: DeepPartial<Utilisateur> & { login: string; role: string }): Promise<{ user: Utilisateur; jeton: string }>;
   /** Un client HTTP authentifie par ce jeton ; sans jeton, anonyme. */
   appel(compte?: { jeton: string }): Appeler;
+  /** Une requete avec les en-tetes de son choix (session d'invite, jeton absent ou faux...). */
+  requete(methode: string, chemin: string, corps?: unknown, entetes?: Record<string, string>): Promise<Reponse>;
   fermer(): Promise<void>;
 }
 
@@ -81,6 +87,10 @@ export async function creerAppTest(): Promise<AppTest> {
       ClubsModule,
       EquipesModule,
       CalendrierFffModule,
+      DirectModule,
+      ApresMatchModule,
+      PlanningEquipeModule,
+      AnalyseJeuModule,
       FairPlayModule,
       JoueursModule,
       MatchsModule,
@@ -119,6 +129,21 @@ export async function creerAppTest(): Promise<AppTest> {
   const base = `${await app.getUrl()}/api`.replace("[::1]", "localhost");
   const ds = app.get(DataSource);
   const auth = app.get(AuthService);
+  const requete = async (methode: string, chemin: string, corps: unknown, entetes: Record<string, string>): Promise<Reponse> => {
+    const res = await fetch(`${base}${chemin}`, {
+      method: methode,
+      headers: { "Content-Type": "application/json", ...entetes },
+      body: corps === undefined ? undefined : JSON.stringify(corps),
+    });
+    const texte = await res.text();
+    let json: any = null;
+    try {
+      json = texte ? JSON.parse(texte) : null;
+    } catch {
+      json = texte;
+    }
+    return { statut: res.status, corps: json };
+  };
 
   return {
     app,
@@ -141,22 +166,9 @@ export async function creerAppTest(): Promise<AppTest> {
       return { user, jeton: auth.sign(user) };
     },
     appel(compte) {
-      return async (methode, chemin, corps) => {
-        const res = await fetch(`${base}${chemin}`, {
-          method: methode,
-          headers: { "Content-Type": "application/json", ...(compte ? { Authorization: `Bearer ${compte.jeton}` } : {}) },
-          body: corps === undefined ? undefined : JSON.stringify(corps),
-        });
-        const texte = await res.text();
-        let json: any = null;
-        try {
-          json = texte ? JSON.parse(texte) : null;
-        } catch {
-          json = texte;
-        }
-        return { statut: res.status, corps: json };
-      };
+      return (methode, chemin, corps) => requete(methode, chemin, corps, compte ? { Authorization: `Bearer ${compte.jeton}` } : {});
     },
+    requete: (methode, chemin, corps, entetes) => requete(methode, chemin, corps, entetes ?? {}),
     async fermer() {
       await app.close();
       await supprimer();

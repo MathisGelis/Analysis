@@ -20,12 +20,13 @@ import { Pitch } from "@/shared/ui/Pitch";
 import { AideDecision } from "@/features/legal/components/AideDecision";
 
 import { joueursSurTerrain, libellesPostes } from "../lib/onze-terrain";
-import { BoutonImprimer } from "./BoutonImprimer";
-import { ExportPowerPoint } from "./ExportPowerPoint";
+import { ExportRapport } from "./ExportRapport";
+import { ObservationsContreEux } from "./ObservationsContreEux";
 import { PistesMatch } from "./PistesMatch";
 import { ComparatifEquipes } from "./ComparatifEquipes";
 import { JoueursAMenager } from "./JoueursAMenager";
 import { ProjectionResultat } from "./ProjectionResultat";
+import { JeuAdversaire } from "@/features/analyse-jeu/components/JeuAdversaire";
 import { SystemeProbable } from "./SystemeProbable";
 
 export default async function RapportPrematch({
@@ -70,8 +71,7 @@ export default async function RapportPrematch({
         </Link>
         <OngletsDossier clubId={adversaireClubId} courant="prematch" prematchOuvert matchId={match?.id ?? null} />
         <div className="flex items-center gap-2">
-          <ExportPowerPoint equipeId={maEquipe.id} adversaireId={adversaireClubId} matchId={match?.id ?? null} pages={pagesExport} />
-          <BoutonImprimer />
+          <ExportRapport equipeId={maEquipe.id} adversaireId={adversaireClubId} matchId={match?.id ?? null} pages={pagesExport} />
         </div>
       </div>
 
@@ -136,7 +136,7 @@ export default async function RapportPrematch({
       {/* Projection du resultat, et nos joueurs a menager */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Section titre="Projection du résultat" icone={<Target size={11} className="text-accent" />}
-          aide="modèle de Poisson sur les moyennes de buts des deux équipes">
+          aide={r.projection?.source === "ia" ? "score prédit par l'IA, appris sur les résultats passés" : "modèle de Poisson sur les moyennes de buts des deux équipes"}>
           <ProjectionResultat r={r} />
           <AideDecision className="mt-3" />
         </Section>
@@ -170,6 +170,18 @@ export default async function RapportPrematch({
             </ul>
           </div>
         )}
+      </Section>
+
+      {/* Son jeu d'apres NOS matchs contre lui (saisis en direct) */}
+      <Section titre={`Son jeu contre nous`} icone={<Crosshair size={11} className="text-accent" />}
+        aide="tirs, zones et buts d'après les matchs que nous avons saisis en direct">
+        <JeuAdversaire equipeId={maEquipe.id} adversaireId={adversaireClubId} nom={adv.clubNom} />
+      </Section>
+
+      {/* Ce que NOTRE staff a observe de lui apres nos matchs contre lui (apres-match) */}
+      <Section titre="Ce qu'on a observé" icone={<Crosshair size={11} className="text-accent" />}
+        aide="nos observations après les matchs joués contre lui : dispositif, points forts, pressing, coups de pied arrêtés…">
+        <ObservationsContreEux synthese={r.observations ?? { matchs: 0, derniere: null, sections: [] }} nom={adv.clubNom} />
       </Section>
 
       {/* Systeme de jeu probable : dispositifs renseignes et numeros de maillot */}

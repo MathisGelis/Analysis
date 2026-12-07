@@ -81,6 +81,7 @@ export function ResultatIa({ detail }: { detail: EntrainementDetail }) {
   const lignesT = lignesDePoids(detail.catalogue.titularisation, r.poids.titularisation, detail.poidsInitiaux.titularisation);
   const lignesN = lignesDePoids(detail.catalogue.numeros, r.poids.numeros, detail.poidsInitiaux.numeros);
   const lignesS = lignesDePoids(detail.catalogue.systeme, r.poids.systeme, detail.poidsInitiaux.systeme);
+  const lignesScore = lignesDePoids(detail.catalogue.score ?? [], r.poids.score ?? null, detail.poidsInitiaux.score ?? null);
   const meilleur = (cle: "onze" | "postes", source: typeof g): Methode | null => {
     const candidats = METHODES.filter((m) => source[m][cle] !== null);
     return candidats.length ? candidats.reduce((a, b) => ((source[b][cle] ?? 0) > (source[a][cle] ?? 0) ? b : a)) : null;
@@ -218,10 +219,66 @@ export function ResultatIa({ detail }: { detail: EntrainementDetail }) {
         )}
       </Bloc>
 
+      <Bloc titre="Score des matchs" testid="score-ia"
+        aide="Les buts attendus de chaque équipe, appris sur les résultats passés, comparés au modèle de Poisson sur les moyennes de buts (celui du rapport pré-match) sur exactement les mêmes matchs.">
+        {r.score ? (
+          <div className="overflow-x-auto">
+            <table className="table-fm">
+              <thead><tr><th>Méthode</th><th className="text-right">Perte (plus bas = mieux)</th><th className="text-right">Bon vainqueur ou nul</th><th className="text-right">Écart moyen (buts)</th></tr></thead>
+              <tbody>
+                {([["modele", "Score appris par l'IA"], ["poisson", "Modèle de Poisson (moyennes)"]] as const).map(([k, label]) => (
+                  <tr key={k}>
+                    <td className={k === "modele" ? "font-semibold text-ink" : "text-muted"}>{label}</td>
+                    <td className="text-right font-mono">{nombre(r.score![k].perte, 3)}</td>
+                    <td className="text-right font-mono">{pct(r.score![k].issue)}</td>
+                    <td className="text-right font-mono">{nombre(r.score![k].ecart, 2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="mt-2 text-xs text-faint">Sur {r.score.n} matchs dont les deux équipes avaient assez d'historique.</p>
+            <p className="mt-1 text-xs" data-testid="score-retenu">
+              {r.score.retenu
+                ? <span className="text-win">Retenu : a fait au moins aussi bien que le modèle de Poisson, il donne le score du rapport pré-match et le classement prédit quand ce modèle est actif.</span>
+                : <span className="text-amber">Non retenu : pas assez de matchs comparés, ou moins bon que le modèle de Poisson. Le rapport pré-match garde le modèle de Poisson.</span>}
+            </p>
+            {lignesScore.length > 0 && <div className="mt-6"><PoidsAppris titre="Quels buts ?" lignes={lignesScore} /></div>}
+          </div>
+        ) : (
+          <p className="text-sm text-muted">Pas assez de matchs avec un score connu pour apprendre : le rapport pré-match garde le modèle de Poisson.</p>
+        )}
+      </Bloc>
+
       <Bloc titre="Ou l'IA se trompe" testid="erreurs-ia"
         aide="Les erreurs notées pendant l'entraînement : les compositions les plus ratées, et les joueurs que l'IA a le plus de mal à lire.">
         <ErreursIa pires={r.pires} difficiles={r.difficiles} />
       </Bloc>
+
+      {(r.parEquipe?.length ?? 0) > 0 && (
+        <Bloc titre="Équipes les moins bien servies" testid="groupes-ia"
+          aide="Part des titulaires bien prédits par équipe et par catégorie, face à la meilleure méthode simple sur les mêmes matchs. Un écart négatif : l'IA fait moins bien qu'une règle simple pour cette équipe.">
+          <div className="grid gap-6 lg:grid-cols-2">
+            {[{ titre: "Par équipe", lignes: r.parEquipe! }, { titre: "Par catégorie", lignes: r.parCategorie ?? [] }].map((g) => (
+              <section key={g.titre} aria-label={g.titre}>
+                <h3 className="h-section mb-2">{g.titre}</h3>
+                <ul className="space-y-1.5">
+                  {g.lignes.slice(0, 8).map((l) => (
+                    <li key={l.nom} className="panel-inset flex items-baseline justify-between gap-3 p-2.5 text-sm" data-testid="groupe-ia">
+                      <span className="min-w-0 truncate font-semibold text-ink">{l.nom}</span>
+                      <span className="shrink-0 text-right text-xs text-muted">
+                        {pct(l.modele, 0)} <span className="text-faint">· {l.n} compos</span>
+                        {l.ecart !== null && (
+                          <span className={`ml-2 font-mono ${l.ecart < 0 ? "text-danger" : "text-win"}`}>{l.ecart >= 0 ? "+" : ""}{(l.ecart * 100).toFixed(0)} pts</span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </Bloc>
+      )}
 
       <Bloc titre="Réglages essayes" testid="essais-ia"
         aide="Chaque combinaison a été jouée sur toute la période ; la perte mesure la justesse des probabilités (plus bas = mieux). Le meilleur est retenu.">

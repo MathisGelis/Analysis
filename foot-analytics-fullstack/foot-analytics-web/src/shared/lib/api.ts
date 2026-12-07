@@ -31,11 +31,17 @@ import type { PageJournal } from "@/features/audit/lib/journal";
 import { reconstruire, type EtatReconstruction } from "@/features/fmi/lib/reconstruction";
 import type { RapportFff } from "@/features/calendrier/lib/calendrier-fff";
 import type { TableauFairPlay } from "@/features/classement/lib/fair-play";
+import type { EtatApresMatch, BilanMatch, NoteJoueur } from "@/features/apres-match/lib/apres-types";
+import type { EtatObservations, ValeursSection } from "@/features/apres-match/lib/observations";
+import type { Lieu, ReponseAdversaire, ReponseCroisements, ReponseJeu, ResumeMatch } from "@/features/analyse-jeu/lib/jeu-types";
+import type { ReponseDataHub, ReponseStatsJoueur } from "@/features/analyse-jeu/lib/data-hub-types";
+import type { BilanMiTemps } from "@/features/direct/lib/bilan-types";
+import type { ActionChrono, EtatDirect, EvenementDirect, InvitationCreee, InvitationVue, SaisieEvenement } from "@/features/direct/lib/direct-types";
 import type { CriteresApi, OptionsRecherche, ReponseRecherche } from "@/features/recherche-joueurs/lib/recherche-joueurs";
 
 import type { paths } from "./api-schema";
 import type {
-  Club, HistoriqueSaison, Joueur, LigneClassement, Match, MatchJoue, RapportScouting, TactiquePlan,
+  Club, ClassementPredit, HistoriqueSaison, Joueur, LigneClassement, Match, MatchJoue, RapportScouting, TactiquePlan,
 } from "./types";
 
 const RELAIS = "/api/backend";
@@ -137,6 +143,11 @@ interface Route {
   /** Chemin concret avec sa requete (messages d'erreur, journaux). */
   chemin: string;
 }
+
+/** Filtre de portee des analyses du jeu : les valeurs vides sont omises de la requete. */
+const queryJeu = (p: { equipeId?: string; saisonId?: string; lieu: string; derniers: number | null }) => ({
+  equipeId: p.equipeId || undefined, saisonId: p.saisonId || undefined, lieu: p.lieu, derniers: p.derniers ? String(p.derniers) : undefined,
+});
 
 const vide = (v: unknown) => v === undefined || v === null || v === "";
 
@@ -481,11 +492,86 @@ export const api = {
   pagesPrematch: () => req<PageExport[]>(route("get", "/analyse/prematch/pages"), { fallback: [] }),
 
   /** Rapport pre-match en PowerPoint (`.pptx`), limite aux pages `pages` : le fichier et le nom que propose le serveur. */
-  exporterPrematch: async (equipeId: string, adversaireId: string, matchId: string | null, pages: string[]) => {
+  // Classement final predit du championnat d'une equipe (simulation de la fin de saison).
+  classementPredit: (equipeId: string) =>
+    req<ClassementPredit | null>(route("get", "/classement/predit/{equipeId}", { path: { equipeId } })),
+
+  // Planning de l'equipe (jours d'entrainement recurrents, evenements « autre ») : garde par le serveur, le meme sur tous les appareils.
+  planningEquipe: (equipeId: string) =>
+    req<{ planning: { jours: number[]; heure: string } | null; autres: { id: string; date: string; heure?: string; titre: string; description?: string }[] }>(
+      route("get", "/planning-equipe/{equipeId}", { path: { equipeId } })),
+  enregistrerPlanning: (equipeId: string, p: { jours: number[]; heure: string }) =>
+    req<{ jours: number[]; heure: string }>(route("put", "/planning-equipe/{equipeId}/planning", { path: { equipeId } }), { body: p }),
+  enregistrerAutre: (equipeId: string, e: { id: string; date: string; heure?: string; titre: string; description?: string }) => {
+    const { id, ...corps } = e;
+    return req<unknown>(route("put", "/planning-equipe/{equipeId}/autres/{id}", { path: { equipeId, id } }), { body: corps });
+  },
+  supprimerAutre: (equipeId: string, id: string) =>
+    req<void>(route("delete", "/planning-equipe/{equipeId}/autres/{id}", { path: { equipeId, id } })),
+
+  // Direct d'un match : l'ecran entier en une lecture, le chrono, les evenements (idempotents : l'identifiant est celui de l'appareil).
+  direct: (matchId: string) => req<EtatDirect>(route("get", "/direct/matchs/{matchId}", { path: { matchId } })),
+  directChrono: (matchId: string, action: ActionChrono, minute?: number) =>
+    req<EtatDirect>(route("post", "/direct/matchs/{matchId}/chrono", { path: { matchId } }),
+      { body: { action, ...(minute === undefined ? {} : { minute }) } }),
+  directEnregistrer: (matchId: string, e: SaisieEvenement) => {
+    const { id, ...corps } = e;
+    return req<EvenementDirect>(route("put", "/direct/matchs/{matchId}/evenements/{id}", { path: { matchId, id } }), { body: corps });
+  },
+  directSupprimer: (matchId: string, id: string) =>
+    req<void>(route("delete", "/direct/matchs/{matchId}/evenements/{id}", { path: { matchId, id } })),
+  directInviter: (matchId: string, corps: { libelle: string; peutChrono: boolean; dureeHeures: number }) =>
+    req<InvitationCreee>(route("post", "/direct/matchs/{matchId}/invitations", { path: { matchId } }), { body: corps }),
+  directInvitations: (matchId: string) =>
+    req<InvitationVue[]>(route("get", "/direct/matchs/{matchId}/invitations", { path: { matchId } })),
+  directRevoquer: (matchId: string, id: string) =>
+    req<InvitationVue>(route("delete", "/direct/matchs/{matchId}/invitations/{id}", { path: { matchId, id } })),
+  directCloturer: (matchId: string) => req<EtatDirect>(route("post", "/direct/matchs/{matchId}/cloture", { path: { matchId } })),
+  directRouvrir: (matchId: string) => req<EtatDirect>(route("post", "/direct/matchs/{matchId}/reouverture", { path: { matchId } })),
+
+  // Analyse du jeu saisi en direct.
+  jeuEquipe: (clubId: string, p: { equipeId?: string; saisonId?: string; lieu: Lieu; derniers: number | null }) =>
+    req<ReponseJeu>(route("get", "/analyse-jeu/club/{clubId}/jeu", { path: { clubId }, query: queryJeu(p) })),
+  croisementsJeu: (clubId: string, p: { equipeId?: string; saisonId?: string; lieu: Lieu; derniers: number | null }) =>
+    req<ReponseCroisements>(route("get", "/analyse-jeu/club/{clubId}/croisements", { path: { clubId }, query: queryJeu(p) })),
+  jeuAdversaire: (equipeId: string, adversaireId: string) =>
+    req<ReponseAdversaire>(route("get", "/analyse-jeu/adversaire", { query: { equipeId, adversaireId } })),
+  resumeMatch: (matchId: string) => req<ResumeMatch>(route("get", "/analyse-jeu/matchs/{matchId}/resume", { path: { matchId } })),
+  /** Le bilan de la premiere periode, pour la mi-temps (chiffres, ou l'on concede, joueurs a suivre, pistes). */
+  bilanMiTemps: (matchId: string) => req<BilanMiTemps>(route("get", "/analyse-jeu/matchs/{matchId}/mi-temps", { path: { matchId } })),
+  /** Le Data Hub de mon equipe (resultats, attaque, defense, coups de pied arretes, discipline, joueurs, tendance). */
+  dataHub: (clubId: string, p: { equipeId?: string; saisonId?: string; lieu: Lieu; derniers: number | null }) =>
+    req<ReponseDataHub>(route("get", "/analyse-jeu/club/{clubId}/data-hub", {
+      path: { clubId }, query: { ...queryJeu(p), lieu: p.lieu !== "tous" ? p.lieu : undefined },
+    })),
+  /** Les stats d'un joueur de mon club d'apres le jeu saisi en direct. */
+  statsJoueurDirect: (joueurId: string, saisonId?: string | null) =>
+    req<ReponseStatsJoueur>(route("get", "/analyse-jeu/joueurs/{joueurId}/stats", { path: { joueurId }, query: { saisonId: saisonId || undefined } })),
+
+  // Apres-match : notes des joueurs, observations de l'adversaire, bilan.
+  apresMatch: (matchId: string) => req<EtatApresMatch>(route("get", "/apres-match/matchs/{matchId}", { path: { matchId } })),
+  apresMatchNoter: (matchId: string, joueurId: string, corps: { note?: number | null; commentaire?: string | null }) =>
+    req<NoteJoueur>(route("put", "/apres-match/matchs/{matchId}/joueurs/{joueurId}", { path: { matchId, joueurId } }), { body: corps }),
+  apresMatchAdversaire: (matchId: string) =>
+    req<EtatObservations>(route("get", "/apres-match/matchs/{matchId}/adversaire", { path: { matchId } })),
+  apresMatchObserver: (matchId: string, section: string, valeurs: ValeursSection) =>
+    req<{ section: string; valeurs: ValeursSection; avancement: { sections: number; total: number } }>(
+      route("put", "/apres-match/matchs/{matchId}/adversaire/{section}", { path: { matchId, section } }), { body: valeurs }),
+  apresMatchBilan: (matchId: string, corps: Partial<BilanMatch>) =>
+    req<BilanMatch>(route("put", "/apres-match/matchs/{matchId}/bilan", { path: { matchId } }), { body: corps }),
+
+  exporterPrematch: async (equipeId: string, adversaireId: string, matchId: string | null, pages: string[], format: "pptx" | "pdf" = "pptx", apercu = false) => {
     const r = route("get", "/analyse/prematch/export", {
-      query: { equipeId, adversaireId, pages: pages.join(","), matchId: matchId || undefined },
+      query: { equipeId, adversaireId, pages: pages.join(","), format, apercu: apercu ? "1" : undefined, matchId: matchId || undefined },
     });
     const { response: res, texteErreur } = await appelBrut(r, undefined, true); // binaire : jamais memorise
+    if (!res.ok) throw new ApiError(res.status, r.chemin, jsonOuNull(texteErreur));
+    return { fichier: await res.blob(), nom: nomFichier(res.headers.get("Content-Disposition")) };
+  },
+  /** Le rapport d'apres-match d'un de mes matchs en PowerPoint ou en PDF : le fichier et le nom que propose le serveur. */
+  exporterApresMatch: async (matchId: string, format: "pptx" | "pdf" = "pptx") => {
+    const r = route("get", "/analyse-jeu/matchs/{matchId}/export", { path: { matchId }, query: { format } });
+    const { response: res, texteErreur } = await appelBrut(r, undefined, true);
     if (!res.ok) throw new ApiError(res.status, r.chemin, jsonOuNull(texteErreur));
     return { fichier: await res.blob(), nom: nomFichier(res.headers.get("Content-Disposition")) };
   },
@@ -539,7 +625,7 @@ export const api = {
   /** Enregistre le plan. Refus 422 (code REGLE_MUTATIONS) si plus de 6 mutes dont 2 hors delai. */
   enregistrerTactique: (plan: {
     equipeId: string; matchId?: string | null; formation: string; titulaires: (string | null)[];
-    remplacants: string[]; capitaineId?: string | null; notes?: string | null;
+    remplacants: string[]; capitaineId?: string | null; notes?: string | null; numeros?: Record<string, number> | null;
   }) => req<TactiquePlan>(route("put", "/tactiques"), { body: plan }),
   supprimerTactique: (equipeId: string, matchId?: string | null) =>
     req<{ ok: boolean; supprime: boolean }>(
