@@ -11,11 +11,7 @@ import { SaisonsController } from "./saisons.controller";
 import { BootstrapService } from "./bootstrap.service";
 
 @Module({
-  imports: [
-    AccesModule,
-    TypeOrmModule.forFeature([Saison]),
-    EquipesModule,
-  ],
+  imports: [AccesModule, TypeOrmModule.forFeature([Saison]), EquipesModule],
   controllers: [SaisonsController],
   providers: [SaisonsService, BootstrapService],
   exports: [SaisonsService, BootstrapService],

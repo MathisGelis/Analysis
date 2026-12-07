@@ -35,7 +35,7 @@ describe("MatchsService : dispositifs", () => {
   });
 
   it("deux dispositifs courants saisis l'un apres l'autre (4-4-2 puis 4-2-3-1) restent tous les deux, meme si c'est le couple de l'ancien import", async () => {
-    const m = await unMatch({ numeroFmi: "FMI-1" } as any);                  // une feuille importee
+    const m = await unMatch({ numeroFmi: "FMI-1" } as any); // une feuille importee
     await svc.update(m.id, { formationDom: "4-4-2" } as any);
     await svc.update(m.id, { formationExt: "4-2-3-1" } as any);
     expect(await svc.findOne(m.id)).toMatchObject({ formationDom: "4-4-2", formationExt: "4-2-3-1", dispositifsSaisis: true });
@@ -120,10 +120,23 @@ describe("Creation d'un match depuis le calendrier", () => {
     const s = await f.saison("2026-2027", 2026, { actif: true });
     const eq = await f.equipe({ clubId: moi.id, nom: "Seniors", saisonId: s.id });
 
-    const dto = await valide({
-      date: "2026-10-18", heure: "15:00", journee: null, clubDom: moi.id, clubExt: adv.id,
-      equipeDomId: eq.id, saisonId: s.id, competition: "Seniors D2", poule: "A", scoreDom: 0, scoreExt: 0, statut: "prevu",
-    }, UpsertMatchDto) as UpsertMatchDto;
+    const dto = (await valide(
+      {
+        date: "2026-10-18",
+        heure: "15:00",
+        journee: null,
+        clubDom: moi.id,
+        clubExt: adv.id,
+        equipeDomId: eq.id,
+        saisonId: s.id,
+        competition: "Seniors D2",
+        poule: "A",
+        scoreDom: 0,
+        scoreExt: 0,
+        statut: "prevu",
+      },
+      UpsertMatchDto,
+    )) as UpsertMatchDto;
     const cree = await svc.create(dto);
 
     expect(cree).toMatchObject({ equipeDomId: eq.id, saisonId: s.id, statut: "prevu", date: "2026-10-18", clubExt: adv.id });
@@ -136,11 +149,14 @@ describe("Creation d'un match depuis le calendrier", () => {
     const adv = await f.club("Adverse");
     const s = await f.saison("2026-2027", 2026, { actif: true });
     const eq = await f.equipe({ clubId: moi.id, nom: "Seniors", saisonId: s.id });
-    const dto = await valide({ clubDom: adv.id, clubExt: moi.id, equipeExtId: eq.id, saisonId: s.id, statut: "prevu" }, UpsertMatchDto) as UpsertMatchDto;
+    const dto = (await valide(
+      { clubDom: adv.id, clubExt: moi.id, equipeExtId: eq.id, saisonId: s.id, statut: "prevu" },
+      UpsertMatchDto,
+    )) as UpsertMatchDto;
     const cree = await svc.create(dto);
     expect(cree).toMatchObject({ equipeExtId: eq.id, saisonId: s.id });
 
-    const maj = await valide({ equipeExtId: null as any, saisonId: s.id }, UpdateMatchDto) as UpdateMatchDto;
+    const maj = (await valide({ equipeExtId: null as any, saisonId: s.id }, UpdateMatchDto)) as UpdateMatchDto;
     expect(maj).toMatchObject({ saisonId: s.id });
   });
 });
@@ -162,10 +178,26 @@ describe("MatchsService : doublons de matchs programmes", () => {
     const adv = await f.club("Adverse");
     const s = await f.saison("2026-2027", 2026, { actif: true });
     const eq = await f.equipe({ clubId: moi.id, nom: "Seniors", saisonId: s.id });
-    await svc.create({ clubDom: moi.id, clubExt: adv.id, equipeDomId: eq.id, saisonId: s.id, date: "2026-10-18", heure: "15:00", statut: "prevu" } as UpsertMatchDto);
+    await svc.create({
+      clubDom: moi.id,
+      clubExt: adv.id,
+      equipeDomId: eq.id,
+      saisonId: s.id,
+      date: "2026-10-18",
+      heure: "15:00",
+      statut: "prevu",
+    } as UpsertMatchDto);
 
-    await expect(svc.create({ clubDom: moi.id, clubExt: adv.id, equipeDomId: eq.id, saisonId: s.id, date: "2026-10-18", statut: "prevu" } as UpsertMatchDto))
-      .rejects.toBeInstanceOf(ConflictException);
+    await expect(
+      svc.create({
+        clubDom: moi.id,
+        clubExt: adv.id,
+        equipeDomId: eq.id,
+        saisonId: s.id,
+        date: "2026-10-18",
+        statut: "prevu",
+      } as UpsertMatchDto),
+    ).rejects.toBeInstanceOf(ConflictException);
 
     expect(await ds.getRepository(Match).count()).toBe(1);
   });
@@ -177,8 +209,16 @@ describe("MatchsService : doublons de matchs programmes", () => {
     const eq = await f.equipe({ clubId: moi.id, nom: "Seniors", saisonId: s.id });
     await f.match({ clubDom: moi.id, clubExt: adv.id, equipeDomId: eq.id, saisonId: s.id, date: "18/10/2026", statut: "a_venir" });
 
-    await expect(svc.create({ clubDom: moi.id, clubExt: adv.id, equipeDomId: eq.id, saisonId: s.id, date: "2026-10-18", statut: "prevu" } as UpsertMatchDto))
-      .rejects.toBeInstanceOf(ConflictException);
+    await expect(
+      svc.create({
+        clubDom: moi.id,
+        clubExt: adv.id,
+        equipeDomId: eq.id,
+        saisonId: s.id,
+        date: "2026-10-18",
+        statut: "prevu",
+      } as UpsertMatchDto),
+    ).rejects.toBeInstanceOf(ConflictException);
   });
 
   it("reliquat sans equipe ni saison (ancienne creation, invisible au calendrier) : la creation le complete au lieu d'en ajouter un second", async () => {
@@ -189,7 +229,13 @@ describe("MatchsService : doublons de matchs programmes", () => {
     const reliquat = await f.match({ clubDom: moi.id, clubExt: adv.id, date: "2026-10-18", statut: "prevu" });
 
     const cree = await svc.create({
-      clubDom: moi.id, clubExt: adv.id, equipeDomId: eq.id, saisonId: s.id, date: "2026-10-18", heure: "15:00", statut: "prevu",
+      clubDom: moi.id,
+      clubExt: adv.id,
+      equipeDomId: eq.id,
+      saisonId: s.id,
+      date: "2026-10-18",
+      heure: "15:00",
+      statut: "prevu",
     } as UpsertMatchDto);
 
     expect(cree.id).toBe(reliquat.id);
@@ -203,9 +249,9 @@ describe("MatchsService : doublons de matchs programmes", () => {
     await svc.create({ clubDom: moi.id, clubExt: adv.id, date: "2026-10-18", statut: "prevu" } as UpsertMatchDto);
     await f.match({ clubDom: moi.id, clubExt: adv.id, date: "2026-11-01", statut: "joue", scoreDom: 2, scoreExt: 1, numeroFmi: "123" });
 
-    await svc.create({ clubDom: moi.id, clubExt: adv.id, date: "2026-10-25", statut: "prevu" } as UpsertMatchDto);   // autre jour
-    await svc.create({ clubDom: adv.id, clubExt: moi.id, date: "2026-10-18", statut: "prevu" } as UpsertMatchDto);   // match retour
-    await svc.create({ clubDom: moi.id, clubExt: adv.id, date: "2026-11-01", statut: "prevu" } as UpsertMatchDto);   // jour d'un match deja joue
+    await svc.create({ clubDom: moi.id, clubExt: adv.id, date: "2026-10-25", statut: "prevu" } as UpsertMatchDto); // autre jour
+    await svc.create({ clubDom: adv.id, clubExt: moi.id, date: "2026-10-18", statut: "prevu" } as UpsertMatchDto); // match retour
+    await svc.create({ clubDom: moi.id, clubExt: adv.id, date: "2026-11-01", statut: "prevu" } as UpsertMatchDto); // jour d'un match deja joue
 
     expect(await ds.getRepository(Match).count()).toBe(5);
   });
@@ -213,7 +259,13 @@ describe("MatchsService : doublons de matchs programmes", () => {
   it("creer puis modifier un match du calendrier : une seule instance, a la nouvelle date", async () => {
     const moi = await f.club("OL Sud");
     const adv = await f.club("Adverse");
-    const cree = await svc.create({ clubDom: moi.id, clubExt: adv.id, date: "2026-10-18", heure: "15:00", statut: "prevu" } as UpsertMatchDto);
+    const cree = await svc.create({
+      clubDom: moi.id,
+      clubExt: adv.id,
+      date: "2026-10-18",
+      heure: "15:00",
+      statut: "prevu",
+    } as UpsertMatchDto);
 
     await svc.update(cree.id, { date: "2026-10-19", heure: "16:00" } as UpdateMatchDto);
 

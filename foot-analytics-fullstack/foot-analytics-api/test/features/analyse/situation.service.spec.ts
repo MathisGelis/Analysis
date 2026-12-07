@@ -26,12 +26,30 @@ describe("SituationService.situation", () => {
     const seniors = await f.equipe({ clubId: moi.id, nom: "Seniors", categorie: "Seniors", saisonId: s.id });
     const u20 = await f.equipe({ clubId: moi.id, nom: "U20", categorie: "U20", saisonId: s.id });
     const advEq = await f.equipe({ clubId: adv.id, nom: "Adverse", categorie: "Seniors", saisonId: s.id });
-    const jouer = (eq: { id: string }, date: string, extra: object = {}) => f.match({
-      clubDom: moi.id, clubExt: adv.id, equipeDomId: eq.id, equipeExtId: advEq.id, saisonId: s.id, date, scoreDom: 2, scoreExt: 1, ...extra,
-    });
+    const jouer = (eq: { id: string }, date: string, extra: object = {}) =>
+      f.match({
+        clubDom: moi.id,
+        clubExt: adv.id,
+        equipeDomId: eq.id,
+        equipeExtId: advEq.id,
+        saisonId: s.id,
+        date,
+        scoreDom: 2,
+        scoreExt: 1,
+        ...extra,
+      });
     /** Onze + un remplacant entre + un remplacant reste sur le banc, cote domicile. */
     const feuille = async (matchId: string, prefixe: string) => {
-      for (let n = 1; n <= 11; n++) await f.compo({ matchId, cote: "dom", numero: n, nom: `${prefixe}${n}`, prenom: "Jo", licence: n === 9 ? "LIC9" : undefined, capitaine: n === 4 });
+      for (let n = 1; n <= 11; n++)
+        await f.compo({
+          matchId,
+          cote: "dom",
+          numero: n,
+          nom: `${prefixe}${n}`,
+          prenom: "Jo",
+          licence: n === 9 ? "LIC9" : undefined,
+          capitaine: n === 4,
+        });
       await f.compo({ matchId, cote: "dom", numero: 13, nom: `${prefixe}BANC`, titulaire: false, minutes: 0 });
       await f.compo({ matchId, cote: "dom", numero: 12, nom: `${prefixe}ENTRE`, titulaire: false, minutes: 25 });
     };
@@ -44,7 +62,7 @@ describe("SituationService.situation", () => {
 
   it("dernier onze = feuille du match le plus RECENT (par date), titulaires par numero, banc : entres d'abord", async () => {
     const c = await contexte();
-    const recent = await c.jouer(c.seniors, "15/03/2026");        // importe avant l'ancien : l'ordre de la base ne compte pas
+    const recent = await c.jouer(c.seniors, "15/03/2026"); // importe avant l'ancien : l'ordre de la base ne compte pas
     const ancien = await c.jouer(c.seniors, "27/09/2025");
     await c.feuille(recent.id, "NOUVEAU");
     await c.feuille(ancien.id, "ANCIEN");
@@ -69,7 +87,7 @@ describe("SituationService.situation", () => {
 
     expect(avec.systeme).toMatchObject({ observes: 3, matchs: 4 });
     expect(avec.systeme.prediction?.systeme).toBe("4-3-3");
-    expect(avec.dernierMatch).toMatchObject({ formation: null });      // le dernier match n'est pas renseigne : on ne l'invente pas
+    expect(avec.dernierMatch).toMatchObject({ formation: null }); // le dernier match n'est pas renseigne : on ne l'invente pas
 
     const autre = await svc.situation(c.moi.id, { equipeId: c.u20.id });
     expect(autre.systeme).toMatchObject({ prediction: null, observes: 0, matchs: 0 });
@@ -93,7 +111,7 @@ describe("SituationService.situation", () => {
 
     const r = await svc.situation(c.moi.id, { equipeId: c.seniors.id });
 
-    expect(r.systeme.prediction).toBeNull();                       // rien de saisi
+    expect(r.systeme.prediction).toBeNull(); // rien de saisi
     expect(r.systeme.probable).toMatchObject({ systeme: "4-4-2", source: "numeros", matchsNumeros: 4, observations: 0 });
     expect(r.systeme.probable!.indices.join(" ")).toMatch(/DEFA|Ali/);
     expect(r.systeme.probable!.indices.join(" ")).not.toMatch(/ADVERSE|Zed/);
@@ -138,7 +156,17 @@ describe("SituationService.situation", () => {
 
   it("vu de l'exterieur : score, issue et onze du cote du club", async () => {
     const c = await contexte();
-    const m = await f.match({ clubDom: c.adv.id, clubExt: c.moi.id, equipeDomId: c.advEq.id, equipeExtId: c.seniors.id, saisonId: c.s.id, date: "05/10/2025", scoreDom: 3, scoreExt: 1, formationExt: "5-3-2" });
+    const m = await f.match({
+      clubDom: c.adv.id,
+      clubExt: c.moi.id,
+      equipeDomId: c.advEq.id,
+      equipeExtId: c.seniors.id,
+      saisonId: c.s.id,
+      date: "05/10/2025",
+      scoreDom: 3,
+      scoreExt: 1,
+      formationExt: "5-3-2",
+    });
     await f.compo({ matchId: m.id, cote: "ext", numero: 1, nom: "MOI1" });
     await f.compo({ matchId: m.id, cote: "dom", numero: 1, nom: "ADV1" });
 

@@ -6,11 +6,14 @@ import { creerMonde, Monde } from "@test/support/monde";
 describe("POST /derivation/rebuild/tache", () => {
   let t: AppTest;
   let m: Monde;
-  beforeAll(async () => { t = await creerAppTest(); m = await creerMonde(t); });
+  beforeAll(async () => {
+    t = await creerAppTest();
+    m = await creerMonde(t);
+  });
   afterAll(() => t.fermer());
 
   it("rend 202 et un identifiant, puis l'etat termine avec le resultat ; une tache inconnue : 404 ; sans connexion : 401", async () => {
-    const referent = await t.compte({ login: "RTACHE", role: "referent", clubId: m.ol.id });
+    const referent = await t.compte({ login: "RTACHE", role: "admin" });
     const appeler = t.appel(referent);
     const lance = await appeler("POST", "/derivation/rebuild/tache");
     expect(lance.statut).toBe(202);

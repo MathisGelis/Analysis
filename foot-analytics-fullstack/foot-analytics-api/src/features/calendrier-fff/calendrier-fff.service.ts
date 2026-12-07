@@ -26,8 +26,16 @@ import { Saison } from "@/features/saisons/saison.entity";
 import { CalendrierInjoignable, normaliserAdresseCalendrier, telechargerCalendrier } from "./adresse-calendrier";
 import { analyserCalendrier, MatchCalendrier, nomLisible } from "./ics";
 
-export interface LigneRapport { journee: string | null; date: string; heure: string | null; adversaire: string }
-export interface Modification extends LigneRapport { avant: string; apres: string }
+export interface LigneRapport {
+  journee: string | null;
+  date: string;
+  heure: string | null;
+  adversaire: string;
+}
+export interface Modification extends LigneRapport {
+  avant: string;
+  apres: string;
+}
 
 export interface RapportSynchro {
   equipeId: string;
@@ -52,8 +60,9 @@ const JOUR = 86_400_000;
 
 /** Aujourd'hui a Paris, AAAA-MM-JJ. */
 function aujourdhuiParis(maintenant: Date): string {
-  const p = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" })
-    .formatToParts(maintenant);
+  const p = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(
+    maintenant,
+  );
   const get = (t: string) => p.find((x) => x.type === t)?.value ?? "";
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
@@ -87,7 +96,7 @@ export class CalendrierFffService {
     if (!adresse) {
       throw new BadRequestException(
         "Adresse invalide : colle l'adresse du calendrier de l'equipe (media.fff.fr/calendars/AAAA/eq/....ics), " +
-        "celle que myFFF propose pour ajouter les matchs au calendrier.",
+          "celle que myFFF propose pour ajouter les matchs au calendrier.",
       );
     }
     equipe.calendrierUrl = adresse;
@@ -109,18 +118,31 @@ export class CalendrierFffService {
 
   /** Synchronise le contenu d'un fichier .ics (telecharge ou depose a la main). */
   async synchroniser(
-    equipe: Equipe, texte: string, source: RapportSynchro["source"], acteur?: ActeurAudit | null, maintenant = new Date(),
+    equipe: Equipe,
+    texte: string,
+    source: RapportSynchro["source"],
+    acteur?: ActeurAudit | null,
+    maintenant = new Date(),
   ): Promise<RapportSynchro> {
     const analyse = analyserCalendrier(texte);
     if (analyse.matchs.length === 0) {
       throw new BadRequestException(
         "Aucun match lisible dans ce fichier : est-ce bien le calendrier d'une equipe de la FFF (fichier .ics de myFFF) ?" +
-        (analyse.ignores.length ? ` Evenements ignores : ${analyse.ignores.slice(0, 3).join(" ; ")}.` : ""),
+          (analyse.ignores.length ? ` Evenements ignores : ${analyse.ignores.slice(0, 3).join(" ; ")}.` : ""),
       );
     }
     const rapport: RapportSynchro = {
-      equipeId: equipe.id, source, total: analyse.matchs.length, crees: [], modifies: [], disparus: [], reapparus: 0,
-      inchanges: 0, passes: 0, dejaJoues: 0, avertissements: [],
+      equipeId: equipe.id,
+      source,
+      total: analyse.matchs.length,
+      crees: [],
+      modifies: [],
+      disparus: [],
+      reapparus: 0,
+      inchanges: 0,
+      passes: 0,
+      dejaJoues: 0,
+      avertissements: [],
     };
 
     // Le calendrier doit etre celui de la saison de l'equipe, et ressembler a celui deja synchronise.
@@ -128,28 +150,34 @@ export class CalendrierFffService {
     if (analyse.saisonDebut !== null && saison && saison.anneeDebut !== analyse.saisonDebut) {
       throw new BadRequestException(
         `Ce calendrier est celui de la saison ${analyse.saisonDebut}/${analyse.saisonDebut + 1} : l'equipe ${equipe.nom} ` +
-        `est dans la saison ${saison.nom}. Choisis la bonne equipe, ou la bonne saison, avant de l'importer.`,
+          `est dans la saison ${saison.nom}. Choisis la bonne equipe, ou la bonne saison, avant de l'importer.`,
       );
     }
     const club = await this.clubs.findOne({ where: { id: equipe.clubId } });
     const nomDuClub = (analyse.nom ?? "").split(/\s+-\s+/)[0];
     if (club && nomDuClub) {
-      const mots = (s: string) => cleNomClub(s).split(" ").filter((m) => m.length >= 3);
+      const mots = (s: string) =>
+        cleNomClub(s)
+          .split(" ")
+          .filter((m) => m.length >= 3);
       const siens = new Set(mots(club.nom));
       if (mots(nomDuClub).length && !mots(nomDuClub).some((m) => siens.has(m))) {
-        rapport.avertissements.push(`Ce calendrier est celui de « ${nomDuClub} », l'equipe appartient au club « ${club.nom} » : verifie que c'est la bonne.`);
+        rapport.avertissements.push(
+          `Ce calendrier est celui de « ${nomDuClub} », l'equipe appartient au club « ${club.nom} » : verifie que c'est la bonne.`,
+        );
       }
     }
     if (analyse.ignores.length) rapport.avertissements.push(`${analyse.ignores.length} evenement(s) du fichier ignores (titre illisible).`);
 
-    const deLEquipe = (await this.matchs.find({ where: [{ equipeDomId: equipe.id }, { equipeExtId: equipe.id }] }))
-      .filter((m) => !equipe.saisonId || m.saisonId === equipe.saisonId);
+    const deLEquipe = (await this.matchs.find({ where: [{ equipeDomId: equipe.id }, { equipeExtId: equipe.id }] })).filter(
+      (m) => !equipe.saisonId || m.saisonId === equipe.saisonId,
+    );
     const idsDuFichier = new Set(analyse.matchs.map((m) => m.idFff));
     const connus = deLEquipe.filter((m) => m.idFff && estProgramme(m));
     if (connus.length >= 3 && !connus.some((m) => idsDuFichier.has(m.idFff!))) {
       throw new BadRequestException(
         "Ce calendrier n'a aucun match en commun avec celui deja synchronise pour cette equipe : ce n'est probablement pas " +
-        "la meme equipe. Pour changer de calendrier, supprime d'abord l'adresse, ou verifie l'equipe choisie.",
+          "la meme equipe. Pour changer de calendrier, supprime d'abord l'adresse, ou verifie l'equipe choisie.",
       );
     }
 
@@ -165,7 +193,12 @@ export class CalendrierFffService {
       const adversaireId = await this.resoudreClub(ev, cleClubs, listeClubs, avecNumero);
       const clubDom = ev.domicile ? equipe.clubId : adversaireId;
       const clubExt = ev.domicile ? adversaireId : equipe.clubId;
-      const ligne: LigneRapport = { journee: ev.journee, date: ev.date, heure: ev.heure, adversaire: ev.adversaireComplet ?? ev.adversaire };
+      const ligne: LigneRapport = {
+        journee: ev.journee,
+        date: ev.date,
+        heure: ev.heure,
+        adversaire: ev.adversaireComplet ?? ev.adversaire,
+      };
 
       // 1) Le match deja relie (identifiant FFF, ou numero de feuille identique) ; 2) un match programme a la main, meme sens,
       // a quelques jours pres ; 3) un match deja joue le meme jour (feuille importee avant le calendrier).
@@ -175,12 +208,21 @@ export class CalendrierFffService {
       const entreCes2Clubs = (await this.matchs.find({ where: { clubDom, clubExt } }))
         .filter((m) => !equipe.saisonId || !m.saisonId || m.saisonId === equipe.saisonId)
         .filter((m) => !monCote(m) || monCote(m) === equipe.id);
-      let existant: Match | null = deLEquipe.find((m) => m.idFff === ev.idFff || m.numeroFmi === ev.idFff)
-        ?? entreCes2Clubs.find((m) => m.idFff === ev.idFff || m.numeroFmi === ev.idFff) ?? null;
+      let existant: Match | null =
+        deLEquipe.find((m) => m.idFff === ev.idFff || m.numeroFmi === ev.idFff) ??
+        entreCes2Clubs.find((m) => m.idFff === ev.idFff || m.numeroFmi === ev.idFff) ??
+        null;
       let adopte = false;
       if (!existant) {
-        const manuel = choisirProgramme(entreCes2Clubs.filter((m) => !m.idFff), ev.date, 14);
-        if (manuel) { existant = manuel; adopte = true; }
+        const manuel = choisirProgramme(
+          entreCes2Clubs.filter((m) => !m.idFff),
+          ev.date,
+          14,
+        );
+        if (manuel) {
+          existant = manuel;
+          adopte = true;
+        }
       }
       if (!existant) {
         const cible = parseDateFlexible(ev.date);
@@ -188,11 +230,17 @@ export class CalendrierFffService {
           const d = parseDateFlexible(m.date);
           return aSaFeuille(m) && !m.idFff && d !== null && cible !== null && Math.abs(d - cible) <= JOUR;
         });
-        if (memeJour) { existant = memeJour; adopte = true; }
+        if (memeJour) {
+          existant = memeJour;
+          adopte = true;
+        }
       }
 
       if (existant) {
-        if (existant.calendrierDisparu) { existant.calendrierDisparu = false; rapport.reapparus++; }
+        if (existant.calendrierDisparu) {
+          existant.calendrierDisparu = false;
+          rapport.reapparus++;
+        }
         // La journee vient toujours du calendrier de la ligue : elle repare aussi celles que l'application avait deduites des dates.
         const avantJournee = existant.journee ?? null;
         const journeeChange = !!ev.journee && (existant.journee ?? "") !== ev.journee;
@@ -208,31 +256,57 @@ export class CalendrierFffService {
         if (existant.idFff === ev.idFff) {
           const ancien = ev.domicile ? existant.clubExt : existant.clubDom;
           if (ancien !== adversaireId) {
-            if (ev.domicile) existant.clubExt = adversaireId; else existant.clubDom = adversaireId;
+            if (ev.domicile) existant.clubExt = adversaireId;
+            else existant.clubDom = adversaireId;
             const nouveau = listeClubs.find((c) => c.id === adversaireId)?.nom ?? ev.adversaire;
-            rapport.avertissements.push(`L'adversaire de la journee ${ev.journee ?? "?"} est relie au club « ${nouveau} » deja connu (au lieu d'un doublon).`);
+            rapport.avertissements.push(
+              `L'adversaire de la journee ${ev.journee ?? "?"} est relie au club « ${nouveau} » deja connu (au lieu d'un doublon).`,
+            );
             await this.matchs.save(existant);
             await this.supprimerSiOrphelin(ancien, cleClubs, listeClubs);
           }
         }
         const changements = this.changements(existant, ev, adopte, derniere);
         existant.idFff = ev.idFff;
-        const aSignaler = journeeChange ? [...changements, { avant: `journee ${avantJournee ?? "?"}`, apres: `journee ${ev.journee}` }] : changements;
+        const aSignaler = journeeChange
+          ? [...changements, { avant: `journee ${avantJournee ?? "?"}`, apres: `journee ${ev.journee}` }]
+          : changements;
         if (changements.length) this.appliquer(existant, ev);
-        if (aSignaler.length) rapport.modifies.push({ ...ligne, avant: aSignaler.map((c) => c.avant).join(" ; "), apres: aSignaler.map((c) => c.apres).join(" ; ") });
+        if (aSignaler.length)
+          rapport.modifies.push({
+            ...ligne,
+            avant: aSignaler.map((c) => c.avant).join(" ; "),
+            apres: aSignaler.map((c) => c.apres).join(" ; "),
+          });
         else rapport.inchanges++;
         await this.matchs.save(existant);
         continue;
       }
 
-      if (ev.date < aujourdhui) { rapport.passes++; continue; }
-      await this.matchs.save(this.matchs.create({
-        idFff: ev.idFff, journee: ev.journee ?? undefined, date: ev.date, heure: ev.heure ?? undefined,
-        terrain: ev.lieu ?? undefined, competition: equipe.competitionLibelle ?? ev.competition ?? undefined,
-        poule: equipe.poule ?? undefined, clubDom, clubExt,
-        equipeDomId: ev.domicile ? equipe.id : undefined, equipeExtId: ev.domicile ? undefined : equipe.id,
-        saisonId: equipe.saisonId ?? undefined, scoreDom: 0, scoreExt: 0, statut: "prevu", calendrierDisparu: false,
-      }));
+      if (ev.date < aujourdhui) {
+        rapport.passes++;
+        continue;
+      }
+      await this.matchs.save(
+        this.matchs.create({
+          idFff: ev.idFff,
+          journee: ev.journee ?? undefined,
+          date: ev.date,
+          heure: ev.heure ?? undefined,
+          terrain: ev.lieu ?? undefined,
+          competition: equipe.competitionLibelle ?? ev.competition ?? undefined,
+          poule: equipe.poule ?? undefined,
+          clubDom,
+          clubExt,
+          equipeDomId: ev.domicile ? equipe.id : undefined,
+          equipeExtId: ev.domicile ? undefined : equipe.id,
+          saisonId: equipe.saisonId ?? undefined,
+          scoreDom: 0,
+          scoreExt: 0,
+          statut: "prevu",
+          calendrierDisparu: false,
+        }),
+      );
       rapport.crees.push(ligne);
     }
 
@@ -248,14 +322,26 @@ export class CalendrierFffService {
 
     equipe.calendrierSynchroLe = maintenant.toISOString();
     await this.equipes.save(equipe);
-    await this.journal.noter("calendrier.synchronisation", {
-      acteur, cible: `equipe:${equipe.id}`, cibleClubId: equipe.clubId,
-      details: {
-        source, total: rapport.total, crees: rapport.crees.length, modifies: rapport.modifies.length,
-        disparus: rapport.disparus.length, passes: rapport.passes,
+    await this.journal.noter(
+      "calendrier.synchronisation",
+      {
+        acteur,
+        cible: `equipe:${equipe.id}`,
+        cibleClubId: equipe.clubId,
+        details: {
+          source,
+          total: rapport.total,
+          crees: rapport.crees.length,
+          modifies: rapport.modifies.length,
+          disparus: rapport.disparus.length,
+          passes: rapport.passes,
+        },
       },
-    }, maintenant);
-    this.log.log(`Calendrier FFF : ${rapport.crees.length} cree(s), ${rapport.modifies.length} modifie(s), ${rapport.disparus.length} disparu(s) (${source})`);
+      maintenant,
+    );
+    this.log.log(
+      `Calendrier FFF : ${rapport.crees.length} cree(s), ${rapport.modifies.length} modifie(s), ${rapport.disparus.length} disparu(s) (${source})`,
+    );
     return rapport;
   }
 
@@ -276,7 +362,8 @@ export class CalendrierFffService {
     const jourAvant = parseDateFlexible(m.date);
     const dateChange = jourAvant === null || jourAvant !== parseDateFlexible(ev.date);
     const heureChange = !!ev.heure && (m.heure ?? "") !== ev.heure;
-    if (dateChange || heureChange) res.push({ avant: quand(this.isoDe(m.date) || ev.date, m.heure ?? null), apres: quand(ev.date, ev.heure ?? m.heure ?? null) });
+    if (dateChange || heureChange)
+      res.push({ avant: quand(this.isoDe(m.date) || ev.date, m.heure ?? null), apres: quand(ev.date, ev.heure ?? m.heure ?? null) });
     if (ev.lieu && (m.terrain ?? "") !== ev.lieu) res.push({ avant: m.terrain ?? "lieu non renseigne", apres: ev.lieu });
     // La journee est traitee a part (voir synchroniser) : elle ne depend jamais de la date de derniere modification de la ligue.
     return res;
@@ -294,7 +381,10 @@ export class CalendrierFffService {
    * titre ; sinon il est cree, sous son nom complet quand on l'a.
    */
   private async resoudreClub(
-    ev: MatchCalendrier, cles: Map<string, string>, liste: { id: string; nom: string }[], avecNumero: Set<string>,
+    ev: MatchCalendrier,
+    cles: Map<string, string>,
+    liste: { id: string; nom: string }[],
+    avecNumero: Set<string>,
   ): Promise<string> {
     const noms = [ev.adversaireComplet, ev.adversaire].filter((n): n is string => !!n);
     const exact = noms.map((n) => cles.get(cleNomClub(n))).find((id) => !!id);
@@ -304,7 +394,14 @@ export class CalendrierFffService {
     if (exact && abrege && exact !== abrege && !avecNumero.has(exact) && avecNumero.has(abrege)) return abrege;
     if (exact) return exact;
     if (abrege) return abrege;
-    const nom = ev.adversaireComplet ?? nomLisible(sansSuffixeEquipe(ev.adversaire).toLowerCase().split(/[^a-z0-9À-ſ]+/i).filter(Boolean));
+    const nom =
+      ev.adversaireComplet ??
+      nomLisible(
+        sansSuffixeEquipe(ev.adversaire)
+          .toLowerCase()
+          .split(/[^a-z0-9À-ſ]+/i)
+          .filter(Boolean),
+      );
     const cree = await this.clubs.save(this.clubs.create({ nom, abbr: nom.slice(0, 3).toUpperCase() }));
     cles.set(cleNomClub(cree.nom), cree.id);
     liste.push({ id: cree.id, nom: cree.nom });

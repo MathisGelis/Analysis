@@ -27,14 +27,28 @@ import { Saison } from "@/features/saisons/saison.entity";
 import { Decision, decider, MODELES_GARDES, modelesAElaguer, prochainNumeroModele } from "./ia-decision";
 import { construireJeuDonnees, EntreesDonnees, JeuDonnees, lundiDe } from "./ia-donnees";
 import {
-  DonneesInsuffisantes, entrainer, GRILLE_COMPLETE, OptionsEntrainement, Progression, ResultatEntrainement, resumeDuResultat, ResumeModele,
+  DonneesInsuffisantes,
+  entrainer,
+  GRILLE_COMPLETE,
+  OptionsEntrainement,
+  Progression,
+  ResultatEntrainement,
+  resumeDuResultat,
+  ResumeModele,
 } from "./ia-entrainement";
 import { Declencheur, IaEntrainement, OptionsLancement, StatutEntrainement } from "./ia-entrainement.entity";
 import { IaModele } from "./ia-modele.entity";
 import { estDu, FUSEAU, HEURE_AUTO, JOUR_AUTO, planificateurActif, prochainPassage, ReglagePlanning } from "./ia-planning";
 import { IaReglage } from "./ia-reglage.entity";
 import { CARACTERISTIQUES_SCORE } from "./ia-score";
-import { CARACTERISTIQUES_NUMERO, CARACTERISTIQUES_SYSTEME, CARACTERISTIQUES_TITULAIRE, HYPER_PAR_DEFAUT, PoidsIa, poidsInitiaux } from "./ia-modele";
+import {
+  CARACTERISTIQUES_NUMERO,
+  CARACTERISTIQUES_SYSTEME,
+  CARACTERISTIQUES_TITULAIRE,
+  HYPER_PAR_DEFAUT,
+  PoidsIa,
+  poidsInitiaux,
+} from "./ia-modele";
 
 const TAILLE_LOT = 500;
 const VALIDITE_CACHE_MS = 30_000;
@@ -45,7 +59,11 @@ const CLE_PLANNING = "planning";
 /** Rend la main a la boucle d'evenements : les autres requetes passent entre deux etapes de l'entrainement. */
 const cooperer = () => new Promise<void>((fin) => setImmediate(fin));
 
-export interface ModeleActif { id: string; nom: string; poids: PoidsIa }
+export interface ModeleActif {
+  id: string;
+  nom: string;
+  poids: PoidsIa;
+}
 
 export type EntrainementResume = Omit<IaEntrainement, "resultat"> & {
   modele: { id: string; nom: string; actif: boolean; resume: ResumeModele } | null;
@@ -84,27 +102,52 @@ export class IaService implements OnModuleInit {
     for (const { id, maj, creeLe } of enCours) {
       if (this.jobs.has(id)) continue;
       if (maintenant - Date.parse(maj ?? creeLe) < SILENCE_ORPHELIN_MS) continue;
-      await this.entrainements.update(id, { statut: "echec", message: "Interrompu : le serveur a ete arrete pendant l'entrainement.", termineLe: new Date().toISOString() });
+      await this.entrainements.update(id, {
+        statut: "echec",
+        message: "Interrompu : le serveur a ete arrete pendant l'entrainement.",
+        termineLe: new Date().toISOString(),
+      });
     }
   }
 
   /* ----------------------------------------- lancement ----------------------------------------- */
 
   async lancer(
-    acteurId: string | null, demande: { optimiser?: boolean; saisonIds?: string[] } = {}, declencheur: Declencheur = "manuel", horloge = Date.now(),
+    acteurId: string | null,
+    demande: { optimiser?: boolean; saisonIds?: string[] } = {},
+    declencheur: Declencheur = "manuel",
+    horloge = Date.now(),
   ): Promise<EntrainementResume> {
     await this.marquerOrphelins(horloge);
     if ((await this.entrainements.count({ where: { statut: "en_cours" } })) > 0) {
       throw new ConflictException("Un entrainement est deja en cours : attendez qu'il se termine ou annulez-le.");
     }
-    const options: OptionsLancement = { optimiser: demande.optimiser !== false, saisonIds: demande.saisonIds?.length ? demande.saisonIds : null };
+    const options: OptionsLancement = {
+      optimiser: demande.optimiser !== false,
+      saisonIds: demande.saisonIds?.length ? demande.saisonIds : null,
+    };
     const maintenant = new Date(horloge).toISOString();
-    const ligne = await this.entrainements.save(this.entrainements.create({
-      statut: "en_cours", progression: 0, message: "Demarrage", options, lancePar: acteurId, modeleId: null, resultat: null, termineLe: null,
-      declencheur, decision: null, maj: maintenant, creeLe: maintenant,
-    }));
+    const ligne = await this.entrainements.save(
+      this.entrainements.create({
+        statut: "en_cours",
+        progression: 0,
+        message: "Demarrage",
+        options,
+        lancePar: acteurId,
+        modeleId: null,
+        resultat: null,
+        termineLe: null,
+        declencheur,
+        decision: null,
+        maj: maintenant,
+        creeLe: maintenant,
+      }),
+    );
     // Lance en arriere-plan : la requete rend la main tout de suite, le suivi se fait en interrogeant l'entrainement.
-    const tache = this.executer(ligne.id, options, declencheur).finally(() => { this.jobs.delete(ligne.id); this.annulations.delete(ligne.id); });
+    const tache = this.executer(ligne.id, options, declencheur).finally(() => {
+      this.jobs.delete(ligne.id);
+      this.annulations.delete(ligne.id);
+    });
     this.jobs.set(ligne.id, tache);
     return this.vers(ligne, null);
   }
@@ -150,19 +193,30 @@ export class IaService implements OnModuleInit {
       // Le modele actif, a mesurer face au nouveau sur les semaines qu'il n'avait pas vues.
       const actif = await this.modeles.findOne({ where: { actif: true } });
       const apres = actif ? await this.derniereSemaineDuModele(actif) : null;
-      const reference: OptionsEntrainement["reference"] = actif && apres !== null ? { id: actif.id, nom: actif.nom, poids: actif.poids, apres } : undefined;
+      const reference: OptionsEntrainement["reference"] =
+        actif && apres !== null ? { id: actif.id, nom: actif.nom, poids: actif.poids, apres } : undefined;
       const resultat = await entrainer(jeu, {
-        grille: options.optimiser ? GRILLE_COMPLETE : [HYPER_PAR_DEFAUT], affiner: options.optimiser,
-        progression, cooperer, annule: () => this.annulations.has(id), reference,
+        grille: options.optimiser ? GRILLE_COMPLETE : [HYPER_PAR_DEFAUT],
+        affiner: options.optimiser,
+        progression,
+        cooperer,
+        annule: () => this.annulations.has(id),
+        reference,
       });
       await chaine;
       const libelles = Object.fromEntries((await this.saisons.find()).map((s) => [s.id, s.nom]));
       const complet: ResultatEntrainement = { ...resultat, saisons: libelles };
       const numero = prochainNumeroModele((await this.modeles.find({ select: { nom: true } })).map((m) => m.nom));
-      const modele = await this.modeles.save(this.modeles.create({
-        nom: `Modele n°${numero}`, entrainementId: id, poids: resultat.poids, resume: resumeDuResultat(resultat), actif: false,
-        creeLe: new Date().toISOString(),
-      }));
+      const modele = await this.modeles.save(
+        this.modeles.create({
+          nom: `Modele n°${numero}`,
+          entrainementId: id,
+          poids: resultat.poids,
+          resume: resumeDuResultat(resultat),
+          actif: false,
+          creeLe: new Date().toISOString(),
+        }),
+      );
       // La regle de securite : l'entrainement automatique ne remplace le modele actif que s'il fait au moins aussi bien.
       // Un lancement manuel recoit le meme avis, mais c'est l'administrateur qui active.
       const avis = decider(!!actif, resultat.comparaison);
@@ -176,8 +230,14 @@ export class IaService implements OnModuleInit {
       await this.elaguerModeles();
       const decision: Decision = { ...avis, appliquee };
       await this.entrainements.update(id, {
-        statut: "termine", progression: 100, message: "Termine", resultat: complet, modeleId: modele.id, decision,
-        termineLe: new Date().toISOString(), maj: new Date().toISOString(),
+        statut: "termine",
+        progression: 100,
+        message: "Termine",
+        resultat: complet,
+        modeleId: modele.id,
+        decision,
+        termineLe: new Date().toISOString(),
+        maj: new Date().toISOString(),
       });
     } catch (e) {
       await chaine;
@@ -197,9 +257,21 @@ export class IaService implements OnModuleInit {
   async chargerJeu(saisonIds: string[] | null): Promise<JeuDonnees> {
     const matchs = await this.matchs.find({
       select: {
-        id: true, date: true, journee: true, saisonId: true, competition: true, clubDom: true, clubExt: true,
-        equipeDomId: true, equipeExtId: true, formationDom: true, formationExt: true, dispositifsSaisis: true, statut: true,
-        scoreDom: true, scoreExt: true,
+        id: true,
+        date: true,
+        journee: true,
+        saisonId: true,
+        competition: true,
+        clubDom: true,
+        clubExt: true,
+        equipeDomId: true,
+        equipeExtId: true,
+        formationDom: true,
+        formationExt: true,
+        dispositifsSaisis: true,
+        statut: true,
+        scoreDom: true,
+        scoreExt: true,
       },
     });
     const joues = matchs.filter(estMatchJoue);
@@ -222,10 +294,12 @@ export class IaService implements OnModuleInit {
     const manager = this.matchs.manager;
     for (let i = 0; i < joues.length; i += TAILLE_LOT) {
       const lot = joues.slice(i, i + TAILLE_LOT).map((m) => m.id);
-      evenements.push(...await manager.getRepository(EvenementMatch).find({
-        where: { matchId: In(lot), type: "carton" },
-        select: { matchId: true, type: true, sousType: true, equipe: true, joueur: true },
-      }));
+      evenements.push(
+        ...(await manager.getRepository(EvenementMatch).find({
+          where: { matchId: In(lot), type: "carton" },
+          select: { matchId: true, type: true, sousType: true, equipe: true, joueur: true },
+        })),
+      );
       await cooperer();
     }
     const blessures = await this.blessuresDeFeuille();
@@ -235,21 +309,38 @@ export class IaService implements OnModuleInit {
   /** Les blessures saisies, rattachees a la cle de feuille du joueur (licence, sinon nom) : la meme identite que les feuilles de match. */
   private async blessuresDeFeuille(): Promise<NonNullable<EntreesDonnees["blessures"]>> {
     const manager = this.matchs.manager;
-    const blessures = await manager.getRepository(Blessure).find({ select: { joueurId: true, dateDebut: true, retourEstime: true, statut: true } });
+    const blessures = await manager
+      .getRepository(Blessure)
+      .find({ select: { joueurId: true, dateDebut: true, retourEstime: true, statut: true } });
     if (blessures.length === 0) return [];
     const fiches = await manager.getRepository(Joueur).find({
-      where: { id: In([...new Set(blessures.map((b) => b.joueurId))]) }, select: { id: true, licence: true, nom: true, prenom: true },
+      where: { id: In([...new Set(blessures.map((b) => b.joueurId))]) },
+      select: { id: true, licence: true, nom: true, prenom: true },
     });
-    const cle = new Map(fiches.map((j) => [j.id, j.licence ? `lic:${empreinteLicence(j.licence)}` : `nom:${normaliser(`${j.nom} ${j.prenom ?? ""}`)}`]));
-    return blessures.flatMap((b) => (cle.has(b.joueurId) ? [{ joueur: cle.get(b.joueurId)!, dateDebut: b.dateDebut, retourEstime: b.retourEstime, statut: b.statut }] : []));
+    const cle = new Map(
+      fiches.map((j) => [j.id, j.licence ? `lic:${empreinteLicence(j.licence)}` : `nom:${normaliser(`${j.nom} ${j.prenom ?? ""}`)}`]),
+    );
+    return blessures.flatMap((b) =>
+      cle.has(b.joueurId) ? [{ joueur: cle.get(b.joueurId)!, dateDebut: b.dateDebut, retourEstime: b.retourEstime, statut: b.statut }] : [],
+    );
   }
 
   /* ------------------------------------------- lecture ------------------------------------------- */
 
   private colonnesLegeres() {
     return {
-      id: true, statut: true, progression: true, message: true, options: true, lancePar: true, modeleId: true, termineLe: true,
-      declencheur: true, decision: true, maj: true, creeLe: true,
+      id: true,
+      statut: true,
+      progression: true,
+      message: true,
+      options: true,
+      lancePar: true,
+      modeleId: true,
+      termineLe: true,
+      declencheur: true,
+      decision: true,
+      maj: true,
+      creeLe: true,
     } as const;
   }
 
@@ -261,7 +352,9 @@ export class IaService implements OnModuleInit {
   async resume(id: string): Promise<EntrainementResume> {
     const e = await this.entrainements.findOne({ where: { id }, select: this.colonnesLegeres() });
     if (!e) throw new NotFoundException(`Entrainement ${id} introuvable`);
-    const modele = e.modeleId ? await this.modeles.findOne({ where: { id: e.modeleId }, select: { id: true, nom: true, actif: true, resume: true } }) : null;
+    const modele = e.modeleId
+      ? await this.modeles.findOne({ where: { id: e.modeleId }, select: { id: true, nom: true, actif: true, resume: true } })
+      : null;
     return this.vers(e, modele);
   }
 
@@ -269,24 +362,35 @@ export class IaService implements OnModuleInit {
     const lignes = await this.entrainements.find({ select: this.colonnesLegeres(), order: { creeLe: "DESC" }, take: 50 });
     const modeles = await this.modeles.find({ select: { id: true, nom: true, actif: true, resume: true } });
     const parId = new Map(modeles.map((m) => [m.id, m]));
-    return lignes.map((e) => this.vers(e, e.modeleId ? parId.get(e.modeleId) ?? null : null));
+    return lignes.map((e) => this.vers(e, e.modeleId ? (parId.get(e.modeleId) ?? null) : null));
   }
 
   /** Un entrainement avec son resultat complet (courbe, erreurs, calibration...) et le vocabulaire de ses poids. */
   async detail(id: string) {
     const e = await this.entrainements.findOne({ where: { id } });
     if (!e) throw new NotFoundException(`Entrainement ${id} introuvable`);
-    const modele = e.modeleId ? await this.modeles.findOne({ where: { id: e.modeleId }, select: { id: true, nom: true, actif: true, resume: true } }) : null;
+    const modele = e.modeleId
+      ? await this.modeles.findOne({ where: { id: e.modeleId }, select: { id: true, nom: true, actif: true, resume: true } })
+      : null;
     return {
-      ...this.vers(e, modele), resultat: e.resultat,
+      ...this.vers(e, modele),
+      resultat: e.resultat,
       /** Les poids de depart (l'heuristique a regles), pour montrer ce que l'entrainement a change. */
       poidsInitiaux: poidsInitiaux(e.resultat?.hyper ?? HYPER_PAR_DEFAUT),
-      catalogue: { titularisation: CARACTERISTIQUES_TITULAIRE, numeros: CARACTERISTIQUES_NUMERO, systeme: CARACTERISTIQUES_SYSTEME, score: CARACTERISTIQUES_SCORE },
+      catalogue: {
+        titularisation: CARACTERISTIQUES_TITULAIRE,
+        numeros: CARACTERISTIQUES_NUMERO,
+        systeme: CARACTERISTIQUES_SYSTEME,
+        score: CARACTERISTIQUES_SCORE,
+      },
     };
   }
 
   async listeModeles(): Promise<Omit<IaModele, "poids">[]> {
-    return this.modeles.find({ select: { id: true, nom: true, entrainementId: true, resume: true, actif: true, creeLe: true }, order: { creeLe: "DESC" } });
+    return this.modeles.find({
+      select: { id: true, nom: true, entrainementId: true, resume: true, actif: true, creeLe: true },
+      order: { creeLe: "DESC" },
+    });
   }
 
   /** Vue d'ensemble pour l'ecran admin : modele actif, entrainement en cours, dernier entrainement, donnees disponibles. */
@@ -294,8 +398,15 @@ export class IaService implements OnModuleInit {
     await this.marquerOrphelins();
     const [enCours, dernier, actif, matchs, saisons] = await Promise.all([
       this.entrainements.findOne({ where: { statut: "en_cours" }, select: this.colonnesLegeres() }),
-      this.entrainements.findOne({ where: { statut: In<StatutEntrainement>(["termine", "echec", "annule"]) }, select: this.colonnesLegeres(), order: { creeLe: "DESC" } }),
-      this.modeles.findOne({ where: { actif: true }, select: { id: true, nom: true, entrainementId: true, resume: true, actif: true, creeLe: true } }),
+      this.entrainements.findOne({
+        where: { statut: In<StatutEntrainement>(["termine", "echec", "annule"]) },
+        select: this.colonnesLegeres(),
+        order: { creeLe: "DESC" },
+      }),
+      this.modeles.findOne({
+        where: { actif: true },
+        select: { id: true, nom: true, entrainementId: true, resume: true, actif: true, creeLe: true },
+      }),
       this.matchs.find({ select: { id: true, saisonId: true, statut: true, date: true } }),
       this.saisons.find({ order: { anneeDebut: "DESC" } }),
     ]);
@@ -328,13 +439,20 @@ export class IaService implements OnModuleInit {
   /** Le reentrainement automatique : actif ou non, prochain passage, dernier entrainement automatique et son verdict. */
   async planning(maintenant = Date.now()) {
     const reglage = await this.lirePlanning(maintenant);
-    const dernier = await this.entrainements.findOne({ where: { declencheur: "auto" }, select: this.colonnesLegeres(), order: { creeLe: "DESC" } });
+    const dernier = await this.entrainements.findOne({
+      where: { declencheur: "auto" },
+      select: this.colonnesLegeres(),
+      order: { creeLe: "DESC" },
+    });
     return {
-      actif: reglage.actif, depuis: reglage.depuis,
+      actif: reglage.actif,
+      depuis: reglage.depuis,
       /** Le planificateur tourne-t-il sur ce serveur ? (production, ou IA_PLANIFICATEUR=on) */
       operationnel: planificateurActif(),
       /** Chaque semaine, a cette heure (heure de Paris) : le jour, 0 = dimanche. */
-      jour: JOUR_AUTO, heure: HEURE_AUTO, fuseau: FUSEAU,
+      jour: JOUR_AUTO,
+      heure: HEURE_AUTO,
+      fuseau: FUSEAU,
       prochain: reglage.actif ? new Date(prochainPassage(maintenant)).toISOString() : null,
       dernier: dernier ? await this.resume(dernier.id) : null,
     };
@@ -344,7 +462,9 @@ export class IaService implements OnModuleInit {
   async definirPlanning(actif: boolean, maintenant = Date.now()) {
     const actuel = await this.lirePlanning(maintenant);
     if (actuel.actif !== actif) {
-      await this.reglages.save(this.reglages.create({ cle: CLE_PLANNING, valeur: { actif, depuis: actif ? new Date(maintenant).toISOString() : actuel.depuis } }));
+      await this.reglages.save(
+        this.reglages.create({ cle: CLE_PLANNING, valeur: { actif, depuis: actif ? new Date(maintenant).toISOString() : actuel.depuis } }),
+      );
     }
     return this.planning(maintenant);
   }
@@ -357,13 +477,18 @@ export class IaService implements OnModuleInit {
     // Un entrainement automatique interrompu (serveur arrete) ne doit pas compter pour la semaine : on le marque d'abord.
     await this.marquerOrphelins(maintenant);
     const reglage = await this.lirePlanning(maintenant);
-    const autos = await this.entrainements.find({ where: { declencheur: "auto" }, select: { creeLe: true, statut: true, message: true }, order: { creeLe: "DESC" }, take: 5 });
+    const autos = await this.entrainements.find({
+      where: { declencheur: "auto" },
+      select: { creeLe: true, statut: true, message: true },
+      order: { creeLe: "DESC" },
+      take: 5,
+    });
     if (!estDu(maintenant, reglage, autos)) return null;
     try {
       this.log.log("Reentrainement automatique de la semaine");
       return await this.lancer(null, { optimiser: true }, "auto", maintenant);
     } catch (e) {
-      if (e instanceof ConflictException) return null;      // un entrainement tourne deja : on reverra au prochain passage
+      if (e instanceof ConflictException) return null; // un entrainement tourne deja : on reverra au prochain passage
       throw e;
     }
   }

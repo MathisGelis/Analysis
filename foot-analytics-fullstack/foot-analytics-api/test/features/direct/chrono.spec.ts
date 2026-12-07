@@ -1,6 +1,14 @@
 // Le chrono du direct : fonctions pures, l'instant est toujours donne.
 
-import { appliquerChrono, baseDeLaPeriode, EtatChrono, etatInitial, libelleMinute, minuteDe, TransitionChronoInvalide } from "@/features/direct/chrono";
+import {
+  appliquerChrono,
+  baseDeLaPeriode,
+  EtatChrono,
+  etatInitial,
+  libelleMinute,
+  minuteDe,
+  TransitionChronoInvalide,
+} from "@/features/direct/chrono";
 
 const T0 = 1_800_000_000_000;
 const minutes = (n: number) => n * 60_000;
@@ -11,16 +19,16 @@ describe("chrono du direct", () => {
     expect(minuteDe(e, T0)).toBe(0);
     expect(minuteDe(e, T0 + minutes(34) + 12_000)).toBe(34);
     e = appliquerChrono(e, "pause", T0 + minutes(10));
-    expect(minuteDe(e, T0 + minutes(500))).toBe(10);                       // arrete : le temps ne passe plus
+    expect(minuteDe(e, T0 + minutes(500))).toBe(10); // arrete : le temps ne passe plus
     e = appliquerChrono(e, "reprendre", T0 + minutes(20));
-    expect(minuteDe(e, T0 + minutes(25))).toBe(15);                        // 10 de jeu + 5 depuis la reprise
+    expect(minuteDe(e, T0 + minutes(25))).toBe(15); // 10 de jeu + 5 depuis la reprise
   });
 
   it("deuxieme periode : repart de la minute 45, temps additionnel affiche 45+2", () => {
     let e = appliquerChrono(etatInitial(), "demarrer", T0);
     e = appliquerChrono(e, "mi_temps", T0 + minutes(47));
     expect(e).toMatchObject({ statut: "mi_temps", periode: 1, demarreLe: null });
-    expect(minuteDe(e, T0 + minutes(90))).toBe(47);                        // 2 minutes d'arret de jeu en premiere periode
+    expect(minuteDe(e, T0 + minutes(90))).toBe(47); // 2 minutes d'arret de jeu en premiere periode
     expect(libelleMinute(47, 1, 45)).toBe("45+2");
     e = appliquerChrono(e, "deuxieme_periode", T0 + minutes(60));
     expect(e).toMatchObject({ statut: "en_cours", periode: 2, accumuleMs: 0 });
@@ -48,8 +56,8 @@ describe("chrono du direct", () => {
     expect(() => appliquerChrono(enMarche, "demarrer", T0)).toThrow(TransitionChronoInvalide);
     expect(() => appliquerChrono(enMarche, "reprendre", T0)).toThrow(TransitionChronoInvalide);
     expect(() => appliquerChrono(enMarche, "deuxieme_periode", T0)).toThrow(TransitionChronoInvalide);
-    expect(() => appliquerChrono(enMarche, "corriger", T0)).toThrow(TransitionChronoInvalide);            // minute absente
-    expect(() => appliquerChrono(avant, "corriger", T0, 10)).toThrow(TransitionChronoInvalide);           // pas commence
+    expect(() => appliquerChrono(enMarche, "corriger", T0)).toThrow(TransitionChronoInvalide); // minute absente
+    expect(() => appliquerChrono(avant, "corriger", T0, 10)).toThrow(TransitionChronoInvalide); // pas commence
   });
 
   it("recale le chrono sur une minute, en marche comme a l'arret, sans changer son etat", () => {

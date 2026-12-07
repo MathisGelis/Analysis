@@ -3,26 +3,31 @@ import type { ComparaisonActif, MesureComparaison } from "@/features/ia/ia-entra
 
 const mesure = (onze: number, perte = 0.4): MesureComparaison => ({ onze, postes: null, perte });
 const comparaison = (nouveau: MesureComparaison, ancien: MesureComparaison, feuilles = 40): ComparaisonActif => ({
-  actif: { id: "m1", nom: "Modele n°1" }, depuis: "Semaine du 06/10/2025", semaines: 3, feuilles, nouveau, ancien,
+  actif: { id: "m1", nom: "Modele n°1" },
+  depuis: "Semaine du 06/10/2025",
+  semaines: 3,
+  feuilles,
+  nouveau,
+  ancien,
 });
 
 describe("decider : le nouveau modele remplace-t-il l'actif ?", () => {
   it("meilleur : il remplace", () => {
-    const d = decider(true, comparaison(mesure(0.72), mesure(0.70)));
+    const d = decider(true, comparaison(mesure(0.72), mesure(0.7)));
     expect(d.action).toBe("remplace");
     expect(d.raison).toMatch(/Meilleur que Modele n°1.*72,0 %.*70,0 %/);
   });
 
   it("moins bon : l'actif est conserve, le nouveau reste dans l'historique", () => {
-    const d = decider(true, comparaison(mesure(0.69), mesure(0.70)));
+    const d = decider(true, comparaison(mesure(0.69), mesure(0.7)));
     expect(d.action).toBe("conserve");
     expect(d.raison).toMatch(/Moins bon.*historique/);
   });
 
   it("aussi bon (meme part de titulaires) : il remplace si ses probabilites ne sont pas moins bien calibrees", () => {
-    expect(decider(true, comparaison(mesure(0.7, 0.40), mesure(0.7, 0.45))).action).toBe("remplace");
-    expect(decider(true, comparaison(mesure(0.7, 0.40), mesure(0.7, 0.40))).action).toBe("remplace");
-    const pire = decider(true, comparaison(mesure(0.7, 0.50), mesure(0.7, 0.40)));
+    expect(decider(true, comparaison(mesure(0.7, 0.4), mesure(0.7, 0.45))).action).toBe("remplace");
+    expect(decider(true, comparaison(mesure(0.7, 0.4), mesure(0.7, 0.4))).action).toBe("remplace");
+    const pire = decider(true, comparaison(mesure(0.7, 0.5), mesure(0.7, 0.4)));
     expect(pire.action).toBe("conserve");
     expect(pire.raison).toMatch(/moins bien calibrees/);
   });
@@ -32,7 +37,7 @@ describe("decider : le nouveau modele remplace-t-il l'actif ?", () => {
     expect(d.action).toBe("conserve");
     expect(d.raison).toMatch(/comparaison impossible/);
     expect(decider(true, comparaison(mesure(0.9), mesure(0.5), MIN_FEUILLES_COMPARAISON)).action).toBe("remplace");
-    expect(decider(true, null).action).toBe("conserve");                      // aucune feuille nouvelle
+    expect(decider(true, null).action).toBe("conserve"); // aucune feuille nouvelle
   });
 
   it("aucun modele actif : jamais d'activation automatique", () => {
@@ -43,8 +48,13 @@ describe("decider : le nouveau modele remplace-t-il l'actif ?", () => {
 });
 
 describe("historique des modèles", () => {
-  const m = (id: string, onze: number | null, extra: Partial<{ actif: boolean; perte: number | null; creeLe: string }> = {}) =>
-    ({ id, actif: false, creeLe: "2026-01-01T00:00:00.000Z", ...extra, resume: { onze, perte: extra.perte ?? null } });
+  const m = (id: string, onze: number | null, extra: Partial<{ actif: boolean; perte: number | null; creeLe: string }> = {}) => ({
+    id,
+    actif: false,
+    creeLe: "2026-01-01T00:00:00.000Z",
+    ...extra,
+    resume: { onze, perte: extra.perte ?? null },
+  });
 
   it("garde les 5 meilleurs (part du onze, puis perte, puis le plus récent)", () => {
     const tous = [m("a", 0.5), m("b", 0.7), m("c", 0.6), m("d", 0.9), m("e", 0.4), m("f", 0.8), m("g", 0.3)];
@@ -53,7 +63,11 @@ describe("historique des modèles", () => {
   });
 
   it("à égalité de onze : la perte la plus basse, puis le plus récent", () => {
-    const tous = [m("a", 0.6, { perte: 0.9 }), m("b", 0.6, { perte: 0.5 }), m("c", 0.6, { perte: 0.5, creeLe: "2026-02-01T00:00:00.000Z" })];
+    const tous = [
+      m("a", 0.6, { perte: 0.9 }),
+      m("b", 0.6, { perte: 0.5 }),
+      m("c", 0.6, { perte: 0.5, creeLe: "2026-02-01T00:00:00.000Z" }),
+    ];
     expect(modelesAElaguer(tous, 2)).toEqual(["a"]);
     expect(modelesAElaguer(tous, 1)).toEqual(["a", "b"]);
   });

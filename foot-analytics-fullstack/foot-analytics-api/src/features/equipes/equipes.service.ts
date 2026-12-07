@@ -25,13 +25,13 @@ import { UpsertEquipeDto } from "./equipes.dto";
 const minuscule = (v: string | null | undefined) => (v ?? "").trim().toLowerCase();
 
 /** Meme "niveau" dans un club : categorie ET division connues et identiques (poule ignoree). */
-function memeNiveau(
-  a: Pick<Equipe, "categorie" | "division">,
-  b: Pick<Equipe, "categorie" | "division">,
-): boolean {
-  return !!minuscule(a.categorie) && !!minuscule(a.division)
-    && minuscule(a.categorie) === minuscule(b.categorie)
-    && minuscule(a.division) === minuscule(b.division);
+function memeNiveau(a: Pick<Equipe, "categorie" | "division">, b: Pick<Equipe, "categorie" | "division">): boolean {
+  return (
+    !!minuscule(a.categorie) &&
+    !!minuscule(a.division) &&
+    minuscule(a.categorie) === minuscule(b.categorie) &&
+    minuscule(a.division) === minuscule(b.division)
+  );
 }
 
 @Injectable()
@@ -51,7 +51,9 @@ export class EquipesService {
     if (!e) throw new NotFoundException(`Equipe ${id} introuvable`);
     return e;
   }
-  create(dto: UpsertEquipeDto) { return this.repo.save(this.repo.create(dto)); }
+  create(dto: UpsertEquipeDto) {
+    return this.repo.save(this.repo.create(dto));
+  }
   async update(id: string, dto: Partial<UpsertEquipeDto>) {
     const e = await this.findOne(id);
     Object.assign(e, dto);
@@ -78,30 +80,33 @@ export class EquipesService {
    *
    * Retourne le nombre d'equipes creees.
    */
-  async cloneSaison(args: {
-    clubId: string; fromSaisonId: string; toSaisonId: string;
-  }): Promise<{ creees: number; existaient: number }> {
+  async cloneSaison(args: { clubId: string; fromSaisonId: string; toSaisonId: string }): Promise<{ creees: number; existaient: number }> {
     const sources = await this.repo.find({
       where: { clubId: args.clubId, saisonId: args.fromSaisonId },
     });
-    this.log.debug(`[cloneSaison] club=${args.clubId} from=${args.fromSaisonId} to=${args.toSaisonId} : ${sources.length} equipes trouvees dans la source`);
+    this.log.debug(
+      `[cloneSaison] club=${args.clubId} from=${args.fromSaisonId} to=${args.toSaisonId} : ${sources.length} equipes trouvees dans la source`,
+    );
     const cibles = await this.repo.find({
       where: { clubId: args.clubId, saisonId: args.toSaisonId },
     });
-    const existanteParCle = new Map(cibles.map((e) => [
-      `${e.competitionLibelle ?? ""}|${e.poule ?? ""}|${e.categorie ?? ""}`,
-      e,
-    ]));
+    const existanteParCle = new Map(cibles.map((e) => [`${e.competitionLibelle ?? ""}|${e.poule ?? ""}|${e.categorie ?? ""}`, e]));
     let creees = 0;
     let existaient = 0;
     for (const src of sources) {
       const cle = `${src.competitionLibelle ?? ""}|${src.poule ?? ""}|${src.categorie ?? ""}`;
-      if (existanteParCle.has(cle)) { existaient++; continue; }
+      if (existanteParCle.has(cle)) {
+        existaient++;
+        continue;
+      }
       // Une equipe du MEME NIVEAU (categorie + division) existe deja sur la
       // saison cible : la poule a change entre les deux saisons (Seniors D2
       // poule C puis poule A), l'equipe reelle est deja la. Recreer le clone
       // de l'an passe ferait un doublon provisoire que rien n'absorberait.
-      if (cibles.some((c) => memeNiveau(c, src))) { existaient++; continue; }
+      if (cibles.some((c) => memeNiveau(c, src))) {
+        existaient++;
+        continue;
+      }
       const nouvelle = this.repo.create({
         clubId: src.clubId,
         nom: src.nom,
@@ -130,14 +135,16 @@ export class EquipesService {
    * manuel ou import FMI.
    */
   async cloneSaisonForAllClubs(args: {
-    fromSaisonId: string; toSaisonId: string;
+    fromSaisonId: string;
+    toSaisonId: string;
   }): Promise<{ clubs: number; creees: number; existaient: number }> {
     // Liste tous les clubs ayant au moins une equipe sur la saison source.
     const sourcesAll = await this.repo.find({
       where: { saisonId: args.fromSaisonId },
     });
     const clubIds = Array.from(new Set(sourcesAll.map((e) => e.clubId)));
-    let totalCreees = 0, totalExistaient = 0;
+    let totalCreees = 0,
+      totalExistaient = 0;
     for (const clubId of clubIds) {
       const r = await this.cloneSaison({
         clubId,
@@ -182,8 +189,7 @@ export class EquipesService {
     const poule = (args.poule ?? "").trim() || null;
 
     // -------- Etape 1 : match strict --------
-    const qb = this.repo.createQueryBuilder("e")
-      .where("e.club_id = :cid", { cid: args.clubId });
+    const qb = this.repo.createQueryBuilder("e").where("e.club_id = :cid", { cid: args.clubId });
     if (competitionLibelle) qb.andWhere("e.competitionLibelle = :cl", { cl: competitionLibelle });
     else qb.andWhere("e.competitionLibelle IS NULL");
     if (poule) qb.andWhere("e.poule = :p", { p: poule });
@@ -217,9 +223,9 @@ export class EquipesService {
     if (categorie && args.saisonId) {
       // Jointure sur l'entite Match avec les NOMS DE PROPRIETES : les colonnes
       // reelles sont equipe_dom / equipe_ext (et non equipe_dom_id).
-      const memeCategorie = await this.repo.createQueryBuilder("e")
-        .leftJoin(Match, "m",
-          "(m.equipeDomId = e.id OR m.equipeExtId = e.id)")
+      const memeCategorie = await this.repo
+        .createQueryBuilder("e")
+        .leftJoin(Match, "m", "(m.equipeDomId = e.id OR m.equipeExtId = e.id)")
         .where("e.club_id = :cid", { cid: args.clubId })
         .andWhere("e.saison_id = :sid", { sid: args.saisonId })
         .andWhere("LOWER(e.categorie) = LOWER(:cat)", { cat: categorie })
@@ -234,13 +240,13 @@ export class EquipesService {
       //     club aligne plusieurs equipes de la categorie (Seniors D2 et R2).
       // 2b. Sinon, UNE seule orpheline de la categorie : montee / descente
       //     (D2 -> D1), on l'adapte. Plusieurs : on ne choisit pas au hasard.
-      const memeNiveauOrph = division
-        ? memeCategorie.filter((e) => minuscule(e.division) === minuscule(division))
-        : [];
+      const memeNiveauOrph = division ? memeCategorie.filter((e) => minuscule(e.division) === minuscule(division)) : [];
       const choisie: any =
-        memeNiveauOrph.length === 1 ? memeNiveauOrph[0]
-        : memeNiveauOrph.length === 0 && memeCategorie.length === 1 ? memeCategorie[0]
-        : null;
+        memeNiveauOrph.length === 1
+          ? memeNiveauOrph[0]
+          : memeNiveauOrph.length === 0 && memeCategorie.length === 1
+            ? memeCategorie[0]
+            : null;
       if (choisie) {
         // Mise a jour : la FMI est plus fiable que le clone. On
         // n'ecrase que si on a une valeur — inutile de mettre a
@@ -254,12 +260,19 @@ export class EquipesService {
     }
 
     // -------- Etape 3 : creation --------
-    return this.absorberDoublons(await this.repo.save(this.repo.create({
-      clubId: args.clubId, nom,
-      categorie: categorie ?? undefined, division: division ?? undefined,
-      poule: poule ?? undefined, competitionLibelle: competitionLibelle ?? undefined,
-      saisonId: args.saisonId ?? undefined,
-    })));
+    return this.absorberDoublons(
+      await this.repo.save(
+        this.repo.create({
+          clubId: args.clubId,
+          nom,
+          categorie: categorie ?? undefined,
+          division: division ?? undefined,
+          poule: poule ?? undefined,
+          competitionLibelle: competitionLibelle ?? undefined,
+          saisonId: args.saisonId ?? undefined,
+        }),
+      ),
+    );
   }
 
   /* ------------------------------------------------------------------ */
@@ -281,7 +294,9 @@ export class EquipesService {
     const m = this.repo.manager;
 
     // Joueurs attaches (colonne CSV) : remplace la source par la cible, sans doublon.
-    const joueurs = await m.getRepository(Joueur).createQueryBuilder("j")
+    const joueurs = await m
+      .getRepository(Joueur)
+      .createQueryBuilder("j")
       .where("j.equipesAttachees LIKE :p", { p: `%${sourceId}%` })
       .getMany();
     let joueursDeplaces = 0;
@@ -295,7 +310,9 @@ export class EquipesService {
 
     // Droits d'acces : un utilisateur limite a l'equipe fusionnee doit garder l'acces a
     // celle qui la remplace (sinon elle disparait de son selecteur).
-    const users = await m.getRepository(Utilisateur).createQueryBuilder("u")
+    const users = await m
+      .getRepository(Utilisateur)
+      .createQueryBuilder("u")
       .where("u.equipeIds LIKE :p", { p: `%${sourceId}%` })
       .getMany();
     for (const u of users) {
@@ -311,7 +328,10 @@ export class EquipesService {
     const deCible = new Set((await statsRepo.find({ where: { equipeId: cibleId } })).map((r) => r.joueurId));
     for (const r of await statsRepo.find({ where: { equipeId: sourceId } })) {
       if (deCible.has(r.joueurId)) await statsRepo.remove(r);
-      else { r.equipeId = cibleId; await statsRepo.save(r); }
+      else {
+        r.equipeId = cibleId;
+        await statsRepo.save(r);
+      }
     }
     await m.getRepository(Match).update({ equipeDomId: sourceId }, { equipeDomId: cibleId });
     await m.getRepository(Match).update({ equipeExtId: sourceId }, { equipeExtId: cibleId });
@@ -351,9 +371,7 @@ export class EquipesService {
     const equipes = await this.repo.find({ where: saisonId ? { saisonId } : {} });
     const manager = this.repo.manager;
     const clubs = new Map((await manager.getRepository(Club).find()).map((c) => [c.id, c.nom]));
-    const saisons = new Map(
-      (await manager.getRepository("Saison").find() as any[]).map((s) => [s.id, s.nom as string]),
-    );
+    const saisons = new Map(((await manager.getRepository("Saison").find()) as any[]).map((s) => [s.id, s.nom as string]));
 
     const groupes = new Map<string, Equipe[]>();
     for (const e of equipes) {
@@ -374,22 +392,30 @@ export class EquipesService {
       const saison = saisons.get(ref.saisonId) ?? ref.saisonId;
       if (avecMatchs.length !== 1) {
         rapport.ambigus.push({
-          club, saison, niveau: `${ref.categorie} ${ref.division}`,
+          club,
+          saison,
+          niveau: `${ref.categorie} ${ref.division}`,
           equipes: groupe.map((e) => e.nom),
         });
         continue;
       }
       const cible = avecMatchs[0];
       for (const source of orphelines) {
-        const joueursAttaches = (await manager.getRepository(Joueur).createQueryBuilder("j")
-          .where("j.equipesAttachees LIKE :p", { p: `%${source.id}%` }).getMany())
-          .filter((j) => (j.equipesAttachees ?? []).includes(source.id)).length;
+        const joueursAttaches = (
+          await manager
+            .getRepository(Joueur)
+            .createQueryBuilder("j")
+            .where("j.equipesAttachees LIKE :p", { p: `%${source.id}%` })
+            .getMany()
+        ).filter((j) => (j.equipesAttachees ?? []).includes(source.id)).length;
         const seances = await manager.getRepository(Entrainement).count({ where: { equipeId: source.id } });
         const fusion: RapportFusion = {
-          club, saison,
+          club,
+          saison,
           source: { id: source.id, nom: source.nom, poule: source.poule ?? null },
           cible: { id: cible.id, nom: cible.nom, poule: cible.poule ?? null },
-          joueursDeplaces: joueursAttaches, seancesDeplacees: seances,
+          joueursDeplaces: joueursAttaches,
+          seancesDeplacees: seances,
         };
         if (appliquer) await this.fusionner(source.id, cible.id);
         rapport.fusions.push(fusion);

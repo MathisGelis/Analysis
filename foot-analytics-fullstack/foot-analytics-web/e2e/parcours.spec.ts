@@ -471,6 +471,31 @@ test("import FMI : la feuille est importée puis consultable", async () => {
   await expect(page.getByText("2–0")).toBeVisible();
 });
 
+test("import FMI : la liste d'import survit a une navigation vers une autre page et au retour", async () => {
+  test.skip(!pdfplumberDisponible(), "PYTHON_BIN avec pdfplumber requis pour parser les PDF");
+
+  await page.goto("/import");
+  await page.waitForLoadState("networkidle");
+  await page.locator("input[type=file]").first().setInputFiles(FMI);
+  const nom = path.basename(FMI);
+  await expect(page.getByText(nom).first()).toBeVisible();
+
+  // Navigation client (pas de rechargement) vers une autre page, puis retour : la meme liste est toujours la.
+  await cliquerJusquaNavigation(page.getByRole("link", { name: "Matchs", exact: true }).first(), /\/matchs/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/import/);
+  await expect(page.getByText(nom).first()).toBeVisible();
+  await expect(page.getByText(/Importé|Mis à jour/).first()).toBeVisible({ timeout: 60_000 });
+
+  // Rechargement dans le meme onglet : l'entree terminee (moins de 10 min) est restauree depuis sessionStorage.
+  await page.reload();
+  await expect(page.getByText(nom).first()).toBeVisible();
+
+  // Aucun contenu de fichier dans le stockage de session (critere 6).
+  const stockage = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(sessionStorage))));
+  expect(stockage).not.toContain("%PDF");
+});
+
 test("recherche de joueurs : par saison, poste et situation, lien vers la fiche, critères conserves au retour", async () => {
   test.skip(!pdfplumberDisponible(), "PYTHON_BIN avec pdfplumber requis : les joueurs viennent de la FMI importée");
 

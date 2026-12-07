@@ -22,7 +22,11 @@ import { InvitationsService } from "./invitations.service";
 import { SaisieController } from "./saisie.controller";
 
 @Module({
-  imports: [AccesModule, JoueursModule, TypeOrmModule.forFeature([Direct, EvenementDirect, Club, Tactique, Joueur, Equipe, InvitationDirect, Utilisateur])],
+  imports: [
+    AccesModule,
+    JoueursModule,
+    TypeOrmModule.forFeature([Direct, EvenementDirect, Club, Tactique, Joueur, Equipe, InvitationDirect, Utilisateur]),
+  ],
   controllers: [DirectController, SaisieController],
   providers: [DirectService, InvitationsService, InvitationGuard],
   exports: [DirectService],

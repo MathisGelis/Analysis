@@ -26,8 +26,7 @@ export class CoachsService {
     let qb = this.repo.createQueryBuilder("c");
     if (clubId) qb = qb.where("c.club_id = :id", { id: clubId });
     if (q) {
-      qb = qb.andWhere("(LOWER(c.nom) LIKE :q OR LOWER(c.prenom) LIKE :q)",
-        { q: `%${q.toLowerCase()}%` });
+      qb = qb.andWhere("(LOWER(c.nom) LIKE :q OR LOWER(c.prenom) LIKE :q)", { q: `%${q.toLowerCase()}%` });
     }
     return qb.getMany();
   }
@@ -46,12 +45,17 @@ export class CoachsService {
     const ids = (await qb.orderBy("c.nom").take(limite).getMany()).map((c) => c.id);
     if (ids.length === 0) return [];
     const coachs = await this.repo.find({ where: { id: In(ids) }, relations: ["participations", "participations.match"] });
-    const saisons = new Map((await this.repo.manager.getRepository(Saison).find())
-      .map((s) => [s.id, { id: s.id, nom: s.nom, anneeDebut: s.anneeDebut }]));
-    return ids.map((id) => coachs.find((c) => c.id === id)!).map((c) => ({
-      id: c.id, nom: c.nom, prenom: c.prenom,
-      clubId: ficheCoach(c.participations ?? [], saisons, null).clubActuelId ?? c.clubId,
-    }));
+    const saisons = new Map(
+      (await this.repo.manager.getRepository(Saison).find()).map((s) => [s.id, { id: s.id, nom: s.nom, anneeDebut: s.anneeDebut }]),
+    );
+    return ids
+      .map((id) => coachs.find((c) => c.id === id)!)
+      .map((c) => ({
+        id: c.id,
+        nom: c.nom,
+        prenom: c.prenom,
+        clubId: ficheCoach(c.participations ?? [], saisons, null).clubActuelId ?? c.clubId,
+      }));
   }
   async findOne(id: string) {
     const c = await this.repo.findOne({
@@ -65,18 +69,35 @@ export class CoachsService {
    * Fiche du coach : bilan sur la portee demandee (`saisonId`, sinon toute la carriere), bilan par saison
    * et par club, parcours de clubs, matchs. Les cumuls de la table `coachs` ne servent qu'aux cartons.
    */
-  async fiche(id: string, saisonId?: string | null, voitSaison: (saisonId: string | null | undefined) => boolean = () => true): Promise<FicheCoach & {
-    coach: Pick<Coach, "id" | "nom" | "prenom" | "licence" | "clubId" | "cartonsJaunes" | "cartonsRouges" | "motifsTop">;
-  }> {
+  async fiche(
+    id: string,
+    saisonId?: string | null,
+    voitSaison: (saisonId: string | null | undefined) => boolean = () => true,
+  ): Promise<
+    FicheCoach & {
+      coach: Pick<Coach, "id" | "nom" | "prenom" | "licence" | "clubId" | "cartonsJaunes" | "cartonsRouges" | "motifsTop">;
+    }
+  > {
     const c = await this.findOne(id);
-    const saisons = new Map((await this.repo.manager.getRepository(Saison).find())
-      .map((s) => [s.id, { id: s.id, nom: s.nom, anneeDebut: s.anneeDebut }]));
+    const saisons = new Map(
+      (await this.repo.manager.getRepository(Saison).find()).map((s) => [s.id, { id: s.id, nom: s.nom, anneeDebut: s.anneeDebut }]),
+    );
     // Les matchs des saisons fermees au compte n'entrent pas dans la fiche (ni bilan, ni parcours, ni liste de matchs).
-    const fiche = ficheCoach((c.participations ?? []).filter((p) => voitSaison(p.match?.saisonId)), saisons, saisonId || null);
+    const fiche = ficheCoach(
+      (c.participations ?? []).filter((p) => voitSaison(p.match?.saisonId)),
+      saisons,
+      saisonId || null,
+    );
     return {
       coach: {
-        id: c.id, nom: c.nom, prenom: c.prenom, licence: c.licence, clubId: fiche.clubActuelId ?? c.clubId,
-        cartonsJaunes: c.cartonsJaunes, cartonsRouges: c.cartonsRouges, motifsTop: c.motifsTop,
+        id: c.id,
+        nom: c.nom,
+        prenom: c.prenom,
+        licence: c.licence,
+        clubId: fiche.clubActuelId ?? c.clubId,
+        cartonsJaunes: c.cartonsJaunes,
+        cartonsRouges: c.cartonsRouges,
+        motifsTop: c.motifsTop,
       },
       ...fiche,
     };
@@ -99,8 +120,7 @@ export class CoachsService {
    * Cherche un coach par licence (clef forte) ou par nom complet+club.
    * Cree l'entree s'il n'existe pas. Utilise par l'import FMI.
    */
-  async upsert(nomComplet: string, licence: string | undefined, clubId: string)
-  : Promise<Coach> {
+  async upsert(nomComplet: string, licence: string | undefined, clubId: string): Promise<Coach> {
     if (licence) {
       const byLic = await this.repo.findOne({ where: { licence } });
       if (byLic) return byLic;
@@ -113,7 +133,7 @@ export class CoachsService {
     const nom = nomParts.join(" ") || cleaned;
     const prenom = prenomParts.join(" ") || undefined;
     // Tentative de fusion par nom+prenom+club (cas: meme coach, sans licence).
-    const same = await this.repo.findOne({ where: { nom, prenom: prenom ?? null as any, clubId } });
+    const same = await this.repo.findOne({ where: { nom, prenom: prenom ?? (null as any), clubId } });
     if (same) {
       // Ajout de la licence si on l'avait pas.
       if (licence && !same.licence) {

@@ -15,9 +15,11 @@ import { filtrerReponse } from "./visibilite";
 export class VisibiliteInterceptor implements NestInterceptor {
   intercept(ctx: ExecutionContext, next: CallHandler): Observable<unknown> {
     const acces = ctx.switchToHttp().getRequest()?.acces as ContexteAcces | undefined;
-    return next.handle().pipe(map((corps) => {
-      if (!acces || acces.admin || corps instanceof StreamableFile || Buffer.isBuffer(corps)) return corps;
-      return filtrerReponse(corps, (clubId) => acces.gereClub(clubId));
-    }));
+    return next.handle().pipe(
+      map((corps) => {
+        if (!acces || acces.admin || corps instanceof StreamableFile || Buffer.isBuffer(corps)) return corps;
+        return filtrerReponse(corps, (clubId) => acces.gereClub(clubId));
+      }),
+    );
   }
 }

@@ -36,8 +36,15 @@ import reference from "@test/support/fixtures/fmi-reference.parsed.json";
 /** Tout ce qui est journalise, tous niveaux. */
 class Capture implements LoggerService {
   lignes: string[] = [];
-  private noter = (...args: unknown[]) => { this.lignes.push(args.map((a) => (a instanceof Error ? `${a.message} ${a.stack}` : String(a))).join(" ")); };
-  log = this.noter; error = this.noter; warn = this.noter; debug = this.noter; verbose = this.noter; fatal = this.noter;
+  private noter = (...args: unknown[]) => {
+    this.lignes.push(args.map((a) => (a instanceof Error ? `${a.message} ${a.stack}` : String(a))).join(" "));
+  };
+  log = this.noter;
+  error = this.noter;
+  warn = this.noter;
+  debug = this.noter;
+  verbose = this.noter;
+  fatal = this.noter;
 }
 
 /** Noms, prenoms et licences de la feuille de reference (anonymisee) : ce qui ne doit jamais sortir dans un journal. */
@@ -47,9 +54,19 @@ function donneesPersonnelles(): string[] {
   const ajouter = (v: unknown) => {
     for (const mot of String(v ?? "").split(/\s+/)) if (mot.length >= 4) valeurs.add(mot.toUpperCase());
   };
-  for (const j of [...d.compo_recevante, ...d.compo_visiteuse]) { ajouter(j.nom); ajouter(j.prenom); ajouter(j.licence); }
-  for (const o of d.officiels ?? []) { ajouter(o.nom_complet); ajouter(o.licence); }
-  for (const e of d.encadrement ?? []) { ajouter(e.nom_complet); ajouter(e.licence); }
+  for (const j of [...d.compo_recevante, ...d.compo_visiteuse]) {
+    ajouter(j.nom);
+    ajouter(j.prenom);
+    ajouter(j.licence);
+  }
+  for (const o of d.officiels ?? []) {
+    ajouter(o.nom_complet);
+    ajouter(o.licence);
+  }
+  for (const e of d.encadrement ?? []) {
+    ajouter(e.nom_complet);
+    ajouter(e.licence);
+  }
   return [...valeurs];
 }
 
@@ -58,7 +75,9 @@ describe("journaux du serveur sans donnees personnelles", () => {
   let t: AppTest;
   let dossier: string;
 
-  afterAll(() => { Logger.overrideLogger(false); });
+  afterAll(() => {
+    Logger.overrideLogger(false);
+  });
   beforeEach(async () => {
     t = await creerAppTest();
     // Apres la creation de l'application, qui coupe les journaux (logger: false).
@@ -79,18 +98,28 @@ describe("journaux du serveur sans donnees personnelles", () => {
     // Parseur qui echoue en citant un joueur (comme pourrait le faire une exception Python).
     const parseur = join(dossier, "parseur.js");
     const [premier] = (reference as any).compo_recevante;
-    await writeFile(parseur, `process.stderr.write("Traceback\\nValueError: joueur ${premier.nom} ${premier.prenom} licence ${premier.licence}\\n"); process.exit(1);`);
+    await writeFile(
+      parseur,
+      `process.stderr.write("Traceback\\nValueError: joueur ${premier.nom} ${premier.prenom} licence ${premier.licence}\\n"); process.exit(1);`,
+    );
     const svc = new FmiService(
       new ConfigService({ PYTHON_BIN: process.execPath, FMI_PARSER_PATH: parseur }),
       new MatchsService(repo(Match), repo(Composition), repo(EvenementMatch)),
       new ClubsService(repo(Club)),
       { rebuildAll: jest.fn().mockResolvedValue({ joueurs: 0, classement: 0 }) } as any,
-      arbitres, coachs, equipes, new SaisonsService(repo(Saison), equipes),
+      arbitres,
+      coachs,
+      equipes,
+      new SaisonsService(repo(Saison), equipes),
     );
 
     // 1. Import d'une feuille dont l'enregistrement des arbitres et du staff echoue (message d'erreur nominatif).
-    jest.spyOn(arbitres, "upsertByNomComplet").mockImplementation(async (nom: string) => { throw new Error(`doublon ${nom}`); });
-    jest.spyOn(coachs, "upsert").mockImplementation(async (nom: string) => { throw new Error(`doublon ${nom}`); });
+    jest.spyOn(arbitres, "upsertByNomComplet").mockImplementation(async (nom: string) => {
+      throw new Error(`doublon ${nom}`);
+    });
+    jest.spyOn(coachs, "upsert").mockImplementation(async (nom: string) => {
+      throw new Error(`doublon ${nom}`);
+    });
     jest.spyOn(svc, "parseBuffersBatch").mockResolvedValue([{ originalname: "a.pdf", parsed: JSON.parse(JSON.stringify(reference)) }]);
     await svc.importMany([{ buffer: Buffer.from("x"), originalname: "a.pdf" }] as any);
     jest.restoreAllMocks();
@@ -106,7 +135,14 @@ describe("journaux du serveur sans donnees personnelles", () => {
 
     // 4. Connexions : echecs jusqu'au verrouillage, puis rejeu d'un jeton de rafraichissement.
     const login = `${premier.prenom[0]}${premier.nom}`.replace(/\s+/g, "").toUpperCase();
-    await t.compte({ login, prenom: premier.prenom, nom: premier.nom, role: "user", clubId: club.id, passwordHash: await AuthService.hash("Un mot de passe solide") } as any);
+    await t.compte({
+      login,
+      prenom: premier.prenom,
+      nom: premier.nom,
+      role: "user",
+      clubId: club.id,
+      passwordHash: await AuthService.hash("Un mot de passe solide"),
+    } as any);
     const { refreshToken } = (await t.appel()("POST", "/auth/login", { login, password: "Un mot de passe solide" })).corps;
     await t.appel()("POST", "/auth/refresh", { refreshToken });
     await ds.getRepository(Session).update({ remplaceeLe: Not(IsNull()) }, { remplaceeLe: "2000-01-01T00:00:00.000Z" });

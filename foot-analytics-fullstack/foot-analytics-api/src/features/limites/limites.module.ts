@@ -34,18 +34,31 @@ export class LimiteurGuard extends ThrottlerGuard {}
       errorMessage: "Trop de requetes : patiente un instant avant de reessayer.",
       throttlers: [
         {
-          name: "requetes", ttl: 60_000, limit: nombre(process.env.LIMITE_REQUETES_MINUTE, 300),
+          name: "requetes",
+          ttl: 60_000,
+          limit: nombre(process.env.LIMITE_REQUETES_MINUTE, 300),
           getTracker: (req) => (req.user?.sub ? `compte:${req.user.sub}` : `ip:${ipClient(req)}`),
           generateKey: cleGlobale,
         },
         {
-          name: "connexion-ip", ttl: 60_000, limit: nombre(process.env.LIMITE_CONNEXIONS_MINUTE, 10),
-          getTracker: (req) => ipClient(req), generateKey: cleGlobale, skipIf: (ctx) => !estConnexion(ctx),
+          name: "connexion-ip",
+          ttl: 60_000,
+          limit: nombre(process.env.LIMITE_CONNEXIONS_MINUTE, 10),
+          getTracker: (req) => ipClient(req),
+          generateKey: cleGlobale,
+          skipIf: (ctx) => !estConnexion(ctx),
         },
         {
-          name: "connexion-login", ttl: 15 * 60_000, limit: nombre(process.env.LIMITE_CONNEXIONS_LOGIN, 10),
-          getTracker: (req) => String(req.body?.login ?? "").trim().toUpperCase().slice(0, 64),
-          generateKey: cleGlobale, skipIf: (ctx) => !estConnexion(ctx),
+          name: "connexion-login",
+          ttl: 15 * 60_000,
+          limit: nombre(process.env.LIMITE_CONNEXIONS_LOGIN, 10),
+          getTracker: (req) =>
+            String(req.body?.login ?? "")
+              .trim()
+              .toUpperCase()
+              .slice(0, 64),
+          generateKey: cleGlobale,
+          skipIf: (ctx) => !estConnexion(ctx),
         },
       ],
     }),

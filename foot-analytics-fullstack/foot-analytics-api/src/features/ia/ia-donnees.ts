@@ -34,7 +34,10 @@ export interface LigneJoueur {
 }
 
 /** Ce que l'on savait AVANT un match de la disponibilite des joueurs de l'equipe (cles de joueur). */
-export interface Disponibilite { absents: string[]; reprise: string[] }
+export interface Disponibilite {
+  absents: string[];
+  reprise: string[];
+}
 
 /** La feuille d'UNE equipe sur UN match. */
 export interface FeuilleEquipe {
@@ -88,18 +91,42 @@ export interface ResumeDonnees {
   ecartes: { sansDate: number; sansFeuille: number; feuilleIncomplete: number; horsSaison: number };
 }
 
-export interface JeuDonnees { feuilles: FeuilleEquipe[]; etapes: Etape[]; resume: ResumeDonnees }
+export interface JeuDonnees {
+  feuilles: FeuilleEquipe[];
+  etapes: Etape[];
+  resume: ResumeDonnees;
+}
 
 export interface EntreesDonnees {
   matchs: {
-    id: string; date?: string | null; journee?: string | null; saisonId?: string | null; competition?: string | null;
-    clubDom: string; clubExt: string; equipeDomId?: string | null; equipeExtId?: string | null;
-    formationDom?: string | null; formationExt?: string | null; dispositifsSaisis?: boolean | null; statut?: string | null;
-    scoreDom?: number | null; scoreExt?: number | null;
+    id: string;
+    date?: string | null;
+    journee?: string | null;
+    saisonId?: string | null;
+    competition?: string | null;
+    clubDom: string;
+    clubExt: string;
+    equipeDomId?: string | null;
+    equipeExtId?: string | null;
+    formationDom?: string | null;
+    formationExt?: string | null;
+    dispositifsSaisis?: boolean | null;
+    statut?: string | null;
+    scoreDom?: number | null;
+    scoreExt?: number | null;
   }[];
   equipes: { id: string; clubId: string; categorie?: string | null; division?: string | null; nom: string; saisonId?: string | null }[];
   clubs: { id: string; nom: string }[];
-  compos: { matchId: string; cote: "dom" | "ext"; nom: string; prenom?: string | null; licence?: string | null; numero: number; titulaire: boolean; minutes?: number | null }[];
+  compos: {
+    matchId: string;
+    cote: "dom" | "ext";
+    nom: string;
+    prenom?: string | null;
+    licence?: string | null;
+    numero: number;
+    titulaire: boolean;
+    minutes?: number | null;
+  }[];
   /** Evenements des matchs (cartons) : donnent les expulsions et avertissements de chaque feuille. */
   evenements?: { matchId: string; type: string; sousType?: string | null; equipe: string; joueur: string }[];
   /** Blessures saisies (joueur = cle de feuille : licence, sinon nom) : qui etait indisponible ou en reprise a la date d'un match. */
@@ -132,7 +159,8 @@ function identiteEquipe(e: EquipeLue, multiples: ReadonlySet<string>): string {
 
 /** Qui est indisponible ou en reprise a cette date (une blessure ne compte que si elle couvre le jour du match). */
 function disponibiliteLe(
-  plages: readonly { joueur: string; debut: number; fin: number; reprise: boolean }[], temps: number,
+  plages: readonly { joueur: string; debut: number; fin: number; reprise: boolean }[],
+  temps: number,
 ): Disponibilite | undefined {
   if (plages.length === 0) return undefined;
   const absents = new Set<string>();
@@ -148,7 +176,7 @@ const dateFr = (t: number) => new Date(t).toISOString().slice(0, 10).split("-").
 
 /** Le lundi (00 h UTC) de la semaine d'un instant. */
 export function lundiDe(temps: number): number {
-  const jourSemaine = (new Date(temps).getUTCDay() + 6) % 7;     // lundi = 0
+  const jourSemaine = (new Date(temps).getUTCDay() + 6) % 7; // lundi = 0
   return Math.floor(temps / JOUR) * JOUR - jourSemaine * JOUR;
 }
 
@@ -181,11 +209,20 @@ export function construireJeuDonnees(entrees: EntreesDonnees): JeuDonnees {
 
   for (const m of entrees.matchs) {
     if (!estMatchJoue(m)) continue;
-    if (saisonsVoulues && !(m.saisonId && saisonsVoulues.has(m.saisonId))) { ecartes.horsSaison++; continue; }
+    if (saisonsVoulues && !(m.saisonId && saisonsVoulues.has(m.saisonId))) {
+      ecartes.horsSaison++;
+      continue;
+    }
     const temps = parseDateFlexible(m.date);
-    if (temps === null) { ecartes.sansDate++; continue; }
+    if (temps === null) {
+      ecartes.sansDate++;
+      continue;
+    }
     const compos = composParMatch.get(m.id) ?? [];
-    if (compos.length === 0) { ecartes.sansFeuille++; continue; }
+    if (compos.length === 0) {
+      ecartes.sansFeuille++;
+      continue;
+    }
     matchsLus++;
     const dispositifs = systemesRenseignes(m);
 
@@ -199,14 +236,23 @@ export function construireJeuDonnees(entrees: EntreesDonnees): JeuDonnees {
       lues.forEach((l, i) => {
         if (vus.has(l.joueur)) return;
         vus.add(l.joueur);
-        const cartons = (evenementsParMatch.get(m.id) ?? []).filter((e) => e.equipe === cote && designeLeJoueur(e.joueur, { nom: brutes[i].nom, prenom: brutes[i].prenom ?? "" }));
+        const cartons = (evenementsParMatch.get(m.id) ?? []).filter(
+          (e) => e.equipe === cote && designeLeJoueur(e.joueur, { nom: brutes[i].nom, prenom: brutes[i].prenom ?? "" }),
+        );
         lignes.push({
-          joueur: l.joueur, nom: l.nom, numero: l.numero, titulaire: l.titulaire, minutes: Math.max(0, brutes[i].minutes ?? 0),
-          ...(entrees.evenements ? { rouge: cartons.some((e) => estSanctionRouge(e.sousType)), jaune: cartons.some((e) => e.sousType === "jaune") } : {}),
+          joueur: l.joueur,
+          nom: l.nom,
+          numero: l.numero,
+          titulaire: l.titulaire,
+          minutes: Math.max(0, brutes[i].minutes ?? 0),
+          ...(entrees.evenements
+            ? { rouge: cartons.some((e) => estSanctionRouge(e.sousType)), jaune: cartons.some((e) => e.sousType === "jaune") }
+            : {}),
         });
       });
       if (lignes.filter((l) => l.titulaire).length !== 11) {
-        if (lignes.length === 0) ecartes.sansFeuille++; else ecartes.feuilleIncomplete++;
+        if (lignes.length === 0) ecartes.sansFeuille++;
+        else ecartes.feuilleIncomplete++;
         continue;
       }
       const clubId = domicile ? m.clubDom : m.clubExt;
@@ -221,7 +267,12 @@ export function construireJeuDonnees(entrees: EntreesDonnees): JeuDonnees {
         equipe: equipe ? identiteEquipe(equipe, multiples) : `${clubId}|?|${normaliser(m.competition)}`,
         libelleEquipe: equipe ? `${nomClub} ${equipe.nom}`.trim() : nomClub,
         adversaire: clubs.get(adversaireId) ?? "Club inconnu",
-        date: m.date!, temps, journee: m.journee ?? null, saisonId: m.saisonId ?? null, domicile, lignes,
+        date: m.date!,
+        temps,
+        journee: m.journee ?? null,
+        saisonId: m.saisonId ?? null,
+        domicile,
+        lignes,
         formation: domicile ? dispositifs.dom : dispositifs.ext,
         buts: typeof butsPour === "number" ? butsPour : null,
         butsContre: typeof butsContre === "number" ? butsContre : null,
@@ -233,27 +284,45 @@ export function construireJeuDonnees(entrees: EntreesDonnees): JeuDonnees {
   }
 
   // Ordre chronologique, deterministe : la date, la journee, puis l'identifiant (recevants avant visiteurs).
-  feuilles.sort((a, b) => a.temps - b.temps
-    || (numeroJournee(a.journee) ?? Infinity) - (numeroJournee(b.journee) ?? Infinity)
-    || a.matchId.localeCompare(b.matchId) || Number(b.domicile) - Number(a.domicile));
+  feuilles.sort(
+    (a, b) =>
+      a.temps - b.temps ||
+      (numeroJournee(a.journee) ?? Infinity) - (numeroJournee(b.journee) ?? Infinity) ||
+      a.matchId.localeCompare(b.matchId) ||
+      Number(b.domicile) - Number(a.domicile),
+  );
 
   const parSemaine = new Map<number, FeuilleEquipe[]>();
   for (const f of feuilles) {
     const lundi = lundiDe(f.temps);
     (parSemaine.get(lundi) ?? parSemaine.set(lundi, []).get(lundi)!).push(f);
   }
-  const etapes: Etape[] = [...parSemaine].sort((a, b) => a[0] - b[0]).map(([debut, fs], indice) => {
-    const frequences = new Map<number, number>();
-    for (const f of fs) { const n = numeroJournee(f.journee); if (n !== null) frequences.set(n, (frequences.get(n) ?? 0) + 1); }
-    const journees = [...frequences].sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, 2).map(([n]) => `J${n}`).join(" / ");
-    return { indice, debut, libelle: `Semaine du ${dateFr(debut)}`, journees, feuilles: fs };
-  });
+  const etapes: Etape[] = [...parSemaine]
+    .sort((a, b) => a[0] - b[0])
+    .map(([debut, fs], indice) => {
+      const frequences = new Map<number, number>();
+      for (const f of fs) {
+        const n = numeroJournee(f.journee);
+        if (n !== null) frequences.set(n, (frequences.get(n) ?? 0) + 1);
+      }
+      const journees = [...frequences]
+        .sort((a, b) => b[1] - a[1] || a[0] - b[0])
+        .slice(0, 2)
+        .map(([n]) => `J${n}`)
+        .join(" / ");
+      return { indice, debut, libelle: `Semaine du ${dateFr(debut)}`, journees, feuilles: fs };
+    });
 
   return {
-    feuilles, etapes,
+    feuilles,
+    etapes,
     resume: {
-      matchsLus, feuilles: feuilles.length, etapes: etapes.length, equipes: new Set(feuilles.map((f) => f.equipe)).size,
-      premiere: feuilles[0]?.date ?? null, derniere: feuilles[feuilles.length - 1]?.date ?? null,
+      matchsLus,
+      feuilles: feuilles.length,
+      etapes: etapes.length,
+      equipes: new Set(feuilles.map((f) => f.equipe)).size,
+      premiere: feuilles[0]?.date ?? null,
+      derniere: feuilles[feuilles.length - 1]?.date ?? null,
       derniereSemaine: etapes[etapes.length - 1]?.debut ?? null,
       saisons: [...new Set(feuilles.map((f) => f.saisonId).filter((s): s is string => !!s))],
       ecartes,

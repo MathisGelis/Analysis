@@ -8,7 +8,8 @@ import { Match } from "./match.entity";
 export class Composition {
   @PrimaryColumn({ type: "varchar" }) id: string;
   @ManyToOne(() => Match, (m) => m.compositions, { onDelete: "CASCADE" })
-  @JoinColumn({ name: "match_id" }) match: Relation<Match>;
+  @JoinColumn({ name: "match_id" })
+  match: Relation<Match>;
   @Index() @Column({ name: "match_id" }) matchId: string;
   @Column() cote: "dom" | "ext";
   @Column({ type: "int" }) numero: number;

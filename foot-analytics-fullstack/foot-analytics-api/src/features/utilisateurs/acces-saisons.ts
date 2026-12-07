@@ -10,14 +10,20 @@ export interface AccesSaisons {
 }
 
 /** Ce que le gestionnaire envoie : tout est facultatif, l'existant sert de base. */
-export interface DemandeAccesSaisons { toutesSaisons?: boolean; saisonIds?: string[] }
+export interface DemandeAccesSaisons {
+  toutesSaisons?: boolean;
+  saisonIds?: string[];
+}
 
 /**
  * Acces resultant d'une demande de creation ou de modification. Un compte sans restriction demandee (champ absent)
  * garde l'acces a toutes les saisons : une creation par l'API sans ces champs ne change rien a l'existant.
  * Les identifiants sont dedoublonnes ; la liste n'est conservee que si l'acces est restreint.
  */
-export function accesSaisonsResultant(demande: DemandeAccesSaisons, actuel: AccesSaisons = { toutesSaisons: true, saisonIds: [] }): AccesSaisons {
+export function accesSaisonsResultant(
+  demande: DemandeAccesSaisons,
+  actuel: AccesSaisons = { toutesSaisons: true, saisonIds: [] },
+): AccesSaisons {
   const toutesSaisons = demande.toutesSaisons ?? actuel.toutesSaisons;
   if (toutesSaisons) return { toutesSaisons: true, saisonIds: [] };
   const ids = demande.saisonIds ?? actuel.saisonIds;

@@ -27,14 +27,18 @@ export function arretsDuMatch(m: MatchJeu): ArretsDuMatch {
   const total = Math.max(saisis.length, derives.length);
 
   const parGardien: Record<string, number> = {};
-  const ajouter = (id: string | null | undefined) => { if (id) parGardien[id] = (parGardien[id] ?? 0) + 1; };
+  const ajouter = (id: string | null | undefined) => {
+    if (id) parGardien[id] = (parGardien[id] ?? 0) + 1;
+  };
 
   if (saisis.length >= derives.length) {
     for (const e of saisis) ajouter(e.joueurId);
     return { total, parGardien };
   }
   // Arrets deduits des tirs : le gardien en jeu a la minute du tir. Un remplacement qui fait sortir le gardien le remplace par le joueur entrant.
-  const remplacements = m.evenements.filter((e) => e.cote === nous && e.type === "remplacement" && e.joueurId && e.joueur2Id).sort((a, b) => a.minute - b.minute);
+  const remplacements = m.evenements
+    .filter((e) => e.cote === nous && e.type === "remplacement" && e.joueurId && e.joueur2Id)
+    .sort((a, b) => a.minute - b.minute);
   for (const tir of derives) {
     let gardien = m.gardien ?? null;
     for (const r of remplacements) if (r.minute <= tir.minute && r.joueurId === gardien) gardien = r.joueur2Id ?? gardien;
@@ -45,13 +49,22 @@ export function arretsDuMatch(m: MatchJeu): ArretsDuMatch {
 }
 
 /** Ce qu'un gardien a vecu dans un match : les tirs cadres subis, ses arrets, les buts encaisses quand il etait dans les buts, le xG cadre. */
-export interface ParcoursGardien { tirsCadres: number; arrets: number; butsEncaisses: number; xgCadres: number; penaltysSubis: number; penaltysArretes: number }
+export interface ParcoursGardien {
+  tirsCadres: number;
+  arrets: number;
+  butsEncaisses: number;
+  xgCadres: number;
+  penaltysSubis: number;
+  penaltysArretes: number;
+}
 
 /** Le gardien en jeu a une minute : celui de depart, remplace quand un remplacement le fait sortir. */
 function gardienA(m: MatchJeu, minute: number): string | null {
   const nous = m.domicile ? "dom" : "ext";
   let gardien = m.gardien ?? null;
-  const remplacements = m.evenements.filter((e) => e.cote === nous && e.type === "remplacement" && e.joueurId && e.joueur2Id).sort((a, b) => a.minute - b.minute);
+  const remplacements = m.evenements
+    .filter((e) => e.cote === nous && e.type === "remplacement" && e.joueurId && e.joueur2Id)
+    .sort((a, b) => a.minute - b.minute);
   for (const r of remplacements) if (r.minute <= minute && r.joueurId === gardien) gardien = r.joueur2Id ?? gardien;
   return gardien;
 }
@@ -63,15 +76,20 @@ function gardienA(m: MatchJeu, minute: number): string | null {
 export function parcoursDesGardiens(m: MatchJeu): Record<string, ParcoursGardien> {
   const nous = m.domicile ? "dom" : "ext";
   const res: Record<string, ParcoursGardien> = {};
-  const de = (id: string) => (res[id] ??= { tirsCadres: 0, arrets: 0, butsEncaisses: 0, xgCadres: 0, penaltysSubis: 0, penaltysArretes: 0 });
+  const de = (id: string) =>
+    (res[id] ??= { tirsCadres: 0, arrets: 0, butsEncaisses: 0, xgCadres: 0, penaltysSubis: 0, penaltysArretes: 0 });
   for (const e of m.evenements) {
     if (e.cote === nous || !e.resultat || !(e.type === "tir" || e.type === "coup_franc" || e.type === "penalty")) continue;
     const g = gardienA(m, e.minute);
     if (!g) continue;
-    if (e.type === "penalty") { de(g).penaltysSubis++; if (estTirArrete(e)) de(g).penaltysArretes++; }
+    if (e.type === "penalty") {
+      de(g).penaltysSubis++;
+      if (estTirArrete(e)) de(g).penaltysArretes++;
+    }
     if (!(estBut(e) || estTirArrete(e))) continue;
     const x = de(g);
-    x.tirsCadres++; x.xgCadres += xgDuTir(e);
+    x.tirsCadres++;
+    x.xgCadres += xgDuTir(e);
     if (estBut(e)) x.butsEncaisses++;
   }
   for (const [id, n] of Object.entries(arretsDuMatch(m).parGardien)) de(id).arrets += n;

@@ -10,10 +10,12 @@ import { Coach } from "./coach.entity";
 export class StaffMatch {
   @PrimaryColumn({ type: "varchar" }) id: string;
   @ManyToOne(() => Match, { onDelete: "CASCADE" })
-  @JoinColumn({ name: "match_id" }) match: Relation<Match>;
+  @JoinColumn({ name: "match_id" })
+  match: Relation<Match>;
   @Index() @Column({ name: "match_id" }) matchId: string;
   @ManyToOne(() => Coach, (c) => c.participations, { onDelete: "CASCADE" })
-  @JoinColumn({ name: "coach_id" }) coach: Relation<Coach>;
+  @JoinColumn({ name: "coach_id" })
+  coach: Relation<Coach>;
   @Index() @Column({ name: "coach_id" }) coachId: string;
   // Cote au moment de ce match (le coach peut avoir change de club).
   @Column() cote: "dom" | "ext";

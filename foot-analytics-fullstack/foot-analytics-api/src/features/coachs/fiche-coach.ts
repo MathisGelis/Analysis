@@ -12,12 +12,18 @@ import { parseDateFlexible } from "@/common/dates";
 import { SaisonRef } from "@/features/joueurs/parcours-joueur";
 
 const FONCTION_LIBELLE: Record<string, string> = {
-  E: "Entraineur", A: "Adjoint", M: "Medecin", D: "Dirigeant",
+  E: "Entraineur",
+  A: "Adjoint",
+  M: "Medecin",
+  D: "Dirigeant",
 };
 
 /** "E/DR" -> ["E"] : fonctions de banc d'une feuille, sans le delegue de rencontre. */
 export function fonctionsDeBanc(fonctions: string | null | undefined): string[] {
-  return (fonctions ?? "").split("/").map((f) => f.trim().toUpperCase()).filter((f) => f && f !== "DR");
+  return (fonctions ?? "")
+    .split("/")
+    .map((f) => f.trim().toUpperCase())
+    .filter((f) => f && f !== "DR");
 }
 
 export interface MatchCoach {
@@ -40,8 +46,13 @@ export interface ParticipationCoach {
 }
 
 interface BilanCoach {
-  matchs: number; v: number; n: number; d: number;
-  bp: number; bc: number; pts: number;
+  matchs: number;
+  v: number;
+  n: number;
+  d: number;
+  bp: number;
+  bc: number;
+  pts: number;
   /** Points par match ; 0 sans match. */
   ppm: number;
   /** Part de victoires, en % (entier). */
@@ -79,8 +90,16 @@ export interface FicheCoach {
 const VIDE = (): BilanCoach => ({ matchs: 0, v: 0, n: 0, d: 0, bp: 0, bc: 0, pts: 0, ppm: 0, pctV: 0 });
 
 function ajouter(b: BilanCoach, l: Pick<MatchCoachLigne, "bp" | "bc" | "issue">) {
-  b.matchs++; b.bp += l.bp; b.bc += l.bc;
-  if (l.issue === "V") { b.v++; b.pts += 3; } else if (l.issue === "N") { b.n++; b.pts += 1; } else b.d++;
+  b.matchs++;
+  b.bp += l.bp;
+  b.bc += l.bc;
+  if (l.issue === "V") {
+    b.v++;
+    b.pts += 3;
+  } else if (l.issue === "N") {
+    b.n++;
+    b.pts += 1;
+  } else b.d++;
   b.ppm = +(b.pts / b.matchs).toFixed(2);
   b.pctV = Math.round((b.v / b.matchs) * 100);
 }
@@ -89,9 +108,7 @@ function ajouter(b: BilanCoach, l: Pick<MatchCoachLigne, "bp" | "bc" | "issue">)
 const parDateDesc = (a: { date: string | null }, b: { date: string | null }) =>
   (parseDateFlexible(b.date) ?? -Infinity) - (parseDateFlexible(a.date) ?? -Infinity);
 
-export function ficheCoach(
-  participations: ParticipationCoach[], saisons: Map<string, SaisonRef>, saisonId?: string | null,
-): FicheCoach {
+export function ficheCoach(participations: ParticipationCoach[], saisons: Map<string, SaisonRef>, saisonId?: string | null): FicheCoach {
   const lignes: MatchCoachLigne[] = [];
   for (const p of participations) {
     const m = p.match;
@@ -101,9 +118,18 @@ export function ficheCoach(
     const bp = dom ? m.scoreDom : m.scoreExt;
     const bc = dom ? m.scoreExt : m.scoreDom;
     lignes.push({
-      matchId: m.id, date: m.date ?? null, journee: m.journee ?? null, competition: m.competition ?? null,
-      saisonId: m.saisonId ?? null, clubId: dom ? m.clubDom : m.clubExt, adversaireId: dom ? m.clubExt : m.clubDom,
-      domicile: dom, bp, bc, issue: bp > bc ? "V" : bp < bc ? "D" : "N", fonctions,
+      matchId: m.id,
+      date: m.date ?? null,
+      journee: m.journee ?? null,
+      competition: m.competition ?? null,
+      saisonId: m.saisonId ?? null,
+      clubId: dom ? m.clubDom : m.clubExt,
+      adversaireId: dom ? m.clubExt : m.clubDom,
+      domicile: dom,
+      bp,
+      bc,
+      issue: bp > bc ? "V" : bp < bc ? "D" : "N",
+      fonctions,
     });
   }
   lignes.sort(parDateDesc);
@@ -117,16 +143,17 @@ export function ficheCoach(
     const cle = `${l.saisonId ?? ""}|${l.clubId}`;
     let e = parSaisonClub.get(cle);
     if (!e) {
-      e = { saisonId: l.saisonId, saisonNom: l.saisonId ? saisons.get(l.saisonId)?.nom ?? null : null, clubId: l.clubId, bilan: VIDE() };
+      e = { saisonId: l.saisonId, saisonNom: l.saisonId ? (saisons.get(l.saisonId)?.nom ?? null) : null, clubId: l.clubId, bilan: VIDE() };
       parSaisonClub.set(cle, e);
     }
     ajouter(e.bilan, l);
   }
-  const annee = (s: string | null) => (s ? saisons.get(s)?.anneeDebut ?? -Infinity : -Infinity);
+  const annee = (s: string | null) => (s ? (saisons.get(s)?.anneeDebut ?? -Infinity) : -Infinity);
   const parSaison = [...parSaisonClub.values()].sort((a, b) => annee(b.saisonId) - annee(a.saisonId));
 
   const clubs = new Map<string, FicheCoach["parcours"][number]>();
-  for (const l of lignes) {           // du plus recent au plus ancien
+  for (const l of lignes) {
+    // du plus recent au plus ancien
     const c = clubs.get(l.clubId) ?? { clubId: l.clubId, premierMatch: null, dernierMatch: l.date, matchs: 0 };
     c.matchs++;
     c.premierMatch = l.date ?? c.premierMatch;
@@ -135,7 +162,9 @@ export function ficheCoach(
 
   const compte = new Map<string, number>();
   for (const l of dansPortee) for (const f of l.fonctions) compte.set(f, (compte.get(f) ?? 0) + 1);
-  const fonctions = [...compte].sort((a, b) => b[1] - a[1]).map(([code, matchs]) => ({ code, libelle: FONCTION_LIBELLE[code] ?? code, matchs }));
+  const fonctions = [...compte]
+    .sort((a, b) => b[1] - a[1])
+    .map(([code, matchs]) => ({ code, libelle: FONCTION_LIBELLE[code] ?? code, matchs }));
 
   return {
     bilan,

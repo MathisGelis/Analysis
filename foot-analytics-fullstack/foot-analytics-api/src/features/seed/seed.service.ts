@@ -58,14 +58,10 @@ export class SeedService implements OnApplicationBootstrap {
       const { compositions, evenements, ...match } = m;
       await this.matchs.save(match);
       if (compositions?.length) {
-        await this.compos.save(
-          compositions.map((c: any) => ({ ...c, matchId: m.id })),
-        );
+        await this.compos.save(compositions.map((c: any) => ({ ...c, matchId: m.id })));
       }
       if (evenements?.length) {
-        await this.evts.save(
-          evenements.map((e: any) => ({ ...e, matchId: m.id })),
-        );
+        await this.evts.save(evenements.map((e: any) => ({ ...e, matchId: m.id })));
       }
     }
 
@@ -76,10 +72,7 @@ export class SeedService implements OnApplicationBootstrap {
     const clubDuJoueur = new Map((SEED.joueurs as { id: string; clubId?: string | null }[]).map((j) => [j.id, j.clubId ?? null]));
     await this.blessures.save((SEED.blessures as any[]).map((b) => ({ ...b, clubId: clubDuJoueur.get(b.joueurId) ?? null })));
 
-    this.log.log(
-      `Seed termine : ${SEED.clubs.length} clubs, ` +
-      `${SEED.joueurs.length} joueurs, ${SEED.matchs.length} matchs.`,
-    );
+    this.log.log(`Seed termine : ${SEED.clubs.length} clubs, ` + `${SEED.joueurs.length} joueurs, ${SEED.matchs.length} matchs.`);
   }
 
   /** Reinitialise completement (utilise par l'endpoint admin /seed/reset). */

@@ -41,12 +41,15 @@ export class SaisonsService {
   /** Saison anterieure la plus recente, par anneeDebut decroissante. */
   private async findPrevious(saison: Saison): Promise<Saison | null> {
     const candidates = await this.repo.find({ order: { anneeDebut: "DESC" } });
-    return candidates.find((s) =>
-      s.id !== saison.id
-      && typeof s.anneeDebut === "number"
-      && typeof saison.anneeDebut === "number"
-      && s.anneeDebut < saison.anneeDebut,
-    ) ?? null;
+    return (
+      candidates.find(
+        (s) =>
+          s.id !== saison.id &&
+          typeof s.anneeDebut === "number" &&
+          typeof saison.anneeDebut === "number" &&
+          s.anneeDebut < saison.anneeDebut,
+      ) ?? null
+    );
   }
 
   /**
@@ -61,10 +64,7 @@ export class SaisonsService {
    *    anneeDebut desc puis createdAt desc pour prendre la plus recente)
    *    et retourne la 1ere qui a des equipes pour ce club
    */
-  private async findSaisonSourceAvecEquipes(
-    nouvelle: Saison,
-    clubId: string,
-  ): Promise<Saison | null> {
+  private async findSaisonSourceAvecEquipes(nouvelle: Saison, clubId: string): Promise<Saison | null> {
     const all = await this.repo.find({
       order: { anneeDebut: "DESC" },
     });
@@ -110,10 +110,14 @@ export class SaisonsService {
       // pour CE club. Robuste au cas ou anneeDebut est mal typee.
       if (clubId) {
         const src = await this.findSaisonSourceAvecEquipes(nouvelle, clubId);
-        this.log.debug(`[autoClone] club=${clubId} nouvelle=${nouvelle.id} (${nouvelle.nom}) -> source trouvee: ${src?.id ?? "NULL"} (${src?.nom ?? "-"})`);
+        this.log.debug(
+          `[autoClone] club=${clubId} nouvelle=${nouvelle.id} (${nouvelle.nom}) -> source trouvee: ${src?.id ?? "NULL"} (${src?.nom ?? "-"})`,
+        );
         if (!src) {
           return {
-            clubs: 0, creees: 0, existaient: 0,
+            clubs: 0,
+            creees: 0,
+            existaient: 0,
             message: `Aucune saison anterieure avec des equipes pour le club ${clubId}. Verifie que ton club a bien des equipes sur une saison anterieure.`,
           };
         }
@@ -122,7 +126,9 @@ export class SaisonsService {
           fromSaisonId: src.id,
           toSaisonId: nouvelle.id,
         });
-        this.log.debug(`[autoClone] clone ${src.nom} -> ${nouvelle.nom} pour club ${clubId} : ${r.creees} creees, ${r.existaient} existaient`);
+        this.log.debug(
+          `[autoClone] clone ${src.nom} -> ${nouvelle.nom} pour club ${clubId} : ${r.creees} creees, ${r.existaient} existaient`,
+        );
         return {
           clubs: r.creees > 0 || r.existaient > 0 ? 1 : 0,
           creees: r.creees,
@@ -137,7 +143,9 @@ export class SaisonsService {
       const prev = await this.findPrevious(nouvelle);
       if (!prev) {
         return {
-          clubs: 0, creees: 0, existaient: 0,
+          clubs: 0,
+          creees: 0,
+          existaient: 0,
           message: "Aucune saison anterieure trouvee.",
         };
       }
@@ -161,9 +169,14 @@ export class SaisonsService {
     const nom = nomSaison(debut);
     let s = await this.repo.findOne({ where: { nom } });
     if (s) return s;
-    s = await this.repo.save(this.repo.create({
-      nom, anneeDebut: debut, actif: false, statut: "en_cours",
-    }));
+    s = await this.repo.save(
+      this.repo.create({
+        nom,
+        anneeDebut: debut,
+        actif: false,
+        statut: "en_cours",
+      }),
+    );
     await this.autoCloneEquipesFromPreviousSaison(s);
     return s;
   }

@@ -1,18 +1,48 @@
 import {
-  ajusterChoix, ajusterLogistique, assigner, ExempleBinaire, ExempleChoix, probabilitesChoix, resoudre, sigmoide,
+  ajusterChoix,
+  ajusterLogistique,
+  assigner,
+  ExempleBinaire,
+  ExempleChoix,
+  probabilitesChoix,
+  resoudre,
+  sigmoide,
 } from "@/features/ia/ia-maths";
 import { alea } from "./ligue";
 
 describe("resoudre", () => {
   it("resout un systeme lineaire (avec pivot)", () => {
-    expect(resoudre([[0, 2], [3, 1]], [4, 5]).map((x) => +x.toFixed(9))).toEqual([1, 2]);
-    const x = resoudre([[4, 1, 0], [1, 3, 1], [0, 1, 2]], [1, 2, 3]);
+    expect(
+      resoudre(
+        [
+          [0, 2],
+          [3, 1],
+        ],
+        [4, 5],
+      ).map((x) => +x.toFixed(9)),
+    ).toEqual([1, 2]);
+    const x = resoudre(
+      [
+        [4, 1, 0],
+        [1, 3, 1],
+        [0, 1, 2],
+      ],
+      [1, 2, 3],
+    );
     expect(4 * x[0] + x[1]).toBeCloseTo(1, 9);
     expect(x[0] + 3 * x[1] + x[2]).toBeCloseTo(2, 9);
   });
 
   it("matrice singuliere : erreur franche", () => {
-    expect(() => resoudre([[1, 2], [2, 4]], [1, 2])).toThrow(/singulier/);
+    expect(() =>
+      resoudre(
+        [
+          [1, 2],
+          [2, 4],
+        ],
+        [1, 2],
+      ),
+    ).toThrow(/singulier/);
   });
 });
 
@@ -64,7 +94,10 @@ describe("ajusterLogistique", () => {
 
   it("le poids d'un exemple compte : un exemple a poids nul est ignore", () => {
     const base = exemples(300);
-    const bruit: ExempleBinaire[] = [{ x: [1, 0.9], y: 0, s: 0 }, { x: [1, -0.9], y: 1, s: 0 }];
+    const bruit: ExempleBinaire[] = [
+      { x: [1, 0.9], y: 0, s: 0 },
+      { x: [1, -0.9], y: 1, s: 0 },
+    ];
     const a = ajusterLogistique(base, [0, 0], [0, 0], { l2: 0.1, iterations: 15 });
     const b = ajusterLogistique([...base, ...bruit], [0, 0], [0, 0], { l2: 0.1, iterations: 15 });
     expect(b[0]).toBeCloseTo(a[0], 8);
@@ -87,7 +120,14 @@ describe("ajusterChoix", () => {
   });
 
   it("probabilitesChoix : softmax, somme 1, stable", () => {
-    const p = probabilitesChoix([1, 0], [[1000, 0], [999, 0], [0, 0]]);
+    const p = probabilitesChoix(
+      [1, 0],
+      [
+        [1000, 0],
+        [999, 0],
+        [0, 0],
+      ],
+    );
     expect(p.reduce((s, x) => s + x, 0)).toBeCloseTo(1, 12);
     expect(p[0]).toBeGreaterThan(p[1]);
     expect(p[2]).toBe(0);
@@ -100,11 +140,20 @@ describe("ajusterChoix", () => {
 
 describe("assigner (hongrois)", () => {
   function parForceBrute(c: number[][]): number {
-    const n = c.length, m = c[0].length;
+    const n = c.length,
+      m = c[0].length;
     let meilleur = Infinity;
     const aller = (i: number, pris: Set<number>, total: number) => {
-      if (i === n) { meilleur = Math.min(meilleur, total); return; }
-      for (let j = 0; j < m; j++) if (!pris.has(j)) { pris.add(j); aller(i + 1, pris, total + c[i][j]); pris.delete(j); }
+      if (i === n) {
+        meilleur = Math.min(meilleur, total);
+        return;
+      }
+      for (let j = 0; j < m; j++)
+        if (!pris.has(j)) {
+          pris.add(j);
+          aller(i + 1, pris, total + c[i][j]);
+          pris.delete(j);
+        }
     };
     aller(0, new Set(), 0);
     return meilleur;
@@ -117,7 +166,7 @@ describe("assigner (hongrois)", () => {
       const m = n + Math.floor(hasard() * 3);
       const c = Array.from({ length: n }, () => Array.from({ length: m }, () => Math.round(hasard() * 20) - 10));
       const a = assigner(c);
-      expect(new Set(a).size).toBe(n);                                    // chaque ligne a une colonne distincte
+      expect(new Set(a).size).toBe(n); // chaque ligne a une colonne distincte
       expect(a.reduce((s, j, i) => s + c[i][j], 0)).toBe(parForceBrute(c));
     }
   });

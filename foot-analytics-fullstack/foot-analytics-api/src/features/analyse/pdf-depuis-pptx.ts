@@ -18,7 +18,16 @@ function lancer(dossier: string, entree: string): Promise<void> {
   return new Promise((resolve, reject) => {
     execFile(
       soffice,
-      [`-env:UserInstallation=file://${join(dossier, "profil")}`, "--headless", "--norestore", "--convert-to", "pdf", "--outdir", dossier, entree],
+      [
+        `-env:UserInstallation=file://${join(dossier, "profil")}`,
+        "--headless",
+        "--norestore",
+        "--convert-to",
+        "pdf",
+        "--outdir",
+        dossier,
+        entree,
+      ],
       { timeout: DELAI_MS, env: { ...process.env, HOME: dossier } },
       (erreur) => (erreur ? reject(erreur) : resolve()),
     );

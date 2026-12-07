@@ -29,6 +29,7 @@ import { AnalyseJeuModule } from "@/features/analyse-jeu/analyse-jeu.module";
 import { ApresMatchModule } from "@/features/apres-match/apres-match.module";
 import { PlanningEquipeModule } from "@/features/planning-equipe/planning-equipe.module";
 import { DirectModule } from "@/features/direct/direct.module";
+import { FairPlayModule } from "@/features/fair-play/fair-play.module";
 import { EquipesModule } from "@/features/equipes/equipes.module";
 import { JoueursModule } from "@/features/joueurs/joueurs.module";
 import { MatchsModule } from "@/features/matchs/matchs.module";
@@ -53,7 +54,10 @@ import { AuditModule } from "@/features/audit/audit.module";
 
 import { fabriques, optionsBaseTest } from "./test-db";
 
-interface Reponse<T = any> { statut: number; corps: T }
+interface Reponse<T = any> {
+  statut: number;
+  corps: T;
+}
 type Appeler = (methode: string, chemin: string, corps?: unknown) => Promise<Reponse>;
 
 export interface AppTest {
@@ -70,18 +74,44 @@ export interface AppTest {
 }
 
 export async function creerAppTest(): Promise<AppTest> {
-  process.env.AUTO_SEED = "false";             // pas de donnees de demonstration : le test construit son propre monde
-  process.env.ENTRETIEN_AUTO = "false";        // pas d'entretien planifie des comptes : les tests l'appellent a la main
+  process.env.AUTO_SEED = "false"; // pas de donnees de demonstration : le test construit son propre monde
+  process.env.ENTRETIEN_AUTO = "false"; // pas d'entretien planifie des comptes : les tests l'appellent a la main
   const { options, supprimer } = await optionsBaseTest();
 
   @Module({
     imports: [
       ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }),
       TypeOrmModule.forRoot(options),
-      AccesModule, SeedModule, ClubsModule, EquipesModule, CalendrierFffModule, DirectModule, ApresMatchModule, PlanningEquipeModule, AnalyseJeuModule, JoueursModule, MatchsModule, EntrainementsModule,
-      BlessuresModule, ScoutingModule, ClassementModule, StatsModule, FmiModule, DerivationModule, ArbitresModule,
-      AnalyseModule, CoachsModule, SaisonsModule, AuthModule, UtilisateursModule, TactiquesModule, IaModule, SanteModule,
-      LimitesModule, AuditModule,
+      AccesModule,
+      SeedModule,
+      ClubsModule,
+      EquipesModule,
+      CalendrierFffModule,
+      DirectModule,
+      ApresMatchModule,
+      PlanningEquipeModule,
+      AnalyseJeuModule,
+      FairPlayModule,
+      JoueursModule,
+      MatchsModule,
+      EntrainementsModule,
+      BlessuresModule,
+      ScoutingModule,
+      ClassementModule,
+      StatsModule,
+      FmiModule,
+      DerivationModule,
+      ArbitresModule,
+      AnalyseModule,
+      CoachsModule,
+      SaisonsModule,
+      AuthModule,
+      UtilisateursModule,
+      TactiquesModule,
+      IaModule,
+      SanteModule,
+      LimitesModule,
+      AuditModule,
     ],
     providers: [
       { provide: APP_GUARD, useClass: JwtAuthGuard },
@@ -101,22 +131,38 @@ export async function creerAppTest(): Promise<AppTest> {
   const auth = app.get(AuthService);
   const requete = async (methode: string, chemin: string, corps: unknown, entetes: Record<string, string>): Promise<Reponse> => {
     const res = await fetch(`${base}${chemin}`, {
-      method: methode, headers: { "Content-Type": "application/json", ...entetes }, body: corps === undefined ? undefined : JSON.stringify(corps),
+      method: methode,
+      headers: { "Content-Type": "application/json", ...entetes },
+      body: corps === undefined ? undefined : JSON.stringify(corps),
     });
     const texte = await res.text();
     let json: any = null;
-    try { json = texte ? JSON.parse(texte) : null; } catch { json = texte; }
+    try {
+      json = texte ? JSON.parse(texte) : null;
+    } catch {
+      json = texte;
+    }
     return { statut: res.status, corps: json };
   };
 
   return {
-    app, ds, f: fabriques(ds),
+    app,
+    ds,
+    f: fabriques(ds),
     async compte(extra) {
       const repo = ds.getRepository(Utilisateur);
-      const user = await repo.save(repo.create({
-        prenom: extra.login.slice(0, 1), nom: extra.login.slice(1), passwordHash: "x", mustChangePassword: false,
-        equipeIds: [], toutesSaisons: true, saisonIds: null, ...extra,
-      } as DeepPartial<Utilisateur>));
+      const user = await repo.save(
+        repo.create({
+          prenom: extra.login.slice(0, 1),
+          nom: extra.login.slice(1),
+          passwordHash: "x",
+          mustChangePassword: false,
+          equipeIds: [],
+          toutesSaisons: true,
+          saisonIds: null,
+          ...extra,
+        } as DeepPartial<Utilisateur>),
+      );
       return { user, jeton: auth.sign(user) };
     },
     appel(compte) {

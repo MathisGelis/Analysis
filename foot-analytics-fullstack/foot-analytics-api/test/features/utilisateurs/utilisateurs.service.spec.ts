@@ -19,7 +19,10 @@ describe("UtilisateursService : referent de club", () => {
   beforeEach(async () => {
     ds = await creerBaseTest();
     svc = new UtilisateursService(
-      ds.getRepository(Utilisateur), ds.getRepository(Equipe), ds.getRepository(Saison), ds.getRepository(Session),
+      ds.getRepository(Utilisateur),
+      ds.getRepository(Equipe),
+      ds.getRepository(Saison),
+      ds.getRepository(Session),
       new JournalAuditService(ds.getRepository(JournalAudit)),
     );
     f = fabriques(ds);
@@ -40,7 +43,14 @@ describe("UtilisateursService : referent de club", () => {
     const admin = await compte({ login: "AADMIN", prenom: "Admin", nom: "Admin", role: "admin" });
     const referentA = await compte({ login: "RDUPONT", prenom: "Rita", nom: "Dupont", role: "referent", clubId: clubA.id });
     const referentB = await compte({ login: "RMARTIN", prenom: "Remi", nom: "Martin", role: "referent", clubId: clubB.id });
-    const educA = await compte({ login: "LDURAND", prenom: "Luc", nom: "Durand", role: "user", clubId: clubA.id, equipeIds: [seniorsA.id] });
+    const educA = await compte({
+      login: "LDURAND",
+      prenom: "Luc",
+      nom: "Durand",
+      role: "user",
+      clubId: clubA.id,
+      equipeIds: [seniorsA.id],
+    });
     const educB = await compte({ login: "PLEROY", prenom: "Paul", nom: "Leroy", role: "user", clubId: clubB.id });
     const actA = { id: referentA.id, role: "referent", clubId: clubA.id };
     const actAdmin = { id: admin.id, role: "admin", clubId: null };
@@ -85,9 +95,16 @@ describe("UtilisateursService : referent de club", () => {
       const b = await svc.create(c.actA, { prenom: "Lea", nom: "Moreau", role: "user", equipeIds: [c.u20A.id, c.seniorsA.id] });
       const sans = await svc.create(c.actA, { prenom: "Zoe", nom: "Blanc" });
 
-      expect(a).toMatchObject({ login: "JPETIT", role: "user", clubId: c.clubA.id, mustChangePassword: true, equipeIds: [c.seniorsA.id], initialPassword: expect.any(String) });
+      expect(a).toMatchObject({
+        login: "JPETIT",
+        role: "user",
+        clubId: c.clubA.id,
+        mustChangePassword: true,
+        equipeIds: [c.seniorsA.id],
+        initialPassword: expect.any(String),
+      });
       expect(b.equipeIds).toEqual([c.u20A.id, c.seniorsA.id]);
-      expect(sans).toMatchObject({ clubId: c.clubA.id, equipeIds: [] });         // aucune equipe cochee : toutes les equipes du club
+      expect(sans).toMatchObject({ clubId: c.clubA.id, equipeIds: [] }); // aucune equipe cochee : toutes les equipes du club
       expect("passwordHash" in a).toBe(false);
       const [relu] = await ds.getRepository(Utilisateur).find({ where: { login: "JPETIT" } });
       expect(await bcrypt.compare(a.initialPassword, relu.passwordHash)).toBe(true);
@@ -103,9 +120,13 @@ describe("UtilisateursService : referent de club", () => {
     it("jamais pour un autre club, ni avec les equipes d'un autre club", async () => {
       const c = await contexte();
       await expect(svc.create(c.actA, { prenom: "X", nom: "Autreclub", clubId: c.clubB.id })).rejects.toBeInstanceOf(ForbiddenException);
-      await expect(svc.create(c.actA, { prenom: "X", nom: "Equipeb", equipeIds: [c.seniorsB.id] })).rejects.toBeInstanceOf(ForbiddenException);
-      await expect(svc.create(c.actA, { prenom: "X", nom: "Fantome", equipeIds: ["equipe-fantome"] })).rejects.toBeInstanceOf(ForbiddenException);
-      expect(await ds.getRepository(Utilisateur).count()).toBe(5);       // rien n'a ete cree
+      await expect(svc.create(c.actA, { prenom: "X", nom: "Equipeb", equipeIds: [c.seniorsB.id] })).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+      await expect(svc.create(c.actA, { prenom: "X", nom: "Fantome", equipeIds: ["equipe-fantome"] })).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+      expect(await ds.getRepository(Utilisateur).count()).toBe(5); // rien n'a ete cree
     });
 
     it("un login deja pris : conflit", async () => {
@@ -121,13 +142,13 @@ describe("UtilisateursService : referent de club", () => {
       const maj: any = await svc.update(c.actA, c.educA.id, { equipeIds: [c.seniorsA.id, c.u20A.id], reinitialiserMotDePasse: true });
 
       expect(maj).toMatchObject({ equipeIds: [c.seniorsA.id, c.u20A.id], mustChangePassword: true, clubId: c.clubA.id });
-      expect(maj.initialPassword).toMatch(/^[A-Za-z0-9]{4}(-[A-Za-z0-9]{4}){3}$/);       // tire au hasard, renvoye une fois
+      expect(maj.initialPassword).toMatch(/^[A-Za-z0-9]{4}(-[A-Za-z0-9]{4}){3}$/); // tire au hasard, renvoye une fois
       const relu = await ds.getRepository(Utilisateur).findOneByOrFail({ id: c.educA.id });
       expect(await bcrypt.compare(maj.initialPassword, relu.passwordHash)).toBe(true);
-      expect(relu.versionJeton).toBe(1);                                                // ses jetons d'acces tombent
+      expect(relu.versionJeton).toBe(1); // ses jetons d'acces tombent
       expect("initialPassword" in (await svc.update(c.actA, c.educA.id, { prenom: "Luc" }))).toBe(false);
       const renomme = await svc.update(c.actA, c.educA.id, { prenom: "Lucas" });
-      expect(renomme.login).toBe("LDURAND");                       // 1re lettre du prenom : L (Luc -> Lucas)
+      expect(renomme.login).toBe("LDURAND"); // 1re lettre du prenom : L (Luc -> Lucas)
     });
 
     it("pas d'elevation : ni role, ni club, ni equipes d'un autre club", async () => {
@@ -152,7 +173,7 @@ describe("UtilisateursService : referent de club", () => {
     it("le referent supprime un de ses educateurs", async () => {
       const c = await contexte();
       expect(await svc.remove(c.actA, c.educA.id)).toEqual({ ok: true, id: c.educA.id });
-      expect((await svc.findAll(c.actA))).toEqual([]);
+      expect(await svc.findAll(c.actA)).toEqual([]);
     });
   });
 
@@ -170,7 +191,13 @@ describe("UtilisateursService : referent de club", () => {
 
     it("un admin n'a pas de club ni d'equipes ; le dernier admin ne se supprime pas", async () => {
       const c = await contexte();
-      const a2 = await svc.create(c.actAdmin, { prenom: "Eva", nom: "Admin", role: "admin", clubId: c.clubA.id, equipeIds: [c.seniorsA.id] });
+      const a2 = await svc.create(c.actAdmin, {
+        prenom: "Eva",
+        nom: "Admin",
+        role: "admin",
+        clubId: c.clubA.id,
+        equipeIds: [c.seniorsA.id],
+      });
       expect(a2).toMatchObject({ role: "admin", clubId: null, equipeIds: [] });
       await svc.remove(c.actAdmin, a2.id);
       await expect(svc.remove(c.actAdmin, c.admin.id)).rejects.toBeInstanceOf(BadRequestException);
@@ -203,7 +230,7 @@ describe("UtilisateursService : referent de club", () => {
 
       const cree = await svc.create(c.actAdmin, { prenom: "Zoe", nom: "Blanc", role: "user", clubId: c.clubA.id });
       await ds.getRepository(Utilisateur).update(c.admin.id, { login: "AADMIN2" });
-      expect((await svc.findOne(c.actAdmin, cree.id)).createur?.login).toBe("AADMIN2");      // le createur est resolu a chaque lecture
+      expect((await svc.findOne(c.actAdmin, cree.id)).createur?.login).toBe("AADMIN2"); // le createur est resolu a chaque lecture
       await ds.getRepository(Utilisateur).update(cree.id, { createdById: "compte-disparu" });
       expect(await svc.findOne(c.actAdmin, cree.id)).toMatchObject({ createur: null, createurSupprime: true });
     });
@@ -238,15 +265,16 @@ describe("UtilisateursService : referent de club", () => {
       const choix = await svc.create(c.actA, { prenom: "Lea", nom: "Moreau", toutesSaisons: false, saisonIds: [s25.id, s24.id, s25.id] });
 
       expect(seule).toMatchObject({ toutesSaisons: false, saisonIds: [] });
-      expect(choix).toMatchObject({ toutesSaisons: false, saisonIds: [s25.id, s24.id] });          // dedoublonne
+      expect(choix).toMatchObject({ toutesSaisons: false, saisonIds: [s25.id, s24.id] }); // dedoublonne
       const relu = await ds.getRepository(Utilisateur).findOneByOrFail({ id: choix.id });
       expect(relu).toMatchObject({ toutesSaisons: false, saisonIds: [s25.id, s24.id] });
     });
 
     it("une saison inconnue est refusee, rien n'est cree", async () => {
       const c = await contexte();
-      await expect(svc.create(c.actA, { prenom: "Jean", nom: "Petit", toutesSaisons: false, saisonIds: ["saison-fantome"] }))
-        .rejects.toBeInstanceOf(BadRequestException);
+      await expect(
+        svc.create(c.actA, { prenom: "Jean", nom: "Petit", toutesSaisons: false, saisonIds: ["saison-fantome"] }),
+      ).rejects.toBeInstanceOf(BadRequestException);
       expect(await ds.getRepository(Utilisateur).count()).toBe(5);
     });
 
@@ -256,7 +284,7 @@ describe("UtilisateursService : referent de club", () => {
 
       expect(await svc.update(c.actA, c.educA.id, { toutesSaisons: false })).toMatchObject({ toutesSaisons: false, saisonIds: [] });
       expect(await svc.update(c.actA, c.educA.id, { saisonIds: [s25.id] })).toMatchObject({ toutesSaisons: false, saisonIds: [s25.id] });
-      expect(await svc.update(c.actA, c.educA.id, { prenom: "Lucas" })).toMatchObject({ toutesSaisons: false, saisonIds: [s25.id] });   // inchange
+      expect(await svc.update(c.actA, c.educA.id, { prenom: "Lucas" })).toMatchObject({ toutesSaisons: false, saisonIds: [s25.id] }); // inchange
       expect(await svc.update(c.actA, c.educA.id, { saisonIds: [s25.id, s24.id] })).toMatchObject({ saisonIds: [s25.id, s24.id] });
       expect(await svc.update(c.actA, c.educA.id, { toutesSaisons: true })).toMatchObject({ toutesSaisons: true, saisonIds: [] });
       expect((await ds.getRepository(Utilisateur).findOneByOrFail({ id: c.educA.id })).saisonIds).toBeNull();

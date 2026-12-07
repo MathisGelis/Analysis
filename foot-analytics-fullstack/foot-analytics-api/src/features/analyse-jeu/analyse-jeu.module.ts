@@ -17,7 +17,12 @@ import { AnalyseJeuController } from "./analyse-jeu.controller";
 import { AnalyseJeuService } from "./analyse-jeu.service";
 
 @Module({
-  imports: [AccesModule, AnalyseModule, DirectModule, TypeOrmModule.forFeature([EvenementDirect, EvenementMatch, Match, Composition, Entrainement, Joueur])],
+  imports: [
+    AccesModule,
+    AnalyseModule,
+    DirectModule,
+    TypeOrmModule.forFeature([EvenementDirect, EvenementMatch, Match, Composition, Entrainement, Joueur]),
+  ],
   controllers: [AnalyseJeuController],
   providers: [AnalyseJeuService],
   exports: [AnalyseJeuService],

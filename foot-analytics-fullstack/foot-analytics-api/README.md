@@ -39,7 +39,7 @@ pip install -r parser/requirements.txt
 | `PORT` | `4000` | Port d'ecoute |
 | `CORS_ORIGIN` | `http://localhost:3000` (aucune en production) | Origines autorisees ; le navigateur passe par le serveur Next (BFF), l'API n'en a normalement pas besoin |
 | `JWT_SECRET` | secret de dev | **Obligatoire en production** (32 caracteres min., `openssl rand -hex 32`) |
-| `ADMIN_INITIAL_PASSWORD` | aleatoire | Base vide : mot de passe a usage unique du compte `AADMIN` (sinon tire au hasard et affiche une fois) |
+| `ADMIN_INITIAL_PASSWORD` | aleatoire hors production | Base vide : mot de passe a usage unique du compte `AADMIN`. **Obligatoire en production** (sans lui, aucun admin n'est cree) ; hors production, tire au hasard et affiche une fois |
 | `BFF_SECRET` | — | Secret partage avec le front : l'API croit l'adresse IP transmise par le BFF (limites de connexion) |
 | `TRUST_PROXY` | — | Nombre de proxys devant l'API (Render : `1`) |
 | `SESSION_JOURS` | `30` | Duree de vie glissante d'une session (jeton de rafraichissement) |
@@ -52,8 +52,8 @@ pip install -r parser/requirements.txt
 | `DB_TYPE` | `sqlite` | `sqlite` (sql.js) ou `postgres` |
 | `SQLITE_PATH` | `foot-analytics.sqlite` | Fichier SQLite |
 | `DATABASE_URL` | — | Connexion Postgres/Supabase si `DB_TYPE=postgres` (voir ci-dessous) |
-| `DB_SSL` | `require` (`off` en local) | `off`, `require` (chiffre, sans verifier le certificat) ou `verify` (avec `DB_SSL_CA`) |
-| `DB_SSL_CA` | — | Certificat de l'autorite (PEM, ou chemin du fichier) pour `DB_SSL=verify` |
+| `DB_SSL` | `require` (`off` en local) | `off` ; `require` (chiffre et verifie le certificat, `DB_SSL_CA` facultatif) ; `verify` (idem, `DB_SSL_CA` obligatoire) ; `require-insecure` (sans verification, refuse si `NODE_ENV=production`) |
+| `DB_SSL_CA` | — | Certificat de l'autorite (PEM, ou chemin du fichier) ; obligatoire pour `verify`, utilise aussi par `require` |
 | `DB_POOL_MAX` | `10` | Taille du pool de connexions Postgres |
 | `DB_MIGRATIONS_RUN` | `true` | `false` : ne pas appliquer les migrations au demarrage (Postgres) |
 | `SEED_FORCE` | — | `true` autorise le peuplement de demo a vider une base Postgres (a eviter) |
@@ -80,8 +80,16 @@ restent dans cette API.
    ```
 
    Un mot de passe contenant `@`, `#` ou `/` doit etre encode (`%40`, `%23`, `%2F`).
-3. **SSL** : chiffre par defaut sans verifier le certificat. Pour verifier la chaine, telecharger le certificat
-   (*Project Settings > Database > SSL configuration*) et regler `DB_SSL=verify` + `DB_SSL_CA=/chemin/prod-ca.crt`.
+3. **SSL** : par defaut (hote non local, `DB_SSL` absent), la connexion est chiffree et le certificat du serveur est
+   **verifie** (`require`), avec les autorites du systeme ou `DB_SSL_CA` si elle est definie. Pour une autorite privee,
+   telecharger le certificat (*Project Settings > Database > SSL configuration*) et regler
+   `DB_SSL_CA=/chemin/prod-ca.crt` (`DB_SSL=verify` rend ce certificat obligatoire).
+   `DB_SSL=require-insecure` desactive la verification (ancien comportement de `require`) : il est reserve au
+   developpement et l'API refuse de demarrer avec en `NODE_ENV=production`.
+
+   **Migration** : avant ce changement, `require` ne verifiait pas le certificat. Un deploiement avec un certificat
+   auto-signe ou une autorite privee doit maintenant definir `DB_SSL_CA` ou, hors production uniquement,
+   `DB_SSL=require-insecure`.
 4. **Schema** : il evolue par **migrations** (`src/database/migrations`), appliquees au demarrage ; jamais de `synchronize`
    sur Postgres.
 5. **Donnees** : copier un fichier SQLite existant vers la base (applique les migrations, puis copie tout dans une
@@ -100,6 +108,12 @@ restent dans cette API.
 8. **Sauvegardes** : l'offre gratuite n'en fait pas de maniere fiable et met le projet en pause apres une semaine
    d'inactivite ; pour de vraies donnees, prendre une offre avec sauvegardes quotidiennes, et verifier une restauration.
 
+### Documentation de l'API (OpenAPI)
+
+`npm run openapi:generate` ecrit `openapi.json` (contrat, ne jamais l'editer a la main) ; `npm run openapi:check` verifie qu'il est a jour.
+Swagger UI (`/api/docs`) et le JSON (`/api/docs-json`) ne sont servis que si `ENABLE_API_DOCS=true` ET `NODE_ENV` n'est pas `production` :
+usage de developpement uniquement, jamais en production (404).
+
 ### Migrations
 
 ```bash
@@ -113,6 +127,30 @@ npm run migration:generate -- src/database/migrations/NomClair    # apres avoir 
 (`migration:run` sur un Postgres local vide d'abord). Relire le fichier genere, retirer tout `"public".` en dur, et
 **activer la RLS** sur toute nouvelle table (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`, comme dans
 `VerrouillerApiDonnees`) : le test de migrations le verifie.
+
+### Postgres local (docker compose)
+
+`docker-compose.yml` lance un Postgres 16 (meme version mineure que la CI), lie a `127.0.0.1:5432` (`POSTGRES_PORT=5433`
+pour changer de port), identifiants locaux `postgres` / `postgres`. A la creation du volume il cree les bases `foot_dev`
+et `foot_test`, et le role `foot_app` (sans DDL) depuis `sql/role-application.sql`.
+
+```bash
+docker compose up -d --wait                # demarrer (attend le healthcheck)
+
+# migrations avec le role proprietaire (foot_app ne peut pas migrer)
+export DB_TYPE=postgres DB_SSL=off DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/foot_dev
+npm run migration:run
+# politique RLS de foot_app sur les nouvelles tables (idempotent, a relancer apres chaque migration qui cree une table)
+docker compose exec -T postgres psql -U postgres -d foot_dev -f /docker-entrypoint-initdb.d/20-role-application.sql
+
+npm run start:dev                          # API sur ce Postgres (AUTO_SEED=false : npm run seed est refuse sur Postgres)
+# pour tester avec le role a droits minimaux : DATABASE_URL=postgres://foot_app:CHANGER_MOI@127.0.0.1:5432/foot_dev DB_MIGRATIONS_RUN=false
+
+TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/foot_test npx jest   # tests sur Postgres
+
+docker compose down                        # arreter (donnees conservees)
+docker compose down -v                     # reinitialiser : supprime le volume (bases, role, donnees)
+```
 
 ### Tests sur Postgres
 
@@ -466,6 +504,15 @@ curl -X POST http://localhost:4000/api/entrainements \
 # Importer une feuille FMI
 curl -X POST http://localhost:4000/api/fmi/import \
   -F "file=@parser/tests/fixtures/FMI_reference_anonyme.pdf"
+```
+
+## Qualite du code
+
+```bash
+npm run lint            # ESLint (typescript-eslint) sur src/ et test/ ; les regles qui echouent sur l'existant sont en "warn"
+npm run lint:fix
+npm run format:check    # Prettier (.prettierrc) ; npm run format pour appliquer
+npm run openapi:check   # regenere le contrat dans dist/ et echoue s'il differe de openapi.json (npm run openapi:generate pour le mettre a jour)
 ```
 
 ## Tests

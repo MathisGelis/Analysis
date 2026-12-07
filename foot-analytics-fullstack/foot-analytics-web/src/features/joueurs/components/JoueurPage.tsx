@@ -332,13 +332,13 @@ export default async function JoueurPage({
               <div>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <Mini icon={<Activity size={14}/>} label="Fatigue"
-                    value={fatigue != null ? `${fatigue}/100` : "—"}/>
+                    value={fatigue != null ? `${fatigue}/100` : saisonActive ? "Non disponible" : "—"}/>
                   <Mini icon={<Activity size={14}/>} label="Minutes jouées 7j"
                     value={saisonActive && detailFatigue ? detailFatigue.minutes7j : "—"}/>
                   <Mini icon={<Activity size={14}/>} label="Charge 28j (UA / sem.)"
                     value={saisonActive && j.chargeChronic28j != null ? Math.round(j.chargeChronic28j) : "—"}/>
                   <Mini icon={<AlertTriangle size={14}/>} label="Blessures (toutes saisons)"
-                    value={j.blessuresAnt ?? 0}/>
+                    value={j.blessuresAnt ?? "Non disponible"}/>
                   <Mini icon={<Dumbbell size={14}/>} label="Blessures actives"
                     value={blessures.filter((b: any) => {
                       const s = (b.statut ?? "").toLowerCase();

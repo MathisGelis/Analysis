@@ -22,10 +22,10 @@
 // matchs seuls et marque "estimation".
 
 export const RPE_MATCH = 7.5;
-const FENETRE_AIGUE = 7;        // jours
-const FENETRE_CHRONIQUE = 28;   // jours
-const DEMI_VIE_RESIDUELLE = 1.5;       // jours (constante de decroissance)
-const ECHELLE_RESIDUELLE = 800;        // UA residuelles = pression 100
+const FENETRE_AIGUE = 7; // jours
+const FENETRE_CHRONIQUE = 28; // jours
+const DEMI_VIE_RESIDUELLE = 1.5; // jours (constante de decroissance)
+const ECHELLE_RESIDUELLE = 800; // UA residuelles = pression 100
 
 export interface Effort {
   date: Date;
@@ -108,8 +108,18 @@ export function niveauDe(score: number): NiveauFatigue {
 
 function resultatVide(raison: "indisponible" | "aucune_donnee", fiabilite: "solide" | "partielle" = "partielle"): ResultatFatigue {
   return {
-    score: null, niveau: null, raison, fiabilite, acwr: null, chargeAigue: 0, chargeChronique: 0,
-    minutes7j: 0, matchs14j: 0, joursDepuisMatch: null, joursDepuisEffort: null, facteurs: [],
+    score: null,
+    niveau: null,
+    raison,
+    fiabilite,
+    acwr: null,
+    chargeAigue: 0,
+    chargeChronique: 0,
+    minutes7j: 0,
+    matchs14j: 0,
+    joursDepuisMatch: null,
+    joursDepuisEffort: null,
+    facteurs: [],
   };
 }
 
@@ -146,44 +156,69 @@ export function calculerFatigue(entree: EntreeFatigue): ResultatFatigue {
   const pCongestion = Math.round(borne((minutes7j / 90) * 50 + (Math.max(0, minutes14j - minutes7j) / 90) * 20, 0, 100));
 
   // -- 4. Vulnerabilite -----------------------------------------------------------------------
-  const retourRecent = !!entree.finDerniereBlessure
-    && (entree.aujourdhui.getTime() - entree.finDerniereBlessure.getTime()) / JOUR <= 14
-    && entree.finDerniereBlessure.getTime() <= entree.aujourdhui.getTime();
+  const retourRecent =
+    !!entree.finDerniereBlessure &&
+    (entree.aujourdhui.getTime() - entree.finDerniereBlessure.getTime()) / JOUR <= 14 &&
+    entree.finDerniereBlessure.getTime() <= entree.aujourdhui.getTime();
   const pAge = entree.age && entree.age >= 35 ? 20 : entree.age && entree.age >= 30 ? 10 : 0;
-  const pVulnerabilite = Math.round(borne(
-    Math.min(60, entree.blessuresAnt * 20) + (entree.enReprise || retourRecent ? 40 : 0) + pAge, 0, 100,
-  ));
+  const pVulnerabilite = Math.round(
+    borne(Math.min(60, entree.blessuresAnt * 20) + (entree.enReprise || retourRecent ? 40 : 0) + pAge, 0, 100),
+  );
 
-  const facteurs: FacteurFatigue[] = ([
-    {
-      cle: "acwr", libelle: "Charge de la semaine", pression: pAcwr,
-      detail: acwr === null
-        ? "Historique trop court (moins de 2 semaines) : charge relative non mesurable."
-        : `${fr(acwr, 2)} fois la charge hebdomadaire moyenne (${Math.round(chargeAigue)} UA cette semaine, ${Math.round(chargeChronique)} en moyenne).`,
-    },
-    {
-      cle: "residuelle", libelle: "Efforts des derniers jours", pression: pResiduelle,
-      detail: residuelle < 20
-        ? "Aucun effort marquant dans les 3 derniers jours."
-        : `${Math.round(residuelle)} UA encore dans les jambes (seances et matchs des 3 a 5 derniers jours).`,
-    },
-    {
-      cle: "congestion", libelle: "Matchs recents", pression: pCongestion,
-      detail: matchs14j === 0
-        ? "Aucun match joue ces 14 derniers jours."
-        : `${matchs14j} match${matchs14j > 1 ? "s" : ""} en 14 jours, ${minutes7j} minute${minutes7j > 1 ? "s" : ""} sur les 7 derniers jours.`,
-    },
-    {
-      cle: "vulnerabilite", libelle: "Vulnerabilite", pression: pVulnerabilite,
-      detail: [
-        entree.blessuresAnt > 0 ? `${entree.blessuresAnt} blessure${entree.blessuresAnt > 1 ? "s" : ""} anterieure${entree.blessuresAnt > 1 ? "s" : ""}` : null,
-        entree.enReprise || retourRecent ? "retour de blessure recent" : null,
-        pAge > 0 ? `${entree.age} ans` : null,
-      ].filter(Boolean).join(", ") || "Aucun antecedent connu.",
-    },
-  ] as const).map((f) => ({ ...f, poids: POIDS[f.cle], points: arrondi(f.pression * POIDS[f.cle], 1) }));
+  const facteurs: FacteurFatigue[] = (
+    [
+      {
+        cle: "acwr",
+        libelle: "Charge de la semaine",
+        pression: pAcwr,
+        detail:
+          acwr === null
+            ? "Historique trop court (moins de 2 semaines) : charge relative non mesurable."
+            : `${fr(acwr, 2)} fois la charge hebdomadaire moyenne (${Math.round(chargeAigue)} UA cette semaine, ${Math.round(chargeChronique)} en moyenne).`,
+      },
+      {
+        cle: "residuelle",
+        libelle: "Efforts des derniers jours",
+        pression: pResiduelle,
+        detail:
+          residuelle < 20
+            ? "Aucun effort marquant dans les 3 derniers jours."
+            : `${Math.round(residuelle)} UA encore dans les jambes (seances et matchs des 3 a 5 derniers jours).`,
+      },
+      {
+        cle: "congestion",
+        libelle: "Matchs recents",
+        pression: pCongestion,
+        detail:
+          matchs14j === 0
+            ? "Aucun match joue ces 14 derniers jours."
+            : `${matchs14j} match${matchs14j > 1 ? "s" : ""} en 14 jours, ${minutes7j} minute${minutes7j > 1 ? "s" : ""} sur les 7 derniers jours.`,
+      },
+      {
+        cle: "vulnerabilite",
+        libelle: "Vulnerabilite",
+        pression: pVulnerabilite,
+        detail:
+          [
+            entree.blessuresAnt > 0
+              ? `${entree.blessuresAnt} blessure${entree.blessuresAnt > 1 ? "s" : ""} anterieure${entree.blessuresAnt > 1 ? "s" : ""}`
+              : null,
+            entree.enReprise || retourRecent ? "retour de blessure recent" : null,
+            pAge > 0 ? `${entree.age} ans` : null,
+          ]
+            .filter(Boolean)
+            .join(", ") || "Aucun antecedent connu.",
+      },
+    ] as const
+  ).map((f) => ({ ...f, poids: POIDS[f.cle], points: arrondi(f.pression * POIDS[f.cle], 1) }));
 
-  const score = Math.round(borne(facteurs.reduce((s, f) => s + f.points, 0), 0, 100));
+  const score = Math.round(
+    borne(
+      facteurs.reduce((s, f) => s + f.points, 0),
+      0,
+      100,
+    ),
+  );
 
   const dernierMatch = matchs.length ? Math.min(...matchs.map((e) => e.age)) : null;
   const dernierEffort = Math.min(...passes.map((e) => e.age));
@@ -257,9 +292,14 @@ export function deserialiserEntree(json: string | null | undefined, aujourdhui: 
     return {
       aujourdhui,
       efforts: s.e.map(([date, ua, src, minutes]): Effort => ({
-        date: new Date(date), ua, source: src === "m" ? "match" : "entrainement", minutes: minutes || undefined,
+        date: new Date(date),
+        ua,
+        source: src === "m" ? "match" : "entrainement",
+        minutes: minutes || undefined,
       })),
-      indisponible: !!s.ind, enReprise: !!s.rep, blessuresAnt: s.ant ?? 0,
+      indisponible: !!s.ind,
+      enReprise: !!s.rep,
+      blessuresAnt: s.ant ?? 0,
       finDerniereBlessure: s.fin ? new Date(s.fin) : null,
       age: s.age ?? null,
       sources: s.src === "matchs" ? "matchs" : "complet",
@@ -279,7 +319,14 @@ function detailFatigue(r: ResultatFatigue, aujourdhui: Date) {
     matchs14j: r.matchs14j,
     joursDepuisMatch: r.joursDepuisMatch,
     joursDepuisEffort: r.joursDepuisEffort,
-    facteurs: r.facteurs.map((f) => ({ cle: f.cle, libelle: f.libelle, pression: f.pression, poids: f.poids, points: f.points, detail: f.detail })),
+    facteurs: r.facteurs.map((f) => ({
+      cle: f.cle,
+      libelle: f.libelle,
+      pression: f.pression,
+      poids: f.poids,
+      points: f.points,
+      detail: f.detail,
+    })),
     calculeLe: aujourdhui.toISOString(),
   };
 }

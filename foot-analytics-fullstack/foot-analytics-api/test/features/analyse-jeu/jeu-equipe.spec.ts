@@ -2,12 +2,26 @@
 
 import { familleDe, filtrerMatchs, jeuEquipe, MatchJeu } from "@/features/analyse-jeu/jeu-equipe";
 
-const tir = (cote: "dom" | "ext", resultat: string, minute: number, extra: object = {}) => ({ cote, type: "tir", resultat, minute, ...extra }) as any;
-const match = (id: string, date: string, domicile: boolean, bp: number, bc: number, evenements: any[] = [], fmi: any[] = [], extra: object = {}): MatchJeu =>
-  ({ matchId: id, date, domicile, adversaireId: "adv", formation: null, bp, bc, evenements, fmi, ...extra });
+const tir = (cote: "dom" | "ext", resultat: string, minute: number, extra: object = {}) =>
+  ({ cote, type: "tir", resultat, minute, ...extra }) as any;
+const match = (
+  id: string,
+  date: string,
+  domicile: boolean,
+  bp: number,
+  bc: number,
+  evenements: any[] = [],
+  fmi: any[] = [],
+  extra: object = {},
+): MatchJeu => ({ matchId: id, date, domicile, adversaireId: "adv", formation: null, bp, bc, evenements, fmi, ...extra });
 
 describe("filtrerMatchs", () => {
-  const ms = [match("a", "2026-09-01", true, 1, 0), match("b", "2026-09-08", false, 0, 0), match("c", "2026-09-15", true, 2, 2), match("d", "2026-09-22", false, 1, 3)];
+  const ms = [
+    match("a", "2026-09-01", true, 1, 0),
+    match("b", "2026-09-08", false, 0, 0),
+    match("c", "2026-09-15", true, 2, 2),
+    match("d", "2026-09-22", false, 1, 3),
+  ];
   it("lieu : domicile, exterieur, tous", () => {
     expect(filtrerMatchs(ms, "domicile", null).map((m) => m.matchId)).toEqual(["a", "c"]);
     expect(filtrerMatchs(ms, "exterieur", null).map((m) => m.matchId)).toEqual(["b", "d"]);
@@ -41,11 +55,27 @@ describe("jeuEquipe", () => {
     tir("dom", "cadre", 30, { zoneTier: 0, zoneCouloir: 3, contextes: ["Attaque rapide"], joueurId: "j9" }),
     tir("dom", "but", 77, { zoneTier: 1, zoneCouloir: 2, contextes: ["CPA"], joueurId: "j7" }),
     tir("ext", "but", 40, { zoneTier: 0, zoneCouloir: 1 }),
-    { cote: "dom", type: "corner", minute: 5 }, { cote: "ext", type: "corner", minute: 6 }, { cote: "ext", type: "faute", minute: 8 },
+    { cote: "dom", type: "corner", minute: 5 },
+    { cote: "ext", type: "corner", minute: 6 },
+    { cote: "ext", type: "faute", minute: 8 },
     { cote: "dom", type: "carton_jaune", minute: 50, joueurId: "j4" },
   ]);
-  const saisi2 = match("s2", "2026-09-08", false, 0, 1, [tir("dom", "but", 20), tir("ext", "non_cadre", 25, { zoneTier: 0, zoneCouloir: 0 })]);
-  const fmiSeul = match("f1", "2026-09-15", true, 1, 0, [], [{ type: "but", minute: 88, equipe: "dom" }, { type: "carton", sousType: "rouge", minute: 70, equipe: "ext" }]);
+  const saisi2 = match("s2", "2026-09-08", false, 0, 1, [
+    tir("dom", "but", 20),
+    tir("ext", "non_cadre", 25, { zoneTier: 0, zoneCouloir: 0 }),
+  ]);
+  const fmiSeul = match(
+    "f1",
+    "2026-09-15",
+    true,
+    1,
+    0,
+    [],
+    [
+      { type: "but", minute: 88, equipe: "dom" },
+      { type: "carton", sousType: "rouge", minute: 70, equipe: "ext" },
+    ],
+  );
   const sansRien = match("n1", "2026-09-22", true, 3, 0);
   const jeu = jeuEquipe([saisi1, saisi2, fmiSeul, sansRien]);
 
@@ -55,8 +85,8 @@ describe("jeuEquipe", () => {
 
   it("buts par tranche : direct et feuille de match melanges, matchs sans minute exclus", () => {
     expect(jeu.buts.matchsCouverts).toBe(3);
-    expect(jeu.buts.pour).toEqual([1, 0, 0, 0, 0, 2]);       // 12 (s1), 77 (s1) et 88 (f1) : les deux derniers dans la tranche 75-90
-    expect(jeu.buts.contre).toEqual([0, 1, 1, 0, 0, 0]);     // 20 (s2, ou « dom » est l'adversaire), 40 (s1)
+    expect(jeu.buts.pour).toEqual([1, 0, 0, 0, 0, 2]); // 12 (s1), 77 (s1) et 88 (f1) : les deux derniers dans la tranche 75-90
+    expect(jeu.buts.contre).toEqual([0, 1, 1, 0, 0, 0]); // 20 (s2, ou « dom » est l'adversaire), 40 (s1)
     expect(jeu.buts.total).toEqual({ pour: 3, contre: 2 });
   });
 
@@ -88,7 +118,7 @@ describe("jeuEquipe", () => {
     expect(d.corners).toEqual({ pour: 1, contre: 1 });
     expect(d.fautes).toEqual({ pour: 0, contre: 1 });
     expect(d.jaunes).toEqual({ pour: 1, contre: 0 });
-    expect(d.rouges).toEqual({ pour: 0, contre: 1 });          // le rouge vient de la feuille de match
+    expect(d.rouges).toEqual({ pour: 0, contre: 1 }); // le rouge vient de la feuille de match
   });
 
   it("joueurs : buts, passes, tirs, matchs", () => {

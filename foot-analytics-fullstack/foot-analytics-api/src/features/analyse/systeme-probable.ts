@@ -50,10 +50,17 @@ export function fusionnerSystemes(manuel: PredictionSysteme | null, numeros: Ana
   if (!est) {
     const m = manuel!;
     return {
-      systeme: m.systeme, confiance: m.confiance, fiabilite: m.fiabilite, source: "renseigne",
-      observations: m.observations, matchsNumeros, alternatives: m.alternatives,
+      systeme: m.systeme,
+      confiance: m.confiance,
+      fiabilite: m.fiabilite,
+      source: "renseigne",
+      observations: m.observations,
+      matchsNumeros,
+      alternatives: m.alternatives,
       indices: [`Dispositif renseigne par le staff sur ${m.observations} match${m.observations > 1 ? "s" : ""}.`],
-      structure: structureDe({ distribution: [{ systeme: m.systeme, poids: m.confiance }, ...m.alternatives.map((a) => ({ systeme: a.systeme, poids: a.poids }))] }),
+      structure: structureDe({
+        distribution: [{ systeme: m.systeme, poids: m.confiance }, ...m.alternatives.map((a) => ({ systeme: a.systeme, poids: a.poids }))],
+      }),
       disposition: dispositionDe(m.systeme),
     };
   }
@@ -61,8 +68,13 @@ export function fusionnerSystemes(manuel: PredictionSysteme | null, numeros: Ana
   if (!manuel) {
     const [, ...autres] = est.distribution;
     return {
-      systeme: est.systeme, confiance: est.confiance, fiabilite: est.fiabilite, source: "numeros",
-      observations: 0, matchsNumeros, alternatives: autres,
+      systeme: est.systeme,
+      confiance: est.confiance,
+      fiabilite: est.fiabilite,
+      source: "numeros",
+      observations: 0,
+      matchsNumeros,
+      alternatives: autres,
       indices: [
         `Deduit des changements de numero sur ${matchsNumeros} feuille${matchsNumeros > 1 ? "s" : ""} : aucun dispositif renseigne.`,
         ...indicesNumeros,
@@ -75,12 +87,18 @@ export function fusionnerSystemes(manuel: PredictionSysteme | null, numeros: Ana
   // Les deux : melange des deux distributions, le dispositif saisi pesant selon le nombre de matchs renseignes.
   const wM = poidsManuel(manuel.observations);
   const wN = (1 - wM) * est.preuves;
-  const poidsSaisis = new Map<string, number>([[manuel.systeme, manuel.confiance], ...manuel.alternatives.map((a): [string, number] => [a.systeme, a.poids])]);
+  const poidsSaisis = new Map<string, number>([
+    [manuel.systeme, manuel.confiance],
+    ...manuel.alternatives.map((a): [string, number] => [a.systeme, a.poids]),
+  ]);
   const poidsNumeros = new Map(est.distribution.map((d): [string, number] => [d.systeme, d.poids]));
   const tous = [...new Set([...poidsSaisis.keys(), ...poidsNumeros.keys()])];
-  const melange = tous.map((systeme) => ({
-    systeme, poids: ((poidsSaisis.get(systeme) ?? 0) * wM + (poidsNumeros.get(systeme) ?? 0) * wN) / (wM + wN),
-  })).sort((a, b) => b.poids - a.poids || (poidsSaisis.get(b.systeme) ?? 0) - (poidsSaisis.get(a.systeme) ?? 0));
+  const melange = tous
+    .map((systeme) => ({
+      systeme,
+      poids: ((poidsSaisis.get(systeme) ?? 0) * wM + (poidsNumeros.get(systeme) ?? 0) * wN) / (wM + wN),
+    }))
+    .sort((a, b) => b.poids - a.poids || (poidsSaisis.get(b.systeme) ?? 0) - (poidsSaisis.get(a.systeme) ?? 0));
   const somme = melange.reduce((s, x) => s + x.poids, 0);
   const norme = melange.map((m) => ({ systeme: m.systeme, poids: Math.round((m.poids / somme) * 100) }));
   const [tete, ...alternatives] = norme;
@@ -94,13 +112,17 @@ export function fusionnerSystemes(manuel: PredictionSysteme | null, numeros: Ana
       ? `Les changements de numero sont compatibles (mais pointent plutot vers ${est.systeme}).`
       : `Les changements de numero ne confirment pas ce systeme (ils pointent vers ${est.systeme}).`;
   return {
-    systeme: tete.systeme, confiance: tete.poids,
+    systeme: tete.systeme,
+    confiance: tete.poids,
     fiabilite: memeTete || dansNumeros ? manuel.fiabilite : baisser(manuel.fiabilite),
-    source: "mixte", observations: manuel.observations, matchsNumeros,
+    source: "mixte",
+    observations: manuel.observations,
+    matchsNumeros,
     alternatives: alternatives.filter((a) => a.poids > 0),
     indices: [
       `Dispositif renseigne par le staff sur ${manuel.observations} match${manuel.observations > 1 ? "s" : ""} : ${manuel.systeme}.`,
-      verdict, ...indicesNumeros,
+      verdict,
+      ...indicesNumeros,
     ],
     structure: structureDe({ distribution: norme }),
     disposition: dispositionDe(tete.systeme),

@@ -30,11 +30,15 @@ export interface BilanMutations {
 }
 
 export function bilanMutations(statuts: (string | null | undefined)[]): BilanMutations {
-  let mutes = 0, horsDelai = 0, inconnus = 0;
+  let mutes = 0,
+    horsDelai = 0,
+    inconnus = 0;
   for (const st of statuts) {
     const c = categorieMutation(st);
-    if (c === "hors_delai") { mutes++; horsDelai++; }
-    else if (c === "mutation") mutes++;
+    if (c === "hors_delai") {
+      mutes++;
+      horsDelai++;
+    } else if (c === "mutation") mutes++;
     else if (c === "inconnue") inconnus++;
   }
   const violations: string[] = [];

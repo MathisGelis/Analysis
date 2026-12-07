@@ -8,17 +8,27 @@ function feuille(matchId: string, date: string, numeros: Record<string, number> 
     return { matchId, date, journee: null, joueur, nom: `Joueur ${i + 1}`, numero: numeros[joueur] ?? i + 1, titulaire: true };
   });
 }
-const saison = (...c: Record<string, number>[]) => c.flatMap((x, i) => feuille(`m${i + 1}`, `${String(1 + 7 * i).padStart(2, "0")}/09/2025`, x));
+const saison = (...c: Record<string, number>[]) =>
+  c.flatMap((x, i) => feuille(`m${i + 1}`, `${String(1 + 7 * i).padStart(2, "0")}/09/2025`, x));
 
 // Un lateral qui passe dans l'axe (defense a 4) ET un attaquant tantot 9 tantot 10 (deux attaquants) : seul le 4-4-2 les reunit.
 const echange = { p2: 4, p4: 2, p9: 10, p10: 9 };
-const deuxAttaquants = analyserNumeros(saison(echange, {}, echange, {}, echange, {}));   // pointe vers 4-4-2
+const deuxAttaquants = analyserNumeros(saison(echange, {}, echange, {}, echange, {})); // pointe vers 4-4-2
 const sansIndice = analyserNumeros(saison({}, {}, {}));
 // Des changements trop minces ou contradictoires : des indices, mais aucun systeme.
 const sansSysteme = analyserNumeros(saison({ p9: 10, p10: 9 }, {}, { p9: 10, p10: 9 }, {}, { p9: 10, p10: 9 }, {}));
 
-const saisi = (systeme: string, observations: number, confiance = 100, alternatives: PredictionSysteme["alternatives"] = []): PredictionSysteme => ({
-  systeme, confiance, observations, fiabilite: observations >= 5 ? "bonne" : observations >= 3 ? "moyenne" : "faible", alternatives,
+const saisi = (
+  systeme: string,
+  observations: number,
+  confiance = 100,
+  alternatives: PredictionSysteme["alternatives"] = [],
+): PredictionSysteme => ({
+  systeme,
+  confiance,
+  observations,
+  fiabilite: observations >= 5 ? "bonne" : observations >= 3 ? "moyenne" : "faible",
+  alternatives,
 });
 
 describe("fusionnerSystemes", () => {
@@ -30,12 +40,21 @@ describe("fusionnerSystemes", () => {
   it("dispositif saisi seul : repris tel quel, source renseigne", () => {
     const r = fusionnerSystemes(saisi("4-3-3", 4, 75, [{ systeme: "4-4-2", poids: 25 }]), sansIndice)!;
     expect(r).toMatchObject({
-      systeme: "4-3-3", confiance: 75, fiabilite: "moyenne", source: "renseigne", observations: 4, matchsNumeros: 3,
+      systeme: "4-3-3",
+      confiance: 75,
+      fiabilite: "moyenne",
+      source: "renseigne",
+      observations: 4,
+      matchsNumeros: 3,
       alternatives: [{ systeme: "4-4-2", poids: 25 }],
     });
     expect(r.indices).toEqual(["Dispositif renseigne par le staff sur 4 matchs."]);
     expect(r.structure.defense).toEqual({ lignes: 4, part: 100 });
-    expect(r.disposition).toEqual([[2, 4, 5, 3], [6, 8, 10], [7, 9, 11]]);       // ou se placent les numeros dans un 4-3-3
+    expect(r.disposition).toEqual([
+      [2, 4, 5, 3],
+      [6, 8, 10],
+      [7, 9, 11],
+    ]); // ou se placent les numeros dans un 4-3-3
   });
 
   it("des indices qui ne tranchent pas (deux attaquants seuls : 4-4-2, 3-5-2 ou 5-3-2) : pas de systeme", () => {
@@ -45,7 +64,11 @@ describe("fusionnerSystemes", () => {
   });
 
   it("des indices qui ne tranchent pas, mais un dispositif saisi : le dispositif saisi seul, sans les numeros", () => {
-    expect(fusionnerSystemes(saisi("4-3-3", 3, 100), sansSysteme)).toMatchObject({ systeme: "4-3-3", source: "renseigne", matchsNumeros: 6 });
+    expect(fusionnerSystemes(saisi("4-3-3", 3, 100), sansSysteme)).toMatchObject({
+      systeme: "4-3-3",
+      source: "renseigne",
+      matchsNumeros: 6,
+    });
   });
 
   it("numeros seuls : une estimation prudente, jamais 'bonne', plafonnee, avec ses indices", () => {
@@ -57,7 +80,11 @@ describe("fusionnerSystemes", () => {
     expect(["faible", "moyenne"]).toContain(r.fiabilite);
     expect(r.confiance).toBeLessThanOrEqual(70);
     expect(r.alternatives.map((a) => a.systeme)).toEqual(["4-3-3", "4-2-3-1", "3-5-2", "5-3-2"]);
-    expect(r.disposition).toEqual([[2, 4, 5, 3], [7, 6, 8, 11], [9, 10]]);
+    expect(r.disposition).toEqual([
+      [2, 4, 5, 3],
+      [7, 6, 8, 11],
+      [9, 10],
+    ]);
     expect(r.indices[0]).toMatch(/Deduit des changements de numero sur 6 feuilles : aucun dispositif renseigne/);
     expect(r.indices.some((i) => /deux attaquants/.test(i))).toBe(true);
     expect(r.indices.some((i) => /defense a 4/.test(i))).toBe(true);
@@ -75,7 +102,7 @@ describe("fusionnerSystemes", () => {
     expect(r.systeme).toBe("3-4-3");
     expect(r.source).toBe("mixte");
     expect(r.confiance).toBeLessThan(100);
-    expect(r.fiabilite).toBe("faible");          // "moyenne" (3 matchs) abaissee d'un cran
+    expect(r.fiabilite).toBe("faible"); // "moyenne" (3 matchs) abaissee d'un cran
     expect(r.indices[1]).toBe("Les changements de numero ne confirment pas ce systeme (ils pointent vers 4-4-2).");
     expect(r.alternatives.map((a) => a.systeme)).toContain("4-4-2");
   });
@@ -96,7 +123,7 @@ describe("fusionnerSystemes", () => {
 
   it("une seule observation saisie pese moitie : les numeros nets font de 4-4-2 la premiere alternative", () => {
     const r = fusionnerSystemes(saisi("4-3-3", 1, 100), deuxAttaquants)!;
-    expect(r.systeme).toBe("4-3-3");          // le dispositif saisi pese 50 % (1 match)
+    expect(r.systeme).toBe("4-3-3"); // le dispositif saisi pese 50 % (1 match)
     expect(r.alternatives[0].systeme).toBe("4-4-2");
     expect(r.confiance).toBeLessThan(75);
   });

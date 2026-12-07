@@ -1,16 +1,39 @@
 import {
-  CHAMPS_PRIVES_JOUEUR, CompteAcces, ContexteAcces, EquipeAcces, SaisonAcces, saisonActuelle, saisonsOuvertes,
+  CHAMPS_PRIVES_JOUEUR,
+  CompteAcces,
+  ContexteAcces,
+  EquipeAcces,
+  SaisonAcces,
+  saisonActuelle,
+  saisonsOuvertes,
 } from "@/features/acces/contexte-acces";
 
 const S = (id: string, anneeDebut: number, actif = false): SaisonAcces => ({ id, anneeDebut, actif });
-const s23 = S("s23", 2023), s24 = S("s24", 2024), s25 = S("s25", 2025), s26 = S("s26", 2026, true), s27 = S("s27", 2027);
+const s23 = S("s23", 2023),
+  s24 = S("s24", 2024),
+  s25 = S("s25", 2025),
+  s26 = S("s26", 2026, true),
+  s27 = S("s27", 2027);
 const saisons = [s24, s26, s23, s27, s25];
 
 const compte = (extra: Partial<CompteAcces> = {}): CompteAcces => ({
-  id: "u1", role: "user", clubId: "ol", equipeIds: [], toutesSaisons: true, saisonIds: [], ...extra,
+  id: "u1",
+  role: "user",
+  clubId: "ol",
+  equipeIds: [],
+  toutesSaisons: true,
+  saisonIds: [],
+  ...extra,
 });
 const eq = (id: string, extra: Partial<EquipeAcces> = {}): EquipeAcces => ({
-  id, clubId: "ol", categorie: "Seniors", division: "D2", competitionLibelle: "Seniors D2", poule: "A", saisonId: "s26", ...extra,
+  id,
+  clubId: "ol",
+  categorie: "Seniors",
+  division: "D2",
+  competitionLibelle: "Seniors D2",
+  poule: "A",
+  saisonId: "s26",
+  ...extra,
 });
 
 describe("saisonActuelle / saisonsOuvertes", () => {
@@ -51,16 +74,21 @@ describe("ContexteAcces : saisons", () => {
 
   it("voitDate : une date d'une saison fermee est refusee ; les formats ISO et JJ/MM/AAAA se valent ; l'illisible reste visible", () => {
     expect(restreint.voitDate("2026-10-05")).toBe(true);
-    expect(restreint.voitDate("05/10/2025")).toBe(true);           // saison 2025-2026, cochee
+    expect(restreint.voitDate("05/10/2025")).toBe(true); // saison 2025-2026, cochee
     expect(restreint.voitDate("2024-09-01")).toBe(false);
     expect(restreint.voitDate("01/09/2024")).toBe(false);
-    expect(restreint.voitDate("2026-03-01")).toBe(true);            // mars 2026 = saison 2025-2026
+    expect(restreint.voitDate("2026-03-01")).toBe(true); // mars 2026 = saison 2025-2026
     expect(restreint.voitDate("n'importe quoi")).toBe(true);
     expect(restreint.voitDate(null)).toBe(true);
   });
 
   it("filtrerSaison garde les lignes des saisons ouvertes", () => {
-    const l = [{ id: 1, s: "s26" }, { id: 2, s: "s24" }, { id: 3, s: null }, { id: 4, s: "s25" }];
+    const l = [
+      { id: 1, s: "s26" },
+      { id: 2, s: "s24" },
+      { id: 3, s: null },
+      { id: 4, s: "s25" },
+    ];
     expect(restreint.filtrerSaison(l, (x) => x.s).map((x) => x.id)).toEqual([1, 3, 4]);
   });
 
@@ -75,7 +103,8 @@ describe("ContexteAcces : saisons", () => {
 });
 
 describe("ContexteAcces : club et equipes", () => {
-  const sen26 = eq("sen26"), sen25 = eq("sen25", { poule: "C", competitionLibelle: "Seniors D2 / Phase Unique", saisonId: "s25" });
+  const sen26 = eq("sen26"),
+    sen25 = eq("sen25", { poule: "C", competitionLibelle: "Seniors D2 / Phase Unique", saisonId: "s25" });
   const u20 = eq("u20", { categorie: "U20", division: "R2", competitionLibelle: "U20 R2", poule: "B" });
   const voisin = eq("voisin", { clubId: "mions" });
 
@@ -97,7 +126,7 @@ describe("ContexteAcces : club et equipes", () => {
   it("educateur avec une equipe attribuee : celle-ci, et son equivalent d'une autre saison (meme niveau, autre poule)", () => {
     const c = new ContexteAcces(compte({ equipeIds: ["sen26"] }), [sen26], saisons);
     expect(c.gereEquipe(sen26)).toBe(true);
-    expect(c.gereEquipe(sen25)).toBe(true);               // niveau Seniors D2 identique
+    expect(c.gereEquipe(sen25)).toBe(true); // niveau Seniors D2 identique
     expect(c.gereEquipe(u20)).toBe(false);
     expect(c.gereEquipe(voisin)).toBe(false);
   });
@@ -107,9 +136,9 @@ describe("ContexteAcces : club et equipes", () => {
     const c25 = eq("c25", { poule: "C", saisonId: "s25", competitionLibelle: "Seniors D2 / Phase Unique" });
     const c = new ContexteAcces(compte({ equipeIds: ["c25"] }), [c25], saisons);
     expect(c.gereEquipe(eq("a26", { poule: "A", saisonId: "s26", competitionLibelle: "Seniors D2 / Phase Unique" }))).toBe(true);
-    expect(c.gereEquipe(eq("d1", { division: "D1", competitionLibelle: "Seniors D1", poule: "A" }))).toBe(false);           // autre division
-    expect(c.gereEquipe(eq("autre-club", { clubId: "mions", poule: "A" }))).toBe(false);                                    // autre club
-    expect(c.gereEquipe(eq("sans-division", { division: null, competitionLibelle: "Coupe", poule: null }))).toBe(false);    // division inconnue
+    expect(c.gereEquipe(eq("d1", { division: "D1", competitionLibelle: "Seniors D1", poule: "A" }))).toBe(false); // autre division
+    expect(c.gereEquipe(eq("autre-club", { clubId: "mions", poule: "A" }))).toBe(false); // autre club
+    expect(c.gereEquipe(eq("sans-division", { division: null, competitionLibelle: "Coupe", poule: null }))).toBe(false); // division inconnue
     expect(c.gereEquipe(eq("u20-26", { categorie: "U20", division: "R2", competitionLibelle: "U20 R2", poule: "B" }))).toBe(false);
   });
 
@@ -141,13 +170,22 @@ describe("ContexteAcces : club et equipes", () => {
 });
 
 describe("ContexteAcces.masquerPrive", () => {
-  const joueur = { id: "j", nom: "A", clubId: "mions", commentaire: "rapide", scoreFatigue: 80, tailleCm: 180, buts: 4, fatigueDetail: "{}" };
+  const joueur = {
+    id: "j",
+    nom: "A",
+    clubId: "mions",
+    commentaire: "rapide",
+    scoreFatigue: 80,
+    tailleCm: 180,
+    buts: 4,
+    fatigueDetail: "{}",
+  };
 
   it("joueur d'un autre club : champs prives retires, le reste intact", () => {
     const c = new ContexteAcces(compte(), [], saisons);
     const vu = c.masquerPrive(joueur);
     expect(vu).toMatchObject({ id: "j", nom: "A", buts: 4, commentaire: null, scoreFatigue: null, tailleCm: null, fatigueDetail: null });
-    expect(joueur.commentaire).toBe("rapide");                      // l'original n'est pas modifie
+    expect(joueur.commentaire).toBe("rapide"); // l'original n'est pas modifie
   });
 
   it("joueur de mon club, ou admin : complet", () => {

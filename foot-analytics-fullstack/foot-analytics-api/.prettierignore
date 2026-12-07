@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+parser
+openapi.json
+package-lock.json
+*.sqlite
+src/database/migrations/**

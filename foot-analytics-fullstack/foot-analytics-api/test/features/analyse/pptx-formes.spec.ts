@@ -1,5 +1,16 @@
 import {
-  carte, carteTexte, cell, compteurIds, COULEUR, enTete, image, para, piedDePage, tableau, texte, titreSection,
+  carte,
+  carteTexte,
+  cell,
+  compteurIds,
+  COULEUR,
+  enTete,
+  image,
+  para,
+  piedDePage,
+  tableau,
+  texte,
+  titreSection,
 } from "@/features/analyse/pptx-formes";
 
 const ZONE = { x: 100.4, y: 200.6, cx: 3000, cy: 400 };
@@ -9,7 +20,7 @@ describe("compteurIds", () => {
   it("numerote a partir de 2 : le 1 est le groupe racine de la diapositive", () => {
     const ids = compteurIds();
     expect([ids(), ids(), ids()]).toEqual([2, 3, 4]);
-    expect(compteurIds()()).toBe(2);       // chaque diapositive repart de zero
+    expect(compteurIds()()).toBe(2); // chaque diapositive repart de zero
   });
 });
 
@@ -95,6 +106,8 @@ describe("tableau", () => {
     const fusion = tableau(33, "F", { x: 0, y: 0 }, colonnes, [{ hauteur: 300, cellules: [{ ...cell("Titre"), colonnes: 2 }] }]);
     expect(fusion).toContain('gridSpan="2"');
     expect(fusion).toContain('<a:tc hMerge="1">');
-    expect(() => tableau(34, "Cassé", { x: 0, y: 0 }, colonnes, [{ hauteur: 300, cellules: [cell("seule")] }])).toThrow(/couvre 1 colonnes sur 2/);
+    expect(() => tableau(34, "Cassé", { x: 0, y: 0 }, colonnes, [{ hauteur: 300, cellules: [cell("seule")] }])).toThrow(
+      /couvre 1 colonnes sur 2/,
+    );
   });
 });

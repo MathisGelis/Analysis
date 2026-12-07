@@ -10,8 +10,8 @@ describe("minutes deduites du direct", () => {
     ev({ type: "remplacement", minute: 46, joueurId: "a", joueur2Id: "x" }),
     ev({ type: "carton_rouge", minute: 58, joueurId: "b" }),
     ev({ type: "remplacement", minute: 70, joueurId: "x", joueur2Id: "y" }),
-    ev({ type: "tir", minute: 93 }),                                           // temps additionnel : le match dure 93 minutes
-    ev({ cote: "ext", type: "remplacement", minute: 30, joueurId: "c", joueur2Id: "z" }),   // l'adversaire ne change rien
+    ev({ type: "tir", minute: 93 }), // temps additionnel : le match dure 93 minutes
+    ev({ cote: "ext", type: "remplacement", minute: 30, joueurId: "c", joueur2Id: "z" }), // l'adversaire ne change rien
   ];
   const minutes = (id: string) => presencesDuDirect(id, [plan], evs, cotes).get("m1");
 
@@ -33,7 +33,10 @@ describe("minutes deduites du direct", () => {
   });
 
   it("la fusion prefere le direct et garde la feuille pour les autres matchs", () => {
-    const feuille = new Map([["m1", { minutes: 90, titulaire: true, numero: 2 }], ["m2", { minutes: 30, titulaire: false, numero: null }]]);
+    const feuille = new Map([
+      ["m1", { minutes: 90, titulaire: true, numero: 2 }],
+      ["m2", { minutes: 30, titulaire: false, numero: null }],
+    ]);
     const f = fusionnerPresences(new Map([["m1", { minutes: 46, titulaire: true, numero: null }]]), feuille);
     expect(f.get("m1")).toEqual({ minutes: 46, titulaire: true, numero: 2 });
     expect(f.get("m2")).toEqual({ minutes: 30, titulaire: false, numero: null });

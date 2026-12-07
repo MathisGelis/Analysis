@@ -7,12 +7,14 @@ import { Trash2 } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
 import { useFeedback } from "@/shared/lib/feedback-context";
+import { useReconstruction } from "@/features/fmi/lib/reconstruire-si-admin";
 
 export function DeleteMatchButton({
   matchId, label,
 }: { matchId: string; label?: string }) {
   const { notifier, confirmer } = useFeedback();
   const router = useRouter();
+  const { reconstruire } = useReconstruction();
   const [busy, setBusy] = useState(false);
 
   async function onClick(e: React.MouseEvent) {
@@ -27,7 +29,7 @@ export function DeleteMatchButton({
     setBusy(true);
     try {
       await api.deleteMatch(matchId);
-      await api.rebuildDerivation().catch(() => undefined);
+      await reconstruire().catch(() => undefined);
       router.refresh();
     } catch (err) {
       notifier.erreur("Suppression impossible : " + (err as Error).message);

@@ -19,10 +19,14 @@ export const estSanctionRouge = (sousType: string | null | undefined): boolean =
 
 /** Ce joueur a-t-il ete expulse dans ce match ? */
 export function expulseDansLeMatch(compo: Pick<Composition, "nom" | "prenom" | "cote">, evenements: readonly Evt[]): boolean {
-  return evenements.some((e) => e.type === "carton" && estSanctionRouge(e.sousType) && e.equipe === compo.cote && designeLeJoueur(e.joueur, compo));
+  return evenements.some(
+    (e) => e.type === "carton" && estSanctionRouge(e.sousType) && e.equipe === compo.cote && designeLeJoueur(e.joueur, compo),
+  );
 }
 
 /** Le dernier match joue de la liste (par date, puis journee), null sans match joue. */
-export function dernierMatchJoue<M extends { date: string | null; journee: string | null; statut?: string | null }>(matchs: readonly M[]): M | null {
+export function dernierMatchJoue<M extends { date: string | null; journee: string | null; statut?: string | null }>(
+  matchs: readonly M[],
+): M | null {
   return trierChronologiquement(matchs.filter((m) => estMatchJoue(m))).at(-1) ?? null;
 }

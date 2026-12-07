@@ -1,8 +1,7 @@
 // src/features/joueurs/joueur.entity.ts
 
-import {
-  AfterLoad, Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, Relation,
-} from "typeorm";
+import { ApiPropertyOptional } from "@nestjs/swagger";
+import { AfterLoad, Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, Relation } from "typeorm";
 
 import { Club } from "@/features/clubs/club.entity";
 
@@ -15,7 +14,8 @@ export class Joueur {
   @Column() nom: string;
   @Column({ nullable: true }) prenom: string;
   @ManyToOne(() => Club, (c) => c.joueurs, { onDelete: "SET NULL", nullable: true })
-  @JoinColumn({ name: "club_id" }) club: Relation<Club>;
+  @JoinColumn({ name: "club_id" })
+  club: Relation<Club>;
   @Index() @Column({ name: "club_id", nullable: true }) clubId: string;
   // Equipes auxquelles le joueur est explicitement attache (en plus
   // des matchs joues). Permet de constituer l'effectif d'une saison
@@ -49,16 +49,16 @@ export class Joueur {
   @Column({ type: "int", default: 0 }) buts: number;
   @Column({ type: "int", default: 0 }) passesDecisives: number;
   // Nombre de blessures cumulees historiquement (impacte le risque).
-  @Column({ type: "int", default: 0 }) blessuresAnt: number;
+  @ApiPropertyOptional({ type: Number, nullable: true }) @Column({ type: "int", default: 0 }) blessuresAnt: number;
   @Column({ type: "float", nullable: true }) noteMoyenne: number;
   // Score de FATIGUE 0-100 (bas = frais, haut = surcharge), derive de la charge d'entrainement, de la
   // charge en match, de la congestion et des antecedents (voir features/joueurs/fatigue.ts). Recalcule a chaque
   // lecture depuis `fatigueEntree` : la fatigue depend de la date du jour.
-  @Column({ type: "int", nullable: true }) scoreFatigue: number;
+  @ApiPropertyOptional({ type: Number, nullable: true }) @Column({ type: "int", nullable: true }) scoreFatigue: number;
   // Entrees du calcul (efforts des 28 derniers jours, statut, antecedents), JSON compact.
-  @Column({ type: "text", nullable: true }) fatigueEntree: string;
+  @ApiPropertyOptional({ type: String, nullable: true }) @Column({ type: "text", nullable: true }) fatigueEntree: string;
   // Decomposition du score (niveau, facteurs, fiabilite), JSON servi tel quel a l'interface.
-  @Column({ type: "text", nullable: true }) fatigueDetail: string;
+  @ApiPropertyOptional({ type: String, nullable: true }) @Column({ type: "text", nullable: true }) fatigueDetail: string;
   // ACWR brut, pour l'afficher si besoin (debug / UI).
   @Column({ type: "float", nullable: true }) acwr: number;
   // Charge aigue (7j) et chronique (moyenne hebdo 28j), en UA-RPE.

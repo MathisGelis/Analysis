@@ -7,7 +7,11 @@ describe("telechargerCalendrier", () => {
 
   it("une adresse qui n'est pas deja normalisee ne declenche aucun appel reseau", async () => {
     const fetchSpy = jest.spyOn(globalThis, "fetch");
-    for (const a of ["http://media.fff.fr/calendars/2026/eq/a.ics", "https://evil.example/calendars/2026/eq/a.ics", "media.fff.fr/calendars/2026/eq/a.ics"]) {
+    for (const a of [
+      "http://media.fff.fr/calendars/2026/eq/a.ics",
+      "https://evil.example/calendars/2026/eq/a.ics",
+      "media.fff.fr/calendars/2026/eq/a.ics",
+    ]) {
       await expect(telechargerCalendrier(a)).rejects.toThrow(CalendrierInjoignable);
     }
     expect(fetchSpy).not.toHaveBeenCalled();
@@ -15,7 +19,10 @@ describe("telechargerCalendrier", () => {
 
   it("ne suit aucune redirection (le serveur ne quitte pas media.fff.fr), avec un delai borne", async () => {
     let init: RequestInit | undefined;
-    jest.spyOn(globalThis, "fetch").mockImplementation(async (_u: any, i?: any) => { init = i; return new Response("BEGIN:VCALENDAR\nEND:VCALENDAR"); });
+    jest.spyOn(globalThis, "fetch").mockImplementation(async (_u: any, i?: any) => {
+      init = i;
+      return new Response("BEGIN:VCALENDAR\nEND:VCALENDAR");
+    });
     await expect(telechargerCalendrier(ADRESSE)).resolves.toContain("BEGIN:VCALENDAR");
     expect(init).toMatchObject({ redirect: "error" });
     expect(init?.signal).toBeDefined();

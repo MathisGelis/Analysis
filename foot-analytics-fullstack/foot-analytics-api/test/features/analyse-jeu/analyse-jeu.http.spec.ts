@@ -6,14 +6,25 @@ import { creerMonde, Monde } from "@test/support/monde";
 describe("analyse-jeu : resume d'un match", () => {
   let t: AppTest;
   let m: Monde;
-  beforeAll(async () => { t = await creerAppTest(); m = await creerMonde(t); });
+  beforeAll(async () => {
+    t = await creerAppTest();
+    m = await creerMonde(t);
+  });
   afterAll(() => t.fermer());
 
   const ref = () => t.compte({ login: `RJ${Math.random().toString(36).slice(2, 7)}`, role: "referent", clubId: m.ol.id });
-  const matchNeuf = () => t.f.match({
-    clubDom: m.ol.id, clubExt: m.mions.id, equipeDomId: m.sen26.id, equipeExtId: m.mionsSen26.id, saisonId: m.s26.id,
-    date: "2026-11-22", statut: "prevu", scoreDom: 0, scoreExt: 0,
-  } as any);
+  const matchNeuf = () =>
+    t.f.match({
+      clubDom: m.ol.id,
+      clubExt: m.mions.id,
+      equipeDomId: m.sen26.id,
+      equipeExtId: m.mionsSen26.id,
+      saisonId: m.s26.id,
+      date: "2026-11-22",
+      statut: "prevu",
+      scoreDom: 0,
+      scoreExt: 0,
+    } as any);
   const route = (id: string) => `/analyse-jeu/matchs/${id}/resume`;
 
   it("refuse un autre club, un match inconnu et un visiteur anonyme", async () => {
@@ -43,7 +54,16 @@ describe("analyse-jeu : resume d'un match", () => {
   });
 
   it("un match sans direct : feuille de match seule, resume limite", async () => {
-    const mt = await t.f.match({ clubDom: m.ol.id, clubExt: m.mions.id, equipeDomId: m.sen26.id, saisonId: m.s26.id, date: "2026-10-04", statut: "joue", scoreDom: 1, scoreExt: 0 } as any);
+    const mt = await t.f.match({
+      clubDom: m.ol.id,
+      clubExt: m.mions.id,
+      equipeDomId: m.sen26.id,
+      saisonId: m.s26.id,
+      date: "2026-10-04",
+      statut: "joue",
+      scoreDom: 1,
+      scoreExt: 0,
+    } as any);
     const r = (await t.appel(await ref())("GET", route(mt.id))).corps;
     expect(r.sources.detail).toBe(false);
     expect(r.score).toEqual({ nous: 1, eux: 0 });
@@ -60,15 +80,24 @@ describe("analyse-jeu : resume d'un match", () => {
     /** Un match joue, saisi (tirs et un but) ou non. */
     async function joue(date: string, bp: number, bc: number, saisi: boolean, domicile = true, formation = "4-4-2") {
       const mt = await t.f.match({
-        clubDom: domicile ? m.ol.id : m.mions.id, clubExt: domicile ? m.mions.id : m.ol.id,
-        equipeDomId: domicile ? m.sen26.id : m.mionsSen26.id, equipeExtId: domicile ? m.mionsSen26.id : m.sen26.id,
-        saisonId: m.s26.id, date, statut: "joue", scoreDom: domicile ? bp : bc, scoreExt: domicile ? bc : bp, formationDom: formation, formationExt: formation,
+        clubDom: domicile ? m.ol.id : m.mions.id,
+        clubExt: domicile ? m.mions.id : m.ol.id,
+        equipeDomId: domicile ? m.sen26.id : m.mionsSen26.id,
+        equipeExtId: domicile ? m.mionsSen26.id : m.sen26.id,
+        saisonId: m.s26.id,
+        date,
+        statut: "joue",
+        scoreDom: domicile ? bp : bc,
+        scoreExt: domicile ? bc : bp,
+        formationDom: formation,
+        formationExt: formation,
       } as any);
       if (saisi) {
         const a = t.appel(await ref());
         await a("POST", `/direct/matchs/${mt.id}/chrono`, { action: "demarrer" });
         const put = (n: number, corps: object) => a("PUT", `/direct/matchs/${mt.id}/evenements/jj-${mt.id.slice(0, 8)}-${n}-zzzzzz`, corps);
-        const nous = domicile ? "dom" : "ext", eux = domicile ? "ext" : "dom";
+        const nous = domicile ? "dom" : "ext",
+          eux = domicile ? "ext" : "dom";
         await put(1, { cote: nous, type: "tir", resultat: "but", periode: 1, minute: 12, zoneTier: 0, zoneCouloir: 3, contextes: ["CPA"] });
         await put(2, { cote: nous, type: "tir", resultat: "non_cadre", periode: 1, minute: 30, zoneTier: 0, zoneCouloir: 2 });
         await put(3, { cote: eux, type: "tir", resultat: "cadre", periode: 2, minute: 60, zoneTier: 0, zoneCouloir: 1 });
@@ -124,7 +153,7 @@ describe("analyse-jeu : resume d'un match", () => {
       expect(r.hub.resultats.joues).toBeGreaterThan(r.hub.couverture.saisis);
       expect(r.hub.attaque.tirs.pour).toBeGreaterThanOrEqual(4);
       expect(r.hub.attaque.xg.pour).toBeGreaterThan(0);
-      expect(r.hub.defense.arrets).toBeGreaterThanOrEqual(1);                  // le tir adverse cadre saisi est un arret
+      expect(r.hub.defense.arrets).toBeGreaterThanOrEqual(1); // le tir adverse cadre saisi est un arret
       expect(r.hub.tirs.pour.length).toBe(r.hub.attaque.tirs.pour);
       expect(r.hub.parMatch.every((x: any) => typeof x.adversaire === "string")).toBe(true);
       expect(r.hub.analyses.matchsSaisis).toBeGreaterThanOrEqual(2);
@@ -143,7 +172,18 @@ describe("analyse-jeu : resume d'un match", () => {
       const a = t.appel(await ref());
       await a("POST", `/direct/matchs/${mt.id}/chrono`, { action: "demarrer" });
       const put = (n: number, corps: object) => a("PUT", `/direct/matchs/${mt.id}/evenements/st-${mt.id.slice(0, 8)}-${n}-zzzzzz`, corps);
-      await put(1, { cote: "dom", type: "tir", resultat: "but", periode: 1, minute: 12, joueurId: joueur.id, joueurNumero: 9, zoneTier: 0, zoneCouloir: 2, zoneCadre: 1 });
+      await put(1, {
+        cote: "dom",
+        type: "tir",
+        resultat: "but",
+        periode: 1,
+        minute: 12,
+        joueurId: joueur.id,
+        joueurNumero: 9,
+        zoneTier: 0,
+        zoneCouloir: 2,
+        zoneCadre: 1,
+      });
       await put(2, { cote: "dom", type: "penalty", resultat: "arrete", periode: 1, minute: 40, joueurId: joueur.id, joueurNumero: 9 });
       const route = `/analyse-jeu/joueurs/${joueur.id}/stats`;
 
@@ -156,7 +196,7 @@ describe("analyse-jeu : resume d'un match", () => {
       const corps = (await a("GET", route)).corps;
       const r = corps.stats;
       expect(corps.rangs.find((x: any) => x.cle === "buts")).toMatchObject({ valeur: 1, rang: 1, sur: 1 });
-      expect(r.gardien).toBeNull();                                          // un joueur de champ n'a pas de ligne de gardien
+      expect(r.gardien).toBeNull(); // un joueur de champ n'a pas de ligne de gardien
       expect(r.tranches.tirs).toHaveLength(6);
       expect(r).toMatchObject({ matchs: 1, tirs: 2, cadres: 2, buts: 1, penaltys: { tires: 1, marques: 0 } });
       expect(r.tirsDetail).toHaveLength(2);

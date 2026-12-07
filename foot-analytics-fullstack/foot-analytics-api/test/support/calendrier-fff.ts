@@ -35,11 +35,29 @@ export function construireIcs(evenements: EvenementFff[], o: OptionsCalendrier =
   const slugNotre = o.notreSlug ?? "ol-sud";
   const nom = `${o.nom ?? "OL SUD"} - SEM 2 - Saison ${o.saison ?? "2026/2027"}`;
   const lignes = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FFF//DDE//EN", "CALSCALE:GREGORIAN", "X-WR-TIMEZONE:Europe/Paris",
-    `X-WR-CALNAME:${nom}`, `NAME:${nom}`,
-    "BEGIN:VTIMEZONE", "TZID:Europe/Paris",
-    "BEGIN:DAYLIGHT", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "END:DAYLIGHT",
-    "BEGIN:STANDARD", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "END:STANDARD",
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//FFF//DDE//EN",
+    "CALSCALE:GREGORIAN",
+    "X-WR-TIMEZONE:Europe/Paris",
+    `X-WR-CALNAME:${nom}`,
+    `NAME:${nom}`,
+    "BEGIN:VTIMEZONE",
+    "TZID:Europe/Paris",
+    "BEGIN:DAYLIGHT",
+    "DTSTART:19700329T020000",
+    "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU",
+    "TZOFFSETFROM:+0100",
+    "TZOFFSETTO:+0200",
+    "TZNAME:CEST",
+    "END:DAYLIGHT",
+    "BEGIN:STANDARD",
+    "DTSTART:19701025T030000",
+    "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU",
+    "TZOFFSETFROM:+0200",
+    "TZOFFSETTO:+0100",
+    "TZNAME:CET",
+    "END:STANDARD",
     "END:VTIMEZONE",
   ];
   for (const e of evenements) {
@@ -57,7 +75,11 @@ export function construireIcs(evenements: EvenementFff[], o: OptionsCalendrier =
       `DESCRIPTION:SENIORS D2\\n\\nVoir la fiche match: https://epreuves.fff.fr/competition/match/${e.id}-${slug}/match`,
       `LOCATION:${e.lieu ?? (e.domicile ? "STADE DE LA PLAINE 1" : "STADE ADVERSE")}`,
       "GEO:45.69107;4.78656",
-      "BEGIN:VALARM", "TRIGGER:-PT15M", "ACTION:DISPLAY", "DESCRIPTION:Match dans 15 minutes", "END:VALARM",
+      "BEGIN:VALARM",
+      "TRIGGER:-PT15M",
+      "ACTION:DISPLAY",
+      "DESCRIPTION:Match dans 15 minutes",
+      "END:VALARM",
       "END:VEVENT",
     );
   }
@@ -79,8 +101,13 @@ export function saisonFictive(debut = "2026-09-05"): EvenementFff[] {
   return adversaires.map(([nom, slug, domicile], i) => {
     const d = new Date(Date.UTC(a, m - 1, j + 7 * i));
     return {
-      id: String(55680001 + i), journee: i + 1, domicile, adversaire: nom, adversaireSlug: slug,
-      date: d.toISOString().slice(0, 10), heure: i % 2 ? "19:00" : "15:00",
+      id: String(55680001 + i),
+      journee: i + 1,
+      domicile,
+      adversaire: nom,
+      adversaireSlug: slug,
+      date: d.toISOString().slice(0, 10),
+      heure: i % 2 ? "19:00" : "15:00",
     };
   });
 }

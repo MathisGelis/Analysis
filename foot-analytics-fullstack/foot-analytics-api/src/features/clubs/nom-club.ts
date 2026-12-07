@@ -5,7 +5,10 @@
 
 /** "O. Lyon Sud 2" -> "O. Lyon Sud" : le numero ou la lettre d'equipe n'est pas dans le nom du club. */
 export function sansSuffixeEquipe(nom: string): string {
-  return nom.trim().replace(/\s+(?:\d{1,2}|[Bb]|II|III)$/u, "").trim();
+  return nom
+    .trim()
+    .replace(/\s+(?:\d{1,2}|[Bb]|II|III)$/u, "")
+    .trim();
 }
 
 const PREFIXES_CLUB = /\b(fc|as|us|ol|rc|sc|sa|cs|cm|fa|fcm|fco|club|football)\b/g;
@@ -13,7 +16,8 @@ const PREFIXES_CLUB = /\b(fc|as|us|ol|rc|sc|sa|cs|cm|fa|fcm|fco|club|football)\b
 /** Cle de comparaison d'un nom de club : sans suffixe d'equipe, accents, ponctuation ni prefixes usuels (FC, AS, US...). */
 export function cleNomClub(nom: string): string {
   return sansSuffixeEquipe(nom)
-    .toLowerCase().normalize("NFD")
+    .toLowerCase()
+    .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[.,;:!?'"`/\\()]/g, " ")
     .replace(PREFIXES_CLUB, " ")
@@ -25,7 +29,14 @@ const PARTICULES = new Set(["de", "du", "des", "la", "le", "les", "sur", "sous",
 const PREFIXES = new Set(["fc", "as", "us", "ol", "rc", "sc", "sa", "cs", "cm", "fa", "fcm", "fco", "club", "football"]);
 
 function motsDuClub(nom: string): string[] {
-  return sansSuffixeEquipe(nom).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean);
+  return sansSuffixeEquipe(nom)
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(" ")
+    .filter(Boolean);
 }
 
 /**

@@ -27,9 +27,7 @@ import { ObservationAdversaire } from "@/features/apres-match/observation-advers
 import { Observations, SyntheseObservations, synthetiser } from "@/features/apres-match/observations-adversaire";
 import { pdfDepuisPptx } from "./pdf-depuis-pptx";
 import { Insight, MatchTendance } from "./tendances";
-import {
-  BilanLieu, bilanParLieu, faceAFace, MatchRecent, Piste, pistesPrematch, profilEquipe, ProfilEquipe, Rencontre,
-} from "./prematch";
+import { BilanLieu, bilanParLieu, faceAFace, MatchRecent, Piste, pistesPrematch, profilEquipe, ProfilEquipe, Rencontre } from "./prematch";
 import { AnalyseNumeros } from "./compo-numeros";
 import { contenuRapport, PageRapport } from "./rapport-pptx-contenu";
 import { genererRapportPptx, lireModele } from "./rapport-pptx";
@@ -40,22 +38,40 @@ import { IaService } from "@/features/ia/ia.service";
 import { Projection, projectionDepuisAttendus, projectionResultat } from "./projection";
 import { AnalyseService } from "./analyse.service";
 
-const norm = (s?: string | null) => (s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const norm = (s?: string | null) =>
+  (s ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
 /** Match du point de vue d'une equipe, pour les profils chiffres (scores seuls). */
 function versTendance(m: Match, equipeId: string): MatchTendance {
   const dom = m.equipeDomId === equipeId;
   return {
-    matchId: m.id, date: m.date ?? null, journee: m.journee ?? null, domicile: dom,
-    adversaireId: dom ? m.clubExt : m.clubDom, adversaireEquipeId: dom ? m.equipeExtId : m.equipeDomId,
-    bp: dom ? m.scoreDom : m.scoreExt, bc: dom ? m.scoreExt : m.scoreDom,
-    cartonsJaunes: 0, cartonsRouges: 0, minutesCartons: [], minutesButsPour: [], minutesButsContre: [], titulaires: null,
+    matchId: m.id,
+    date: m.date ?? null,
+    journee: m.journee ?? null,
+    domicile: dom,
+    adversaireId: dom ? m.clubExt : m.clubDom,
+    adversaireEquipeId: dom ? m.equipeExtId : m.equipeDomId,
+    bp: dom ? m.scoreDom : m.scoreExt,
+    bc: dom ? m.scoreExt : m.scoreDom,
+    cartonsJaunes: 0,
+    cartonsRouges: 0,
+    minutesCartons: [],
+    minutesButsPour: [],
+    minutesButsContre: [],
+    titulaires: null,
   };
 }
 
 /** Bilan de saison d'une equipe : la ligne du classement quand elle existe, sinon le cumul de ses matchs joues. */
 interface BilanSaison extends BilanLieu {
-  pts: number | null; rang: number | null; source: "classement" | "matchs";
+  pts: number | null;
+  rang: number | null;
+  source: "classement" | "matchs";
 }
 
 /** Bilan de saison, par lieu, et derniers matchs d'une equipe (les memes pour mon equipe et pour l'adversaire). */
@@ -75,7 +91,12 @@ export interface RapportPrematch {
   championnat: { competition: string | null; poule: string | null; saisonNom: string | null; saisonActive: boolean };
   /** Le match concerne, s'il est programme ; null pour un rapport "a froid". */
   match: {
-    id: string; date: string | null; heure: string | null; journee: string | null; terrain: string | null; domicile: boolean;
+    id: string;
+    date: string | null;
+    heure: string | null;
+    journee: string | null;
+    terrain: string | null;
+    domicile: boolean;
     /** Arbitre designe tel qu'il est saisi, meme sans profil connu. */
     arbitre: string | null;
   } | null;
@@ -95,7 +116,15 @@ export interface RapportPrematch {
     /** "modele" : la compo vient du modele de l'IA actif ; "regles" : du moteur a regles. */
     compoProbableSource: "modele" | "regles";
     compoProbableModele: string | null;
-    joueursCles: { joueurId: string | null; nom: string; prenom?: string; poste?: string; delta: number; matchsAvec: number; titularisations: number }[];
+    joueursCles: {
+      joueurId: string | null;
+      nom: string;
+      prenom?: string;
+      poste?: string;
+      delta: number;
+      matchsAvec: number;
+      titularisations: number;
+    }[];
     faiblesses: { niveau: string; titre: string; detail: string }[];
     avertis: { nom: string; jaunes: number; rouges: number }[];
     /** Ses meilleurs buteurs sur le perimetre (hors contre son camp). */
@@ -103,14 +132,25 @@ export interface RapportPrematch {
     discipline: { jaunes: number; rouges: number; jaunesParMatch: number; partFinDeMatch: number | null };
     changementsMoyenne: number;
   };
-  arbitre: null | { nom: string; profil: string | null; matchsPrincipal: number; cartonsJaunes: number; cartonsRouges: number; cartonsParMatch: number; motifsTop: string | null };
+  arbitre: null | {
+    nom: string;
+    profil: string | null;
+    matchsPrincipal: number;
+    cartonsJaunes: number;
+    cartonsRouges: number;
+    cartonsParMatch: number;
+    motifsTop: string | null;
+  };
   /**
    * Systeme de jeu de l'adversaire. `prediction` : d'apres les dispositifs RENSEIGNES sur ses matchs (la FMI n'en
    * contient aucun), `observes` sur `matchs` joues ; `probable` : cette prediction fusionnee avec ce que disent les
    * numeros de maillot (voir systeme-probable.ts), c'est ce qu'il faut afficher ; `dernierMatchId` : ou saisir un dispositif.
    */
   systemeAdverse: {
-    prediction: PredictionSysteme | null; observes: number; matchs: number; dernierMatchId: string | null;
+    prediction: PredictionSysteme | null;
+    observes: number;
+    matchs: number;
+    dernierMatchId: string | null;
     probable: SystemeProbable | null;
   };
   /** Lecture des numeros de maillot de l'adversaire (postes, polyvalence, indices) ; null s'aucun de ses matchs n'a ete analyse. */
@@ -125,8 +165,13 @@ export interface RapportPrematch {
 /** Les matchs joues d'une equipe, vus de son cote, le plus recent d'abord (le format du modele de score). */
 function matchsPasses(matchs: readonly Match[], equipeId: string | null): MatchPasse[] {
   if (!equipeId) return [];
-  return trierChronologiquement(matchs.filter((m) => m.equipeDomId === equipeId || m.equipeExtId === equipeId)
-    .map((m) => ({ m, date: m.date ?? null, journee: m.journee ?? null }))).map((x) => x.m).reverse()
+  return trierChronologiquement(
+    matchs
+      .filter((m) => m.equipeDomId === equipeId || m.equipeExtId === equipeId)
+      .map((m) => ({ m, date: m.date ?? null, journee: m.journee ?? null })),
+  )
+    .map((x) => x.m)
+    .reverse()
     .map((m) => {
       const domicile = m.equipeDomId === equipeId;
       return { buts: domicile ? m.scoreDom : m.scoreExt, butsContre: domicile ? m.scoreExt : m.scoreDom, domicile };
@@ -178,18 +223,28 @@ export class PrematchService {
     const profil = (equipe: Equipe | null, nom: string): ProfilEquipe => {
       const l = ligneDe(equipe?.id);
       return profilEquipe(
-        nom, equipe ? joues.filter((m) => m.equipeDomId === equipe.id || m.equipeExtId === equipe.id).map((m) => versTendance(m, equipe.id)) : [],
+        nom,
+        equipe
+          ? joues.filter((m) => m.equipeDomId === equipe.id || m.equipeExtId === equipe.id).map((m) => versTendance(m, equipe.id))
+          : [],
         { rang: l?.rang ?? null, pts: l?.pts ?? null },
       );
     };
     const matchsMoi = joues.filter((m) => m.equipeDomId === monEquipe.id || m.equipeExtId === monEquipe.id);
     const moi = {
-      ...profil(monEquipe, monClub.nom), equipeId: monEquipe.id, equipeNom: monEquipe.nom, clubId: monClub.id, clubNom: monClub.nom,
+      ...profil(monEquipe, monClub.nom),
+      equipeId: monEquipe.id,
+      equipeNom: monEquipe.nom,
+      clubId: monClub.id,
+      clubNom: monClub.nom,
       ...(await this.resumeSaison(monEquipe, matchsMoi, ligneDe(monEquipe.id))),
     };
     const matchsAdv = advEquipe ? joues.filter((m) => m.equipeDomId === advEquipe.id || m.equipeExtId === advEquipe.id) : [];
     const adv = {
-      ...profil(advEquipe, advClub.nom), equipeId: advEquipe?.id ?? null, clubId: advClub.id, clubNom: advClub.nom,
+      ...profil(advEquipe, advClub.nom),
+      equipeId: advEquipe?.id ?? null,
+      clubId: advClub.id,
+      clubNom: advClub.nom,
       ...(await this.resumeSaison(advEquipe, matchsAdv, ligneDe(advEquipe?.id))),
     };
 
@@ -198,32 +253,49 @@ export class PrematchService {
     // Rapport detaille de l'adversaire (sur ma saison, et son equipe de ma poule si on la connait). Un autre club : sans
     // ses donnees privees (fatigue de ses joueurs), voir acces/visibilite.ts.
     const rap = await this.analyse.rapportClub(
-      advClub.id, { equipeId: advEquipe?.id, saisonId: monEquipe.saisonId ?? undefined }, { donneesPrivees: false },
+      advClub.id,
+      { equipeId: advEquipe?.id, saisonId: monEquipe.saisonId ?? undefined },
+      { donneesPrivees: false },
     );
-    const analyse: RapportPrematch["analyse"] = rap.matchsAnalyses === 0 ? null : {
-      matchsAnalyses: rap.matchsAnalyses,
-      scoreDanger: rap.scoreDanger, scoreChaos: rap.scoreChaos, fatigueMoy: rap.fatigueMoy,
-      ...(() => {
-        const coach = rap.coachs.filter((c) => c.fonctionPrincipale === "Entraineur").sort((a, b) => b.matchsPresent - a.matchsPresent)[0];
-        return { entraineur: coach ? `${coach.prenom ?? ""} ${coach.nom}`.trim() : null, entraineurId: coach?.coachId ?? null };
-      })(),
-      insights: rap.tendances.insights.slice(0, 6),
-      compoProbable: rap.compoProbable,
-      suspendus: rap.suspendus,
-      compoProbableSource: rap.compoProbableSource,
-      compoProbableModele: rap.compoProbableModele,
-      joueursCles: rap.joueursCles.slice(0, 5).map((j) => ({
-        joueurId: j.joueurId, nom: j.nom, prenom: j.prenom, poste: j.poste, delta: j.delta, matchsAvec: j.matchsAvec, titularisations: j.titularisations,
-      })),
-      faiblesses: rap.faiblesses.filter((f) => f.niveau !== "info"),
-      avertis: rap.avertis,
-      buteurs: rap.buteurs,
-      discipline: {
-        jaunes: rap.tendances.discipline.jaunes, rouges: rap.tendances.discipline.rouges,
-        jaunesParMatch: rap.tendances.discipline.jaunesParMatch, partFinDeMatch: rap.tendances.discipline.partFinDeMatch,
-      },
-      changementsMoyenne: rap.changementsMoy.moyenne,
-    };
+    const analyse: RapportPrematch["analyse"] =
+      rap.matchsAnalyses === 0
+        ? null
+        : {
+            matchsAnalyses: rap.matchsAnalyses,
+            scoreDanger: rap.scoreDanger,
+            scoreChaos: rap.scoreChaos,
+            fatigueMoy: rap.fatigueMoy,
+            ...(() => {
+              const coach = rap.coachs
+                .filter((c) => c.fonctionPrincipale === "Entraineur")
+                .sort((a, b) => b.matchsPresent - a.matchsPresent)[0];
+              return { entraineur: coach ? `${coach.prenom ?? ""} ${coach.nom}`.trim() : null, entraineurId: coach?.coachId ?? null };
+            })(),
+            insights: rap.tendances.insights.slice(0, 6),
+            compoProbable: rap.compoProbable,
+            suspendus: rap.suspendus,
+            compoProbableSource: rap.compoProbableSource,
+            compoProbableModele: rap.compoProbableModele,
+            joueursCles: rap.joueursCles.slice(0, 5).map((j) => ({
+              joueurId: j.joueurId,
+              nom: j.nom,
+              prenom: j.prenom,
+              poste: j.poste,
+              delta: j.delta,
+              matchsAvec: j.matchsAvec,
+              titularisations: j.titularisations,
+            })),
+            faiblesses: rap.faiblesses.filter((f) => f.niveau !== "info"),
+            avertis: rap.avertis,
+            buteurs: rap.buteurs,
+            discipline: {
+              jaunes: rap.tendances.discipline.jaunes,
+              rouges: rap.tendances.discipline.rouges,
+              jaunesParMatch: rap.tendances.discipline.jaunesParMatch,
+              partFinDeMatch: rap.tendances.discipline.partFinDeMatch,
+            },
+            changementsMoyenne: rap.changementsMoy.moyenne,
+          };
 
     const arbitre = await this.arbitreDuMatch(match);
     const domicile = match ? match.equipeDomId === monEquipe.id || (!match.equipeDomId && match.clubDom === monClub.id) : null;
@@ -235,47 +307,89 @@ export class PrematchService {
     const probable = avecAvisDuModele(fusionnerSystemes(situation.prediction, numeros), rap.systemeModele, rap.systemeModele?.nom ?? "");
     const systemeAdverse = { ...situation, probable };
     const entreesProjection = {
-      moi: { matchs: moi.matchs, bpm: moi.bpm, bcm: moi.bcm }, adv: { matchs: adv.matchs, bpm: adv.bpm, bcm: adv.bcm }, domicileMoi: domicile,
+      moi: { matchs: moi.matchs, bpm: moi.bpm, bcm: moi.bcm },
+      adv: { matchs: adv.matchs, bpm: adv.bpm, bcm: adv.bcm },
+      domicileMoi: domicile,
     };
     let projection = projectionResultat(entreesProjection);
     // Le score appris par l'IA remplace le modele de Poisson quand il l'a battu pendant l'entrainement (memes matchs, sans fuite).
     const modeleIa = projection && this.ia ? await this.ia.modeleActif() : null;
     if (projection && modeleIa?.poids.scoreRetenu && modeleIa.poids.score) {
       const attendus = attendusDuModele(
-        modeleIa.poids.score, matchsPasses(matchsMoi, monEquipe.id), matchsPasses(matchsAdv, advEquipe?.id ?? null), domicile,
+        modeleIa.poids.score,
+        matchsPasses(matchsMoi, monEquipe.id),
+        matchsPasses(matchsAdv, advEquipe?.id ?? null),
+        domicile,
       );
       if (attendus) projection = { ...projectionDepuisAttendus(attendus.moi, attendus.adv, projection.matchs, "ia"), modele: modeleIa.nom };
     }
 
     const pistes = pistesPrematch({
-      moi, adv,
+      moi,
+      adv,
       advJoue: domicile === null ? null : domicile ? "exterieur" : "domicile",
-      advRapport: analyse && rap ? {
-        scoreChaos: analyse.scoreChaos, fatigueMoy: analyse.fatigueMoy,
-        cartonsAvecMinute: rap.tendances.discipline.cartonsAvecMinute, partFinDeMatch: rap.tendances.discipline.partFinDeMatch,
-        matchsSerres: rap.tendances.profil.matchsSerres, matchsAnalyses: rap.tendances.profil.matchs,
-        faiblesses: rap.faiblesses,
-      } : null,
-      arbitre: arbitre ? { nom: arbitre.nom, profil: arbitre.profil, matchsPrincipal: arbitre.matchsPrincipal, cartonsParMatch: arbitre.cartonsParMatch } : null,
+      advRapport:
+        analyse && rap
+          ? {
+              scoreChaos: analyse.scoreChaos,
+              fatigueMoy: analyse.fatigueMoy,
+              cartonsAvecMinute: rap.tendances.discipline.cartonsAvecMinute,
+              partFinDeMatch: rap.tendances.discipline.partFinDeMatch,
+              matchsSerres: rap.tendances.profil.matchsSerres,
+              matchsAnalyses: rap.tendances.profil.matchs,
+              faiblesses: rap.faiblesses,
+            }
+          : null,
+      arbitre: arbitre
+        ? { nom: arbitre.nom, profil: arbitre.profil, matchsPrincipal: arbitre.matchsPrincipal, cartonsParMatch: arbitre.cartonsParMatch }
+        : null,
       systeme: probable && {
-        systeme: probable.systeme, confiance: probable.confiance, observations: probable.observations, fiabilite: probable.fiabilite,
-        source: probable.source, matchsNumeros: probable.matchsNumeros,
+        systeme: probable.systeme,
+        confiance: probable.confiance,
+        observations: probable.observations,
+        fiabilite: probable.fiabilite,
+        source: probable.source,
+        matchsNumeros: probable.matchsNumeros,
       },
       faceAFace: {
-        joues: face.bilan.joues, v: face.bilan.v, n: face.bilan.n, d: face.bilan.d,
-        derniere: face.rencontres[0] ? { bp: face.rencontres[0].bp, bc: face.rencontres[0].bc, domicile: face.rencontres[0].domicile, issue: face.rencontres[0].issue } : null,
+        joues: face.bilan.joues,
+        v: face.bilan.v,
+        n: face.bilan.n,
+        d: face.bilan.d,
+        derniere: face.rencontres[0]
+          ? { bp: face.rencontres[0].bp, bc: face.rencontres[0].bc, domicile: face.rencontres[0].domicile, issue: face.rencontres[0].issue }
+          : null,
       },
     });
 
     return {
       genereLe: new Date().toISOString(),
-      monEquipe: moi, adversaire: adv,
-      championnat: { competition: monEquipe.competitionLibelle ?? null, poule: monEquipe.poule ?? null, saisonNom: saison?.nom ?? null, saisonActive: !!saison?.actif },
-      match: match ? {
-        id: match.id, date: match.date ?? null, heure: match.heure ?? null, journee: match.journee ?? null,
-        terrain: match.terrain ?? null, domicile: !!domicile, arbitre: match.arbitre?.trim() || null,
-      } : null,
-      faceAFace: face, analyse, arbitre, systemeAdverse, numeros, projection, pistes,
+      monEquipe: moi,
+      adversaire: adv,
+      championnat: {
+        competition: monEquipe.competitionLibelle ?? null,
+        poule: monEquipe.poule ?? null,
+        saisonNom: saison?.nom ?? null,
+        saisonActive: !!saison?.actif,
+      },
+      match: match
+        ? {
+            id: match.id,
+            date: match.date ?? null,
+            heure: match.heure ?? null,
+            journee: match.journee ?? null,
+            terrain: match.terrain ?? null,
+            domicile: !!domicile,
+            arbitre: match.arbitre?.trim() || null,
+          }
+        : null,
+      faceAFace: face,
+      analyse,
+      arbitre,
+      systemeAdverse,
+      numeros,
+      projection,
+      pistes,
       observations: await this.observationsContre(monClub.id, advClub.id),
     };
   }
@@ -294,26 +408,50 @@ export class PrematchService {
     const vus = equipe ? matchs.map((m) => versTendance(m, equipe.id)) : [];
     const { total, domicile, exterieur } = bilanParLieu(vus);
     const bilan: BilanSaison = ligne
-      ? { joues: ligne.joues, v: ligne.v, n: ligne.n, d: ligne.d, bp: ligne.bp, bc: ligne.bc, pts: ligne.pts, rang: ligne.rang, source: "classement" }
+      ? {
+          joues: ligne.joues,
+          v: ligne.v,
+          n: ligne.n,
+          d: ligne.d,
+          bp: ligne.bp,
+          bc: ligne.bc,
+          pts: ligne.pts,
+          rang: ligne.rang,
+          source: "classement",
+        }
       : { ...total, pts: null, rang: null, source: "matchs" };
     const recents = trierChronologiquement(vus).slice(-5).reverse();
     const ids = [...new Set(recents.map((m) => m.adversaireId).filter((x): x is string => !!x))];
     const noms = new Map((ids.length ? await this.clubs.find({ where: { id: In(ids) } }) : []).map((c) => [c.id, c.nom]));
     const derniersMatchs: MatchRecent[] = recents.map((m) => ({
-      matchId: m.matchId, date: m.date, journee: m.journee, adversaire: (m.adversaireId && noms.get(m.adversaireId)) || "",
-      domicile: m.domicile, bp: m.bp, bc: m.bc, issue: m.bp > m.bc ? "V" : m.bp === m.bc ? "N" : "D",
+      matchId: m.matchId,
+      date: m.date,
+      journee: m.journee,
+      adversaire: (m.adversaireId && noms.get(m.adversaireId)) || "",
+      domicile: m.domicile,
+      bp: m.bp,
+      bc: m.bc,
+      issue: m.bp > m.bc ? "V" : m.bp === m.bc ? "N" : "D",
     }));
     return { bilan, lieux: { domicile, exterieur }, derniersMatchs };
   }
 
   /** Le rapport pre-match au format de la presentation du staff (PowerPoint), limite aux `pages` demandees. */
   async exporterPptx(
-    equipeId: string, adversaireClubId: string, matchId: string | null, pages: readonly PageRapport[], format: "pptx" | "pdf" = "pptx",
+    equipeId: string,
+    adversaireClubId: string,
+    matchId: string | null,
+    pages: readonly PageRapport[],
+    format: "pptx" | "pdf" = "pptx",
   ): Promise<{ fichier: Uint8Array; nom: string }> {
     const rapport = await this.rapport(equipeId, adversaireClubId, matchId);
     const pptx = genererRapportPptx(lireModele(), contenuRapport(rapport), pages);
     const fichier = format === "pdf" ? await pdfDepuisPptx(pptx) : pptx;
-    const adversaire = rapport.adversaire.clubNom.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const adversaire = rapport.adversaire.clubNom
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/[^A-Za-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
     const date = (rapport.match?.date ?? "").replace(/[^0-9A-Za-z]+/g, "-").replace(/^-|-$/g, "");
     return { fichier, nom: `avant-match-${adversaire || "adversaire"}${date ? `-${date}` : ""}.${format}` };
   }
@@ -329,12 +467,14 @@ export class PrematchService {
       }
       return m;
     }
-    const candidats = (await this.matchs.find({
-      where: [
-        { equipeDomId: monEquipe.id, clubExt: advClubId },
-        { equipeExtId: monEquipe.id, clubDom: advClubId },
-      ],
-    })).filter((m) => !estMatchJoue(m) && (m.statut ?? "") !== "annule");
+    const candidats = (
+      await this.matchs.find({
+        where: [
+          { equipeDomId: monEquipe.id, clubExt: advClubId },
+          { equipeExtId: monEquipe.id, clubDom: advClubId },
+        ],
+      })
+    ).filter((m) => !estMatchJoue(m) && (m.statut ?? "") !== "annule");
     if (candidats.length === 0) return null;
     const auj = Date.now() - 86_400_000;
     const date = (m: Match) => parseDateFlexible(m.date ?? "") ?? Infinity;
@@ -345,9 +485,14 @@ export class PrematchService {
   /** Rencontres passees entre mon club et l'adversaire, dans ma categorie (Seniors contre Seniors). */
   private async historiqueFace(monEquipe: Equipe, advClubId: string): Promise<ReturnType<typeof faceAFace>> {
     const monClubId = monEquipe.clubId;
-    const tous = (await this.matchs.find({
-      where: [{ clubDom: monClubId, clubExt: advClubId }, { clubDom: advClubId, clubExt: monClubId }],
-    })).filter(estMatchJoue);
+    const tous = (
+      await this.matchs.find({
+        where: [
+          { clubDom: monClubId, clubExt: advClubId },
+          { clubDom: advClubId, clubExt: monClubId },
+        ],
+      })
+    ).filter(estMatchJoue);
     const equipeIds = [...new Set(tous.flatMap((m) => [m.equipeDomId, m.equipeExtId]).filter((x): x is string => !!x))];
     const equipes = equipeIds.length ? await this.equipes.find({ where: { id: In(equipeIds) } }) : [];
     const categorie = new Map(equipes.map((e) => [e.id, e.categorie]));
@@ -357,13 +502,20 @@ export class PrematchService {
       // Sans equipe rattachee, on garde le match (ancien import) plutot que de le perdre.
       return !c || !monEquipe.categorie || c === monEquipe.categorie;
     };
-    return faceAFace(tous.filter(memeCategorie).map((m): Omit<Rencontre, "issue"> => {
-      const dom = m.clubDom === monClubId;
-      return {
-        matchId: m.id, date: m.date ?? null, journee: m.journee ?? null, saisonId: m.saisonId, domicile: dom,
-        bp: dom ? m.scoreDom : m.scoreExt, bc: dom ? m.scoreExt : m.scoreDom,
-      };
-    }));
+    return faceAFace(
+      tous.filter(memeCategorie).map((m): Omit<Rencontre, "issue"> => {
+        const dom = m.clubDom === monClubId;
+        return {
+          matchId: m.id,
+          date: m.date ?? null,
+          journee: m.journee ?? null,
+          saisonId: m.saisonId,
+          domicile: dom,
+          bp: dom ? m.scoreDom : m.scoreExt,
+          bc: dom ? m.scoreExt : m.scoreDom,
+        };
+      }),
+    );
   }
 
   /** Profil de l'arbitre designe sur le match, s'il est connu (nom saisi sur le match ou importe). */
@@ -375,8 +527,11 @@ export class PrematchService {
     if (!a) return null;
     const cartons = (a.cartonsJaunesDonnes ?? 0) + (a.cartonsRougesDonnes ?? 0);
     return {
-      nom: `${a.prenom ?? ""} ${a.nom}`.trim(), profil: a.profil ?? null, matchsPrincipal: a.matchsPrincipal ?? 0,
-      cartonsJaunes: a.cartonsJaunesDonnes ?? 0, cartonsRouges: a.cartonsRougesDonnes ?? 0,
+      nom: `${a.prenom ?? ""} ${a.nom}`.trim(),
+      profil: a.profil ?? null,
+      matchsPrincipal: a.matchsPrincipal ?? 0,
+      cartonsJaunes: a.cartonsJaunesDonnes ?? 0,
+      cartonsRouges: a.cartonsRougesDonnes ?? 0,
       cartonsParMatch: a.matchsPrincipal ? +(cartons / a.matchsPrincipal).toFixed(2) : 0,
       motifsTop: a.motifsTop ?? null,
     };

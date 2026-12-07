@@ -7,7 +7,10 @@ import { chargerDetailsMatchs } from "@/features/matchs/details-matchs";
 describe("chargerDetailsMatchs", () => {
   let ds: DataSource;
   let f: ReturnType<typeof fabriques>;
-  beforeEach(async () => { ds = await creerBaseTest(); f = fabriques(ds); });
+  beforeEach(async () => {
+    ds = await creerBaseTest();
+    f = fabriques(ds);
+  });
   afterEach(() => ds.destroy());
 
   async function deuxMatchs() {
@@ -32,10 +35,18 @@ describe("chargerDetailsMatchs", () => {
     await chargerDetailsMatchs(matchs, ds.manager);
 
     const par = (id: string) => matchs.find((m) => m.id === id)!;
-    expect(par(m1.id).compositions.map((c) => c.nom).sort()).toEqual(["DEUX", "UN"]);
+    expect(
+      par(m1.id)
+        .compositions.map((c) => c.nom)
+        .sort(),
+    ).toEqual(["DEUX", "UN"]);
     expect(par(m1.id).evenements).toHaveLength(1);
     expect(par(m2.id).compositions.map((c) => c.nom)).toEqual(["TROIS"]);
-    expect(par(m2.id).evenements.map((e) => e.type).sort()).toEqual(["but", "carton"]);
+    expect(
+      par(m2.id)
+        .evenements.map((e) => e.type)
+        .sort(),
+    ).toEqual(["but", "carton"]);
     // Un match sans rien : tableaux vides, pas undefined.
     expect(par(m3.id)).toMatchObject({ compositions: [], evenements: [] });
   });

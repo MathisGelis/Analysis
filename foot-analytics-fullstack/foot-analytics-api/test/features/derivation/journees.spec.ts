@@ -28,8 +28,18 @@ describe("derivation : journees", () => {
     f = fabriques(ds);
     const r = <T extends object>(e: new () => T) => ds.getRepository(e);
     svc = new DerivationService(
-      r(Joueur), r(Match), r(LigneClassement), r(Entrainement), r(Blessure),
-      r(Arbitre), r(ArbitreMatch), r(Coach), r(StaffMatch), r(Equipe), r(Saison), r(EvenementMatch),
+      r(Joueur),
+      r(Match),
+      r(LigneClassement),
+      r(Entrainement),
+      r(Blessure),
+      r(Arbitre),
+      r(ArbitreMatch),
+      r(Coach),
+      r(StaffMatch),
+      r(Equipe),
+      r(Saison),
+      r(EvenementMatch),
     );
   });
   afterEach(() => ds.destroy());
@@ -40,8 +50,16 @@ describe("derivation : journees", () => {
     const ids: string[] = [];
     for (let i = 1; i <= 14; i++) {
       const adv = await f.club(`Adversaire ${i}`);
-      const jour = new Date(Date.UTC(2026, 8, 6 + (i - 1) * 7)).toISOString().slice(0, 10);   // un dimanche sur deux... toutes les semaines
-      const m = await f.match({ clubDom: i % 2 ? moi.id : adv.id, clubExt: i % 2 ? adv.id : moi.id, date: jour, journee: String(i), competition: "D2", poule: "C", statut: i < 8 ? "joue" : "prevu" } as any);
+      const jour = new Date(Date.UTC(2026, 8, 6 + (i - 1) * 7)).toISOString().slice(0, 10); // un dimanche sur deux... toutes les semaines
+      const m = await f.match({
+        clubDom: i % 2 ? moi.id : adv.id,
+        clubExt: i % 2 ? adv.id : moi.id,
+        date: jour,
+        journee: String(i),
+        competition: "D2",
+        poule: "C",
+        statut: i < 8 ? "joue" : "prevu",
+      } as any);
       ids.push(m.id);
     }
     return ids;
@@ -58,22 +76,42 @@ describe("derivation : journees", () => {
   it("deduit seulement la journee des matchs qui n'en ont pas, sans changer les autres", async () => {
     await calendrierComplet();
     const matchs = ds.getRepository(Match);
-    const sans = (await matchs.find({ order: { date: "ASC" } })).slice(2, 4);          // J3 et J4 : feuilles importees sans journee
-    await matchs.update(sans.map((m) => m.id), { journee: null as any });
+    const sans = (await matchs.find({ order: { date: "ASC" } })).slice(2, 4); // J3 et J4 : feuilles importees sans journee
+    await matchs.update(
+      sans.map((m) => m.id),
+      { journee: null as any },
+    );
     await (svc as any).recomputeJournees();
     const apres = await matchs.find({ order: { date: "ASC" } });
     for (const m of apres) {
       const voulu = sans.some((s) => s.id === m.id) ? undefined : String(apres.indexOf(m) + 1);
-      if (voulu) expect(m.journee).toBe(voulu);                                        // les autres : inchangees
-      else expect((m.journee ?? "").length).toBeGreaterThan(0);                        // J3 et J4 : une journee a ete deduite
+      if (voulu)
+        expect(m.journee).toBe(voulu); // les autres : inchangees
+      else expect((m.journee ?? "").length).toBeGreaterThan(0); // J3 et J4 : une journee a ete deduite
     }
   });
 
   it("une journee saisie a la main reste, meme si elle ne ressemble pas aux dates", async () => {
     const moi = await f.club("Mon club 2");
     const adv = await f.club("Adversaire X");
-    const a = await f.match({ clubDom: moi.id, clubExt: adv.id, date: "2026-09-06", journee: "11", competition: "D2", poule: "C", statut: "joue" } as any);
-    const b = await f.match({ clubDom: adv.id, clubExt: moi.id, date: "2026-09-13", journee: "3", competition: "D2", poule: "C", statut: "joue" } as any);
+    const a = await f.match({
+      clubDom: moi.id,
+      clubExt: adv.id,
+      date: "2026-09-06",
+      journee: "11",
+      competition: "D2",
+      poule: "C",
+      statut: "joue",
+    } as any);
+    const b = await f.match({
+      clubDom: adv.id,
+      clubExt: moi.id,
+      date: "2026-09-13",
+      journee: "3",
+      competition: "D2",
+      poule: "C",
+      statut: "joue",
+    } as any);
     await (svc as any).recomputeJournees();
     expect((await ds.getRepository(Match).findOneByOrFail({ id: a.id })).journee).toBe("11");
     expect((await ds.getRepository(Match).findOneByOrFail({ id: b.id })).journee).toBe("3");

@@ -35,12 +35,12 @@ describe("FmiService - import de lot", () => {
 
   /** Copie profonde de la feuille de reference, avec surcharges. */
   const fmi = (surcharge: Record<string, any> = {}) => ({
-    ...JSON.parse(JSON.stringify(neuville)), ...surcharge,
+    ...JSON.parse(JSON.stringify(neuville)),
+    ...surcharge,
   });
   const lot = (...entrees: { originalname: string; parsed: any; error?: string }[]) =>
     jest.spyOn(svc, "parseBuffersBatch").mockResolvedValue(entrees);
-  const fichiers = (n: number) =>
-    Array.from({ length: n }, (_, i) => ({ buffer: Buffer.from("x"), originalname: `f${i}.pdf` }));
+  const fichiers = (n: number) => Array.from({ length: n }, (_, i) => ({ buffer: Buffer.from("x"), originalname: `f${i}.pdf` }));
 
   beforeEach(async () => {
     ds = await creerBaseTest();
@@ -59,7 +59,10 @@ describe("FmiService - import de lot", () => {
       new SaisonsService(repo(Saison), equipes),
     );
   });
-  afterEach(() => { jest.restoreAllMocks(); return ds.destroy(); });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    return ds.destroy();
+  });
 
   it("importe une feuille : match, equipes, saison, arbitres et encadrement", async () => {
     lot({ originalname: "a.pdf", parsed: fmi() });
@@ -68,8 +71,12 @@ describe("FmiService - import de lot", () => {
 
     expect(r).toMatchObject({ ok: true, importes: 1, nouveaux: 1, mis_a_jour: 0, echecs: 0, total: 1 });
     expect(r.resultats[0]).toMatchObject({
-      fichier: "a.pdf", ok: true, statut: "importe", numeroFmi: "53415223",
-      resume: { score: "2-0", titulaires: 22 }, avertissements: [],
+      fichier: "a.pdf",
+      ok: true,
+      statut: "importe",
+      numeroFmi: "53415223",
+      resume: { score: "2-0", titulaires: 22 },
+      avertissements: [],
     });
     const match = await ds.getRepository(Match).findOneByOrFail({ numeroFmi: "53415223" });
     // Regression : les equipes doivent etre rattachees au match (cette etape
@@ -105,19 +112,32 @@ describe("FmiService - import de lot", () => {
 
     const blessure = (await ds.getRepository(EvenementMatch).find()).find((e) => e.type === "blessure")!;
     expect(blessure).toMatchObject({ joueur: "LAZIBU Kabum", minute: 90 });
-    expect(blessure.sousType ?? null).toBeNull();                                    // pas de "Cheville droite"
+    expect(blessure.sousType ?? null).toBeNull(); // pas de "Cheville droite"
     const match = await ds.getRepository(Match).findOneByOrFail({ numeroFmi: "53415223" });
     expect(match.fmiImporteePar).toBe("compte-importateur");
     expect(match.fmiImporteeLe).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     const [trace] = (await journal.lister({ action: "fmi.import" })).items;
-    expect(trace).toMatchObject({ utilisateurId: "compte-importateur", cible: `match:${match.id}`, details: { numeroFmi: "53415223", miseAJour: false } });
+    expect(trace).toMatchObject({
+      utilisateurId: "compte-importateur",
+      cible: `match:${match.id}`,
+      details: { numeroFmi: "53415223", miseAJour: false },
+    });
     expect(JSON.stringify(trace)).not.toMatch(/LAZIBU|Cheville|99\d{8}/);
   });
 
   it("cartons verts (fair-play) : enregistres a part, jamais parmi les sanctions", async () => {
     const parsed = fmi({
       cartons_verts: [
-        { equipe: "Neuville S/S 2", licence: "9976714585", joueur: "LUDENOZ Dofufulik", numero: 4, motif: "", couleur: "vert", minute: 34, arret: 0 },
+        {
+          equipe: "Neuville S/S 2",
+          licence: "9976714585",
+          joueur: "LUDENOZ Dofufulik",
+          numero: 4,
+          motif: "",
+          couleur: "vert",
+          minute: 34,
+          arret: 0,
+        },
       ],
     });
     lot({ originalname: "a.pdf", parsed });
@@ -125,7 +145,7 @@ describe("FmiService - import de lot", () => {
     await svc.importMany(fichiers(1));
 
     const evts = await ds.getRepository(EvenementMatch).find();
-    expect(evts.filter((e) => e.type === "carton")).toHaveLength(6);       // les 6 sanctions de la feuille, pas une de plus
+    expect(evts.filter((e) => e.type === "carton")).toHaveLength(6); // les 6 sanctions de la feuille, pas une de plus
     const vert = evts.filter((e) => e.type === "carton_vert");
     expect(vert).toHaveLength(1);
     expect(vert[0]).toMatchObject({ sousType: "vert", joueur: "LUDENOZ Dofufulik", minute: 34 });
@@ -169,17 +189,32 @@ describe("FmiService - import de lot", () => {
       const joue = await repo.findOneByOrFail({ numeroFmi: "53415223" });
       await repo.delete(joue.id);
       const prevu = await f.match({
-        clubDom: joue.clubDom, clubExt: joue.clubExt, equipeDomId: joue.equipeDomId, equipeExtId: joue.equipeExtId,
-        saisonId: joue.saisonId, date, statut: "prevu", scoreDom: 0, scoreExt: 0, arbitre: "Dupont Jean", terrain: "Stade prevu",
+        clubDom: joue.clubDom,
+        clubExt: joue.clubExt,
+        equipeDomId: joue.equipeDomId,
+        equipeExtId: joue.equipeExtId,
+        saisonId: joue.saisonId,
+        date,
+        statut: "prevu",
+        scoreDom: 0,
+        scoreExt: 0,
+        arbitre: "Dupont Jean",
+        terrain: "Stade prevu",
       });
       return { prevu, joue };
     }
 
     it("la feuille complete le match programme : meme id, donc le plan de jeu reste rattache", async () => {
       const { prevu, joue } = await programmer("25/01/2026");
-      const plan = await ds.getRepository(Tactique).save(ds.getRepository(Tactique).create({
-        equipeId: joue.equipeDomId, matchId: prevu.id, formation: "4-4-2", titulaires: [], remplacants: [],
-      }));
+      const plan = await ds.getRepository(Tactique).save(
+        ds.getRepository(Tactique).create({
+          equipeId: joue.equipeDomId,
+          matchId: prevu.id,
+          formation: "4-4-2",
+          titulaires: [],
+          remplacants: [],
+        }),
+      );
 
       const r = await svc.importMany(fichiers(1));
 
@@ -275,8 +310,13 @@ describe("FmiService - import de lot", () => {
     const club = await f.club("Neuville S/S", { numeroFff: "504275" });
     const s25 = await f.saison("2025-2026", 2025);
     await f.equipe({
-      clubId: club.id, nom: "Seniors D3 Poule A", categorie: "Seniors", division: "D3",
-      poule: "A", competitionLibelle: "Seniors D3 / Phase Unique", saisonId: s25.id,
+      clubId: club.id,
+      nom: "Seniors D3 Poule A",
+      categorie: "Seniors",
+      division: "D3",
+      poule: "A",
+      competitionLibelle: "Seniors D3 / Phase Unique",
+      saisonId: s25.id,
     });
     lot({ originalname: "a.pdf", parsed: fmi() });
 

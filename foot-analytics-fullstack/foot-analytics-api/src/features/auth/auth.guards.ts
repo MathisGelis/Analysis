@@ -18,9 +18,7 @@ export class JwtAuthGuard implements CanActivate {
   ) {}
   canActivate(ctx: ExecutionContext): boolean {
     // Routes marquees @Public() : pas de check de token (ex: /auth/login).
-    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
-      ctx.getHandler(), ctx.getClass(),
-    ]);
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [ctx.getHandler(), ctx.getClass()]);
     if (isPublic) return true;
     const req = ctx.switchToHttp().getRequest();
     const h = (req.headers["authorization"] ?? "") as string;

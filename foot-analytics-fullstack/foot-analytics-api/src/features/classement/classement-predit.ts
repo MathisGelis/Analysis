@@ -12,9 +12,18 @@
 //
 // Fonction pure, deterministe (graine fixe) : les memes donnees redonnent le meme resultat.
 
-export interface EquipeDuChampionnat { id: string; clubId: string; nom: string }
+export interface EquipeDuChampionnat {
+  id: string;
+  clubId: string;
+  nom: string;
+}
 
-export interface MatchJoue { dom: string; ext: string; butsDom: number; butsExt: number }
+export interface MatchJoue {
+  dom: string;
+  ext: string;
+  butsDom: number;
+  butsExt: number;
+}
 
 /** Buts attendus du recevant et du visiteur d'un match restant. */
 export type ButsAttendus = (dom: string, ext: string) => { dom: number; ext: number };
@@ -67,12 +76,17 @@ const arrondi = (x: number, d: number) => +x.toFixed(d);
 export function matchsRestants(equipes: readonly EquipeDuChampionnat[], joues: readonly MatchJoue[]): { dom: string; ext: string }[] {
   const faits = new Set(joues.map((m) => `${m.dom}>${m.ext}`));
   const restants: { dom: string; ext: string }[] = [];
-  for (const a of equipes) for (const b of equipes) if (a.id !== b.id && !faits.has(`${a.id}>${b.id}`)) restants.push({ dom: a.id, ext: b.id });
+  for (const a of equipes)
+    for (const b of equipes) if (a.id !== b.id && !faits.has(`${a.id}>${b.id}`)) restants.push({ dom: a.id, ext: b.id });
   return restants;
 }
 
 export function predireClassement(
-  equipes: readonly EquipeDuChampionnat[], joues: readonly MatchJoue[], attendus: ButsAttendus, simulations = 4000, graine = 20260101,
+  equipes: readonly EquipeDuChampionnat[],
+  joues: readonly MatchJoue[],
+  attendus: ButsAttendus,
+  simulations = 4000,
+  graine = 20260101,
 ): ClassementPredit | null {
   const n = equipes.length;
   if (n < 3) return null;
@@ -85,15 +99,32 @@ export function predireClassement(
   const bc0 = new Array<number>(n).fill(0);
   const joues0 = new Array<number>(n).fill(0);
   for (const m of jouesValides) {
-    const d = index.get(m.dom)!, e = index.get(m.ext)!;
-    joues0[d]++; joues0[e]++;
-    bp0[d] += m.butsDom; bc0[d] += m.butsExt; bp0[e] += m.butsExt; bc0[e] += m.butsDom;
-    if (m.butsDom > m.butsExt) pts0[d] += 3; else if (m.butsDom < m.butsExt) pts0[e] += 3; else { pts0[d]++; pts0[e]++; }
+    const d = index.get(m.dom)!,
+      e = index.get(m.ext)!;
+    joues0[d]++;
+    joues0[e]++;
+    bp0[d] += m.butsDom;
+    bc0[d] += m.butsExt;
+    bp0[e] += m.butsExt;
+    bc0[e] += m.butsDom;
+    if (m.butsDom > m.butsExt) pts0[d] += 3;
+    else if (m.butsDom < m.butsExt) pts0[e] += 3;
+    else {
+      pts0[d]++;
+      pts0[e]++;
+    }
   }
 
-  const restants = matchsRestants(equipes, jouesValides).map((m) => ({ d: index.get(m.dom)!, e: index.get(m.ext)!, ...attendus(m.dom, m.ext) }));
+  const restants = matchsRestants(equipes, jouesValides).map((m) => ({
+    d: index.get(m.dom)!,
+    e: index.get(m.ext)!,
+    ...attendus(m.dom, m.ext),
+  }));
   const restantsParEquipe = new Array<number>(n).fill(0);
-  for (const m of restants) { restantsParEquipe[m.d]++; restantsParEquipe[m.e]++; }
+  for (const m of restants) {
+    restantsParEquipe[m.d]++;
+    restantsParEquipe[m.e]++;
+  }
 
   const hasard = alea(graine + n * 7919 + jouesValides.length);
   const rangs = Array.from({ length: n }, () => new Array<number>(n).fill(0));
@@ -105,30 +136,51 @@ export function predireClassement(
   const bc = new Array<number>(n);
 
   for (let s = 0; s < simulations; s++) {
-    for (let i = 0; i < n; i++) { pts[i] = pts0[i]; bp[i] = bp0[i]; bc[i] = bc0[i]; }
-    for (const m of restants) {
-      const gd = tirerButs(m.dom, hasard), ge = tirerButs(m.ext, hasard);
-      bp[m.d] += gd; bc[m.d] += ge; bp[m.e] += ge; bc[m.e] += gd;
-      if (gd > ge) pts[m.d] += 3; else if (gd < ge) pts[m.e] += 3; else { pts[m.d]++; pts[m.e]++; }
+    for (let i = 0; i < n; i++) {
+      pts[i] = pts0[i];
+      bp[i] = bp0[i];
+      bc[i] = bc0[i];
     }
-    ordre.sort((a, b) => pts[b] - pts[a] || (bp[b] - bc[b]) - (bp[a] - bc[a]) || bp[b] - bp[a] || equipes[a].id.localeCompare(equipes[b].id));
-    for (let r = 0; r < n; r++) { rangs[ordre[r]][r]++; sommeRang[ordre[r]] += r + 1; }
+    for (const m of restants) {
+      const gd = tirerButs(m.dom, hasard),
+        ge = tirerButs(m.ext, hasard);
+      bp[m.d] += gd;
+      bc[m.d] += ge;
+      bp[m.e] += ge;
+      bc[m.e] += gd;
+      if (gd > ge) pts[m.d] += 3;
+      else if (gd < ge) pts[m.e] += 3;
+      else {
+        pts[m.d]++;
+        pts[m.e]++;
+      }
+    }
+    ordre.sort((a, b) => pts[b] - pts[a] || bp[b] - bc[b] - (bp[a] - bc[a]) || bp[b] - bp[a] || equipes[a].id.localeCompare(equipes[b].id));
+    for (let r = 0; r < n; r++) {
+      rangs[ordre[r]][r]++;
+      sommeRang[ordre[r]] += r + 1;
+    }
     for (let i = 0; i < n; i++) pointsFinaux[i][s] = pts[i];
   }
 
   // Le classement actuel (memes departages que la simulation, sur ce qui est acquis).
-  const actuel = [...ordre.keys()].sort((a, b) => pts0[b] - pts0[a] || (bp0[b] - bc0[b]) - (bp0[a] - bc0[a]) || bp0[b] - bp0[a] || equipes[a].id.localeCompare(equipes[b].id));
+  const actuel = [...ordre.keys()].sort(
+    (a, b) => pts0[b] - pts0[a] || bp0[b] - bc0[b] - (bp0[a] - bc0[a]) || bp0[b] - bp0[a] || equipes[a].id.localeCompare(equipes[b].id),
+  );
   const rangActuel = new Map(actuel.map((i, r) => [i, r + 1]));
 
   const lignes: LignePredite[] = equipes.map((e, i) => {
     const triés = [...pointsFinaux[i]].sort((a, b) => a - b);
     const part = rangs[i].map((c) => c / simulations);
     return {
-      equipeId: e.id, clubId: e.clubId, nom: e.nom,
+      equipeId: e.id,
+      clubId: e.clubId,
+      nom: e.nom,
       actuel: { rang: rangActuel.get(i)!, joues: joues0[i], pts: pts0[i], diff: bp0[i] - bc0[i] },
       restants: restantsParEquipe[i],
       ptsAttendus: arrondi(triés.reduce((a, b) => a + b, 0) / simulations, 1),
-      ptsBas: triés[Math.floor(simulations * 0.1)], ptsHaut: triés[Math.min(simulations - 1, Math.floor(simulations * 0.9))],
+      ptsBas: triés[Math.floor(simulations * 0.1)],
+      ptsHaut: triés[Math.min(simulations - 1, Math.floor(simulations * 0.9))],
       rangAttendu: arrondi(sommeRang[i] / simulations, 2),
       rangProbable: part.indexOf(Math.max(...part)) + 1,
       rangs: part.map((p) => arrondi(p, 4)),

@@ -11,7 +11,7 @@ const serie = (n: number, buts: number, contre: number) => Array.from({ length: 
 
 describe("ajusterPoisson", () => {
   it("retrouve le taux d'une loi de Poisson, et reste a l'a priori sans exemple", () => {
-    const exemples = Array.from({ length: 400 }, (_, i) => ({ x: [1], y: i % 4 === 0 ? 3 : 1, s: 1 }));   // moyenne 1,5
+    const exemples = Array.from({ length: 400 }, (_, i) => ({ x: [1], y: i % 4 === 0 ? 3 : 1, s: 1 })); // moyenne 1,5
     const w = ajusterPoisson(exemples, [0], [0], { l2: 0.01, iterations: 20 });
     expect(Math.exp(w[0])).toBeCloseTo(1.5, 1);
     expect(ajusterPoisson([], [0.4], [0], { l2: 1 })).toEqual([0.4]);
@@ -76,7 +76,10 @@ describe("entrainement du score", () => {
   });
 
   it("sans score connu (un seul modele ancien, ou des feuilles sans resultat), pas de comparaison et le modele de Poisson reste", async () => {
-    const sans = construireJeuDonnees({ ...ligue({ clubs: 6, semaines: 4, scores: true }), matchs: ligue({ clubs: 6, semaines: 4 }).matchs.map((x) => ({ ...x, scoreDom: null, scoreExt: null })) });
+    const sans = construireJeuDonnees({
+      ...ligue({ clubs: 6, semaines: 4, scores: true }),
+      matchs: ligue({ clubs: 6, semaines: 4 }).matchs.map((x) => ({ ...x, scoreDom: null, scoreExt: null })),
+    });
     const r = await entrainer(sans, { grille: [HYPER_PAR_DEFAUT] });
     expect(r.score ?? null).toBeNull();
     expect(r.poids.scoreRetenu).toBe(false);

@@ -32,7 +32,11 @@ describe("dansPerimetre", () => {
 });
 
 describe("equipesHorsPerimetre", () => {
-  const equipes = [{ id: "e1", clubId: "club-1" }, { id: "e2", clubId: "club-1" }, { id: "x", clubId: "club-2" }];
+  const equipes = [
+    { id: "e1", clubId: "club-1" },
+    { id: "e2", clubId: "club-1" },
+    { id: "x", clubId: "club-2" },
+  ];
 
   it("le referent ne peut attribuer que les equipes de son club (une equipe inconnue est refusee aussi)", () => {
     expect(equipesHorsPerimetre(referent, equipes, ["e1", "e2"])).toEqual([]);

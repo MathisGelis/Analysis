@@ -18,9 +18,13 @@ describe("ordreDeCopie / tailleDeLot / convertirValeur", () => {
     const ds = await baseSqlite();
     const ordre = ordreDeCopie(ds.entityMetadatas).map((m) => m.tableName);
     const avant = (a: string, b: string) => expect(ordre.indexOf(a)).toBeLessThan(ordre.indexOf(b));
-    avant("clubs", "equipes"); avant("saisons", "equipes"); avant("clubs", "joueurs");
-    avant("matchs", "compositions"); avant("matchs", "evenements_match");
-    avant("arbitres", "arbitres_matchs"); avant("coachs", "staff_matchs");
+    avant("clubs", "equipes");
+    avant("saisons", "equipes");
+    avant("clubs", "joueurs");
+    avant("matchs", "compositions");
+    avant("matchs", "evenements_match");
+    avant("arbitres", "arbitres_matchs");
+    avant("coachs", "staff_matchs");
     expect(ordre).toHaveLength(ALL_ENTITIES.length);
     await ds.destroy();
   });
@@ -61,7 +65,10 @@ describe("ordreDeCopie / tailleDeLot / convertirValeur", () => {
     await f.compo({ matchId: m.id, cote: "dom", nom: "MARTIN", prenom: "Luc", licence: "L1" });
     await f.evenement({ matchId: m.id, type: "but", joueur: "MARTIN Luc", equipe: "dom", minute: 12 });
   });
-  afterEach(async () => { await source.destroy(); await cible.destroy(); });
+  afterEach(async () => {
+    await source.destroy();
+    await cible.destroy();
+  });
 
   it("copie toutes les tables a l'identique : booleens, listes, dates, relations", async () => {
     const bilan = await copierBase(source, cible);
@@ -93,7 +100,9 @@ describe("ordreDeCopie / tailleDeLot / convertirValeur", () => {
 
   it("une ligne orpheline fait tout echouer : la cible reste vide", async () => {
     await source.query(`PRAGMA foreign_keys = OFF`);
-    await source.query(`INSERT INTO equipes (id, club_id, nom, formationDef, createdAt) VALUES ('e-orph', 'club-fantome', 'Orpheline', '4-2-3-1', datetime('now'))`);
+    await source.query(
+      `INSERT INTO equipes (id, club_id, nom, formationDef, createdAt) VALUES ('e-orph', 'club-fantome', 'Orpheline', '4-2-3-1', datetime('now'))`,
+    );
 
     await expect(copierBase(source, cible)).rejects.toThrow(/foreign key|cle etrangere/i);
 

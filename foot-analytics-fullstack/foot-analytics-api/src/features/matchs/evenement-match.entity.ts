@@ -8,9 +8,10 @@ import { Match } from "./match.entity";
 export class EvenementMatch {
   @PrimaryColumn({ type: "varchar" }) id: string;
   @ManyToOne(() => Match, (m) => m.evenements, { onDelete: "CASCADE" })
-  @JoinColumn({ name: "match_id" }) match: Relation<Match>;
+  @JoinColumn({ name: "match_id" })
+  match: Relation<Match>;
   @Index() @Column({ name: "match_id" }) matchId: string;
-  @Column() type: string;            // carton | carton_vert (fair-play, pas une sanction) | but | remplacement | blessure
+  @Column() type: string; // carton | carton_vert (fair-play, pas une sanction) | but | remplacement | blessure
   @Column({ nullable: true }) sousType: string;
   @Column({ nullable: true }) motif: string;
   @Column({ type: "int", nullable: true }) minute: number;

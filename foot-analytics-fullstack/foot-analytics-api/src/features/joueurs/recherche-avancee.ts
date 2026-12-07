@@ -66,15 +66,31 @@ export interface LigneFeuille {
 export type EvenementFeuille = Pick<EvenementMatch, "type" | "sousType" | "equipe" | "joueur" | "joueur2" | "minute">;
 
 export interface EquipeRef {
-  id: string; clubId: string; nom: string; categorie: string | null; division: string | null; saisonId: string | null;
+  id: string;
+  clubId: string;
+  nom: string;
+  categorie: string | null;
+  division: string | null;
+  saisonId: string | null;
 }
 
 export interface FicheRef {
-  id: string; nom: string; prenom: string | null; licence: string | null; clubId: string | null; poste: string | null;
+  id: string;
+  nom: string;
+  prenom: string | null;
+  licence: string | null;
+  clubId: string | null;
+  poste: string | null;
   equipesAttachees: string[] | null;
 }
 
-export interface EquipeResultat { id: string; nom: string; categorie: string | null; division: string | null; clubId: string }
+export interface EquipeResultat {
+  id: string;
+  nom: string;
+  categorie: string | null;
+  division: string | null;
+  clubId: string;
+}
 
 export interface ResultatRecherche {
   joueurId: string;
@@ -114,11 +130,23 @@ const cleNom = (clubId: string | null, nom: string | null | undefined, prenom: s
 /** Ligne de poste d'un poste de fiche, pour l'affichage groupe (Gardien / Defenseur / Milieu / Attaquant). */
 export function ligneDuPosteFiche(poste: string | null | undefined): "GB" | "DEF" | "MIL" | "ATT" | null {
   switch ((poste ?? "").toUpperCase()) {
-    case "GB": return "GB";
-    case "DD": case "DG": case "DC": return "DEF";
-    case "MD": case "MC": case "MO": case "MIL": return "MIL";
-    case "AG": case "AD": case "AT": return "ATT";
-    default: return null;
+    case "GB":
+      return "GB";
+    case "DD":
+    case "DG":
+    case "DC":
+      return "DEF";
+    case "MD":
+    case "MC":
+    case "MO":
+    case "MIL":
+      return "MIL";
+    case "AG":
+    case "AD":
+    case "AT":
+      return "ATT";
+    default:
+      return null;
   }
 }
 
@@ -139,8 +167,9 @@ function resolveur(fiches: FicheRef[]) {
   const parLicence = new Map<string, FicheRef>();
   const parNom = new Map<string, FicheRef>();
   for (const f of fiches) {
-    if (f.licence) { if (!parLicence.has(f.licence)) parLicence.set(f.licence, f); }
-    else {
+    if (f.licence) {
+      if (!parLicence.has(f.licence)) parLicence.set(f.licence, f);
+    } else {
       const cle = cleNom(f.clubId, f.nom, f.prenom);
       if (!parNom.has(cle)) parNom.set(cle, f);
     }
@@ -149,8 +178,13 @@ function resolveur(fiches: FicheRef[]) {
     (l.licence ? parLicence.get(l.licence) : undefined) ?? parNom.get(cleNom(l.clubId, l.nom, l.prenom)) ?? null;
 }
 
-const equipeResultat = (e: EquipeRef): EquipeResultat =>
-  ({ id: e.id, nom: e.nom, categorie: e.categorie, division: e.division, clubId: e.clubId });
+const equipeResultat = (e: EquipeRef): EquipeResultat => ({
+  id: e.id,
+  nom: e.nom,
+  categorie: e.categorie,
+  division: e.division,
+  clubId: e.clubId,
+});
 
 /** Instant d'une ligne pour trouver la plus recente ; 0 sans date. */
 const instant = (l: Pick<LigneFeuille, "date">) => parseDateFlexible(l.date) ?? 0;
@@ -170,7 +204,9 @@ export function dansLaPeriode(l: LigneFeuille, c: CriteresRecherche, equipes: Ma
  * `limite` : nombre de resultats rendus ; `total` dit combien repondent en tout.
  */
 export function rechercherJoueurs(
-  criteres: CriteresRecherche, d: DonneesRecherche, limite = 100,
+  criteres: CriteresRecherche,
+  d: DonneesRecherche,
+  limite = 100,
 ): { total: number; resultats: ResultatRecherche[] } {
   const fiche = resolveur(d.fiches);
   const minMatchs = Math.max(1, criteres.minMatchs ?? 1);
@@ -178,8 +214,14 @@ export function rechercherJoueurs(
 
   // 1) La periode : les matchs joues par chaque fiche.
   interface Cumul {
-    fiche: FicheRef; matchs: Set<string>; titularisations: number; minutes: number; buts: number;
-    numeros: Map<number, number>; equipes: Map<string, EquipeRef>; derniere: LigneFeuille;
+    fiche: FicheRef;
+    matchs: Set<string>;
+    titularisations: number;
+    minutes: number;
+    buts: number;
+    numeros: Map<number, number>;
+    equipes: Map<string, EquipeRef>;
+    derniere: LigneFeuille;
   }
   const cumuls = new Map<string, Cumul>();
   for (const l of d.lignes) {
@@ -189,9 +231,16 @@ export function rechercherJoueurs(
     const evts = d.evenements.get(l.matchId) ?? [];
     const compo = { minutes: l.minutes, titulaire: l.titulaire, nom: l.nom, prenom: l.prenom ?? "", cote: l.cote };
     const minutes = minutesJouees(compo, evts);
-    if (!l.titulaire && minutes === 0) continue;                 // reste sur le banc : il n'a pas joue
+    if (!l.titulaire && minutes === 0) continue; // reste sur le banc : il n'a pas joue
     const c = cumuls.get(f.id) ?? {
-      fiche: f, matchs: new Set<string>(), titularisations: 0, minutes: 0, buts: 0, numeros: new Map(), equipes: new Map(), derniere: l,
+      fiche: f,
+      matchs: new Set<string>(),
+      titularisations: 0,
+      minutes: 0,
+      buts: 0,
+      numeros: new Map(),
+      equipes: new Map(),
+      derniere: l,
     };
     if (c.matchs.has(l.matchId)) continue;
     c.matchs.add(l.matchId);
@@ -245,17 +294,28 @@ export function rechercherJoueurs(
     }
 
     resultats.push({
-      joueurId: c.fiche.id, nom: c.fiche.nom, prenom: c.fiche.prenom ?? null,
-      poste, posteDeduit: !posteFicheJoueur && !!poste,
+      joueurId: c.fiche.id,
+      nom: c.fiche.nom,
+      prenom: c.fiche.prenom ?? null,
+      poste,
+      posteDeduit: !posteFicheJoueur && !!poste,
       periode: {
         clubId: c.derniere.clubId,
         equipes: [...c.equipes.values()].map(equipeResultat),
-        matchs: c.matchs.size, titularisations: c.titularisations, minutes: c.minutes, buts: c.buts,
+        matchs: c.matchs.size,
+        titularisations: c.titularisations,
+        minutes: c.minutes,
+        buts: c.buts,
       },
       situation,
     });
   }
-  resultats.sort((a, b) => b.periode.matchs - a.periode.matchs || b.periode.buts - a.periode.buts
-    || a.nom.localeCompare(b.nom) || (a.prenom ?? "").localeCompare(b.prenom ?? ""));
+  resultats.sort(
+    (a, b) =>
+      b.periode.matchs - a.periode.matchs ||
+      b.periode.buts - a.periode.buts ||
+      a.nom.localeCompare(b.nom) ||
+      (a.prenom ?? "").localeCompare(b.prenom ?? ""),
+  );
   return { total: resultats.length, resultats: resultats.slice(0, limite) };
 }

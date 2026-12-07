@@ -19,7 +19,7 @@
 
 import { anneeDebutPourDate } from "@/common/saison-date";
 
-import { sansChampsPrives } from "./visibilite";
+import { sansChampsPrives, sansSanteDerivee } from "./visibilite";
 
 export interface CompteAcces {
   id: string;
@@ -44,11 +44,19 @@ export interface EquipeAcces {
 
 /** Ce que la politique lit d'un match. */
 export interface MatchAcces {
-  clubDom: string; clubExt: string; equipeDomId?: string | null; equipeExtId?: string | null;
-  saisonId?: string | null; date?: string | null;
+  clubDom: string;
+  clubExt: string;
+  equipeDomId?: string | null;
+  equipeExtId?: string | null;
+  saisonId?: string | null;
+  date?: string | null;
 }
 
-export interface SaisonAcces { id: string; anneeDebut: number; actif: boolean }
+export interface SaisonAcces {
+  id: string;
+  anneeDebut: number;
+  actif: boolean;
+}
 
 /** Empreinte stable d'une equipe, independante de la saison : club + categorie + competition + poule. */
 const empreinteEquipe = (e: Pick<EquipeAcces, "clubId" | "categorie" | "competitionLibelle" | "poule">): string =>
@@ -68,7 +76,10 @@ export function saisonActuelle<S extends SaisonAcces>(saisons: S[]): S | null {
  * Saisons ouvertes au compte : null = toutes. Un educateur restreint voit la saison actuelle, les suivantes (a venir) et
  * les saisons passees cochees par son gestionnaire.
  */
-export function saisonsOuvertes(compte: Pick<CompteAcces, "role" | "toutesSaisons" | "saisonIds">, saisons: SaisonAcces[]): Set<string> | null {
+export function saisonsOuvertes(
+  compte: Pick<CompteAcces, "role" | "toutesSaisons" | "saisonIds">,
+  saisons: SaisonAcces[],
+): Set<string> | null {
   if (compte.role !== "user" || compte.toutesSaisons) return null;
   const actuelle = saisonActuelle(saisons);
   if (!actuelle) return null;
@@ -98,9 +109,13 @@ export class ContexteAcces {
     this.saisonsVisibles = ouvertes;
     const actuelle = saisonActuelle(saisons);
     this.saisonActuelleId = ouvertes && actuelle ? actuelle.id : null;
-    this.annees = ouvertes && actuelle
-      ? { actuelle: actuelle.anneeDebut, cochees: new Set(saisons.filter((s) => compte.saisonIds.includes(s.id)).map((s) => s.anneeDebut)) }
-      : null;
+    this.annees =
+      ouvertes && actuelle
+        ? {
+            actuelle: actuelle.anneeDebut,
+            cochees: new Set(saisons.filter((s) => compte.saisonIds.includes(s.id)).map((s) => s.anneeDebut)),
+          }
+        : null;
   }
 
   /** Identifiants des saisons ouvertes, null = toutes. */
@@ -108,11 +123,19 @@ export class ContexteAcces {
   /** La saison actuelle, pour un compte aux saisons restreintes (null sinon) : la portee par defaut d'une analyse. */
   readonly saisonActuelleId: string | null;
 
-  get admin(): boolean { return this.compte.role === "admin"; }
-  get referent(): boolean { return this.compte.role === "referent"; }
-  get clubId(): string | null { return this.compte.clubId; }
+  get admin(): boolean {
+    return this.compte.role === "admin";
+  }
+  get referent(): boolean {
+    return this.compte.role === "referent";
+  }
+  get clubId(): string | null {
+    return this.compte.clubId;
+  }
   /** Les saisons sont-elles restreintes pour ce compte ? */
-  get saisonsRestreintes(): boolean { return this.saisonsVisibles !== null; }
+  get saisonsRestreintes(): boolean {
+    return this.saisonsVisibles !== null;
+  }
 
   /** La saison est-elle ouverte ? Une donnee sans saison est visible : on ne devine pas. */
   voitSaison(saisonId: string | null | undefined): boolean {
@@ -156,11 +179,15 @@ export class ContexteAcces {
    * `equipes` : les equipes du match par identifiant (une equipe absente de la liste ne s'oppose pas).
    */
   equipesDuMatchGerees(
-    m: Pick<MatchAcces, "equipeDomId" | "equipeExtId" | "clubDom" | "clubExt">, equipes: ReadonlyMap<string, EquipeAcces>,
+    m: Pick<MatchAcces, "equipeDomId" | "equipeExtId" | "clubDom" | "clubExt">,
+    equipes: ReadonlyMap<string, EquipeAcces>,
   ): boolean {
     if (this.admin) return true;
     const ids = [this.gereClub(m.clubDom) ? m.equipeDomId : null, this.gereClub(m.clubExt) ? m.equipeExtId : null];
-    return ids.every((id) => { const e = id ? equipes.get(id) : undefined; return !e || this.gereEquipe(e); });
+    return ids.every((id) => {
+      const e = id ? equipes.get(id) : undefined;
+      return !e || this.gereEquipe(e);
+    });
   }
 
   /**
@@ -182,8 +209,15 @@ export class ContexteAcces {
     return true;
   }
 
-  /** Retire d'un joueur d'un autre club ce qui est prive ; le joueur de mon club (et tout pour un admin) reste complet. */
-  masquerPrive<T extends { clubId?: string | null }>(joueur: T): T {
-    return this.gereClub(joueur.clubId) ? joueur : sansChampsPrives(joueur);
+  /**
+   * Retire d'un joueur d'un autre club ce qui est prive. Pour un joueur de mon club, les champs de sante derives des
+   * blessures ne restent que si le joueur est d'une equipe que je gere : `idsMesEquipes` (AccesService.idsJoueursDeMesEquipes,
+   * calcule une fois par requete) ; null = pas de limite (administrateur) ; omis = regle de club seule. Un joueur sans id connu est masque.
+   */
+  masquerPrive<T extends { id?: string | null; clubId?: string | null }>(joueur: T, idsMesEquipes?: ReadonlySet<string> | null): T {
+    if (!this.gereClub(joueur.clubId)) return sansChampsPrives(joueur);
+    if (this.admin || idsMesEquipes === undefined || idsMesEquipes === null || (joueur.id != null && idsMesEquipes.has(joueur.id)))
+      return joueur;
+    return sansSanteDerivee(joueur);
   }
 }

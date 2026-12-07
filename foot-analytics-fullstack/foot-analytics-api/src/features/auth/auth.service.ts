@@ -13,7 +13,13 @@
 // Le secret JWT est lu dans process.env.JWT_SECRET. La creation des comptes reste dans UtilisateursService.
 
 import {
-  BadRequestException, ForbiddenException, HttpException, HttpStatus, Injectable, Logger, UnauthorizedException,
+  BadRequestException,
+  ForbiddenException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  Logger,
+  UnauthorizedException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
@@ -46,9 +52,9 @@ export const DUREE_VERROU_MIN = 15;
 
 /** Payload encode dans le jeton d'acces. */
 export interface JwtPayload {
-  sub: string;        // user id
+  sub: string; // user id
   login: string;
-  role: string;       // "admin" | "referent" | "user"
+  role: string; // "admin" | "referent" | "user"
   clubId?: string;
   equipeIds?: string[];
   /** Version de jeton du compte au moment de l'emission (revocation). */
@@ -76,9 +82,15 @@ export function buildLogin(prenom: string, nom: string): string {
 /** Le compte tel que le front le connait (jamais le hash ni les compteurs internes). */
 export function profilUtilisateur(u: Utilisateur) {
   return {
-    id: u.id, login: u.login, prenom: u.prenom, nom: u.nom,
-    role: u.role, clubId: u.clubId, equipeIds: u.equipeIds,
-    toutesSaisons: u.toutesSaisons !== false, saisonIds: u.toutesSaisons === false ? (u.saisonIds ?? []) : [],
+    id: u.id,
+    login: u.login,
+    prenom: u.prenom,
+    nom: u.nom,
+    role: u.role,
+    clubId: u.clubId,
+    equipeIds: u.equipeIds,
+    toutesSaisons: u.toutesSaisons !== false,
+    saisonIds: u.toutesSaisons === false ? (u.saisonIds ?? []) : [],
     mustChangePassword: u.mustChangePassword,
     cguVersion: u.cguVersion ?? null,
   };
@@ -123,7 +135,12 @@ export class AuthService {
     const maintenant = Date.now();
     if (u?.verrouilleJusqua && Date.parse(u.verrouilleJusqua) > maintenant) {
       const minutes = Math.max(1, Math.ceil((Date.parse(u.verrouilleJusqua) - maintenant) / 60_000));
-      await this.journal.noter("connexion.echec", { cible: `utilisateur:${u.id}`, cibleClubId: u.clubId, details: { motif: "verrouille" }, ip });
+      await this.journal.noter("connexion.echec", {
+        cible: `utilisateur:${u.id}`,
+        cibleClubId: u.clubId,
+        details: { motif: "verrouille" },
+        ip,
+      });
       throw new HttpException(
         { statusCode: 429, code: "COMPTE_VERROUILLE", message: `Trop d'essais : reessaie dans ${minutes} min.` },
         HttpStatus.TOO_MANY_REQUESTS,
@@ -139,16 +156,28 @@ export class AuthService {
     // doit etre reinitialise par un gestionnaire (nouveau mot de passe aleatoire). Seul un administrateur passe
     // encore, pour ne pas fermer l'application a son dernier gestionnaire ; il doit le changer avant toute chose.
     if (u.mustChangePassword && password === ANCIEN_MOT_DE_PASSE_COMMUN && u.role !== "admin") {
-      await this.journal.noter("connexion.echec", { cible: `utilisateur:${u.id}`, cibleClubId: u.clubId, details: { motif: "mot_de_passe_perime" }, ip });
+      await this.journal.noter("connexion.echec", {
+        cible: `utilisateur:${u.id}`,
+        cibleClubId: u.clubId,
+        details: { motif: "mot_de_passe_perime" },
+        ip,
+      });
       throw new UnauthorizedException({
-        statusCode: 401, code: "MOT_DE_PASSE_PERIME",
+        statusCode: 401,
+        code: "MOT_DE_PASSE_PERIME",
         message: "Ce mot de passe initial n'est plus valable : demande a ton referent ou a l'administrateur de le reinitialiser.",
       });
     }
     if (u.desactiveLe) {
-      await this.journal.noter("connexion.echec", { cible: `utilisateur:${u.id}`, cibleClubId: u.clubId, details: { motif: "compte_desactive" }, ip });
+      await this.journal.noter("connexion.echec", {
+        cible: `utilisateur:${u.id}`,
+        cibleClubId: u.clubId,
+        details: { motif: "compte_desactive" },
+        ip,
+      });
       throw new ForbiddenException({
-        statusCode: 403, code: "COMPTE_DESACTIVE",
+        statusCode: 403,
+        code: "COMPTE_DESACTIVE",
         message: "Compte desactive : demande a ton referent ou a l'administrateur de le reactiver.",
       });
     }
@@ -162,12 +191,24 @@ export class AuthService {
 
   private async noterEchec(u: Utilisateur, ip: string | null): Promise<void> {
     const echecs = (u.echecsConnexion ?? 0) + 1;
-    await this.journal.noter("connexion.echec", { cible: `utilisateur:${u.id}`, cibleClubId: u.clubId, details: { motif: "mot_de_passe" }, ip });
+    await this.journal.noter("connexion.echec", {
+      cible: `utilisateur:${u.id}`,
+      cibleClubId: u.clubId,
+      details: { motif: "mot_de_passe" },
+      ip,
+    });
     if (echecs >= ECHECS_AVANT_VERROU) {
       const jusqua = new Date(Date.now() + DUREE_VERROU_MIN * 60_000).toISOString();
       await this.repo.update(u.id, { echecsConnexion: 0, verrouilleJusqua: jusqua });
-      await this.journal.noter("connexion.verrouillage", { cible: `utilisateur:${u.id}`, cibleClubId: u.clubId, details: { minutes: DUREE_VERROU_MIN }, ip });
-      this.log.warn(`Un compte est verrouille ${DUREE_VERROU_MIN} min apres ${ECHECS_AVANT_VERROU} echecs de connexion (voir le journal d'audit)`);
+      await this.journal.noter("connexion.verrouillage", {
+        cible: `utilisateur:${u.id}`,
+        cibleClubId: u.clubId,
+        details: { minutes: DUREE_VERROU_MIN },
+        ip,
+      });
+      this.log.warn(
+        `Un compte est verrouille ${DUREE_VERROU_MIN} min apres ${ECHECS_AVANT_VERROU} echecs de connexion (voir le journal d'audit)`,
+      );
     } else {
       await this.repo.update(u.id, { echecsConnexion: echecs });
     }
@@ -176,18 +217,23 @@ export class AuthService {
   /** Jeton d'acces (court) du compte. */
   sign(u: Utilisateur): string {
     const payload: JwtPayload = {
-      sub: u.id, login: u.login, role: u.role,
+      sub: u.id,
+      login: u.login,
+      role: u.role,
       clubId: u.clubId ?? undefined,
       equipeIds: u.equipeIds ?? undefined,
       v: u.versionJeton ?? 0,
       ...(u.mustChangePassword ? { doitChanger: true as const } : {}),
     };
-    return jwt.sign(payload, JWT_SECRET, { expiresIn: DUREE_ACCES_S });
+    return jwt.sign(payload, JWT_SECRET, { expiresIn: DUREE_ACCES_S, algorithm: "HS256" });
   }
 
   verify(token: string): JwtPayload {
-    try { return jwt.verify(token, JWT_SECRET) as JwtPayload; }
-    catch { throw new UnauthorizedException("Token invalide ou expire"); }
+    try {
+      return jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] }) as JwtPayload;
+    } catch {
+      throw new UnauthorizedException("Token invalide ou expire");
+    }
   }
 
   /** Nouvelle session (nouvelle famille) apres une connexion. */
@@ -198,12 +244,17 @@ export class AuthService {
   private async emettre(u: Utilisateur, famille: string): Promise<JetonsSession> {
     const refreshToken = randomBytes(32).toString("base64url");
     const maintenant = Date.now();
-    await this.sessions.save(this.sessions.create({
-      utilisateurId: u.id, famille, empreinte: empreinteJeton(refreshToken),
-      creeeLe: new Date(maintenant).toISOString(),
-      expireLe: new Date(maintenant + DUREE_SESSION_JOURS * 86_400_000).toISOString(),
-      remplaceeLe: null, revoqueeLe: null,
-    }));
+    await this.sessions.save(
+      this.sessions.create({
+        utilisateurId: u.id,
+        famille,
+        empreinte: empreinteJeton(refreshToken),
+        creeeLe: new Date(maintenant).toISOString(),
+        expireLe: new Date(maintenant + DUREE_SESSION_JOURS * 86_400_000).toISOString(),
+        remplaceeLe: null,
+        revoqueeLe: null,
+      }),
+    );
     return { token: this.sign(u), refreshToken, expiresIn: DUREE_ACCES_S };
   }
 
@@ -301,13 +352,19 @@ export class AuthService {
 
   /**
    * Base vide : cree le compte administrateur initial (login AADMIN), a mot de passe a usage unique. Le mot de passe
-   * vient de ADMIN_INITIAL_PASSWORD s'il est defini (jamais ecrit dans les journaux) ; sinon il est tire au hasard et
-   * affiche une seule fois, faute d'autre canal sur une installation neuve.
+   * vient de ADMIN_INITIAL_PASSWORD s'il est defini (jamais ecrit dans les journaux). En production il est obligatoire :
+   * sans lui, aucun compte n'est cree (erreur journalisee). Hors production, il est tire au hasard et affiche une
+   * seule fois, faute d'autre canal sur une installation neuve.
    */
   async bootstrapAdmin(): Promise<void> {
     const count = await this.repo.count();
     if (count > 0) return;
     const fourni = process.env.ADMIN_INITIAL_PASSWORD?.trim();
+    const production = process.env.NODE_ENV?.trim().toLowerCase() === "production";
+    if (!fourni && production) {
+      this.log.error("Aucun compte administrateur cree : definir ADMIN_INITIAL_PASSWORD pour creer le compte AADMIN au prochain demarrage");
+      return;
+    }
     const motDePasse = fourni || motDePasseTemporaire();
     const u = this.repo.create({
       login: "AADMIN",
@@ -320,11 +377,13 @@ export class AuthService {
     });
     await this.repo.save(u);
     if (fourni) {
-      this.log.log("Compte administrateur initial cree (login AADMIN, mot de passe de ADMIN_INITIAL_PASSWORD, a changer a la premiere connexion)");
+      this.log.log(
+        "Compte administrateur initial cree (login AADMIN, mot de passe de ADMIN_INITIAL_PASSWORD, a changer a la premiere connexion)",
+      );
     } else {
       this.log.warn(
         `Compte administrateur initial cree : login AADMIN, mot de passe a usage unique ${motDePasse} ` +
-        "(a changer a la premiere connexion ; definir ADMIN_INITIAL_PASSWORD pour ne pas l'afficher ici)",
+          "(a changer a la premiere connexion ; definir ADMIN_INITIAL_PASSWORD pour ne pas l'afficher ici)",
       );
     }
   }

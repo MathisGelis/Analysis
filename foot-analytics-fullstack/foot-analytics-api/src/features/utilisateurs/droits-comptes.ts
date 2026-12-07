@@ -9,8 +9,15 @@
 export const ROLES = ["admin", "referent", "user"] as const;
 export type Role = (typeof ROLES)[number];
 
-export interface Acteur { id: string; role: string; clubId: string | null }
-export interface CibleCompte { role: string; clubId?: string | null }
+export interface Acteur {
+  id: string;
+  role: string;
+  clubId: string | null;
+}
+export interface CibleCompte {
+  role: string;
+  clubId?: string | null;
+}
 
 export const estRole = (r: unknown): r is Role => typeof r === "string" && (ROLES as readonly string[]).includes(r);
 
