@@ -51,6 +51,23 @@ async function cliquerJusquaNavigation(lien: Locator, url: RegExp) {
   }).toPass({ timeout: 20_000 });
 }
 
+/**
+ * Pour regarder des ecrans (jamais en CI) : E2E_CAPTURES=<dossier> enregistre la cible dans les designs et modes demandes ;
+ * E2E_TAG (avant, apres...) prefixe les fichiers. Rend la page a son etat d'origine (Soiree de match, nuit) ensuite.
+ */
+async function capturer(cible: Page | Locator, nom: string) {
+  const dossier = process.env.E2E_CAPTURES;
+  if (!dossier) return;
+  const tag = process.env.E2E_TAG ?? "capture";
+  for (const [design, theme] of [["soiree", "dark"], ["unslop", "dark"], ["unslop", "light"]] as const) {
+    await page.evaluate(([d, t]) => { document.documentElement.setAttribute("data-design", d); document.documentElement.setAttribute("data-theme", t); }, [design, theme]);
+    await page.waitForTimeout(500);
+    const fichier = path.join(dossier, `${tag}-${nom}-${design}-${theme}.png`);
+    if ("goto" in cible) await cible.screenshot({ path: fichier, fullPage: true }); else await cible.screenshot({ path: fichier });
+  }
+  await page.evaluate(() => { document.documentElement.setAttribute("data-design", "soiree"); document.documentElement.setAttribute("data-theme", "dark"); });
+}
+
 /** Le bouton du selecteur de saison / equipe, en bas a gauche de la barre laterale. */
 const selecteur = (page: Page) => page.locator("aside button.panel-inset, nav button.panel-inset").first();
 
@@ -224,6 +241,32 @@ test("effectif 2026-2027 : ajout d'un joueur existant (recherche floue) puis d'u
   await modale.getByRole("button", { name: "Créer et ajouter" }).click();
   await expect(titreModale).toBeHidden();
   await expect(page.getByRole("link", { name: /TESTEUR/ })).toBeVisible();
+});
+
+test("effectif : la vue change les colonnes (Stats, Médical, Discipline, Profil) et se mémorise", async () => {
+  await page.goto("/effectif");
+  const entetes = page.locator("table.table-fm thead");
+  await expect(entetes).toContainText("Fatigue");
+
+  const choisir = async (vue: string) => {
+    await page.getByRole("combobox", { name: "Vue de l'effectif" }).click();
+    await page.getByRole("option", { name: new RegExp(vue) }).click();
+  };
+  await choisir("Stats");
+  await expect(entetes).toContainText("B+PD");
+  await expect(entetes).not.toContainText("Fatigue");
+  await choisir("Médical");
+  await expect(entetes).toContainText("ACWR");
+  await choisir("Discipline");
+  await expect(entetes).toContainText("Disc.");
+  await choisir("Profil");
+  await expect(entetes).toContainText("Taille");
+
+  await page.reload();                                                         // la vue choisie est retrouvée
+  await expect(page.locator("table.table-fm thead")).toContainText("Taille");
+  await choisir("Général");
+  await expect(page.locator("table.table-fm thead")).toContainText("Fatigue");
+  await page.evaluate(() => localStorage.removeItem("fa.vue.effectif"));      // le stockage local est partage avec les tests suivants
 });
 
 test("suppression d'un joueur : confirmation dans une modale, notification, jamais de boite du navigateur", async () => {
@@ -531,8 +574,10 @@ test("rapport pré-match : un clic depuis /rapports, rapport lisible, imprimable
   // Aucun match programme : le rapport le dit au lieu d'inventer une rencontre.
   await expect(page.getByText(/Aucun match programmé/)).toBeVisible();
 
-  // Impression : la barre laterale, la barre du haut et le bouton disparaissent.
-  const bouton = page.getByRole("button", { name: "Imprimer / PDF" });
+  // Un seul bouton "Exporter" (plus de bouton PowerPoint ni d'impression separes) ; il disparait a l'impression avec les barres.
+  await expect(page.getByRole("button", { name: "Imprimer / PDF" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Exporter en PowerPoint" })).toHaveCount(0);
+  const bouton = page.getByRole("button", { name: "Exporter", exact: true });
   await expect(bouton).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await expect(bouton).toBeHidden();
@@ -545,7 +590,7 @@ test("rapport pré-match : un clic depuis /rapports, rapport lisible, imprimable
   await expect(page.getByText(/introuvable|n'existe pas|404/i).first()).toBeVisible();
 });
 
-test("rapport pré-match : export PowerPoint, pages au choix (sans la page convocation), champs inconnus laisses vides", async () => {
+test("rapport pré-match : bouton Exporter, aperçu, PDF et PowerPoint identiques, pages au choix (sans la page convocation), champs inconnus laisses vides", async () => {
   test.skip(!pdfplumberDisponible(), "PYTHON_BIN avec pdfplumber requis : l'adversaire vient de la FMI importée");
 
   const { token } = await (await fetch(`${API_URL}/auth/login`, {
@@ -556,32 +601,48 @@ test("rapport pré-match : export PowerPoint, pages au choix (sans la page convo
   const adversaire = clubs.find((c) => c.nom !== "OL Sud E2E")!;
 
   await page.goto(`/rapports/prematch/${adversaire.id}`);
-  await page.getByRole("button", { name: "Exporter en PowerPoint" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Exporter en PowerPoint" })).toBeVisible();
+  await page.getByRole("button", { name: "Exporter", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Exporter le rapport" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "PDF", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("iframe").and(page.getByTitle(/Aperçu de l.export/))).toBeVisible({ timeout: 60_000 });
 
-  // Les quinze pages (sept du modele du staff + huit d'analyse), toutes cochees au depart.
+  // Les seize pages (sept du modele du staff + neuf d'analyse), toutes cochees au depart.
   const cases = page.getByRole("checkbox");
-  await expect(cases).toHaveCount(15);
-  for (let i = 0; i < 15; i++) await expect(cases.nth(i)).toBeChecked();
-  await expect(page.locator("label").getByText("Analyse", { exact: true })).toHaveCount(8);
+  await expect(cases).toHaveCount(16);
+  for (let i = 0; i < 16; i++) await expect(cases.nth(i)).toBeChecked();
+  await expect(page.locator("label").getByText("Analyse", { exact: true })).toHaveCount(9);
 
   // Le modele du staff seul : sept pages ; puis tout recoche.
   await page.getByRole("button", { name: "Modèle seulement" }).click();
-  await expect(page.getByRole("button", { name: /Télécharger \(7 pages sur 15\)/ })).toBeVisible();
+  await expect(page.getByText("Pages · 7 pages sur 16")).toBeVisible();
   await expect(page.getByRole("checkbox", { name: /Nous contre eux/ })).not.toBeChecked();
   await page.getByRole("button", { name: "Tout cocher" }).click();
 
-  // Sans la page convocation ("Le match") : quatorze pages.
+  // Sans la page convocation ("Le match") : quinze pages.
   await page.getByRole("checkbox", { name: /Le match/ }).uncheck();
-  await expect(page.getByRole("button", { name: /Télécharger \(14 pages sur 15\)/ })).toBeVisible();
+  await expect(page.getByText("Pages · 15 pages sur 16")).toBeVisible();
+
+  // Le PDF (format par defaut) : un vrai PDF, de quinze pages, tire du meme PowerPoint.
+  const [pdf] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Télécharger le PDF" }).click(),
+  ]);
+  expect(pdf.suggestedFilename()).toMatch(/^avant-match-.+\.pdf$/);
+  const octets = readFileSync((await pdf.path()) as string);
+  expect(octets.subarray(0, 4).toString()).toBe("%PDF");
+  expect((octets.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(15);
+
+  // Le PowerPoint : memes pages.
+  await expect(page.getByText(/avant-match-.+\.pdf/)).toBeVisible();
+  await page.getByRole("button", { name: "Exporter", exact: true }).click();
+  await page.getByRole("button", { name: "PowerPoint", exact: true }).click();
   const [telechargement] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: /Télécharger/ }).click(),
+    page.getByRole("button", { name: "Télécharger le PowerPoint" }).click(),
   ]);
   expect(telechargement.suggestedFilename()).toMatch(/^avant-match-.+\.pptx$/);
-  await expect(page.getByText(/Complétez les champs vides dans PowerPoint/)).toBeVisible();
 
-  // Le fichier : une archive de quatorze diapositives, sans la page "Le match" (donc sans "Convocation"), avec l'adversaire.
+  // Le fichier : une archive de quinze diapositives, sans la page "Le match" (donc sans "Convocation"), avec l'adversaire.
   const [diapos, convocation, adv] = execFileSync(process.env.PYTHON_BIN ?? "python3", ["-c", [
     "import sys, re, zipfile",
     "z = zipfile.ZipFile(sys.argv[1])",
@@ -589,16 +650,16 @@ test("rapport pré-match : export PowerPoint, pages au choix (sans la page convo
     "t = ' '.join(z.read(x).decode('utf8') for x in n)",
     "print(len(n)); print('Convocation' in t); print(sys.argv[2].upper() in t.upper())",
   ].join("\n"), (await telechargement.path()) as string, adversaire.nom]).toString().trim().split("\n");
-  expect([diapos, convocation, adv]).toEqual(["14", "False", "True"]);
+  expect([diapos, convocation, adv]).toEqual(["15", "False", "True"]);
 
-  // La fenetre se ferme apres le telechargement ; rouverte, elle garde le choix (14 pages). Aucune page cochee : pas de telechargement.
-  await expect(page.getByRole("heading", { level: 2, name: "Exporter en PowerPoint" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Exporter en PowerPoint" }).click();
+  // La fenetre se ferme apres le telechargement ; rouverte, elle garde le choix (15 pages). Aucune page cochee : pas de telechargement.
+  await expect(page.getByRole("heading", { level: 2, name: "Exporter le rapport" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Exporter", exact: true }).click();
   await expect(page.getByRole("checkbox", { name: /Le match/ })).not.toBeChecked();
   await page.getByRole("button", { name: "Tout décocher" }).click();
-  await expect(page.getByRole("button", { name: /Télécharger/ })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /Télécharger le/ })).toBeDisabled();
   await page.getByRole("button", { name: "Annuler" }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "Exporter en PowerPoint" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 2, name: "Exporter le rapport" })).toHaveCount(0);
 });
 
 test("rapports : un point d'entree unique, un dossier par club, anciennes pages scouting et prédictions redirigees", async () => {
@@ -911,7 +972,7 @@ test("tactique : sans composition enregistrée, le dispositif de départ est cel
 });
 
 test("accessibilite : aucune violation axe sur les pages principales, en thème nuit et jour", async () => {
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const axe = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
   // Une page de rapport pre-match vise un club cree par l'import FMI : on va le chercher par l'API.
   const { token } = await (await fetch(`${API_URL}/auth/login`, {
@@ -930,19 +991,64 @@ test("accessibilite : aucune violation axe sur les pages principales, en thème 
     await page.goto(chemin);
     await page.waitForLoadState("networkidle");
     await page.evaluate(axe);
-    for (const theme of ["dark", "light"]) {
-      // Le theme ne change que les variables CSS : poser l'attribut suffit a auditer les contrastes.
-      await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    // Les deux designs (Soiree de match, Unslop), chacun en nuit et en jour.
+    for (const design of ["soiree", "unslop"]) for (const theme of ["dark", "light"]) {
+      // Le theme et le design ne changent que les variables CSS : poser les attributs suffit a auditer les contrastes.
+      await page.evaluate(([d, t]) => { document.documentElement.setAttribute("data-design", d); document.documentElement.setAttribute("data-theme", t); }, [design, theme]);
       // Les couleurs se fondent en ~250 ms : mesurees en cours de route, elles donneraient de faux contrastes.
       await page.waitForTimeout(600);
       const trouves: string[] = await page.evaluate(async () => {
         const r = await (window as any).axe.run(document, { resultTypes: ["violations"] });
-        return r.violations.map((v: any) => `${v.impact} ${v.id} x${v.nodes.length} : ${v.nodes[0].target.join(" ")}`);
+        return r.violations.map((v: any) => `${v.impact} ${v.id} x${v.nodes.length} : ${v.nodes[0].target.join(" ")} — ${v.nodes[0].any?.[0]?.message ?? ""}`);
       });
-      violations.push(...trouves.map((t) => `${chemin} (${theme}) ${t}`));
+      violations.push(...trouves.map((t) => `${chemin} (${design}, ${theme}) ${t}`));
     }
+    await page.evaluate(() => document.documentElement.setAttribute("data-design", "soiree"));
   }
   expect(violations, "violations d'accessibilite (axe-core)").toEqual([]);
+});
+
+test("apparence : le design Unslop se choisit dans les préférences, persiste au rechargement, et l'actuel reste disponible", async () => {
+  await page.goto("/");
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-design", "soiree");               // sans choix : le design d'origine
+  await page.getByRole("button", { name: "Réglages" }).click();
+  const groupe = page.getByRole("group", { name: "Design de l'application" });
+  await expect(groupe.getByRole("button", { name: /Soirée de match/ })).toHaveAttribute("aria-pressed", "true");
+  await groupe.getByRole("button", { name: /Unslop/ }).click();
+  await expect(html).toHaveAttribute("data-design", "unslop");
+  await expect(groupe.getByRole("button", { name: /Unslop/ })).toHaveAttribute("aria-pressed", "true");
+  // Le choix est un cookie : le serveur pose le bon design des le premier rendu, sans flash.
+  await page.reload();
+  await expect(html).toHaveAttribute("data-design", "unslop");
+  // Plus d'aurore de lumiere derriere le contenu.
+  await page.goto("/matchs");
+  expect(await page.evaluate(() => getComputedStyle(document.body, "::before").display)).toBe("none");
+  // Pour regarder le resultat : E2E_CAPTURES=<dossier> enregistre quelques ecrans en Unslop, nuit et jour (jamais en CI).
+  if (process.env.E2E_CAPTURES) {
+    for (const theme of ["dark", "light"]) {
+      for (const chemin of ["/", "/classement", "/effectif", "/matchs", "/tactique", "/rapports"]) {
+        await page.goto(chemin);
+        await page.waitForLoadState("networkidle");
+        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+        await page.waitForTimeout(700);
+        await page.screenshot({ path: path.join(process.env.E2E_CAPTURES, `unslop-${theme}-${chemin === "/" ? "accueil" : chemin.slice(1)}.png`), fullPage: false });
+      }
+    }
+    await page.getByRole("button", { name: "Réglages" }).click();
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: path.join(process.env.E2E_CAPTURES, "unslop-reglages.png") });
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+  }
+  // On revient a l'habillage d'origine.
+  await page.getByRole("button", { name: "Réglages" }).click();
+  await page.getByRole("group", { name: "Design de l'application" }).getByRole("button", { name: /Soirée de match/ }).click();
+  await expect(html).toHaveAttribute("data-design", "soiree");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-design", "soiree");
+  // Les parcours suivants partagent ce navigateur : ils attendent un stockage local vide (voir le parcours du calendrier).
+  await page.evaluate(() => { localStorage.removeItem("fa.design"); document.cookie = "fa_design=; path=/; max-age=0"; });
 });
 
 test("accessibilité mobile : aucune violation axe, tiroir du menu fermé inerte (jamais atteignable au clavier)", async ({ browser }) => {
@@ -1174,15 +1280,72 @@ test("calendrier : la modale reprend l'heure prevue, une séance se rouvre d'un 
   for (const id of ids) await fetch(`${API_URL}/entrainements/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
 });
 
+test("calendrier : jours d'entraînement prévus et événements « autre » gardés par le serveur (plus dans le navigateur), l'ancien stockage est repris", async () => {
+  const { token } = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
+  })).json();
+  // L'equipe de la barre laterale (cookie), celle dont la page lit le planning.
+  const equipeId = (await page.context().cookies()).find((c) => c.name === "ownEquipeId")?.value
+    ?? (JSON.parse(readFileSync(FIXTURES, "utf8")) as { equipeId: string }).equipeId;
+  const fixtures = { equipeId };
+  const duServeur = async () => (await fetch(`${API_URL}/planning-equipe/${fixtures.equipeId}`, { headers: { Authorization: `Bearer ${token}` } })).json();
+
+  // Un navigateur qui garde encore l'ancien stockage local : repris une fois par le serveur, puis efface.
+  await page.goto("/calendrier");
+  await page.waitForLoadState("networkidle");
+  await page.evaluate(({ id }) => {
+    localStorage.setItem(`fa.planning.${id}`, JSON.stringify({ jours: [4, 0], heure: "18:15" }));
+    localStorage.setItem(`fa.autres.${id}`, JSON.stringify([{ id: "autre-1700000000000-e2e001", date: "2026-12-05", titre: "Réunion staff e2e" }]));
+  }, { id: fixtures.equipeId });
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await expect.poll(async () => (await duServeur()).planning).toEqual({ jours: [0, 4], heure: "18:15" });
+  expect((await duServeur()).autres.map((e: any) => e.titre)).toEqual(["Réunion staff e2e"]);
+  expect(await page.evaluate((id) => [localStorage.getItem(`fa.planning.${id}`), localStorage.getItem(`fa.autres.${id}`)], fixtures.equipeId)).toEqual([null, null]);
+
+  // Un autre appareil (contexte neuf, sans stockage local) voit le meme planning.
+  const autre = await page.context().browser()!.newContext({ storageState: await page.context().storageState() });
+  const p2 = await autre.newPage();
+  await p2.goto(`http://localhost:${WEB_PORT}/calendrier`);
+  await p2.waitForLoadState("networkidle");
+  expect(await p2.evaluate(() => localStorage.length)).toBe(0);
+  await autre.close();
+  await fetch(`${API_URL}/planning-equipe/${fixtures.equipeId}/autres/autre-1700000000000-e2e001`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
+});
+
 test("calendrier : un match cree puis modifie reste unique, et un doublon est refuse avec son motif", async () => {
   const { token } = await (await fetch(`${API_URL}/auth/login`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
   })).json();
   const modale = page.locator("div.fixed.inset-0.overflow-y-auto");
-  const ouvrirAjout = async () => {
+  // Le mois montre la premiere fois est RETENU : le calendrier s'ouvre sur un mois qui depend de la date du jour et des matchs deja
+  // crees, et un mois different a chaque ouverture creerait deux matchs a des dates differentes (donc pas un doublon).
+  const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  const rang = (t: string) => { const [m, a] = t.trim().toLowerCase().split(/\s+/); return Number(a) * 12 + MOIS.indexOf(m); };
+  let moisCible: string | null = null;
+  const ouvrirMois = async () => {
     await page.goto("/calendrier");
-    await page.getByRole("button", { name: /^\p{Lu}\p{Ll}{2,3}\.$/u }).last().click();
+    const entete = page.getByText(/^\p{Lu}\p{Ll}+ \d{4}$/u).first();
+    const boutons = page.getByRole("button", { name: /^\p{Lu}\p{Ll}{2,3}\.$/u });
+    await expect(entete).toBeVisible();
+    if (moisCible === null) {
+      const avant = (await entete.innerText()).trim();
+      await boutons.last().click();
+      await expect(entete).not.toHaveText(avant);
+      moisCible = (await entete.innerText()).trim();
+      return;
+    }
+    for (let i = 0; i < 24; i++) {
+      const actuel = (await entete.innerText()).trim();
+      if (actuel === moisCible) return;
+      await (rang(actuel) < rang(moisCible) ? boutons.last() : boutons.first()).click();
+      await expect(entete).not.toHaveText(actuel);
+    }
+  };
+  const ouvrirAjout = async () => {
+    await ouvrirMois();
     await page.getByTitle("Ajouter un match").first().click();
     await expect(modale.getByRole("heading", { name: "Nouveau match" })).toBeVisible();
   };
@@ -1241,8 +1404,7 @@ test("calendrier : un match cree puis modifie reste unique, et un doublon est re
   await expect(modale).toBeHidden();
 
   // Une seule instance au calendrier, a la nouvelle date.
-  await page.goto("/calendrier");
-  await page.getByRole("button", { name: /^\p{Lu}\p{Ll}{2,3}\.$/u }).last().click();
+  await ouvrirMois();
   await expect(page.getByRole("link", { name: /Racing Doublon/ })).toHaveCount(1);
   const tous = await (await fetch(`${API_URL}/matchs`, { headers: { Authorization: `Bearer ${token}` } })).json();
   expect(tous.filter((m: any) => m.id === idMatch || (m.clubExt === match.clubExt && m.clubDom === match.clubDom))).toHaveLength(1);
@@ -1751,6 +1913,433 @@ test("calendrier FFF : un fichier .ics depose cree les matchs à venir, le rejou
   await expect(page.getByText(/ne ressemble pas à un calendrier d'équipe de la FFF/)).toBeVisible();
   await page.getByTestId("cal-fff-enregistrer").click();
   await expect(page.getByTestId("cal-fff-erreur")).toContainText("Adresse invalide");
+});
+
+test("data hub de mon club : résultats, attaque, cartes des tirs filtrables avec la cage, joueurs", async () => {
+  const fixtures = JSON.parse(readFileSync(FIXTURES, "utf8")) as { clubId: string; equipeId: string; saison2526: string };
+  // Un match joue, saisi en direct sur la saison 2025-2026 de cette equipe (le match du parcours precedent est rouvert : pas encore « joue »).
+  const { token } = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
+  })).json();
+  const appeler = (chemin: string, init: RequestInit = {}) => fetch(`${API_URL}${chemin}`, {
+    ...init, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
+  });
+  const adversaire = await (await appeler("/clubs", { method: "POST", body: JSON.stringify({ nom: "Club Data Hub" }) })).json();
+  const match = await (await appeler("/matchs", { method: "POST", body: JSON.stringify({
+    clubDom: fixtures.clubId, clubExt: adversaire.id, equipeDomId: fixtures.equipeId, saisonId: fixtures.saison2526,
+    date: "2026-06-06", statut: "joue", scoreDom: 1, scoreExt: 0,
+  }) })).json();
+  expect(match.id).toBeTruthy();
+  await appeler(`/direct/matchs/${match.id}/chrono`, { method: "POST", body: JSON.stringify({ action: "demarrer" }) });
+  const saisir = (n: number, corps: object) => appeler(`/direct/matchs/${match.id}/evenements/hub-${match.id.slice(0, 8)}-${n}-zzzzzz`, { method: "PUT", body: JSON.stringify(corps) });
+  // Des joueurs de l'effectif de test portent ces evenements : la fiche joueur a de quoi afficher (tireur, passeur, fautif, averti).
+  const effectif: { id: string; poste: string | null }[] = await (await appeler(`/joueurs?clubId=${fixtures.clubId}`)).json();
+  const [j1, j2, j3] = effectif.slice(0, 3);
+  await saisir(1, { cote: "dom", type: "tir", resultat: "but", periode: 1, minute: 12, zoneTier: 0, zoneCouloir: 2, zoneCadre: 1, joueurId: j1.id, joueurNumero: 9, joueurNom: "Tireur", joueur2Id: j2.id, joueur2Numero: 10, contextes: ["Attaque placée"] });
+  await saisir(2, { cote: "dom", type: "tir", resultat: "non_cadre", periode: 1, minute: 30, zoneTier: 1, zoneCouloir: 3, joueurId: j2.id, joueurNumero: 10, joueur2Id: j1.id, joueur2Numero: 9 });
+  await saisir(3, { cote: "ext", type: "tir", resultat: "cadre", periode: 2, minute: 60, zoneTier: 0, zoneCouloir: 1 });
+  await saisir(4, { cote: "dom", type: "faute", periode: 1, minute: 20, joueurId: j3.id, joueurNumero: 4 });
+  await saisir(5, { cote: "dom", type: "carton_jaune", periode: 1, minute: 21, joueurId: j3.id, joueurNumero: 4 });
+  await saisir(6, { cote: "dom", type: "corner", periode: 2, minute: 70, joueurId: j2.id, joueurNumero: 10 });
+  const base = `http://localhost:${WEB_PORT}`;
+  const avant = (await contexte.cookies()).filter((c) => c.name === "ownSaisonId" || c.name === "ownEquipeId" || c.name === "ownSelValide");
+  await contexte.addCookies([
+    { name: "ownSaisonId", value: fixtures.saison2526, url: base },
+    { name: "ownEquipeId", value: fixtures.equipeId, url: base },
+  ]);
+  await page.goto(`/club/${fixtures.clubId}`);
+  await page.getByRole("tab", { name: "Data Hub" }).click();
+  const hub = page.getByTestId("data-hub");
+  await expect(hub).toBeVisible();
+  await expect(page.getByTestId("hub-resultats")).toBeVisible();
+  await expect(page.getByTestId("hub-attaque")).toContainText("xG estimé");
+  await expect(page.getByTestId("hub-defense")).toContainText("Arrêts du gardien");
+
+  // La carte des tirs : filtres cadrés / non cadrés / buts, et la cage.
+  const carte = page.getByTestId("hub-carte-tirs");
+  await expect(carte).toContainText("Dans la cage");
+  const resume = carte.getByTestId("carte-tirs-resume");
+  const tous = await resume.innerText();
+  await carte.getByRole("radio", { name: "Buts" }).click();
+  await expect(carte.getByRole("radio", { name: "Buts" })).toHaveAttribute("aria-checked", "true");
+  expect(await resume.innerText()).not.toBe(tous);
+  await carte.getByRole("radio", { name: "Tous" }).click();
+  await expect(resume).toHaveText(tous);
+
+  // Les sections d'analyse : graphiques et lectures, chacune avec sa propre alternative textuelle.
+  for (const [onglet, testid, texte] of [
+    ["Création", "hub-creation", "D'où vient le danger qu'on crée"], ["Concession", "hub-concession", "Comment on concède"],
+    ["Adversaires", "hub-adversaires", "Dispositif de l'adversaire connu"], ["Score et rythme", "hub-rythme", "Danger par tranche de 15 minutes"],
+    ["Profil", "hub-profil", "Profil de l'équipe"],
+  ] as const) {
+    await hub.getByRole("tab", { name: onglet }).click();
+    await expect(page.getByTestId(testid)).toContainText(texte);
+  }
+  await hub.getByRole("tab", { name: "Création" }).click();
+  await expect(page.getByTestId("hub-creation").getByRole("img", { name: /xG créé par zone/ })).toBeVisible();
+
+  // Pour regarder le resultat (E2E_CAPTURES) : chaque section du Data Hub, la fiche du joueur, la fiche du match, les tableaux.
+  if (process.env.E2E_CAPTURES) {
+    for (const onglet of ["Vue d'ensemble", "Création", "Concession", "Adversaires", "Score et rythme", "Profil", "Joueurs", "Match par match"]) {
+      const t = hub.getByRole("tab", { name: onglet });
+      if (await t.count()) { await t.click(); await page.waitForTimeout(300); await capturer(page, `hub-${onglet.toLowerCase().replace(/[^a-z]+/g, "-")}`); }
+    }
+    await page.goto(`/joueur/${j1.id}`);
+    await page.getByRole("tab", { name: "Stats" }).click();
+    await page.waitForLoadState("networkidle");
+    await capturer(page, "fiche-joueur");
+    await page.goto(`/matchs/${match.id}`);
+    await page.waitForLoadState("networkidle");
+    await capturer(page, "fiche-match");
+    for (const [chemin, nom] of [["/effectif", "effectif"], ["/matchs", "matchs"], ["/classement", "classement"]] as const) {
+      await page.goto(chemin);
+      await page.waitForLoadState("networkidle");
+      await capturer(page, nom);
+    }
+  }
+
+  await contexte.addCookies(avant.map((c) => ({ name: c.name, value: c.value, url: base })));         // la selection d'avant, pour les tests suivants
+});
+
+test("direct : un match à venir se joue en saisie (coup d'envoi, but, tir adverse), la frise se corrige, le match se clôture et se rouvre", async () => {
+  test.setTimeout(150_000);
+  const axe = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+  const auditer = async (portee: string | null, theme: string) => {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await page.waitForTimeout(600);
+    return page.evaluate(async (p) => {
+      const r = await (window as any).axe.run(p ? document.querySelector(p) : document, { resultTypes: ["violations"] });
+      return r.violations.map((v: any) => `${v.impact} ${v.id} x${v.nodes.length} : ${v.nodes[0].target.join(" ")}`);
+    }, portee);
+  };
+  const { token } = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
+  })).json();
+  const appeler = (chemin: string, init: RequestInit = {}) => fetch(`${API_URL}${chemin}`, {
+    ...init, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
+  });
+  const fixtures = JSON.parse(readFileSync(FIXTURES, "utf8")) as { clubId: string; equipeId: string; saison2526: string };
+  const adversaire = await (await appeler("/clubs", { method: "POST", body: JSON.stringify({ nom: "Club Direct" }) })).json();
+  const match = await (await appeler("/matchs", { method: "POST", body: JSON.stringify({
+    clubDom: fixtures.clubId, clubExt: adversaire.id, equipeDomId: fixtures.equipeId, saisonId: fixtures.saison2526,
+    date: "2026-05-30", statut: "prevu", scoreDom: 0, scoreExt: 0,
+  }) })).json();
+  expect(match.id).toBeTruthy();
+
+  // Le parcours : un seul bouton « Direct » sur la fiche du match, qui renvoie vers l'avant-match tant que le onze n'est pas fait.
+  await page.goto(`/matchs/${match.id}`);
+  await expect(page.getByTestId("ouvrir-direct")).toBeVisible();
+  await expect(page.getByTestId("ouvrir-avant")).toHaveCount(0);                     // plus de boutons Avant-match ni Après-match sur la fiche
+  await expect(page.getByTestId("ouvrir-apres")).toHaveCount(0);
+  await cliquerJusquaNavigation(page.getByTestId("ouvrir-direct"), /\/matchs\/[^/]+\/avant\?depuis=direct$/);
+  await expect(page.getByRole("heading", { name: "Avant-match" })).toBeVisible();
+  await expect(page.getByText(/Avant de lancer le direct, compose ton onze/)).toBeVisible();
+  await expect(page.getByText("Brouillon")).toBeVisible();
+  // Le plan courant de l'equipe prerempli le onze ; on remplace le gardien par un joueur du groupe.
+  const gardien = page.getByRole("button", { name: /^GB : / });
+  const avant = await gardien.getAttribute("aria-label");
+  await gardien.click();
+  await page.getByRole("dialog").locator("button[aria-pressed=false]").first().click();
+  await expect(gardien).not.toHaveAttribute("aria-label", avant ?? "");
+
+  // Les numeros du jour : chaque joueur retenu en a un, tous differents. Deux fois le meme est refuse, tant qu'il n'est pas corrige.
+  const numeros = page.getByRole("region", { name: "Numéros portés ce jour-là" }).locator("input");
+  const nb = await numeros.count();
+  expect(nb).toBeGreaterThanOrEqual(10);
+  for (let i = 0; i < nb; i++) await numeros.nth(i).fill(String(i + 1));
+  await numeros.nth(1).fill("1");                                                    // doublon volontaire avec le premier
+  await expect(page.getByRole("alert").filter({ hasText: "Le numéro 1 est donné à" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Valider et lancer le direct/ })).toBeDisabled();
+  await numeros.nth(1).fill("2");
+  await expect(page.getByRole("alert").filter({ hasText: "Le numéro" })).toHaveCount(0);
+  await page.evaluate(axe);
+  for (const theme of ["dark", "light"]) expect(await auditer(null, theme), `axe sur l'avant-match (${theme})`).toEqual([]);
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+
+  // Valider enregistre le onze et ses numeros pour CE match, puis ouvre le direct.
+  await page.getByRole("button", { name: "Valider et lancer le direct" }).click();
+  await expect(page).toHaveURL(/\/matchs\/[^/]+\/direct$/, { timeout: 20_000 });
+  const planAvant = await (await appeler(`/tactiques?equipeId=${fixtures.equipeId}&matchId=${match.id}`)).json();
+  expect(planAvant.matchId).toBe(match.id);                                  // un plan propre au match, pas le plan courant
+  expect(planAvant.titulaires.filter(Boolean).length).toBeGreaterThanOrEqual(10);
+  expect(Object.values(planAvant.numeros as Record<string, number>).sort((x, y) => x - y)).toEqual(Array.from({ length: nb }, (_, i) => i + 1));
+  // Le direct ne propose plus que les joueurs retenus, avec leur numero du jour.
+  const etatAvant = await (await appeler(`/direct/matchs/${match.id}`)).json();
+  expect(etatAvant.avantMatch.pret).toBe(true);
+  expect(etatAvant.joueurs).toHaveLength(nb);
+  expect(etatAvant.joueurs.map((j: any) => j.numero).sort((x: number, y: number) => x - y)).toEqual(Array.from({ length: nb }, (_, i) => i + 1));
+
+  // Une fois l'avant-match fait, le bouton « Direct » de la fiche va droit au direct.
+  await page.goto(`/matchs/${match.id}`);
+  await cliquerJusquaNavigation(page.getByTestId("ouvrir-direct"), /\/matchs\/[^/]+\/direct$/);
+  await expect(page.getByRole("region", { name: "Tableau de marque" })).toBeVisible();
+  const tableau = page.getByRole("region", { name: "Tableau de marque" });
+  await expect(tableau.getByLabel("Score : 0 à 0")).toBeVisible();
+  await expect(tableau).toContainText("Avant le coup d'envoi");
+
+  // Tant que le match n'a pas commence, l'avant-match reste modifiable (depuis le direct, comme depuis la fiche du match).
+  await page.getByTestId("modifier-avant-match").click();
+  await expect(page).toHaveURL(/\/matchs\/[^/]+\/avant$/);
+  await expect(page.getByText("Le match a commencé : l'avant-match n'est plus modifiable.")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Lancer le direct" })).toBeEnabled();
+  await page.goto(`/matchs/${match.id}`);
+  await expect(page.getByTestId("ouvrir-avant-match")).toBeVisible();
+  await cliquerJusquaNavigation(page.getByTestId("ouvrir-direct"), /\/matchs\/[^/]+\/direct$/);
+  await expect(page.getByRole("region", { name: "Tableau de marque" })).toBeVisible();
+
+  // Coup d'envoi : le chrono tourne.
+  await page.getByRole("button", { name: "Coup d'envoi" }).click();
+  await expect(tableau).toContainText("1re période");
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+
+  // Un but de notre equipe : action, joueur, zone, resultat deja choisi.
+  const groupe = page.getByRole("group", { name: "Actions du match" });
+  await groupe.getByRole("button", { name: "But", exact: true }).click();
+  const feuille = page.locator("div.fixed.inset-0");
+  await expect(feuille.getByRole("heading", { name: "But · notre équipe" })).toBeVisible();
+  await feuille.getByRole("button", { name: "Joueur inconnu" }).click();
+  await feuille.getByRole("button", { name: "Suivant" }).click();
+  await feuille.getByRole("button", { name: "Offensif · centre" }).click();
+  await feuille.getByRole("button", { name: "Attaque placée" }).click();
+  await feuille.getByRole("button", { name: "Cadre haut droit" }).click();
+  // Chaque frappe demande son passeur avant d'etre enregistree (« Sans passeur » en un geste), sur tous les tirs.
+  await feuille.getByRole("button", { name: /^Enregistrer(?! ainsi)/ }).click();
+  await expect(feuille.getByText("Qui a fait la passe ?")).toBeVisible();
+  await expect(feuille.getByRole("button", { name: "Autre joueur…" })).toHaveCount(0);
+  await feuille.getByRole("button", { name: "Sans passeur" }).click();
+  await feuille.getByRole("button", { name: /^Enregistrer le but/ }).click();
+  await expect(tableau.getByLabel("Score : 1 à 0")).toBeVisible();
+
+  // Un tir adverse : pave numerique, resultat obligatoire.
+  await page.getByRole("group", { name: "Équipe concernée" }).getByRole("button", { name: "Adversaire" }).click();
+  await groupe.getByRole("button", { name: "Tir", exact: true }).click();
+  await feuille.getByRole("button", { name: "9", exact: true }).click();
+  await feuille.getByRole("button", { name: "Suivant" }).click();
+  await expect(feuille.getByRole("button", { name: /^Enregistrer(?! ainsi)/ })).toBeDisabled();
+  await feuille.getByRole("button", { name: "Non cadré" }).click();
+  await feuille.getByRole("button", { name: /^Enregistrer(?! ainsi)/ }).click();
+  await expect(page.getByText("2 événements · tout est envoyé")).toBeVisible();
+  await expect(tableau.getByLabel("Score : 1 à 0")).toBeVisible();
+
+  // Accessibilite de l'ecran, puis de la feuille de saisie seule (derriere elle, la page est assombrie : axe y lirait de faux contrastes).
+  await page.evaluate(axe);
+  for (const theme of ["dark", "light"]) expect(await auditer(null, theme), `axe sur le direct (${theme})`).toEqual([]);
+  await groupe.getByRole("button", { name: "Corner", exact: true }).click();
+  for (const theme of ["dark", "light"]) expect(await auditer("[role=dialog]", theme), `axe sur la feuille de saisie (${theme})`).toEqual([]);
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+  await feuille.getByRole("button", { name: "Enregistrer ainsi" }).click();   // un corner sans detail s'enregistre en un appui
+  await expect(page.getByText("3 événements · tout est envoyé")).toBeVisible();
+
+  // La frise (grand ecran : a droite) : corriger le but en tir cadre arrete, le score retombe ; annuler, retablir.
+  const frise = page.getByRole("complementary", { name: "Frise du match" });
+  await frise.getByRole("button", { name: /minute : But\. Modifier/ }).click();
+  await expect(page.locator("div.fixed.inset-0").getByRole("heading", { name: /Modifier/ })).toBeVisible();
+  await page.locator("div.fixed.inset-0").getByRole("button", { name: "Résultat, zone et contexte" }).click();
+  await page.locator("div.fixed.inset-0").getByRole("button", { name: "Cadré, arrêté" }).click();
+  await page.locator("div.fixed.inset-0").getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(tableau.getByLabel("Score : 0 à 0")).toBeVisible();
+  await page.getByRole("button", { name: "Annuler", exact: true }).click();
+  await expect(page.getByText("2 événements · tout est envoyé")).toBeVisible();
+  await page.getByRole("button", { name: "Rétablir" }).click();
+  await expect(page.getByText("3 événements · tout est envoyé")).toBeVisible();
+
+  // Le recalage du chrono et la fin du match, puis la cloture verrouille la saisie jusqu'a la reouverture.
+  await page.getByRole("button", { name: "Mi-temps" }).click();
+  // Le bilan de mi-temps : les chiffres de la premiere periode et des pistes, pour le staff.
+  const bilan = page.getByTestId("bilan-mi-temps");
+  await expect(bilan.getByRole("heading", { name: "Bilan de la 1re période" })).toBeVisible();
+  await expect(bilan.getByRole("row", { name: /^Tirs \d/ })).toBeVisible();
+  await page.getByRole("button", { name: "2e période" }).click();
+  await expect(bilan).toHaveCount(0);
+  await page.getByRole("button", { name: "Fin du match" }).click();
+  await expect(tableau).toContainText("Match terminé");
+  await page.getByRole("button", { name: "Clôturer le match" }).click();
+  await expect(page.getByText("Direct clôturé : la saisie est verrouillée.")).toBeVisible();
+  await expect(groupe.getByRole("button", { name: "Tir", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "Rouvrir" }).click();
+  await expect(groupe.getByRole("button", { name: "Tir", exact: true })).toBeEnabled();
+
+  // Ce qui a ete saisi est bien enregistre cote serveur : trois evenements, mon equipe a domicile.
+  const etat = await (await appeler(`/direct/matchs/${match.id}`)).json();
+  expect(etat.evenements).toHaveLength(3);
+  expect(etat.nousCote).toBe("dom");
+  expect(etat.chrono.statut).toBe("termine");
+
+  // La compo visuelle (onglet Compo) et le changement de systeme : le 4-4-2 losange, date, repris par la frise et l'API.
+  await page.getByRole("tab", { name: "Compo" }).click();
+  const compo = page.getByTestId("vue-compo");
+  await expect(compo.getByTestId("terrain-compo")).toBeVisible();
+  await expect(compo.getByText(/Sur le terrain · \d+ sur 11/)).toBeVisible();
+  await compo.getByRole("button", { name: "Changer de système" }).click();
+  await page.locator("div.fixed.inset-0").getByRole("button", { name: "4-4-2 losange" }).click();
+  await page.locator("div.fixed.inset-0").getByRole("button", { name: /^Valider 4-4-2 losange/ }).click();
+  await expect(compo.getByText("Système : 4-4-2 losange")).toBeVisible();
+  await expect(compo.getByText(/4-4-2 losange · 0 changement/)).toBeVisible();
+  // L'evenement part en arriere-plan (file d'envoi) : on attend qu'il soit enregistre cote serveur.
+  await expect.poll(async () => ((await (await appeler(`/direct/matchs/${match.id}`)).json()).evenements as any[]).filter((e) => e.type === "systeme").map((e) => e.resultat), { timeout: 10_000 }).toEqual(["4-1-2-1-2"]);
+  expect((await (await appeler(`/direct/matchs/${match.id}`)).json()).compo.formation).toBeTruthy();
+  await page.getByRole("tab", { name: "Actions" }).click();
+
+  // L'apres-match, depuis la banniere de fin : le bilan s'enregistre tout seul, la page est accessible, puis on cloture le match.
+  await cliquerJusquaNavigation(page.getByRole("link", { name: "Après-match" }), /\/matchs\/[^/]+\/apres$/);
+  await expect(page.getByRole("heading", { name: "Après-match" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Notes joueurs" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Bilan" }).click();
+  await page.getByLabel("Ce qui a marché").fill("Pressing haut");
+  await expect.poll(async () => (await (await appeler(`/apres-match/matchs/${match.id}`)).json()).bilan.positifs, { timeout: 8_000 }).toBe("Pressing haut");
+  await expect(page.getByText("Tout est enregistré")).toBeVisible();
+
+  // L'adversaire : de petits selecteurs par sujet, enregistres tout seuls par section.
+  await page.getByRole("tab", { name: "Adversaire" }).click();
+  await expect(page.getByText("0 sur 14 sujets renseignés.")).toBeVisible();
+  await page.getByRole("button", { name: "Pressing" }).click();
+  await page.getByRole("group", { name: "Pressing : Déclenchement" }).getByRole("button", { name: "Touche", exact: true }).click();
+  await page.getByRole("group", { name: "Pressing : Efficacité" }).getByRole("button", { name: "4 sur 5" }).click();
+  await page.getByRole("button", { name: "Dispositif" }).click();
+  await page.getByRole("group", { name: "Dispositif : Avec le ballon" }).getByRole("button", { name: "4-3-3", exact: true }).click();
+  await page.getByRole("button", { name: "Meilleurs joueurs" }).click();
+  await page.getByRole("button", { name: "Ajouter un joueur" }).click();
+  await page.getByLabel("Numéro du joueur 1").fill("10");
+  await page.getByLabel("Commentaire sur le joueur 1").fill("Gaucher");
+  await expect.poll(async () => (await (await appeler(`/apres-match/matchs/${match.id}/adversaire`)).json()).valeurs, { timeout: 8_000 })
+    .toEqual({ dispositif: { en_possession: "4-3-3" }, pressing: { declenchement: ["Touche"], efficacite: 4 }, meilleurs_joueurs: { joueurs: [{ numero: 10, commentaire: "Gaucher" }] } });
+  await expect(page.getByText("3 sur 14 sujets renseignés.")).toBeVisible();
+  // Rechargee, la saisie est la : elle ne depend pas de l'appareil.
+  await page.reload();
+  await page.getByRole("tab", { name: "Adversaire" }).click();
+  await expect(page.getByText("3 sur 14 sujets renseignés.")).toBeVisible();
+  await page.getByRole("button", { name: "Pressing" }).click();
+  await expect(page.getByRole("group", { name: "Pressing : Déclenchement" }).getByRole("button", { name: "Touche", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(axe);        // le rechargement a vide la page : axe est a reinjecter
+  for (const theme of ["dark", "light"]) expect(await auditer(null, theme), `axe sur l'adversaire (${theme})`).toEqual([]);
+  for (const theme of ["dark", "light"]) expect(await auditer(null, theme), `axe sur l'après-match (${theme})`).toEqual([]);
+  // Le résumé de fin de match : les chiffres du direct, comparés, accessibles.
+  await page.getByRole("tab", { name: "Résumé" }).click();
+  await expect(page.getByRole("heading", { name: "Le match en chiffres" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Corners : \d pour nous, \d pour eux/ })).toBeVisible();
+  for (const theme of ["dark", "light"]) expect(await auditer(null, theme), `axe sur le résumé (${theme})`).toEqual([]);
+  // L'export du rapport d'après-match : un vrai fichier PowerPoint, nommé d'après la date du match.
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+  const [telechargement] = await Promise.all([page.waitForEvent("download", { timeout: 30_000 }), page.getByTestId("export-apres-match").getByRole("button", { name: "PowerPoint" }).click()]);
+  expect(telechargement.suggestedFilename()).toMatch(/^apres-match-.*\.pptx$/);
+  // Clôturer enregistre tout puis ramène à la fiche du match, où le dispositif observé de l'adversaire est renseigné.
+  await page.getByRole("button", { name: "Clôturer le match" }).click();
+  await expect(page).toHaveURL(new RegExp(`/matchs/${match.id}$`), { timeout: 15_000 });
+  expect((await (await appeler(`/matchs/${match.id}`)).json()).formationExt).toBe("4-3-3");
+  await expect(page.getByText("4-3-3").first()).toBeVisible();
+  // Une fois clôturé, « Match clôturé » enregistre et ramène aussi à la fiche du match.
+  await page.goto(`/matchs/${match.id}/apres`);
+  // Juste apres un chargement complet, la page se rafraichit parfois pour reparer la selection d'equipe / de saison : un clic peut etre perdu, on reclique.
+  await cliquerJusquaNavigation(page.getByRole("button", { name: "Match clôturé" }), new RegExp(`/matchs/${match.id}$`));
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+});
+
+test("direct : un autre appareil saisit et on le voit, et ce qui n'a pas pu partir survit au rechargement", async () => {
+  test.setTimeout(120_000);
+  const { token } = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
+  })).json();
+  const appeler = (chemin: string, init: RequestInit = {}) => fetch(`${API_URL}${chemin}`, {
+    ...init, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
+  });
+  const fixtures = JSON.parse(readFileSync(FIXTURES, "utf8")) as { clubId: string; equipeId: string; saison2526: string };
+  const adversaire = await (await appeler("/clubs", { method: "POST", body: JSON.stringify({ nom: "Club Synchro" }) })).json();
+  const match = await (await appeler("/matchs", { method: "POST", body: JSON.stringify({
+    clubDom: fixtures.clubId, clubExt: adversaire.id, equipeDomId: fixtures.equipeId, saisonId: fixtures.saison2526,
+    date: "2026-05-31", statut: "prevu", scoreDom: 0, scoreExt: 0,
+  }) })).json();
+  await appeler(`/direct/matchs/${match.id}/chrono`, { method: "POST", body: JSON.stringify({ action: "demarrer" }) });
+
+  await page.goto(`/matchs/${match.id}/direct`);
+  await expect(page.getByText("0 événement · tout est envoyé")).toBeVisible();
+
+  // Un autre appareil saisit : l'ecran le reprend tout seul (lecture toutes les 5 s).
+  await appeler(`/direct/matchs/${match.id}/evenements/autre-appareil-0001`, { method: "PUT", body: JSON.stringify({ cote: "dom", type: "corner", periode: 1, minute: 7 }) });
+  await expect(page.getByText("1 événement · tout est envoyé")).toBeVisible({ timeout: 15_000 });
+
+  // Le reseau d'envoi tombe : l'evenement saisi reste en attente, et la file survit au rechargement de la page.
+  await page.route("**/direct/matchs/*/evenements/**", (route) => route.abort("failed"));
+  await page.getByRole("group", { name: "Actions du match" }).getByRole("button", { name: "Corner", exact: true }).click();
+  await page.locator("div.fixed.inset-0").getByRole("button", { name: "Enregistrer ainsi" }).click();
+  await expect(page.getByText(/1 événement en attente/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/1 événement en attente/)).toBeVisible({ timeout: 15_000 });
+  expect((await (await appeler(`/direct/matchs/${match.id}`)).json()).evenements).toHaveLength(1);   // rien n'est parti
+
+  // Le reseau revient : la file repart d'elle-meme, sans doublon.
+  await page.unroute("**/direct/matchs/*/evenements/**");
+  await expect(page.getByText("2 événements · tout est envoyé")).toBeVisible({ timeout: 20_000 });
+  expect((await (await appeler(`/direct/matchs/${match.id}`)).json()).evenements).toHaveLength(2);
+});
+
+test("invitation : un saisisseur sans compte saisit le direct d'un seul match, le lien ne sert qu'une fois, l'accès se coupe", async () => {
+  test.setTimeout(150_000);
+  const axe = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+  const { token } = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
+  })).json();
+  const appeler = (chemin: string, init: RequestInit = {}) => fetch(`${API_URL}${chemin}`, {
+    ...init, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
+  });
+  const fixtures = JSON.parse(readFileSync(FIXTURES, "utf8")) as { clubId: string; equipeId: string; saison2526: string };
+  const adversaire = await (await appeler("/clubs", { method: "POST", body: JSON.stringify({ nom: "Club Invitation" }) })).json();
+  const match = await (await appeler("/matchs", { method: "POST", body: JSON.stringify({
+    clubDom: fixtures.clubId, clubExt: adversaire.id, equipeDomId: fixtures.equipeId, saisonId: fixtures.saison2526,
+    date: "2026-06-01", statut: "prevu", scoreDom: 0, scoreExt: 0,
+  }) })).json();
+  await appeler(`/direct/matchs/${match.id}/chrono`, { method: "POST", body: JSON.stringify({ action: "demarrer" }) });
+
+  // Le staff cree l'invitation depuis le direct : le lien n'apparait qu'une fois.
+  await page.goto(`/matchs/${match.id}/direct`);
+  await page.getByRole("button", { name: "Inviter un saisisseur" }).click();
+  await page.getByLabel("Nom de la personne").fill("Julie");
+  await page.getByRole("button", { name: "Créer le lien" }).click();
+  const lien = await page.getByLabel("Lien d'invitation").inputValue();
+  expect(lien).toMatch(/\/saisie\/[A-Za-z0-9_-]{43}$/);
+  await expect(page.getByText("Lien pas encore ouvert")).toBeVisible();
+  for (const theme of ["dark", "light"]) {
+    await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await page.waitForTimeout(400);
+    await page.evaluate(axe);
+    const v = await page.evaluate(async () => (await (window as any).axe.run(document.querySelector("[role=dialog]"), { resultTypes: ["violations"] })).violations.map((x: any) => `${x.impact} ${x.id}`));
+    expect(v, `axe sur la fenetre d'invitation (${theme})`).toEqual([]);
+  }
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+
+  // L'invite : un appareil vierge, sans compte. Il ouvre le lien et saisit un corner.
+  const invite = await (await contexte.browser()!.newContext()).newPage();
+  await invite.goto(lien);
+  await expect(invite.getByText("Saisie invitée :")).toBeVisible({ timeout: 20_000 });
+  await expect(invite).toHaveURL(/\/saisie$/);                                   // le jeton a quitte la barre d'adresse
+  await expect(invite.getByRole("link", { name: /Retour au match/ })).toHaveCount(0);
+  await expect(invite.getByRole("button", { name: "Pause" })).toHaveCount(0);   // pas le droit de piloter le chrono
+  await invite.getByRole("group", { name: "Actions du match" }).getByRole("button", { name: "Corner", exact: true }).click();
+  await invite.locator("div.fixed.inset-0").getByRole("button", { name: "Enregistrer ainsi" }).click();
+  await expect(invite.getByText("1 événement · tout est envoyé")).toBeVisible();
+  await expect.poll(async () => (await (await appeler(`/direct/matchs/${match.id}`)).json()).evenements.length, { timeout: 10_000 }).toBe(1);
+  await expect(page.getByText("1 événement · tout est envoyé")).toBeVisible({ timeout: 15_000 });   // le staff le voit aussi
+
+  // Rouvrir le meme lien sur un autre appareil : refuse, c'etait un lien a usage unique.
+  const autre = await (await contexte.browser()!.newContext()).newPage();
+  await autre.goto(lien);
+  await expect(autre.getByRole("heading", { name: "Lien déjà utilisé" })).toBeVisible({ timeout: 20_000 });
+
+  // Rien d'autre de l'application n'est atteignable : pages renvoyees vers la connexion, relais refuse.
+  await invite.goto("/matchs");
+  await expect(invite).toHaveURL(/\/login/);
+  const refus = await invite.evaluate(async () => (await fetch("/api/backend/matchs")).status);
+  expect(refus).toBe(401);
+
+  // Le staff coupe l'acces : l'invite le sait et ne peut plus rien saisir.
+  await page.getByRole("button", { name: "Couper l'accès de Julie" }).click();
+  await expect(page.getByText("Accès coupé")).toBeVisible();
+  await invite.goto("/saisie");
+  await expect(invite.getByRole("heading", { name: /Accès terminé|Pas d'invitation/ })).toBeVisible({ timeout: 25_000 });
+  expect((await (await appeler(`/direct/matchs/${match.id}`)).json()).evenements).toHaveLength(1);
 });
 
 function pdfplumberDisponible(): boolean {

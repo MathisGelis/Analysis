@@ -5,6 +5,7 @@ import { Composition } from "@/features/matchs/composition.entity";
 import { Equipe } from "@/features/equipes/equipe.entity";
 import { EvenementMatch } from "@/features/matchs/evenement-match.entity";
 import { Joueur } from "@/features/joueurs/joueur.entity";
+import { Direct } from "@/features/direct/direct.entity";
 import { Match } from "@/features/matchs/match.entity";
 import { Tactique } from "@/features/tactiques/tactique.entity";
 import { creerBaseTest, fabriques } from "@test/support/test-db";
@@ -29,6 +30,7 @@ describe("TactiquesService", () => {
       ds.getRepository(Equipe),
       ds.getRepository(Joueur),
       ds.getRepository(Match),
+      ds.getRepository(Direct),
       ds.getRepository(Composition),
       ds.getRepository(EvenementMatch),
     );
@@ -81,6 +83,34 @@ describe("TactiquesService", () => {
     const relu = await svc.lire(c.eq.id);
     expect(relu?.titulaires).toEqual(c.joueurs.slice(0, 11).map((j) => j.id));
     expect(relu?.remplacants).toHaveLength(7);
+  });
+
+  it("l'avant-match d'un match se modifie tant qu'il n'a pas commence (avant puis apres validation), puis il est figé", async () => {
+    const c = await contexte();
+    const plan = await svc.enregistrer(dto(c, { matchId: c.match.id }));
+    expect(plan.formation).toBe("4-4-2");
+    expect((await svc.enregistrer(dto(c, { matchId: c.match.id, formation: "3-5-2" }))).formation).toBe("3-5-2"); // modifie une fois valide
+    const directs = ds.getRepository(Direct);
+    await directs.save(directs.create({ matchId: c.match.id, statut: "avant" } as any));
+    expect((await svc.enregistrer(dto(c, { matchId: c.match.id, formation: "4-3-3" }))).formation).toBe("4-3-3"); // direct ouvert, pas lance
+    await directs.update({ matchId: c.match.id }, { statut: "en_cours" } as any);
+    await expect(svc.enregistrer(dto(c, { matchId: c.match.id, formation: "4-4-2" }))).rejects.toThrow(/a commencé/);
+    expect((await svc.lire(c.eq.id, c.match.id))?.formation).toBe("4-3-3");
+  });
+
+  it("un match sans equipe de mon cote se prepare avec l'equipe de mon club ; pas avec celle d'un autre club", async () => {
+    const c = await contexte();
+    const sans = await f.match({
+      clubDom: c.eq.clubId,
+      clubExt: c.advEq.clubId,
+      equipeDomId: null,
+      saisonId: c.eq.saisonId,
+      statut: "a_venir",
+    } as any);
+    expect((await svc.enregistrer(dto(c, { matchId: sans.id }))).matchId).toBe(sans.id);
+    const tiers = await f.club("Tiers");
+    const eqTiers = await f.equipe({ clubId: tiers.id, nom: "Tiers", categorie: "Seniors", saisonId: c.eq.saisonId });
+    await expect(svc.enregistrer(dto(c, { equipeId: eqTiers.id, matchId: sans.id }))).rejects.toBeInstanceOf(BadRequestException);
   });
 
   it("un seul plan par equipe : enregistrer a nouveau met a jour, sans doublon", async () => {
@@ -187,6 +217,49 @@ describe("TactiquesService", () => {
         message: expect.stringContaining("fantome"),
       });
       await expect(svc.enregistrer(dto(c, { capitaineId: c.joueurs[15].id }))).rejects.toBeInstanceOf(BadRequestException);
+    });
+  });
+
+  describe("numeros portes ce jour-la", () => {
+    it("enregistre le numero de chaque joueur retenu, relu avec le plan du match", async () => {
+      const c = await contexte();
+      const [a, b, banc] = [c.joueurs[0], c.joueurs[1], c.joueurs[12]];
+      await svc.enregistrer(dto(c, { matchId: c.match.id, numeros: { [a.id]: 1, [b.id]: 14, [banc.id]: 12 } }));
+      expect((await svc.lire(c.eq.id, c.match.id))?.numeros).toEqual({ [a.id]: 1, [b.id]: 14, [banc.id]: 12 });
+      expect(await svc.lire(c.eq.id)).toBeNull(); // le plan courant de l'equipe n'est pas touche
+    });
+
+    it("deux joueurs ne portent jamais le meme numero", async () => {
+      const c = await contexte();
+      await expect(svc.enregistrer(dto(c, { numeros: { [c.joueurs[0].id]: 9, [c.joueurs[1].id]: 9 } }))).rejects.toThrow(/numero 9/);
+      expect(await ds.getRepository(Tactique).count()).toBe(0);
+    });
+
+    it.each([0, 100, 1.5, -3])("un numero hors de 1 a 99 est refuse (%s)", async (n) => {
+      const c = await contexte();
+      await expect(svc.enregistrer(dto(c, { numeros: { [c.joueurs[0].id]: n } }))).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it("un numero pour un joueur qui n'est pas retenu est oublie ; plus aucun numero = null", async () => {
+      const c = await contexte();
+      const exclu = c.joueurs[17];
+      await svc.enregistrer(
+        dto(c, { remplacants: c.joueurs.slice(11, 17).map((j) => j.id), numeros: { [c.joueurs[0].id]: 1, [exclu.id]: 18 } }),
+      );
+      expect((await svc.lire(c.eq.id))?.numeros).toEqual({ [c.joueurs[0].id]: 1 });
+      await svc.enregistrer(dto(c, { numeros: null }));
+      expect((await svc.lire(c.eq.id))?.numeros).toBeNull();
+    });
+
+    it("enregistrer sans parler des numeros (page Tactique) conserve ceux deja choisis pour les joueurs encore retenus", async () => {
+      const c = await contexte();
+      await svc.enregistrer(dto(c, { numeros: { [c.joueurs[0].id]: 1, [c.joueurs[5].id]: 6 } }));
+      await svc.enregistrer(dto(c, { formation: "4-3-3" }));
+      expect((await svc.lire(c.eq.id))?.numeros).toEqual({ [c.joueurs[0].id]: 1, [c.joueurs[5].id]: 6 });
+      // Le joueur 5 sort du onze : son numero est oublie, celui du gardien reste.
+      const sans5 = c.joueurs.filter((j) => j.id !== c.joueurs[5].id);
+      await svc.enregistrer(dto(c, { titulaires: sans5.slice(0, 11).map((j) => j.id), remplacants: [] }));
+      expect((await svc.lire(c.eq.id))?.numeros).toEqual({ [c.joueurs[0].id]: 1 });
     });
   });
 

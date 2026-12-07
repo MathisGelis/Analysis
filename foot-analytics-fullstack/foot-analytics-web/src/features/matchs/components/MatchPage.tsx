@@ -6,7 +6,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
-  ArrowLeft, Calendar, Clock, ClipboardCheck, FileText, Goal, MapPin, Target, User, Users,
+  ArrowLeft, Calendar, Clock, ClipboardCheck, FileText, Goal, MapPin, Radio, Target, User, Users,
 } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
@@ -21,6 +21,7 @@ import type { EvenementMatch } from "@/shared/lib/types";
 import { ArbitresMatchBlock } from "./ArbitresMatchBlock";
 import { MatchActions } from "./MatchActions";
 import { SystemeMatch } from "./SystemeMatch";
+import { libelleFormation } from "@/shared/lib/formation";
 
 /** Un match sans feuille n'a pas de score : le statut remplace le "resultat final". */
 const LIBELLE_STATUT: Record<string, string> = { prevu: "À venir", a_venir: "À venir", reporte: "Reporté", annule: "Annulé" };
@@ -85,7 +86,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
   )?.arbitre;
 
   // Libelles tolerants aux champs vides (FMI incomplete, match saisi a la main).
-  const dispositif = (f?: string | null) => (f ? ` · ${f}` : "");
+  const dispositif = (f?: string | null) => (f ? ` · ${libelleFormation(f)}` : "");
   const libelleCompetition = [m.competition, m.poule ? `Poule ${m.poule}` : null]
     .filter(Boolean).join(" · ") || "—";
 
@@ -105,6 +106,17 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
           <ArrowLeft size={12}/> Retour aux matchs
         </Link>
         <div className="flex items-center gap-2">
+          {/* Un seul point d'entree : « Direct ». Il mene a l'avant-match tant que le onze n'est pas fait, puis au direct, puis a l'apres-match. */}
+          {peutNoter && match.droits?.modifier !== false && statut !== "reporte" && statut !== "annule" && (
+            <Link href={`/matchs/${match.id}/direct`} className="btn btn-primary text-xs" data-testid="ouvrir-direct">
+              <Radio size={12}/> Direct
+            </Link>
+          )}
+          {aPreparer && match.droits?.modifier !== false && (
+            <Link href={`/matchs/${match.id}/avant`} className="btn text-xs" data-testid="ouvrir-avant-match">
+              Avant-match
+            </Link>
+          )}
           {aPreparer && (
             <Link href={`/rapports/prematch/${adversaireId}?matchId=${match.id}`} className="btn btn-primary text-xs">
               <Target size={12}/> Rapport pré-match
@@ -242,7 +254,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
       </section>
 
       {/* Timeline + heatmap */}
-      <section className="grid grid-cols-12 gap-4">
+      <section className="grid grid-cols-12 items-start gap-4">
         <div className="col-span-12 lg:col-span-7 panel p-5">
           <div className="h-section mb-3">Chronologie du match</div>
           <Timeline events={m.evenements ?? []} domNom={dom.abbr} extNom={ext.abbr}/>
@@ -252,7 +264,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
             Heatmap pression · zones du terrain
             <span className="badge badge-amber">Illustratif</span>
           </div>
-          <PitchHeatmap matrix={heatmap}/>
+          <div className="mx-auto max-w-[320px]"><PitchHeatmap matrix={heatmap}/></div>
           <p className="text-[11px] text-muted mt-2">
             Données illustratives : cette carte n'est pas calculée à partir du
             match. Elle sera dérivée des événements quand le module xT sera branche.

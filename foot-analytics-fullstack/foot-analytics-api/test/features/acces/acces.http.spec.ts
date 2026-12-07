@@ -536,6 +536,7 @@ describe("API : acces", () => {
         "polyvalence",
         "joueurs",
         "face",
+        "observations",
         "ambiance",
         "cles",
       ]);

@@ -20,6 +20,7 @@ export interface MatchSituation {
   scoreExt: number;
   formationDom?: string | null;
   formationExt?: string | null;
+  dispositifsSaisis?: boolean | null;
 }
 
 /** Qui on regarde : une equipe precise, sinon le club (toutes ses equipes). */

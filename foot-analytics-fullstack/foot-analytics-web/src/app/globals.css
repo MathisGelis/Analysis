@@ -57,6 +57,9 @@
 
   /* Issues de match */
   --win:           52 211 153;    /* #34D399 */
+  --terrain:        31 90 58;     /* #1F5A3A : terrain du direct */
+  --terrain-ligne: 127 184 150;   /* #7FB896 */
+  --terrain-trace: 242 245 251;   /* surface et but */
   --draw:         251 191 36;
   --loss:         248 113 113;
 
@@ -105,6 +108,9 @@
   --chart-3:         2 110 175;   /* #026EAF */
 
   --win:            3 105 73;     /* #036949 */
+  --terrain:       191 227 204;   /* #BFE3CC : terrain du direct */
+  --terrain-ligne:  47 107 74;    /* #2F6B4A */
+  --terrain-trace:  16 24 40;     /* surface et but */
   --draw:         145 85 0;
   --loss:         190 35 35;
 
@@ -314,6 +320,7 @@ body::before {
     color: rgb(var(--ink));
     transition: background-color 140ms;
   }
+  .table-fm.table-compact tbody td { padding: 7px 12px; }
   .table-fm tbody tr:last-child td { border-bottom-color: transparent; }
   .table-fm tbody tr:hover td { background-color: rgb(var(--accent) / .06); }
   .table-fm tbody tr:hover td:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
@@ -585,3 +592,7 @@ body::before {
   .panel, .panel-inset, .stat-tile, .no-coupure { break-inside: avoid; }
   .fade-up, .fade-up-stagger, .fade-up-stagger > * { animation: none !important; opacity: 1 !important; transform: none !important; }
 }
+
+
+/* Texte sur fond accent (boutons, pastilles). */
+.sur-accent { color: #fff; }

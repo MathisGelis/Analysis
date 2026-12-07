@@ -1,0 +1,199 @@
+/* ============================================================
+   DESIGN « UNSLOP » — un second habillage de l'app, choisi dans Preferences > Apparence (attribut data-design="unslop" sur <html>).
+   Le design d'origine (« Soiree de match ») reste le defaut et n'est pas touche : tout ce qui suit est derriere ce selecteur.
+
+   Direction (methode unslop, https://github.com/heydamir/unslop, CC BY 4.0, voir .claude/skills/unslop) :
+   - Produit : la console d'un staff de football amateur, qui prepare, suit et analyse ses matchs.
+   - Caractere : pose, precis, un peu chaud. Pas de vitrine : un outil que l'on lit pendant des heures.
+   - Monde : le terrain, le vestiaire, la feuille de match. Surfaces graphite neutres ; l'accent est une terre battue (orange) la nuit, un bleu ardoise le jour.
+   - Moments : le terrain du direct, les graphiques du Data Hub, les chiffres du tableau d'affichage. Le reste est calme.
+   - Signature : les chiffres en police a chasse fixe (tabulaires), alignes a droite.
+
+   Regles appliquees : surfaces neutres, un seul accent, aucune lueur ni degrade de teinte, pas de majuscules espacees, graisses 400 a 600,
+   rayons imbriques (panneau 12, controle 10), mouvement reduit a ce qui explique. Contrastes WCAG AA verifies en nuit comme en jour.
+   ============================================================ */
+
+/* ----- Jetons : nuit --------------------------------------------------------------------------------------------- */
+html[data-design="unslop"][data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg:           12 12 14;       /* #0C0C0E : le fond recule, les cartes ressortent */
+  --surface:      23 23 26;       /* #17171A */
+  --surface-2:    32 32 36;       /* #202024 */
+  --surface-3:    43 43 48;       /* #2B2B30 */
+  --line:         48 48 54;       /* #303036 */
+  --line-strong:  72 72 80;       /* #484850 */
+
+  --ink:          236 236 238;    /* #ECECEE */
+  --muted:        161 161 170;    /* #A1A1AA */
+  --faint:        148 148 157;    /* #94949D */
+
+  /* Une seule teinte d'accent : `accent` pour le texte et les icones, `accent-strong` pour les aplats portant du texte blanc. */
+  --accent:         240 130 76;   /* #F0824C */
+  --accent-dim:     226 112 58;   /* #E2703A */
+  --accent-deep:    154 52 18;    /* #9A3412 */
+  --accent-strong:  194 65 12;    /* #C2410C */
+  --accent-2:       240 130 76;   /* meme teinte : plus de degrade d'une couleur a l'autre */
+
+  /* Series des graphiques : l'accent mene, les autres sont des gris. */
+  --chart-1:      240 130 76;
+  --chart-2:      148 148 157;
+  --chart-3:      108 114 128;
+
+  --shadow-panel: none;
+  --shadow-pop:   0 16px 40px -16px rgb(0 0 0 / .7), 0 0 0 1px rgb(255 255 255 / .06);
+  --glow-accent:  0 0 0 0 transparent;
+  --glass:        rgb(24 24 27 / .96);
+  --hairline:     rgb(255 255 255 / .06);
+  --aurora-a: transparent; --aurora-b: transparent; --aurora-c: transparent;
+}
+
+/* ----- Jetons : jour --------------------------------------------------------------------------------------------- */
+html[data-design="unslop"][data-theme="light"] {
+  color-scheme: light;
+
+  /* Papier de feuille de match : un fond chaud sur lequel les cartes blanches se detachent. */
+  --bg:           241 239 233;    /* #F1EFE9 */
+  --surface:      255 255 255;
+  --surface-2:    248 247 243;    /* #F8F7F3 */
+  --surface-3:    236 234 227;    /* #ECEAE3 */
+  --line:         225 222 213;    /* #E1DED5 */
+  --line-strong:  201 197 186;    /* #C9C5BA */
+
+  --ink:          24 24 27;       /* #18181B */
+  --muted:        82 82 91;       /* #52525B */
+  --faint:        100 100 108;    /* #64646C */
+
+  /* En jour, l'accent est un bleu ardoise (l'orange brique, reserve au mode nuit, virait au rouge-brun sur fond clair). */
+  --accent:         47 93 138;    /* #2F5D8A */
+  --accent-dim:     62 108 155;   /* #3E6C9B */
+  --accent-deep:    30 64 98;     /* #1E4062 */
+  --accent-strong:  47 93 138;    /* #2F5D8A */
+  --accent-2:       47 93 138;
+  /* « Adversaire » reste distinct de « nous » : un bleu-vert, loin de l'ardoise. */
+  --sky:            14 116 144;   /* #0E7490 */
+
+  --chart-1:      47 93 138;
+  --chart-2:      113 113 122;
+  --chart-3:      140 140 150;
+
+  --shadow-panel: 0 1px 2px rgb(24 24 27 / .05);
+  --shadow-pop:   0 12px 32px -16px rgb(24 24 27 / .28), 0 0 0 1px rgb(24 24 27 / .06);
+  --glow-accent:  0 0 0 0 transparent;
+  --glass:        rgb(255 255 255 / .96);
+  --hairline:     rgb(24 24 27 / .05);
+  --aurora-a: transparent; --aurora-b: transparent; --aurora-c: transparent;
+}
+
+/* ----- Fond : pas d'aurore ni de nappes de lumiere ---------------------------------------------------------------- */
+html[data-design="unslop"] body::before { display: none; }
+/* Taches de couleur, voile degrade et lignes de terrain en filigrane : de la decoration qui ne dit rien du produit. */
+html[data-design="unslop"] .blur-2xl, html[data-design="unslop"] .blur-3xl,
+html[data-design="unslop"] .deco-wash, html[data-design="unslop"] .pitch-lines { display: none; }
+
+/* ----- Typographie : une famille, des graisses de 400 a 600, des chiffres tabulaires ------------------------------------ */
+html[data-design="unslop"], html[data-design="unslop"] body { letter-spacing: 0; }
+html[data-design="unslop"] .font-display, html[data-design="unslop"] .stat-value {
+  font-family: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+html[data-design="unslop"] .font-bold, html[data-design="unslop"] .font-extrabold, html[data-design="unslop"] .font-black { font-weight: 600; }
+html[data-design="unslop"] .font-semibold { font-weight: 500; }
+html[data-design="unslop"] .stat-value { font-weight: 500; }
+html[data-design="unslop"] .stat-value, html[data-design="unslop"] .tabular-nums { font-variant-numeric: tabular-nums; }
+/* Plus de majuscules espacees : les libelles se lisent en casse de phrase. */
+html[data-design="unslop"] .uppercase { text-transform: none; }
+html[data-design="unslop"] .tracking-wide, html[data-design="unslop"] .tracking-wider, html[data-design="unslop"] .tracking-widest { letter-spacing: 0; }
+html[data-design="unslop"] .h-section, html[data-design="unslop"] .stat-label, html[data-design="unslop"] .table-fm thead th {
+  text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 500;
+}
+html[data-design="unslop"] .text-gradient { background-image: none; -webkit-background-clip: border-box; background-clip: border-box; color: rgb(var(--accent)); }
+
+/* ----- Surfaces : calmes, a rayons imbriques (panneau 12 > controle 10 > pastille 6) ------------------------------------ */
+html[data-design="unslop"] .panel, html[data-design="unslop"] .scoreboard { border-radius: 12px; }
+html[data-design="unslop"] .panel-pop { border-radius: 14px; }
+html[data-design="unslop"] .panel-inset, html[data-design="unslop"] .stat-tile { border-radius: 10px; }
+html[data-design="unslop"] .rounded-2xl { border-radius: 12px; }
+html[data-design="unslop"] .rounded-xl, html[data-design="unslop"] .rounded-xl2 { border-radius: 10px; }
+html[data-design="unslop"] .rounded-xl3 { border-radius: 12px; }
+html[data-design="unslop"] .rounded-xl4 { border-radius: 14px; }
+html[data-design="unslop"] .glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-design="unslop"] .stat-tile:hover { border-color: rgb(var(--line-strong)); }
+html[data-design="unslop"] .scoreboard { transition: border-color 160ms ease; }
+html[data-design="unslop"] .scoreboard:hover { transform: none; border-color: rgb(var(--line-strong)); box-shadow: var(--shadow-panel); }
+html[data-design="unslop"] .scoreboard::after { display: none; }
+
+/* ----- Boutons et champs ------------------------------------------------------------------------------------------- */
+html[data-design="unslop"] .btn { border-radius: 10px; font-weight: 500; }
+html[data-design="unslop"] .btn:hover { transform: none; border-color: rgb(var(--line-strong)); }
+html[data-design="unslop"] .btn:active { transform: scale(.985); }
+html[data-design="unslop"] .btn-accent, html[data-design="unslop"] .btn-primary {
+  background-image: none; background-color: rgb(var(--accent-strong)); color: #fff; border-color: transparent; box-shadow: none;
+}
+html[data-design="unslop"] .btn-accent:hover, html[data-design="unslop"] .btn-primary:hover {
+  background-color: rgb(var(--accent-deep)); border-color: transparent; filter: none; box-shadow: none;
+}
+html[data-design="unslop"] .inp, html[data-design="unslop"] .select-fm { border-radius: 10px; }
+html[data-design="unslop"] .inp:focus, html[data-design="unslop"] .select-fm:focus { box-shadow: 0 0 0 3px rgb(var(--accent) / .22); }
+html[data-design="unslop"] .shadow-glow { box-shadow: none; }
+
+/* ----- Pastilles, badges, tableaux ----------------------------------------------------------------------------------- */
+html[data-design="unslop"] .badge { border-color: transparent; border-radius: 6px; font-weight: 500; padding: 2px 7px; }
+html[data-design="unslop"] .badge-accent { background: rgb(var(--accent) / .14); }
+/* Texte d'accent sur sa propre teinte : en jour, un ton plus profond pour tenir 4,5:1 meme sur une surface grise. */
+html[data-design="unslop"][data-theme="light"] .badge-accent { color: rgb(var(--accent-deep)); }
+html[data-design="unslop"] .badge-amber, html[data-design="unslop"] .badge-danger, html[data-design="unslop"] .badge-sky { background: rgb(var(--surface-2)); }
+html[data-design="unslop"] .pill-v, html[data-design="unslop"] .pill-n, html[data-design="unslop"] .pill-d { border-radius: 6px; box-shadow: none; font-weight: 600; }
+html[data-design="unslop"] .table-fm tbody tr:hover td { background-color: rgb(var(--surface-2)); }
+html[data-design="unslop"] .table-fm tbody tr.is-mine td { background-color: rgb(var(--accent) / .08); }
+html[data-design="unslop"] .table-fm tbody tr:hover td:first-child, html[data-design="unslop"] .table-fm tbody tr:hover td:last-child { border-radius: 0; }
+html[data-design="unslop"] .table-fm tbody td { font-variant-numeric: tabular-nums; }
+html[data-design="unslop"] .kbd { border-radius: 5px; }
+
+/* ----- Mouvement : ce qui explique reste, le reste s'arrete ------------------------------------------------------------ */
+html[data-design="unslop"] .fade-up-stagger > * { animation-delay: 0ms !important; }
+html[data-design="unslop"] .skeleton { background-image: none; animation: none; }
+
+
+/* ----- Echelle typographique : des titres qui tiennent la page ------------------------------------------------------------ */
+html[data-design="unslop"] .text-2xl { font-size: 28px; line-height: 1.15; letter-spacing: -0.02em; }
+html[data-design="unslop"] .text-xl.font-display { font-size: 22px; letter-spacing: -0.015em; }
+html[data-design="unslop"] h1 { letter-spacing: -0.02em; }
+
+/* ----- Le moment du tableau de bord : le terrain ------------------------------------------------------------------------------
+   L'en-tete du club est un coin de pelouse tondue (bandes, lignes blanches) ; tout ce qui s'y trouve se relit en clair sur le vert,
+   grace a des jetons locaux. Le reste de l'ecran reste calme : c'est le seul aplat de couleur. */
+html[data-design="unslop"] .hero-terrain {
+  --ink: 255 255 255; --muted: 214 232 221; --faint: 196 219 205;
+  --surface: 24 78 50; --surface-2: 33 94 61; --surface-3: 42 108 72; --line: 58 124 85; --line-strong: 92 152 115;
+  --accent: 255 207 150; --win: 134 239 172; --draw: 253 224 71; --loss: 252 165 165; --amber: 253 224 71; --danger: 252 165 165;
+  background-color: rgb(24 78 50);
+  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / .035) 0 72px, transparent 72px 144px);
+  border-color: rgb(255 255 255 / .14);
+  color: #fff;
+}
+html[data-design="unslop"] .hero-terrain .pitch-lines { display: block; background: rgb(255 255 255 / .14); }
+html[data-design="unslop"] .hero-terrain .stat-tile { background: rgb(255 255 255 / .07); border-color: rgb(255 255 255 / .12); }
+html[data-design="unslop"] .hero-terrain .stat-tile .font-display { font-size: 48px; font-weight: 500; letter-spacing: -0.03em; }
+html[data-design="unslop"] .hero-terrain h1 a { font-size: 44px; font-weight: 600; letter-spacing: -0.025em; }
+html[data-design="unslop"] .hero-terrain .badge-accent { background: rgb(255 255 255 / .12); color: rgb(var(--accent)); }
+
+/* Le poste se lit d'un coup d'oeil : une couleur par ligne (gardien, defense, milieu, attaque). */
+html[data-design="unslop"] .badge-poste-gb  { background: rgb(var(--amber) / .16); color: rgb(var(--amber)); }
+html[data-design="unslop"] .badge-poste-def { background: rgb(var(--sky) / .16);   color: rgb(var(--sky)); }
+html[data-design="unslop"] .badge-poste-mil { background: rgb(var(--win) / .16);   color: rgb(var(--win)); }
+html[data-design="unslop"] .badge-poste-att { background: rgb(var(--accent) / .16); color: rgb(var(--accent)); }
+
+/* Mode jour : la barre laterale est le vestiaire, un graphite profond qui donne du relief au papier clair. En nuit, elle est deja sombre. */
+html[data-design="unslop"][data-theme="light"] .shell-sidebar {
+  --bg: 18 18 20; --surface: 24 24 27; --surface-2: 36 36 40; --surface-3: 46 46 52; --line: 44 44 50; --line-strong: 72 72 80;
+  --ink: 244 244 245; --muted: 183 183 191; --faint: 158 158 166;
+  --accent: 140 182 224; --accent-strong: 47 93 138; --accent-deep: 30 64 98;
+  --glass: rgb(24 24 27 / .98); --sky: 103 190 215; --amber: 251 191 36;
+  background-color: rgb(24 24 27);
+  color: rgb(var(--ink));
+}
+/* Dans la barre laterale sombre du mode jour, le texte d'accent des badges reprend l'accent clair (et non le ton profond prevu pour fond clair). */
+html[data-design="unslop"][data-theme="light"] .shell-sidebar .badge-accent { color: rgb(var(--accent)); background: rgb(var(--accent) / .16); }
+/* Mode jour : le bleu-vert des defenseurs, un ton plus profond pour tenir 4,5:1 sur sa teinte. */
+html[data-design="unslop"][data-theme="light"] .badge-poste-def { color: rgb(8 100 124); }
