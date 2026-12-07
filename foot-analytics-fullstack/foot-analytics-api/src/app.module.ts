@@ -13,6 +13,7 @@ import { MatchsModule } from "@/features/matchs/matchs.module";
 import { EntrainementsModule } from "@/features/entrainements/entrainements.module";
 import { BlessuresModule } from "@/features/blessures/blessures.module";
 import { ScoutingModule } from "@/features/scouting/scouting.module";
+import { FairPlayModule } from "@/features/fair-play/fair-play.module";
 import { ClassementModule } from "@/features/classement/classement.module";
 import { StatsModule } from "@/features/stats/stats.module";
 import { FmiModule } from "@/features/fmi/fmi.module";
@@ -48,6 +49,7 @@ import { AuditModule } from "@/features/audit/audit.module";
     BlessuresModule,
     ScoutingModule,
     ClassementModule,
+    FairPlayModule,
     StatsModule,
     FmiModule,
     DerivationModule,
