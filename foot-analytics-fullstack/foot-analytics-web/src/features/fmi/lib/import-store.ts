@@ -188,49 +188,69 @@ export function createImportStore(deps: ImportStoreDeps): ImportStore {
     set({ items: state.items.map((e) => (e.id === id ? { ...e, ...patch } : e)) });
   }
 
-  async function boucle() {
+  // Un seul mecanisme de travail (drapeau `running`) pour les lots et la reconstruction manuelle : tout ce qui est
+  // ajoute pendant qu'il tourne est repris avant de rendre la main, donc rien ne reste "queued" une fois `running` faux.
+  async function travailler(reconstructionManuelle: boolean) {
     running = true;
     const gen = generation;
-    let nouveaux = 0, misAJour = 0, echecs = 0, total = 0, fait = 0;
-    set({ busy: true, derive: null });
-    while (queue.length > 0 && gen === generation) {
-      total = fait + queue.length;
-      const { id, file } = queue.shift()!;
-      set({ progression: `Import ${fait + 1}/${total}…` });
-      maj(id, { status: "parsing" });
-      try {
-        const res = await deps.importer(file);
-        if (gen !== generation) return;
-        if (res.reimport) misAJour++; else nouveaux++;
-        maj(id, {
-          status: "ok", matchId: res.matchId, resume: res.resume, reimport: res.reimport,
-          avertissements: res.avertissements, finishedAt: now(),
-        });
-      } catch (err) {
-        if (gen !== generation) return;
-        echecs++;
-        const e = err as { message?: string; code?: string };
-        maj(id, { status: "error", error: e?.message ?? "Erreur d'import", code: e?.code, finishedAt: now() });
-      }
-      fait++;
-    }
-    if (gen !== generation) return;
+    set({ busy: true });
 
-    // Reconstruction unique des effectifs + classement, pilotee par le store : elle a lieu meme si la page est demontee.
-    const bilan = `${fait} feuille(s) : ${nouveaux} nouvelle(s), ${misAJour} mise(s) à jour, ${echecs} echec(s).`;
-    set({ progression: "Reconstruction des effectifs et du classement…" });
-    let derive: string;
-    try {
-      const d = await deps.rebuild();
-      derive = d
-        ? `${bilan} Effectifs et classement reconstruits (${d.joueurs} joueurs, ${d.classement} équipes).`
-        : bilan;
-    } catch (e) {
-      derive = `${bilan} Reconstruction effectifs/classement : ${(e as Error).message}. Relance "Recalculer effectifs + classement".`;
+    if (reconstructionManuelle) {
+      set({ progression: "Reconstruction des effectifs et du classement…" });
+      let derive: string | null = state.derive;
+      try {
+        const d = await deps.rebuild();
+        if (d) derive = `Reconstruit : ${d.joueurs} joueurs, ${d.classement} équipes.`;
+      } catch (e) {
+        derive = "Reconstruction impossible : " + (e as Error).message;
+      }
+      if (gen !== generation) return;
+      set({ derive, progression: null });
     }
-    if (gen !== generation) return;
+
+    while (queue.length > 0) {
+      let nouveaux = 0, misAJour = 0, echecs = 0, fait = 0;
+      set({ derive: null });
+      while (queue.length > 0) {
+        const total = fait + queue.length;
+        const { id, file } = queue.shift()!;
+        set({ progression: `Import ${fait + 1}/${total}…` });
+        maj(id, { status: "parsing" });
+        try {
+          const res = await deps.importer(file);
+          if (gen !== generation) return;
+          if (res.reimport) misAJour++; else nouveaux++;
+          maj(id, {
+            status: "ok", matchId: res.matchId, resume: res.resume, reimport: res.reimport,
+            avertissements: res.avertissements, finishedAt: now(),
+          });
+        } catch (err) {
+          if (gen !== generation) return;
+          echecs++;
+          const e = err as { message?: string; code?: string };
+          maj(id, { status: "error", error: e?.message ?? "Erreur d'import", code: e?.code, finishedAt: now() });
+        }
+        fait++;
+      }
+
+      // Reconstruction unique des effectifs + classement, pilotee par le store : elle a lieu meme si la page est demontee.
+      const bilan = `${fait} feuille(s) : ${nouveaux} nouvelle(s), ${misAJour} mise(s) à jour, ${echecs} echec(s).`;
+      set({ progression: "Reconstruction des effectifs et du classement…" });
+      let derive: string;
+      try {
+        const d = await deps.rebuild();
+        derive = d
+          ? `${bilan} Effectifs et classement reconstruits (${d.joueurs} joueurs, ${d.classement} équipes).`
+          : bilan;
+      } catch (e) {
+        derive = `${bilan} Reconstruction effectifs/classement : ${(e as Error).message}. Relance "Recalculer effectifs + classement".`;
+      }
+      if (gen !== generation) return;
+      set({ derive, progression: null });
+    }
+
     running = false;
-    set({ derive, progression: null, busy: false });
+    set({ progression: null, busy: false });
   }
 
   async function enqueue(files: File[]) {
@@ -244,22 +264,12 @@ export function createImportStore(deps: ImportStoreDeps): ImportStore {
         ...ajouts.map((a): ImportEntry => ({ id: a.id, name: a.file.name, size: a.file.size, status: "queued" })),
       ],
     });
-    if (!running) await boucle();
+    if (!running) await travailler(false);
   }
 
   async function rebuildNow() {
-    if (state.busy) return;
-    const gen = generation;
-    set({ busy: true, progression: "Reconstruction des effectifs et du classement…" });
-    let derive: string | null = state.derive;
-    try {
-      const d = await deps.rebuild();
-      if (d) derive = `Reconstruit : ${d.joueurs} joueurs, ${d.classement} équipes.`;
-    } catch (e) {
-      derive = "Reconstruction impossible : " + (e as Error).message;
-    }
-    if (gen !== generation) return;
-    set({ derive, progression: null, busy: false });
+    if (running) return;
+    await travailler(true);
   }
 
   function clear() {
