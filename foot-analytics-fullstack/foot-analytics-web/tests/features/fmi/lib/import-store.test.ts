@@ -327,3 +327,73 @@ describe("donnees stockees : metadonnees d'affichage uniquement (critere 6)", ()
     expect(store.getState().items[0]).not.toHaveProperty("file");
   });
 });
+
+describe("travail ajoute pendant une reconstruction (file unique)", () => {
+  it("(a) fichiers ajoutes pendant la reconstruction du lot : traites, 2e reconstruction, rien en attente", async () => {
+    const r1 = differe<null>();
+    let appels = 0;
+    const rebuild = vi.fn(() => (++appels === 1 ? r1.promise : Promise.resolve(null)));
+    const { store } = fabrique({ rebuild, importer: async (f) => { if (f.name === "c.pdf") throw new Error("ko"); return ok; } });
+    const lot = store.enqueue([pdf("a.pdf")]);
+    await flush();
+    expect(rebuild).toHaveBeenCalledTimes(1);               // le lot est en reconstruction
+    const second = store.enqueue([pdf("b.pdf"), pdf("c.pdf")]);
+    r1.resolve(null);
+    await Promise.all([lot, second]);
+    expect(rebuild).toHaveBeenCalledTimes(2);
+    expect(store.getState().items.map((e) => e.status)).toEqual(["ok", "ok", "error"]);
+    expect(store.getState().busy).toBe(false);
+  });
+
+  it("(b) fichiers ajoutes pendant rebuildNow : traites ensuite, busy reste vrai jusqu'a la fin", async () => {
+    const r1 = differe<null>();
+    const imp = differe<ImportResult>();
+    let appels = 0;
+    const rebuild = vi.fn(() => (++appels === 1 ? r1.promise : Promise.resolve(null)));
+    const { store } = fabrique({ rebuild, importer: () => imp.promise });
+    const manuel = store.rebuildNow();
+    await flush();
+    expect(store.getState().busy).toBe(true);
+    const ajout = store.enqueue([pdf("a.pdf")]);
+    await flush();
+    expect(store.getState().items[0].status).toBe("queued");   // pas avant la fin de la reconstruction
+    r1.resolve(null);
+    await flush();
+    expect(store.getState().busy).toBe(true);
+    expect(store.getState().items[0].status).toBe("parsing");
+    imp.resolve(ok);
+    await Promise.all([manuel, ajout]);
+    expect(store.getState().items[0].status).toBe("ok");
+    expect(store.getState().busy).toBe(false);
+  });
+
+  it("(c) rebuildNow pendant un lot ou sa reconstruction est sans effet", async () => {
+    const imp = differe<ImportResult>();
+    const r = differe<null>();
+    let phase = 0;
+    const rebuild = vi.fn(() => { phase++; return r.promise; });
+    const { store } = fabrique({ rebuild, importer: () => imp.promise });
+    const lot = store.enqueue([pdf("a.pdf")]);
+    await flush();
+    await store.rebuildNow();                                // pendant l'envoi
+    expect(rebuild).not.toHaveBeenCalled();
+    imp.resolve(ok);
+    await flush();
+    expect(rebuild).toHaveBeenCalledTimes(1);                // reconstruction du lot en cours
+    await store.rebuildNow();                                // pendant la reconstruction
+    expect(rebuild).toHaveBeenCalledTimes(1);
+    r.resolve(null);
+    await lot;
+    expect(phase).toBe(1);
+  });
+
+  it("(d) une fois stabilise : busy faux, aucune entree en attente ni en cours", async () => {
+    const { store } = fabrique();
+    await Promise.all([store.enqueue([pdf("a.pdf")]), store.enqueue([pdf("b.pdf")]), store.rebuildNow()]);
+    const s = store.getState();
+    expect(s.busy).toBe(false);
+    expect(s.progression).toBeNull();
+    expect(s.items.filter((e) => e.status === "queued" || e.status === "parsing")).toEqual([]);
+    expect(s.items).toHaveLength(2);
+  });
+});
