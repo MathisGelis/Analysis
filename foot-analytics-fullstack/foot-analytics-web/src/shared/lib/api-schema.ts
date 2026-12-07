@@ -772,6 +772,22 @@ export interface paths {
         patch: operations["Equipes_update"];
         trace?: never;
     };
+    "/fair-play/equipes/{equipeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FairPlay_lire"];
+        put: operations["FairPlay_enregistrer"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/fmi/import": {
         parameters: {
             query?: never;
@@ -1760,6 +1776,9 @@ export interface components {
             dispositifs: "libre" | "renseigner";
             modifier: boolean;
         };
+        EnregistrerFairPlayDto: {
+            lignes: components["schemas"]["LigneFairPlayDto"][];
+        };
         EnregistrerTactiqueDto: {
             capitaineId?: string | null;
             equipeId: string;
@@ -1819,6 +1838,11 @@ export interface components {
             motif: string;
             sousType: string;
             type: string;
+        };
+        FairPlayReponseDto: {
+            durees: string[];
+            lignes: components["schemas"]["LigneFairPlayReponseDto"][];
+            poids: number[];
         };
         FichierUniqueDto: {
             /** Format: binary */
@@ -1889,6 +1913,18 @@ export interface components {
             rang: number;
             saisonId: string;
             v: number;
+        };
+        LigneFairPlayDto: {
+            equipeId: string;
+            sanctions: number[];
+        };
+        LigneFairPlayReponseDto: {
+            equipeId: string;
+            mienne: boolean;
+            nom: string;
+            pointsPerdus: number;
+            sanctions: number[];
+            total: number;
         };
         LoginDto: {
             login: string;
@@ -3758,6 +3794,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Equipe"];
+                };
+            };
+        };
+    };
+    FairPlay_lire: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                equipeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FairPlayReponseDto"];
+                };
+            };
+        };
+    };
+    FairPlay_enregistrer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                equipeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnregistrerFairPlayDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FairPlayReponseDto"];
                 };
             };
         };

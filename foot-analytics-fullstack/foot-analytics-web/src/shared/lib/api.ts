@@ -30,6 +30,7 @@ import type { EntrainementDetail, EntrainementResume, EtatIa, ModeleListe, Plann
 import type { PageJournal } from "@/features/audit/lib/journal";
 import { reconstruire, type EtatReconstruction } from "@/features/fmi/lib/reconstruction";
 import type { RapportFff } from "@/features/calendrier/lib/calendrier-fff";
+import type { TableauFairPlay } from "@/features/classement/lib/fair-play";
 import type { CriteresApi, OptionsRecherche, ReponseRecherche } from "@/features/recherche-joueurs/lib/recherche-joueurs";
 
 import type { paths } from "./api-schema";
@@ -415,6 +416,12 @@ export const api = {
     fd.append("file", fichier);
     return req<RapportFff>(route("post", "/calendrier-fff/equipes/{equipeId}/importer", { path: { equipeId } }), { body: fd });
   },
+
+  // Fair-play points of the league of a team, counted by hand by the club's staff.
+  fairPlay: (equipeId: string) =>
+    req<TableauFairPlay>(route("get", "/fair-play/equipes/{equipeId}", { path: { equipeId } })),
+  enregistrerFairPlay: (equipeId: string, lignes: { equipeId: string; sanctions: number[] }[]) =>
+    req<TableauFairPlay>(route("put", "/fair-play/equipes/{equipeId}", { path: { equipeId } }), { body: { lignes } }),
 
   // Reconstruit effectifs (tous clubs) + classement, en tache de fond suivie jusqu'a la fin (voir
   // features/fmi/lib/reconstruction.ts : une requete de plus de 2 minutes serait coupee par le relais Vercel).
