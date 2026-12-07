@@ -25,6 +25,7 @@ import { AuthService } from "@/features/auth/auth.service";
 import { JwtAuthGuard } from "@/features/auth/auth.guards";
 import { ClubsModule } from "@/features/clubs/clubs.module";
 import { CalendrierFffModule } from "@/features/calendrier-fff/calendrier-fff.module";
+import { FairPlayModule } from "@/features/fair-play/fair-play.module";
 import { EquipesModule } from "@/features/equipes/equipes.module";
 import { JoueursModule } from "@/features/joueurs/joueurs.module";
 import { MatchsModule } from "@/features/matchs/matchs.module";
@@ -80,6 +81,7 @@ export async function creerAppTest(): Promise<AppTest> {
       ClubsModule,
       EquipesModule,
       CalendrierFffModule,
+      FairPlayModule,
       JoueursModule,
       MatchsModule,
       EntrainementsModule,

@@ -1111,6 +1111,21 @@
         ],
         "type": "object"
       },
+      "EnregistrerFairPlayDto": {
+        "properties": {
+          "lignes": {
+            "items": {
+              "$ref": "#/components/schemas/LigneFairPlayDto"
+            },
+            "maxItems": 60,
+            "type": "array"
+          }
+        },
+        "required": [
+          "lignes"
+        ],
+        "type": "object"
+      },
       "EnregistrerTactiqueDto": {
         "properties": {
           "capitaineId": {
@@ -1349,6 +1364,34 @@
           "joueur",
           "joueur2",
           "equipe"
+        ],
+        "type": "object"
+      },
+      "FairPlayReponseDto": {
+        "properties": {
+          "durees": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "lignes": {
+            "items": {
+              "$ref": "#/components/schemas/LigneFairPlayReponseDto"
+            },
+            "type": "array"
+          },
+          "poids": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "durees",
+          "poids",
+          "lignes"
         ],
         "type": "object"
       },
@@ -1621,6 +1664,63 @@
           "bc",
           "pts",
           "forme"
+        ],
+        "type": "object"
+      },
+      "LigneFairPlayDto": {
+        "properties": {
+          "equipeId": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "sanctions": {
+            "items": {
+              "maximum": 99,
+              "minimum": 0,
+              "type": "number"
+            },
+            "maxItems": 6,
+            "minItems": 6,
+            "type": "array"
+          }
+        },
+        "required": [
+          "equipeId",
+          "sanctions"
+        ],
+        "type": "object"
+      },
+      "LigneFairPlayReponseDto": {
+        "properties": {
+          "equipeId": {
+            "type": "string"
+          },
+          "mienne": {
+            "type": "boolean"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "pointsPerdus": {
+            "type": "number"
+          },
+          "sanctions": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "equipeId",
+          "nom",
+          "mienne",
+          "sanctions",
+          "total",
+          "pointsPerdus"
         ],
         "type": "object"
       },
@@ -5624,6 +5724,84 @@
         ],
         "tags": [
           "Equipes"
+        ]
+      }
+    },
+    "/fair-play/equipes/{equipeId}": {
+      "get": {
+        "operationId": "FairPlay_lire",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairPlayReponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "FairPlay"
+        ]
+      },
+      "put": {
+        "operationId": "FairPlay_enregistrer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "equipeId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnregistrerFairPlayDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FairPlayReponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "FairPlay"
         ]
       }
     },

@@ -8,9 +8,10 @@
 
 import { useMemo, useState, useRef } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Scale } from "lucide-react";
 
 import { TabBar } from "@/shared/ui/TabBar";
+import { FairPlayPanneau } from "./FairPlayPanneau";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { FormeStrip } from "@/shared/ui/Charts";
 import { FatigueBar } from "@/features/joueurs/components/FatigueBar";
@@ -31,15 +32,26 @@ interface Props {
   matchs: MatchClassement[];
   joueurs: JoueurClassement[];
   ownClubId: string;
+  /** My team of the league shown: the fair-play points table is entered for its league. Absent: no button. */
+  equipePropreId?: string | null;
 }
 
 export function ClassementTabs({
-  classement, clubs, matchs, joueurs, ownClubId,
+  classement, clubs, matchs, joueurs, ownClubId, equipePropreId,
 }: Props) {
   const [tab, setTab] = useState<Tab>("table");
+  const [fairPlayOuvert, setFairPlayOuvert] = useState(false);
   return (
     <div className="space-y-5">
-      <TabBar onglets={TABS} actif={tab} onChange={setTab} label="Vues du classement" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <TabBar onglets={TABS} actif={tab} onChange={setTab} label="Vues du classement" />
+        {equipePropreId && (
+          <button type="button" className="btn gap-2 text-muted hover:text-ink" onClick={() => setFairPlayOuvert(true)} data-testid="fair-play-ouvrir">
+            <Scale size={14} aria-hidden /> Fair-play
+          </button>
+        )}
+      </div>
+      {fairPlayOuvert && equipePropreId && <FairPlayPanneau equipeId={equipePropreId} onClose={() => setFairPlayOuvert(false)} />}
 
       {tab === "table" && (
         <TableClassement classement={classement} clubs={clubs} ownClubId={ownClubId}/>
