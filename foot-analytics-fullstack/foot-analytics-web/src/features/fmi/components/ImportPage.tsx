@@ -7,30 +7,15 @@
 // effectifs et classement sont reconstruits une fois, en tache de fond suivie jusqu'a la fin. Un seul envoi de tout le
 // dossier, ou une reconstruction attendue d'une traite, depasserait les 2 minutes du relais Vercel -> API (502).
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import {
   Check, CloudUpload, File as FileIcon, FilesIcon, FileText, FolderUp,
   RefreshCw, X,
 } from "lucide-react";
 
-import { api } from "@/shared/lib/api";
 import { useReconstruction } from "@/features/fmi/lib/reconstruire-si-admin";
-
-type Status = "queued" | "parsing" | "ok" | "error";
-interface UploadItem {
-  name: string;
-  size: number;
-  status: Status;
-  matchId?: string;
-  resume?: { score: string; titulaires: number; evenements: number };
-  reimport?: boolean;
-  error?: string;
-  /** Raison de l'echec cote backend (parse_impossible | fmi_invalide | erreur_interne). */
-  code?: string;
-  /** Points d'attention : import reussi mais donnees partielles. */
-  avertissements?: string[];
-}
+import { useImports } from "@/features/fmi/lib/import-context";
 
 const LIBELLE_ECHEC: Record<string, string> = {
   parse_impossible: "PDF illisible",
@@ -39,95 +24,24 @@ const LIBELLE_ECHEC: Record<string, string> = {
 };
 
 export default function ImportPage() {
-  const [items, setItems] = useState<UploadItem[]>([]);
-  const [busy, setBusy] = useState(false);
-  const { estAdmin, reconstruire } = useReconstruction();
-  const [derive, setDerive] = useState<string | null>(null);
-  const [progression, setProgression] = useState<string | null>(null);
+  // La liste et les envois vivent dans ImportProvider : ils continuent hors de cette page.
+  const { items, busy, progression, derive, enqueue, rebuildNow } = useImports();
+  const { estAdmin } = useReconstruction();
   const folderInput = useRef<HTMLInputElement>(null);
 
   function onDrop(e: React.DragEvent) {
     e.preventDefault();
-    handleFiles(Array.from(e.dataTransfer.files));
+    void enqueue(Array.from(e.dataTransfer.files));
   }
   function onPickFiles(e: React.ChangeEvent<HTMLInputElement>) {
-    if (e.target.files) handleFiles(Array.from(e.target.files));
-  }
-
-  // Import un par un (sans recalcul a chaque fichier), puis une seule reconstruction.
-  async function handleFiles(files: File[]) {
-    const pdfs = files.filter((f) => f.name.toLowerCase().endsWith(".pdf"));
-    if (!pdfs.length) return;
-    setBusy(true);
-    setDerive(null);
-
-    // place les fichiers en file d'attente
-    setItems((cur) => [
-      ...cur,
-      ...pdfs.map((f) => ({ name: f.name, size: f.size, status: "parsing" as Status })),
-    ]);
-
-    let nouveaux = 0, misAJour = 0, echecs = 0;
-    for (const [n, file] of pdfs.entries()) {
-      setProgression(`Import ${n + 1}/${pdfs.length}…`);
-      try {
-        const res = await api.importFmi(file, false); // pas de recalcul a chaque fichier
-        if (res.reimport) misAJour++; else nouveaux++;
-        setItems((cur) =>
-          cur.map((c) =>
-            c.name === file.name && c.status === "parsing"
-              ? {
-                  ...c, status: "ok", matchId: res.matchId, resume: res.resume,
-                  reimport: res.reimport, avertissements: res.avertissements,
-                }
-              : c,
-          ),
-        );
-      } catch (err) {
-        echecs++;
-        setItems((cur) =>
-          cur.map((c) =>
-            c.name === file.name && c.status === "parsing"
-              ? { ...c, status: "error", error: (err as Error).message }
-              : c,
-          ),
-        );
-      }
-    }
-
-    // reconstruction unique des effectifs + classement
-    const bilan = `${pdfs.length} feuille(s) : ${nouveaux} nouvelle(s), ${misAJour} mise(s) à jour, ${echecs} echec(s).`;
-    setProgression(estAdmin ? "Reconstruction des effectifs et du classement…" : null);
-    try {
-      const d = await reconstruire();
-      if (!d) { setDerive(bilan); setProgression(null); setBusy(false); return; }
-      setDerive(`${bilan} Effectifs et classement reconstruits (${d.joueurs} joueurs, ${d.classement} équipes).`);
-    } catch (e) {
-      setDerive(`${bilan} Reconstruction effectifs/classement : ${(e as Error).message}. Relance "Recalculer effectifs + classement".`);
-    }
-    setProgression(null);
-    setBusy(false);
+    if (e.target.files) void enqueue(Array.from(e.target.files));
   }
 
   // Dossier complet : les memes envois un par un.
-  async function onPickFolder(e: React.ChangeEvent<HTMLInputElement>) {
+  function onPickFolder(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files ? Array.from(e.target.files) : [];
-    await handleFiles(files);
+    void enqueue(files);
     if (folderInput.current) folderInput.current.value = "";
-  }
-
-  async function rebuildNow() {
-    setBusy(true);
-    setProgression("Reconstruction des effectifs et du classement…");
-    try {
-      const d = await reconstruire();
-      if (!d) { setProgression(null); setBusy(false); return; }
-      setDerive(`Reconstruit : ${d.joueurs} joueurs, ${d.classement} équipes.`);
-    } catch (e) {
-      setDerive("Reconstruction impossible : " + (e as Error).message);
-    }
-    setProgression(null);
-    setBusy(false);
   }
 
   return (
@@ -214,8 +128,8 @@ export default function ImportPage() {
           </p>
         ) : (
           <ul className="space-y-2 max-h-[480px] overflow-auto">
-            {items.map((it, i) => (
-              <li key={i} className="panel-inset p-3 flex items-center gap-3">
+            {items.map((it) => (
+              <li key={it.id} className="panel-inset p-3 flex items-center gap-3">
                 <FileText size={18} className="text-faint shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-ink truncate">{it.name}</div>
@@ -236,7 +150,7 @@ export default function ImportPage() {
                     </ul>
                   )}
                 </div>
-                {it.status === "parsing" && (
+                {(it.status === "parsing" || it.status === "queued") && (
                   <span className="badge badge-sky">
                     <span className="w-2 h-2 rounded-full bg-sky animate-pulse" /> Traitement
                   </span>
