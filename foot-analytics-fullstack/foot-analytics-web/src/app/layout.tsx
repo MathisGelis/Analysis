@@ -27,6 +27,7 @@ import { getOwnEquipeIdServer, getOwnSaisonIdServer } from "@/features/equipes/l
 import { getCurrentUserServer, type User } from "@/features/auth/lib/auth";
 import { SessionProvider } from "@/features/auth/lib/session-context";
 import { AccesProvider } from "@/features/shell/lib/acces-context";
+import { ImportProvider } from "@/features/fmi/lib/import-context";
 import { ClubsProvider } from "@/features/clubs/lib/clubs-context";
 import { api } from "@/shared/lib/api";
 
@@ -101,6 +102,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <ClubsProvider clubs={clubs}>
               <AccesProvider saisons={saisons} role={utilisateur?.role ?? null}>
               <FeedbackProvider>
+              <ImportProvider>
               <NavProgress />
               <EnregistrementPwa />
               {connecte ? (
@@ -110,6 +112,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               ) : (
                 <main className="relative z-10">{children}</main>
               )}
+              </ImportProvider>
               </FeedbackProvider>
               </AccesProvider>
               </ClubsProvider>
