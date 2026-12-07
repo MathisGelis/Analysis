@@ -3,17 +3,18 @@ import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { ValidationPipe, Logger } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import helmet from "helmet";
 
 import { AuthService } from "@/features/auth/auth.service";
 import { BootstrapService } from "@/features/saisons/bootstrap.service";
 import { niveauxDeLog } from "@/common/log-level";
 import { EquipesService } from "@/features/equipes/equipes.service";
-import { confianceProxy } from "@/features/limites/ip-client";
+import { confianceProxy, verifierBffSecret } from "@/features/limites/ip-client";
+import { helmetApi, monterDocs } from "@/openapi/openapi";
 
 import { AppModule } from "./app.module";
 
 async function bootstrap() {
+  verifierBffSecret();
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { logger: niveauxDeLog() });
   const production = process.env.NODE_ENV === "production";
 
@@ -21,7 +22,7 @@ async function bootstrap() {
   app.set("trust proxy", confianceProxy());
   app.disable("x-powered-by");
   // En-tetes de securite (HSTS, nosniff, frame-ancestors, referrer...). L'API ne sert que du JSON et des fichiers.
-  app.use(helmet());
+  app.use(helmetApi());
 
   // Prefixe global : toutes les routes sous /api
   app.setGlobalPrefix("api");
@@ -35,11 +36,7 @@ async function bootstrap() {
     .filter(Boolean);
   app.enableCors({
     origin: (origin, cb) => {
-      if (
-        !origin ||
-        allowList.includes(origin) ||
-        (!production && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))
-      ) {
+      if (!origin || allowList.includes(origin) || (!production && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) {
         cb(null, true);
       } else {
         cb(null, false);
@@ -49,6 +46,9 @@ async function bootstrap() {
     // Le front lit le nom du fichier propose par l'export PowerPoint.
     exposedHeaders: ["Content-Disposition"],
   });
+
+  // Swagger UI (/api/docs) : hors production uniquement, voir openapi/openapi.ts.
+  monterDocs(app);
 
   // Validation automatique des DTO (class-validator)
   app.useGlobalPipes(
@@ -60,14 +60,20 @@ async function bootstrap() {
   );
 
   // Base vide : cree le compte administrateur initial (mot de passe a usage unique, voir AuthService.bootstrapAdmin).
-  try { await app.get(AuthService).bootstrapAdmin(); }
-  catch (e) { new Logger("Bootstrap").error(`bootstrap admin: ${(e as Error).message}`); }
+  try {
+    await app.get(AuthService).bootstrapAdmin();
+  } catch (e) {
+    new Logger("Bootstrap").error(`bootstrap admin: ${(e as Error).message}`);
+  }
 
   // Cree la saison 2026-2027 si absente. Permet de constituer un
   // effectif avant le debut des championnats (aucun match a importer
   // n'est requis : on peut deja basculer la saison active dessus).
-  try { await app.get(BootstrapService).bootstrapSaisonsParDefaut(); }
-  catch (e) { new Logger("Bootstrap").error(`bootstrap saisons: ${(e as Error).message}`); }
+  try {
+    await app.get(BootstrapService).bootstrapSaisonsParDefaut();
+  } catch (e) {
+    new Logger("Bootstrap").error(`bootstrap saisons: ${(e as Error).message}`);
+  }
 
   // Rattrape les clones provisoires de la saison precedente devenus doublons
   // de la vraie equipe (autre poule) : fusion sure, joueurs et seances suivent.
@@ -81,9 +87,13 @@ async function bootstrap() {
         );
       }
       if (r.ambigus.length > 0) {
-        new Logger("Bootstrap").warn(`${r.ambigus.length} cas d'equipes ambigus non fusionnes (voir POST /equipes/maintenance/reconcilier)`);
+        new Logger("Bootstrap").warn(
+          `${r.ambigus.length} cas d'equipes ambigus non fusionnes (voir POST /equipes/maintenance/reconcilier)`,
+        );
       }
-    } catch (e) { new Logger("Bootstrap").error(`reconciliation des equipes: ${(e as Error).message}`); }
+    } catch (e) {
+      new Logger("Bootstrap").error(`reconciliation des equipes: ${(e as Error).message}`);
+    }
   }
 
   const port = process.env.PORT ?? 4000;

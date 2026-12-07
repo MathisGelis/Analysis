@@ -50,7 +50,10 @@ export function trouverForme(xml: string, id: number): { debut: number; fin: num
   let balise = "";
   for (const b of CONTENEURS) {
     const i = xml.lastIndexOf(`<${b}>`, repere);
-    if (i > debut) { debut = i; balise = b; }
+    if (i > debut) {
+      debut = i;
+      balise = b;
+    }
   }
   const fermeture = `</${balise}>`;
   const fin = xml.indexOf(fermeture, repere);
@@ -90,7 +93,10 @@ export function positionner(bloc: string, p: { x?: number; y?: number; cx?: numb
     r = r.replace(/<a:off x="(-?\d+)" y="(-?\d+)"\/>/, (_m, x, y) => `<a:off x="${Math.round(p.x ?? +x)}" y="${Math.round(p.y ?? +y)}"/>`);
   }
   if (p.cx !== undefined || p.cy !== undefined) {
-    r = r.replace(/<a:ext cx="(\d+)" cy="(\d+)"\/>/, (_m, cx, cy) => `<a:ext cx="${Math.round(p.cx ?? +cx)}" cy="${Math.round(p.cy ?? +cy)}"/>`);
+    r = r.replace(
+      /<a:ext cx="(\d+)" cy="(\d+)"\/>/,
+      (_m, cx, cy) => `<a:ext cx="${Math.round(p.cx ?? +cx)}" cy="${Math.round(p.cy ?? +cy)}"/>`,
+    );
   }
   return r;
 }
@@ -109,8 +115,10 @@ export function colorer(bloc: string, hex: string): string {
 
 /** Copie la forme `idSource` sous un nouvel identifiant (et un nom lisible). */
 export function dupliquer(xml: string, idSource: number, nouvelId: number, nom: string): string {
-  return forme(xml, idSource)
-    .replace(/<p:cNvPr id="\d+" name="[^"]*"/, `<p:cNvPr id="${nouvelId}" name="${echapper(nom).replace(/"/g, "&quot;")}"`);
+  return forme(xml, idSource).replace(
+    /<p:cNvPr id="\d+" name="[^"]*"/,
+    `<p:cNvPr id="${nouvelId}" name="${echapper(nom).replace(/"/g, "&quot;")}"`,
+  );
 }
 
 /* ------------------------------------------ texte ------------------------------------------ */
@@ -129,8 +137,12 @@ export interface OptionsTexte {
 
 function remplirParagraphe(modele: string, textes: string[], options: OptionsTexte): string {
   let p = modele.replace(/lang="en-US"/g, 'lang="fr-FR"');
-  if (options.taille) p = p.replace(/\bsz="\d+"/g, `sz="${options.taille}"`).replace(/<a:buSzPts val="\d+"\/>/g, `<a:buSzPts val="${options.taille}"/>`);
-  if (options.espaceAvant !== undefined) p = p.replace(/<a:spcBef><a:spcPts val="(\d+)"\/><\/a:spcBef>/, (m, v) => (+v > 0 ? `<a:spcBef><a:spcPts val="${options.espaceAvant}"/></a:spcBef>` : m));
+  if (options.taille)
+    p = p.replace(/\bsz="\d+"/g, `sz="${options.taille}"`).replace(/<a:buSzPts val="\d+"\/>/g, `<a:buSzPts val="${options.taille}"/>`);
+  if (options.espaceAvant !== undefined)
+    p = p.replace(/<a:spcBef><a:spcPts val="(\d+)"\/><\/a:spcBef>/, (m, v) =>
+      +v > 0 ? `<a:spcBef><a:spcPts val="${options.espaceAvant}"/></a:spcBef>` : m,
+    );
   const runs = p.match(/<a:r>[\s\S]*?<\/a:r>/g) ?? [];
   if (runs.length === 0) {
     // Paragraphe du modele sans segment : on en cree un, avant la fin de paragraphe.
@@ -141,7 +153,7 @@ function remplirParagraphe(modele: string, textes: string[], options: OptionsTex
   return p.replace(/<a:r>[\s\S]*?<\/a:r>/g, (run) => {
     const j = i++;
     // Les textes en trop vont au dernier segment ; les segments en trop restent vides (le style reste a portee de saisie).
-    const texte = j === runs.length - 1 ? textes.slice(j).join("") : textes[j] ?? "";
+    const texte = j === runs.length - 1 ? textes.slice(j).join("") : (textes[j] ?? "");
     return run.replace(RE_TEXTE, `<a:t>${echapper(texte)}</a:t>`);
   });
 }
@@ -159,7 +171,8 @@ export function definirTexte(bloc: string, paragraphes: ParagrapheTexte[], optio
   const modeles = bloc.slice(debut, fin).match(/<a:p>[\s\S]*?<\/a:p>/g) ?? [];
   const specs = paragraphes.length ? paragraphes : [""];
   const nouveaux = specs.map((spec, i) =>
-    remplirParagraphe(modeles[Math.min(i, modeles.length - 1)], Array.isArray(spec) ? spec : [spec], options));
+    remplirParagraphe(modeles[Math.min(i, modeles.length - 1)], Array.isArray(spec) ? spec : [spec], options),
+  );
   return bloc.slice(0, debut) + nouveaux.join("") + bloc.slice(fin);
 }
 
@@ -200,8 +213,9 @@ export function retirerDiapositive(paquet: Paquet, n: number): void {
   const cheminRels = `ppt/slides/_rels/slide${n}.xml.rels`;
 
   const rels = lire(paquet, RELS_PRESENTATION);
-  const rId = new RegExp(`<Relationship [^>]*Id="([^"]+)"[^>]*Target="slides/slide${n}\\.xml"`).exec(rels)?.[1]
-    ?? new RegExp(`<Relationship [^>]*Target="slides/slide${n}\\.xml"[^>]*Id="([^"]+)"`).exec(rels)?.[1];
+  const rId =
+    new RegExp(`<Relationship [^>]*Id="([^"]+)"[^>]*Target="slides/slide${n}\\.xml"`).exec(rels)?.[1] ??
+    new RegExp(`<Relationship [^>]*Target="slides/slide${n}\\.xml"[^>]*Id="([^"]+)"`).exec(rels)?.[1];
   if (!rId) throw new Error(`Diapositive ${n} absente de la presentation`);
   ecrire(paquet, RELS_PRESENTATION, enleverRelation(rels, `slides/slide${n}.xml`));
   ecrire(paquet, PRESENTATION, lire(paquet, PRESENTATION).replace(new RegExp(`<p:sldId [^>]*r:id="${rId}"[^>]*/>`), ""));
@@ -236,7 +250,10 @@ const REL_IMAGE = "http://schemas.openxmlformats.org/officeDocument/2006/relatio
 const TYPE_SLIDE = "application/vnd.openxmlformats-officedocument.presentationml.slide+xml";
 
 const numerosDiapositives = (paquet: Paquet) =>
-  [...paquet.keys()].map((k) => /^ppt\/slides\/slide(\d+)\.xml$/.exec(k)?.[1]).filter((n): n is string => !!n).map(Number);
+  [...paquet.keys()]
+    .map((k) => /^ppt\/slides\/slide(\d+)\.xml$/.exec(k)?.[1])
+    .filter((n): n is string => !!n)
+    .map(Number);
 
 /** Squelette d'une diapositive du modele : tout ce qui entoure ses formes (espaces de noms, fond, groupe racine, fin). */
 export function squeletteDiapositive(xml: string): { debut: string; fin: string } {
@@ -244,7 +261,9 @@ export function squeletteDiapositive(xml: string): { debut: string; fin: string 
   const finArbre = xml.lastIndexOf("</p:spTree>");
   if (finGroupe < 0 || finArbre < 0) throw new Error("Diapositive du modele sans arbre de formes");
   // Le groupe racine porte l'identifiant 1 : les formes d'une page neuve numerotent a partir de 2.
-  const debut = xml.slice(0, finGroupe + "</p:grpSpPr>".length).replace(/<p:cNvPr id="\d+" name="Shape \d+"\/>/, '<p:cNvPr id="1" name="Shape 1"/>');
+  const debut = xml
+    .slice(0, finGroupe + "</p:grpSpPr>".length)
+    .replace(/<p:cNvPr id="\d+" name="Shape \d+"\/>/, '<p:cNvPr id="1" name="Shape 1"/>');
   return { debut, fin: xml.slice(finArbre) };
 }
 
@@ -258,17 +277,33 @@ export function ajouterDiapositive(paquet: Paquet, xml: string, images: string[]
   const rels1 = lire(paquet, "ppt/slides/_rels/slide1.xml.rels");
   const disposition = /Target="(\.\.\/slideLayouts\/[^"]+)"/.exec(rels1)?.[1];
   if (!disposition) throw new Error("Disposition de diapositive introuvable dans le modele");
-  const rels = [`<Relationship Id="rId1" Type="${REL_LAYOUT}" Target="${disposition}"/>`,
-    ...images.map((img, i) => `<Relationship Id="rId${i + 2}" Type="${REL_IMAGE}" Target="../media/${img}"/>`)].join("");
+  const rels = [
+    `<Relationship Id="rId1" Type="${REL_LAYOUT}" Target="${disposition}"/>`,
+    ...images.map((img, i) => `<Relationship Id="rId${i + 2}" Type="${REL_IMAGE}" Target="../media/${img}"/>`),
+  ].join("");
   ecrire(paquet, `ppt/slides/slide${numero}.xml`, xml);
-  ecrire(paquet, `ppt/slides/_rels/slide${numero}.xml.rels`,
-    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`);
+  ecrire(
+    paquet,
+    `ppt/slides/_rels/slide${numero}.xml.rels`,
+    `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`,
+  );
 
-  ecrire(paquet, TYPES, lire(paquet, TYPES).replace("</Types>", `<Override ContentType="${TYPE_SLIDE}" PartName="/ppt/slides/slide${numero}.xml"/></Types>`));
+  ecrire(
+    paquet,
+    TYPES,
+    lire(paquet, TYPES).replace("</Types>", `<Override ContentType="${TYPE_SLIDE}" PartName="/ppt/slides/slide${numero}.xml"/></Types>`),
+  );
 
   const relsPres = lire(paquet, RELS_PRESENTATION);
   const rId = `rId${Math.max(0, ...[...relsPres.matchAll(/Id="rId(\d+)"/g)].map((m) => +m[1])) + 1}`;
-  ecrire(paquet, RELS_PRESENTATION, relsPres.replace("</Relationships>", `<Relationship Id="${rId}" Type="${REL_SLIDE}" Target="slides/slide${numero}.xml"/></Relationships>`));
+  ecrire(
+    paquet,
+    RELS_PRESENTATION,
+    relsPres.replace(
+      "</Relationships>",
+      `<Relationship Id="${rId}" Type="${REL_SLIDE}" Target="slides/slide${numero}.xml"/></Relationships>`,
+    ),
+  );
   const pres = lire(paquet, PRESENTATION);
   const idMax = Math.max(255, ...[...pres.matchAll(/<p:sldId id="(\d+)"/g)].map((m) => +m[1]));
   ecrire(paquet, PRESENTATION, pres.replace("</p:sldIdLst>", `<p:sldId id="${idMax + 1}" r:id="${rId}"/></p:sldIdLst>`));
@@ -278,8 +313,9 @@ export function ajouterDiapositive(paquet: Paquet, xml: string, images: string[]
 /** Fixe l'ordre des diapositives de la presentation (les numeros de fichier `slideN.xml`, du premier au dernier). */
 export function ordonnerDiapositives(paquet: Paquet, ordre: number[]): void {
   const rels = lire(paquet, RELS_PRESENTATION);
-  const rIdDe = (n: number) => new RegExp(`<Relationship [^>]*Id="([^"]+)"[^>]*Target="slides/slide${n}\\.xml"`).exec(rels)?.[1]
-    ?? new RegExp(`<Relationship [^>]*Target="slides/slide${n}\\.xml"[^>]*Id="([^"]+)"`).exec(rels)?.[1];
+  const rIdDe = (n: number) =>
+    new RegExp(`<Relationship [^>]*Id="([^"]+)"[^>]*Target="slides/slide${n}\\.xml"`).exec(rels)?.[1] ??
+    new RegExp(`<Relationship [^>]*Target="slides/slide${n}\\.xml"[^>]*Id="([^"]+)"`).exec(rels)?.[1];
   const pres = lire(paquet, PRESENTATION);
   const entrees = [...pres.matchAll(/<p:sldId [^>]*\/>/g)].map((m) => m[0]);
   const parRId = new Map(entrees.map((e) => [/r:id="([^"]+)"/.exec(e)![1], e]));

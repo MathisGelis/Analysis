@@ -9,26 +9,53 @@ import { creerMonde, Monde } from "@test/support/monde";
 
 let essai = 0;
 const id = (n: number) => `inv-${String(essai).padStart(4, "0")}-${String(n).padStart(4, "0")}`;
-const tir = (extra: object = {}) => ({ cote: "dom", type: "tir", resultat: "non_cadre", periode: 1, minute: 12, joueurNumero: 9, ...extra });
+const tir = (extra: object = {}) => ({
+  cote: "dom",
+  type: "tir",
+  resultat: "non_cadre",
+  periode: 1,
+  minute: 12,
+  joueurNumero: 9,
+  ...extra,
+});
 
 describe("direct : invitations a saisir", () => {
   let t: AppTest;
   let m: Monde;
-  beforeAll(async () => { t = await creerAppTest(); m = await creerMonde(t); });
+  beforeAll(async () => {
+    t = await creerAppTest();
+    m = await creerMonde(t);
+  });
   afterAll(() => t.fermer());
-  beforeEach(() => { essai++; });
+  beforeEach(() => {
+    essai++;
+  });
 
   const ref = () => t.compte({ login: `RI${Math.random().toString(36).slice(2, 7)}`, role: "referent", clubId: m.ol.id });
-  const matchNeuf = () => t.f.match({ clubDom: m.ol.id, clubExt: m.mions.id, equipeDomId: m.sen26.id, equipeExtId: m.mionsSen26.id, saisonId: m.s26.id, date: "2026-11-22", statut: "prevu", scoreDom: 0, scoreExt: 0 } as any);
+  const matchNeuf = () =>
+    t.f.match({
+      clubDom: m.ol.id,
+      clubExt: m.mions.id,
+      equipeDomId: m.sen26.id,
+      equipeExtId: m.mionsSen26.id,
+      saisonId: m.s26.id,
+      date: "2026-11-22",
+      statut: "prevu",
+      scoreDom: 0,
+      scoreExt: 0,
+    } as any);
   /** L'appel d'un invite : pas de compte, sa session dans l'en-tete Invite. */
-  const invite = (session: string) => (methode: string, chemin: string, corps?: unknown) => t.requete(methode, chemin, corps, { Authorization: `Invite ${session}` });
+  const invite = (session: string) => (methode: string, chemin: string, corps?: unknown) =>
+    t.requete(methode, chemin, corps, { Authorization: `Invite ${session}` });
   async function inviter(libelle = "Julie", extra: object = {}) {
     const mt = await matchNeuf();
     const staff = t.appel(await ref());
     const c = await staff("POST", `/direct/matchs/${mt.id}/invitations`, { libelle, ...extra });
     return { mt, staff, jeton: c.corps.jeton as string, invitation: c.corps.invitation, statut: c.statut };
   }
-  async function ouvrir(jeton: string) { return t.requete("POST", "/saisie/ouvrir", { jeton }); }
+  async function ouvrir(jeton: string) {
+    return t.requete("POST", "/saisie/ouvrir", { jeton });
+  }
 
   it("le staff cree une invitation : jeton montre une fois, seule l'empreinte est gardee", async () => {
     const { mt, jeton, invitation, statut } = await inviter("Julie", { peutChrono: true, dureeHeures: 6 });
@@ -50,7 +77,11 @@ describe("direct : invitations a saisir", () => {
     expect((await staff("GET", `/direct/matchs/${mt.id}/invitations`)).corps).toHaveLength(1);
     const tiers = await t.f.club("Club Tiers Inv");
     const intrus = t.appel(await t.compte({ login: "RTIERSI1", role: "referent", clubId: tiers.id }));
-    for (const [methode, chemin, corps] of [["POST", `/direct/matchs/${mt.id}/invitations`, { libelle: "X" }], ["GET", `/direct/matchs/${mt.id}/invitations`], ["DELETE", `/direct/matchs/${mt.id}/invitations/abc`]] as const) {
+    for (const [methode, chemin, corps] of [
+      ["POST", `/direct/matchs/${mt.id}/invitations`, { libelle: "X" }],
+      ["GET", `/direct/matchs/${mt.id}/invitations`],
+      ["DELETE", `/direct/matchs/${mt.id}/invitations/abc`],
+    ] as const) {
       expect((await intrus(methode, chemin, corps)).statut).toBe(403);
       expect((await t.appel()(methode, chemin, corps)).statut).toBe(401);
     }
@@ -67,7 +98,8 @@ describe("direct : invitations a saisir", () => {
   it("dix invitations actives au plus par match", async () => {
     const mt = await matchNeuf();
     const staff = t.appel(await ref());
-    for (let i = 0; i < 10; i++) expect((await staff("POST", `/direct/matchs/${mt.id}/invitations`, { libelle: `P${i}` })).statut).toBe(201);
+    for (let i = 0; i < 10; i++)
+      expect((await staff("POST", `/direct/matchs/${mt.id}/invitations`, { libelle: `P${i}` })).statut).toBe(201);
     expect((await staff("POST", `/direct/matchs/${mt.id}/invitations`, { libelle: "de trop" })).statut).toBe(409);
   });
 
@@ -106,13 +138,15 @@ describe("direct : invitations a saisir", () => {
     // Un saisisseur invite ne voit jamais la fatigue (donnee de sante) : seule la saisie lui est ouverte.
     for (const j of etat.corps.joueurs) expect(j).not.toHaveProperty("fatigue");
     expect((await moi("PUT", `/saisie/evenements/${id(1)}`, tir({ resultat: "but" }))).statut).toBe(200);
-    await moi("PUT", `/saisie/evenements/${id(1)}`, tir({ resultat: "but" }));                  // rejoue : pas de doublon
+    await moi("PUT", `/saisie/evenements/${id(1)}`, tir({ resultat: "but" })); // rejoue : pas de doublon
     const vu = (await moi("GET", "/saisie/etat")).corps;
     expect(vu.evenements).toHaveLength(1);
     expect(vu.score).toEqual({ dom: 1, ext: 0 });
     expect(JSON.stringify(vu)).not.toContain("auteurId");
     // Le staff voit le meme match, et l'evenement est attribue a l'invite.
-    const ligne = await t.ds.getRepository((await import("@/features/direct/evenement-direct.entity")).EvenementDirect).findOne({ where: { id: id(1) } });
+    const ligne = await t.ds
+      .getRepository((await import("@/features/direct/evenement-direct.entity")).EvenementDirect)
+      .findOne({ where: { id: id(1) } });
     expect(ligne!.auteurId).toMatch(/^invite:/);
     expect((await staff("GET", `/direct/matchs/${mt.id}`)).corps.score).toEqual({ dom: 1, ext: 0 });
     expect((await moi("DELETE", `/saisie/evenements/${id(1)}`)).statut).toBe(204);
@@ -136,7 +170,18 @@ describe("direct : invitations a saisir", () => {
     const autre = await matchNeuf();
     const moi = invite((await ouvrir(jeton)).corps.session);
     // Une session d'invite n'est PAS un jeton de compte : toutes les routes du reste de l'application la refusent.
-    for (const chemin of ["/matchs", `/matchs/${mt.id}`, "/joueurs", "/blessures", "/auth/me", `/direct/matchs/${mt.id}`, `/direct/matchs/${autre.id}`, `/apres-match/matchs/${mt.id}`, `/analyse-jeu/matchs/${mt.id}/resume`, `/direct/matchs/${mt.id}/invitations`]) {
+    for (const chemin of [
+      "/matchs",
+      `/matchs/${mt.id}`,
+      "/joueurs",
+      "/blessures",
+      "/auth/me",
+      `/direct/matchs/${mt.id}`,
+      `/direct/matchs/${autre.id}`,
+      `/apres-match/matchs/${mt.id}`,
+      `/analyse-jeu/matchs/${mt.id}/resume`,
+      `/direct/matchs/${mt.id}/invitations`,
+    ]) {
       expect([401, 403]).toContain((await moi("GET", chemin)).statut);
     }
     expect([401, 403, 404]).toContain((await moi("POST", `/direct/matchs/${mt.id}/cloture`)).statut);
@@ -149,9 +194,11 @@ describe("direct : invitations a saisir", () => {
   it("un jeton de compte ne sert pas de session d'invite, et inversement", async () => {
     const { jeton } = await inviter();
     const compte = await ref();
-    expect((await t.requete("GET", "/saisie/etat", undefined, { Authorization: `Bearer ${(compte as any).jeton ?? ""}` })).statut).toBe(401);
+    expect((await t.requete("GET", "/saisie/etat", undefined, { Authorization: `Bearer ${(compte as any).jeton ?? ""}` })).statut).toBe(
+      401,
+    );
     expect((await invite("x".repeat(43))("GET", "/saisie/etat")).statut).toBe(401);
-    expect((await invite(jeton)("GET", "/saisie/etat")).statut).toBe(401);     // le jeton du lien n'est pas la session
+    expect((await invite(jeton)("GET", "/saisie/etat")).statut).toBe(401); // le jeton du lien n'est pas la session
     expect((await t.requete("GET", "/saisie/etat")).statut).toBe(401);
   });
 
@@ -161,7 +208,7 @@ describe("direct : invitations a saisir", () => {
     expect((await sa("GET", "/saisie/etat")).statut).toBe(200);
     expect((await a.staff("DELETE", `/direct/matchs/${a.mt.id}/invitations/${a.invitation.id}`)).corps.etat).toBe("revoquee");
     expect((await sa("GET", "/saisie/etat")).statut).toBe(401);
-    expect((await ouvrir(a.jeton)).statut).toBe(404);          // un lien revoque ne dit pas qu'il a existe
+    expect((await ouvrir(a.jeton)).statut).toBe(404); // un lien revoque ne dit pas qu'il a existe
 
     const b = await inviter("Expiree");
     const sb = invite((await ouvrir(b.jeton)).corps.session);
@@ -171,7 +218,7 @@ describe("direct : invitations a saisir", () => {
     const c = await inviter("Createur parti");
     const sc = invite((await ouvrir(c.jeton)).corps.session);
     const row = await t.ds.getRepository(InvitationDirect).findOne({ where: { id: c.invitation.id } });
-    await t.ds.getRepository(Utilisateur).update({ id: row!.creePar }, { desactiveLe: '2026-01-01T00:00:00.000Z' } as any);
+    await t.ds.getRepository(Utilisateur).update({ id: row!.creePar }, { desactiveLe: "2026-01-01T00:00:00.000Z" } as any);
     expect((await sc("GET", "/saisie/etat")).statut).toBe(401);
   });
 
@@ -197,10 +244,17 @@ describe("direct : invitations a saisir", () => {
     const { mt, jeton, staff, invitation } = await inviter("Tracee");
     const moi = invite((await ouvrir(jeton)).corps.session);
     await moi("PUT", `/saisie/evenements/${id(3)}`, tir());
-    await moi("PUT", `/saisie/evenements/${id(3)}`, tir({ minute: 14 }));          // modification : tracee
+    await moi("PUT", `/saisie/evenements/${id(3)}`, tir({ minute: 14 })); // modification : tracee
     await staff("DELETE", `/direct/matchs/${mt.id}/invitations/${invitation.id}`);
     const actions = (await t.ds.getRepository(JournalAudit).find()).filter((j) => j.cible === `match:${mt.id}`).map((j) => j.action);
-    expect(actions).toEqual(expect.arrayContaining(["direct.invitation_creee", "direct.invitation_ouverte", "direct.evenement_modifie", "direct.invitation_revoquee"]));
+    expect(actions).toEqual(
+      expect.arrayContaining([
+        "direct.invitation_creee",
+        "direct.invitation_ouverte",
+        "direct.evenement_modifie",
+        "direct.invitation_revoquee",
+      ]),
+    );
     const brut = JSON.stringify(await t.ds.getRepository(JournalAudit).find());
     expect(brut).not.toContain(jeton);
     expect(brut).toContain("Tracee");

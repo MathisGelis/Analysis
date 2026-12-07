@@ -13,7 +13,15 @@ export type StatutDirect = "avant" | "en_cours" | "pause" | "mi_temps" | "termin
 
 export type ActionChrono = "demarrer" | "pause" | "reprendre" | "mi_temps" | "deuxieme_periode" | "fin" | "corriger";
 
-export const ACTIONS_CHRONO: readonly ActionChrono[] = ["demarrer", "pause", "reprendre", "mi_temps", "deuxieme_periode", "fin", "corriger"];
+export const ACTIONS_CHRONO: readonly ActionChrono[] = [
+  "demarrer",
+  "pause",
+  "reprendre",
+  "mi_temps",
+  "deuxieme_periode",
+  "fin",
+  "corriger",
+];
 
 export interface EtatChrono {
   statut: StatutDirect;
@@ -29,7 +37,13 @@ export interface EtatChrono {
 
 export class TransitionChronoInvalide extends Error {}
 
-export const etatInitial = (dureePeriodeMin = 45): EtatChrono => ({ statut: "avant", periode: 1, accumuleMs: 0, demarreLe: null, dureePeriodeMin });
+export const etatInitial = (dureePeriodeMin = 45): EtatChrono => ({
+  statut: "avant",
+  periode: 1,
+  accumuleMs: 0,
+  demarreLe: null,
+  dureePeriodeMin,
+});
 
 /** Minute a laquelle la periode commence : 0 en premiere periode, la duree d'une periode en seconde. */
 export const baseDeLaPeriode = (e: Pick<EtatChrono, "periode" | "dureePeriodeMin">): number => (e.periode - 1) * e.dureePeriodeMin;
@@ -55,7 +69,9 @@ export function libelleMinute(minute: number, periode: number, dureePeriodeMin: 
  * periode) sans changer son etat, en marche ou a l'arret. Refuse ce qui n'a pas de sens (reprendre un chrono qui tourne).
  */
 export function appliquerChrono(e: EtatChrono, action: ActionChrono, maintenant: number, minute?: number): EtatChrono {
-  const refuser = (msg: string): never => { throw new TransitionChronoInvalide(msg); };
+  const refuser = (msg: string): never => {
+    throw new TransitionChronoInvalide(msg);
+  };
   const arrete = (): EtatChrono => ({ ...e, accumuleMs: ecouleMs(e, maintenant), demarreLe: null });
   switch (action) {
     case "demarrer":

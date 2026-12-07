@@ -17,9 +17,7 @@ import { Saison } from "./saison.entity";
 export class BootstrapService {
   private readonly log = new Logger(BootstrapService.name);
 
-  constructor(
-    @InjectRepository(Saison) private saisons: Repository<Saison>,
-  ) {}
+  constructor(@InjectRepository(Saison) private saisons: Repository<Saison>) {}
 
   /**
    * Cree la saison 2026-2027 si elle n'existe pas. Si aucune saison
@@ -40,8 +38,6 @@ export class BootstrapService {
       statut: "a_venir",
     });
     await this.saisons.save(s);
-    this.log.log(
-      `Saison ${NOM} creee${aucuneActive ? " (active par defaut)" : ""}.`,
-    );
+    this.log.log(`Saison ${NOM} creee${aucuneActive ? " (active par defaut)" : ""}.`);
   }
 }

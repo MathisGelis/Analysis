@@ -1,17 +1,48 @@
 import {
-  bilan, butsParTranche, calculerTendances, courbeForme, discipline, dynamiqueForme, genererInsights, lieux, MatchTendance, moities, parNiveauAdversaire, profilScores, rotation, series, tailleFenetre,
+  bilan,
+  butsParTranche,
+  calculerTendances,
+  courbeForme,
+  discipline,
+  dynamiqueForme,
+  genererInsights,
+  lieux,
+  MatchTendance,
+  moities,
+  parNiveauAdversaire,
+  profilScores,
+  rotation,
+  series,
+  tailleFenetre,
 } from "@/features/analyse/tendances";
 
 let seq = 0;
 const match = (bp: number, bc: number, o: Partial<MatchTendance> = {}): MatchTendance => ({
-  matchId: `m${++seq}`, date: null, journee: String(seq), domicile: true, adversaireId: `adv${seq}`,
-  bp, bc, cartonsJaunes: 0, cartonsRouges: 0, minutesCartons: [], minutesButsPour: [], minutesButsContre: [],
-  titulaires: null, ...o,
+  matchId: `m${++seq}`,
+  date: null,
+  journee: String(seq),
+  domicile: true,
+  adversaireId: `adv${seq}`,
+  bp,
+  bc,
+  cartonsJaunes: 0,
+  cartonsRouges: 0,
+  minutesCartons: [],
+  minutesButsPour: [],
+  minutesButsContre: [],
+  titulaires: null,
+  ...o,
 });
 /** Serie de matchs a partir de scores "2-0", "1-1"... */
-const scores = (...s: string[]) => s.map((x) => { const [a, b] = x.split("-").map(Number); return match(a, b); });
+const scores = (...s: string[]) =>
+  s.map((x) => {
+    const [a, b] = x.split("-").map(Number);
+    return match(a, b);
+  });
 
-beforeEach(() => { seq = 0; });
+beforeEach(() => {
+  seq = 0;
+});
 
 describe("bilan / courbeForme", () => {
   it("compte V N D, points, buts et moyennes", () => {
@@ -24,8 +55,8 @@ describe("bilan / courbeForme", () => {
   it("points cumules et moyenne glissante sur 5 matchs", () => {
     const c = courbeForme(scores("1-0", "1-0", "1-0", "0-1", "0-1", "0-1", "0-1"));
     expect(c.map((p) => p.ptsCumules)).toEqual([3, 6, 9, 9, 9, 9, 9]);
-    expect(c[6].ppmGlissant).toBe(0.6);       // fenetre = matchs 3 a 7 : V, D, D, D, D -> 3 pts / 5
-    expect(c[0].ppmGlissant).toBe(3);         // fenetre reduite au 1er match
+    expect(c[6].ppmGlissant).toBe(0.6); // fenetre = matchs 3 a 7 : V, D, D, D, D -> 3 pts / 5
+    expect(c[0].ppmGlissant).toBe(3); // fenetre reduite au 1er match
   });
 });
 
@@ -47,7 +78,7 @@ describe("dynamiqueForme", () => {
     expect(f.avant.ppm).toBe(0);
     expect(f.ecartPpm).toBe(3);
     expect(f.attaque).toBe("hausse");
-    expect(f.defense).toBe("hausse");           // encaisse moins
+    expect(f.defense).toBe("hausse"); // encaisse moins
     expect(f.score).toBeGreaterThanOrEqual(80);
     expect(f.libelle).toBe("Tres bonne dynamique");
   });
@@ -69,9 +100,12 @@ describe("series", () => {
   it("series en cours (2 matchs mini) et records", () => {
     const s = series(scores("0-1", "0-1", "2-0", "1-0", "3-0", "0-0"));
     // invaincu : 4 (V V V N) ; victoires : rompue par le nul ; sans encaisser : 4
-    expect(s.enCours).toEqual(expect.arrayContaining([
-      { type: "invaincu", longueur: 4 }, { type: "sans_encaisser", longueur: 4 },
-    ]));
+    expect(s.enCours).toEqual(
+      expect.arrayContaining([
+        { type: "invaincu", longueur: 4 },
+        { type: "sans_encaisser", longueur: 4 },
+      ]),
+    );
     expect(s.enCours.find((x) => x.type === "victoires")).toBeUndefined();
     expect(s.records.find((x) => x.type === "victoires")!.longueur).toBe(3);
     expect(s.records.find((x) => x.type === "defaites")!.longueur).toBe(2);
@@ -88,10 +122,7 @@ describe("series", () => {
 
 describe("lieux / profilScores / moities", () => {
   it("ecart domicile - exterieur seulement avec 3 matchs de chaque cote", () => {
-    const ms = [
-      ...[1, 2, 3].map(() => match(2, 0, { domicile: true })),
-      ...[1, 2, 3].map(() => match(0, 2, { domicile: false })),
-    ];
+    const ms = [...[1, 2, 3].map(() => match(2, 0, { domicile: true })), ...[1, 2, 3].map(() => match(0, 2, { domicile: false }))];
     const l = lieux(ms);
     expect(l.domicile.ppm).toBe(3);
     expect(l.exterieur.ppm).toBe(0);
@@ -100,7 +131,14 @@ describe("lieux / profilScores / moities", () => {
   });
   it("profil : clean sheets, matchs muets, matchs serres, gros ecarts", () => {
     const p = profilScores(scores("1-0", "0-0", "4-0", "0-3", "2-1", "0-1"));
-    expect(p).toMatchObject({ matchs: 6, matchsSansEncaisser: 3, matchsSansMarquer: 3, matchsSerres: 4, grossesVictoires: 1, grossesDefaites: 1 });
+    expect(p).toMatchObject({
+      matchs: 6,
+      matchsSansEncaisser: 3,
+      matchsSansMarquer: 3,
+      matchsSerres: 4,
+      grossesVictoires: 1,
+      grossesDefaites: 1,
+    });
     expect(p.recordMatchsSerres).toMatchObject({ joues: 4, v: 2, n: 1, d: 1 });
   });
   it("moities : null sous 8 matchs, sinon premiere et seconde", () => {
@@ -141,7 +179,7 @@ describe("discipline / butsParTranche", () => {
     ];
     const b = butsParTranche(ms);
     expect(b.disponible).toBe(true);
-    expect(b.pour).toEqual([2, 1, 1, 1, 0, 1]);     // 5, 10 | 20 | 44 | 50 | - | 80
+    expect(b.pour).toEqual([2, 1, 1, 1, 0, 1]); // 5, 10 | 20 | 44 | 50 | - | 80
     expect(b.pour.reduce((s, x) => s + x, 0)).toBe(6);
     expect(b.contre[0]).toBe(1);
     expect(b.contre[5]).toBe(1);
@@ -160,9 +198,7 @@ describe("rotation", () => {
     expect(r.moyenne).toBe(1.5);
   });
   it("un match sans composition ne casse pas la chaine", () => {
-    const r = rotation([
-      match(1, 0, { titulaires: xi(1, 2) }), match(1, 0, { titulaires: null }), match(1, 0, { titulaires: xi(1, 3) }),
-    ]);
+    const r = rotation([match(1, 0, { titulaires: xi(1, 2) }), match(1, 0, { titulaires: null }), match(1, 0, { titulaires: xi(1, 3) })]);
     expect(r.changements).toEqual([null, null, 1]);
   });
   it("le onze qui bouge de plus en plus : hausse", () => {
@@ -181,13 +217,18 @@ describe("parNiveauAdversaire", () => {
   it("tiers de la poule : haut, milieu, bas ; les matchs sans rang sont ignores", () => {
     const rangs: Record<string, number> = { a: 1, b: 2, c: 6, d: 11, e: 12 };
     const ms = [
-      match(0, 2, { adversaireId: "a" }), match(1, 1, { adversaireId: "b" }),
-      match(2, 0, { adversaireId: "d" }), match(3, 0, { adversaireId: "e" }),
-      match(1, 0, { adversaireId: "c" }), match(4, 0, { adversaireId: "inconnu" }),
+      match(0, 2, { adversaireId: "a" }),
+      match(1, 1, { adversaireId: "b" }),
+      match(2, 0, { adversaireId: "d" }),
+      match(3, 0, { adversaireId: "e" }),
+      match(1, 0, { adversaireId: "c" }),
+      match(4, 0, { adversaireId: "inconnu" }),
     ];
     const r = parNiveauAdversaire(ms, (m) => rangs[m.adversaireId!] ?? null, 12)!;
     expect(r.map((x) => [x.niveau, x.rangs, x.bilan.joues, x.bilan.pts])).toEqual([
-      ["haut", "1-4", 2, 1], ["milieu", "5-8", 1, 3], ["bas", "9-12", 2, 6],
+      ["haut", "1-4", 2, 1],
+      ["milieu", "5-8", 1, 3],
+      ["bas", "9-12", 2, 6],
     ]);
   });
   it("poule trop petite ou trop peu de matchs classes : null", () => {
@@ -237,10 +278,7 @@ describe("genererInsights", () => {
   });
 
   it("ecart domicile / exterieur", () => {
-    const ms = [
-      ...[1, 2, 3, 4].map(() => match(2, 0, { domicile: true })),
-      ...[1, 2, 3, 4].map(() => match(0, 2, { domicile: false })),
-    ];
+    const ms = [...[1, 2, 3, 4].map(() => match(2, 0, { domicile: true })), ...[1, 2, 3, 4].map(() => match(0, 2, { domicile: false }))];
     const i = calculerTendances(ms).insights.find((x) => x.id === "lieux-ecart")!;
     expect(i.titre).toMatch(/domicile/);
     expect(calculerTendances(ms).insights.map((x) => x.id)).toContain("defense-exterieur");
@@ -254,8 +292,14 @@ describe("genererInsights", () => {
   it("niveau des adversaires : points perdus contre le bas du classement", () => {
     const rangs: Record<string, number> = {};
     const ms = [
-      ...[1, 2, 3].map((i) => { rangs[`b${i}`] = 12; return match(0, 1, { adversaireId: `b${i}` }); }),
-      ...[1, 2, 3].map((i) => { rangs[`h${i}`] = 1; return match(2, 1, { adversaireId: `h${i}` }); }),
+      ...[1, 2, 3].map((i) => {
+        rangs[`b${i}`] = 12;
+        return match(0, 1, { adversaireId: `b${i}` });
+      }),
+      ...[1, 2, 3].map((i) => {
+        rangs[`h${i}`] = 1;
+        return match(2, 1, { adversaireId: `h${i}` });
+      }),
     ];
     const ids = titres(ms, { rangDe: (m: MatchTendance) => rangs[m.adversaireId!] ?? null, nbEquipes: 12 });
     expect(ids).toEqual(expect.arrayContaining(["niveau-bas", "niveau-haut"]));
@@ -263,7 +307,8 @@ describe("genererInsights", () => {
 
   it("discipline : expulsions et cartons en fin de match", () => {
     const ms = [1, 2, 3, 4, 5, 6].map(() => match(1, 0, { cartonsJaunes: 1, cartonsRouges: 0, minutesCartons: [85] }));
-    ms[0].cartonsRouges = 1; ms[1].cartonsRouges = 1;
+    ms[0].cartonsRouges = 1;
+    ms[1].cartonsRouges = 1;
     const ids = titres(ms);
     expect(ids).toEqual(expect.arrayContaining(["discipline-rouges", "discipline-fin"]));
   });

@@ -9,10 +9,10 @@ export class Entrainement {
   @Column({ nullable: true }) date: string;
   @Column({ nullable: true }) jour: string;
   @Column({ nullable: true }) heure: string;
-  @Column({ nullable: true }) type: string;       // tactique/physique/recup...
+  @Column({ nullable: true }) type: string; // tactique/physique/recup...
   @Column({ nullable: true }) theme: string;
   @Column({ type: "int", default: 90 }) dureeMin: number;
-  @Column({ type: "int", nullable: true }) intensite: number;  // /10 (echelle RPE)
+  @Column({ type: "int", nullable: true }) intensite: number; // /10 (echelle RPE)
   // Charge en UA-RPE (Unite Arbitraire de Foster) : duree x RPE_modulee.
   // Voir EntrainementsService.calcCharge pour la formule.
   @Column({ type: "float", default: 0 }) charge: number;

@@ -29,7 +29,10 @@ describe("reentrainement automatique", () => {
     ds = await creerBaseTest();
     svc = creerIaService(ds);
   });
-  afterEach(async () => { jest.restoreAllMocks(); await ds.destroy(); });
+  afterEach(async () => {
+    jest.restoreAllMocks();
+    await ds.destroy();
+  });
 
   const lancerAuto = async (maintenant = Date.now()) => {
     const lance = await svc.lancer(null, { optimiser: false }, "auto", maintenant);
@@ -66,7 +69,7 @@ describe("reentrainement automatique", () => {
     expect(fin.decision!.comparaison!.nouveau.onze!).toBeGreaterThan(fin.decision!.comparaison!.ancien.onze!);
     expect(await actifs()).toEqual([fin.modele!.id]);
     expect((await svc.modeleActif())?.id).toBe(fin.modele!.id);
-    expect(await ds.getRepository(IaModele).count()).toBe(2);                   // l'ancien n'est pas supprime
+    expect(await ds.getRepository(IaModele).count()).toBe(2); // l'ancien n'est pas supprime
   });
 
   it("nouveau modele moins bon : l'actif reste en place, le nouveau est garde dans l'historique, non actif", async () => {
@@ -82,7 +85,7 @@ describe("reentrainement automatique", () => {
     expect(fin.decision).toMatchObject({ action: "conserve", appliquee: false });
     expect(fin.decision!.raison).toMatch(/Moins bon que Modele n°1.*historique/);
     expect(await actifs()).toEqual([ancien.id]);
-    expect(fin.modele).toMatchObject({ nom: "Modele n°2", actif: false });          // garde dans l'historique des modeles
+    expect(fin.modele).toMatchObject({ nom: "Modele n°2", actif: false }); // garde dans l'historique des modeles
     expect((await svc.listeModeles()).map((x) => x.nom).sort()).toEqual(["Modele n°1", "Modele n°2"]);
     expect((await svc.modeleActif())?.id).toBe(ancien.id);
   });
@@ -93,7 +96,10 @@ describe("reentrainement automatique", () => {
     jest.spyOn(entrainement, "entrainer").mockImplementationOnce(async (jeu, options) => {
       const r = await reel(jeu, options);
       const c = r.comparaison!;
-      return { ...r, comparaison: { ...c, nouveau: { onze: 0.7, postes: null, perte: 0.4 }, ancien: { onze: 0.7, postes: null, perte: 0.4 } } };
+      return {
+        ...r,
+        comparaison: { ...c, nouveau: { onze: 0.7, postes: null, perte: 0.4 }, ancien: { onze: 0.7, postes: null, perte: 0.4 } },
+      };
     });
     expect((await lancerAuto()).decision).toMatchObject({ action: "remplace", appliquee: true });
 
@@ -153,18 +159,18 @@ describe("reentrainement automatique", () => {
       const p = await svc.planning(t0);
       expect(p).toMatchObject({ actif: true, jour: 3, heure: 5, fuseau: "Europe/Paris", dernier: null });
       expect(p.prochain).toBe(new Date(mercredi1).toISOString());
-      expect(await svc.verifierPlanning(t0 + H)).toBeNull();                            // pas encore mercredi
-      expect(await svc.verifierPlanning(mercredi1 - H)).toBeNull();                     // une heure avant
+      expect(await svc.verifierPlanning(t0 + H)).toBeNull(); // pas encore mercredi
+      expect(await svc.verifierPlanning(mercredi1 - H)).toBeNull(); // une heure avant
     });
 
     it("le mercredi, l'entrainement de la semaine est lance une fois (rattrapage le jeudi compris), puis la semaine suivante", async () => {
       await insererLigue(ds, toute);
-      await svc.planning(mercredi1 - 3 * 86_400_000);                                   // cree le reglage "actif depuis lundi"
+      await svc.planning(mercredi1 - 3 * 86_400_000); // cree le reglage "actif depuis lundi"
       const lance = await svc.verifierPlanning(mercredi1 + H);
       expect(lance).toMatchObject({ statut: "en_cours", declencheur: "auto" });
       await svc.attendre(lance!.id);
-      expect(await svc.verifierPlanning(mercredi1 + 2 * H)).toBeNull();                 // deja fait cette semaine
-      expect(await svc.verifierPlanning(mercredi1 + 30 * H)).toBeNull();                // le jeudi aussi
+      expect(await svc.verifierPlanning(mercredi1 + 2 * H)).toBeNull(); // deja fait cette semaine
+      expect(await svc.verifierPlanning(mercredi1 + 30 * H)).toBeNull(); // le jeudi aussi
       const suivant = await svc.verifierPlanning(mercredi2 + H);
       expect(suivant).not.toBeNull();
       await svc.attendre(suivant!.id);
@@ -175,7 +181,7 @@ describe("reentrainement automatique", () => {
     it("serveur eteint le mercredi : l'entrainement est fait des le redemarrage", async () => {
       await insererLigue(ds, toute);
       await svc.planning(mercredi1 - 3 * 86_400_000);
-      const lance = await svc.verifierPlanning(mercredi1 + 2 * 86_400_000 + 5 * H);     // vendredi
+      const lance = await svc.verifierPlanning(mercredi1 + 2 * 86_400_000 + 5 * H); // vendredi
       expect(lance).not.toBeNull();
       await svc.attendre(lance!.id);
     });
@@ -185,7 +191,7 @@ describe("reentrainement automatique", () => {
       expect((await svc.definirPlanning(false, mercredi1 - 2 * H)).prochain).toBeNull();
       expect(await svc.verifierPlanning(mercredi1 + H)).toBeNull();
       expect(await ds.getRepository(IaReglage).findOneByOrFail({ cle: "planning" })).toMatchObject({ valeur: { actif: false } });
-      const rouvert = await svc.definirPlanning(true, mercredi1 + 5 * H);                // jeudi... ou presque : apres le passage
+      const rouvert = await svc.definirPlanning(true, mercredi1 + 5 * H); // jeudi... ou presque : apres le passage
       expect(rouvert).toMatchObject({ actif: true, prochain: new Date(mercredi2).toISOString() });
       expect(await svc.verifierPlanning(mercredi1 + 6 * H)).toBeNull();
     });
@@ -196,7 +202,7 @@ describe("reentrainement automatique", () => {
       const manuelEnCours = await svc.lancer("admin-1", { optimiser: false });
       expect(await svc.verifierPlanning(mercredi1 + H)).toBeNull();
       await svc.attendre(manuelEnCours.id);
-      const lance = await svc.verifierPlanning(mercredi1 + 2 * H);                      // a la prochaine verification
+      const lance = await svc.verifierPlanning(mercredi1 + 2 * H); // a la prochaine verification
       expect(lance).not.toBeNull();
       await svc.attendre(lance!.id);
     });
@@ -206,7 +212,12 @@ describe("reentrainement automatique", () => {
       await svc.planning(mercredi1 - 3 * 86_400_000);
       const vieux = new Date(mercredi1 + 30 * 60_000).toISOString();
       const interrompu = await ds.getRepository(IaEntrainement).save({
-        statut: "en_cours", progression: 30, options: { optimiser: true, saisonIds: null }, declencheur: "auto", maj: vieux, creeLe: vieux,
+        statut: "en_cours",
+        progression: 30,
+        options: { optimiser: true, saisonIds: null },
+        declencheur: "auto",
+        maj: vieux,
+        creeLe: vieux,
       } as IaEntrainement);
       // Quelques minutes apres, il donne encore signe de vie : on ne touche a rien.
       expect(await svc.verifierPlanning(mercredi1 + 32 * 60_000)).toBeNull();

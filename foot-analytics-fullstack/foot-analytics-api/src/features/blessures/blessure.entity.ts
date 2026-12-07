@@ -15,7 +15,7 @@ export class Blessure {
   @Column({ nullable: true }) gravite: string;
   @Column({ nullable: true }) dateDebut: string;
   @Column({ nullable: true }) retourEstime: string;
-  @Column({ nullable: true }) statut: string;     // Indisponible/Reprise/Suspendu
+  @Column({ nullable: true }) statut: string; // Indisponible/Reprise/Suspendu
   // Champ texte libre pour notes complementaires : "IRM prevu",
   // "Recoit physiothérapie", "Reprise progressive", etc.
   @Column({ type: "text", nullable: true }) details: string;

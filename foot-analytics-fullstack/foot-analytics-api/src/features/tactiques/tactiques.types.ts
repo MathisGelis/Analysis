@@ -10,11 +10,17 @@ export interface PlanContreRealise {
    */
   etat: "ok" | "aucun_match_prepare" | "match_non_joue" | "pas_de_plan" | "feuille_vide";
   match: {
-    id: string; date: string | null; journee: string | null; domicile: boolean;
-    adversaireClubId: string; buts: number; butsAdversaire: number;
+    id: string;
+    date: string | null;
+    journee: string | null;
+    domicile: boolean;
+    adversaireClubId: string;
+    buts: number;
+    butsAdversaire: number;
   } | null;
   plan: {
-    formation: string; modifieLe: string;
+    formation: string;
+    modifieLe: string;
     /** "match" : plan rattache a ce match ; "courant" : plan courant de l'equipe, a defaut. */
     source: "match" | "courant";
     /** Plan modifie apres la rencontre : il a pu etre ajuste sur le realise, a lire avec prudence. */

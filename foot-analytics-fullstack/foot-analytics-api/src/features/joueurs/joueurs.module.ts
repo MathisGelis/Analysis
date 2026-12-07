@@ -3,6 +3,7 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
+import { Club } from "@/features/clubs/club.entity";
 import { Composition } from "@/features/matchs/composition.entity";
 import { Equipe } from "@/features/equipes/equipe.entity";
 import { EvenementMatch } from "@/features/matchs/evenement-match.entity";
@@ -16,7 +17,7 @@ import { JoueursService } from "./joueurs.service";
 import { JoueursController } from "./joueurs.controller";
 
 @Module({
-  imports: [AccesModule, TypeOrmModule.forFeature([Joueur, Composition, Match, EvenementMatch, Equipe, Saison, StatJoueurEquipe])],
+  imports: [AccesModule, TypeOrmModule.forFeature([Joueur, Composition, Match, EvenementMatch, Equipe, Saison, StatJoueurEquipe, Club])],
   controllers: [JoueursController],
   providers: [JoueursService],
   exports: [JoueursService],

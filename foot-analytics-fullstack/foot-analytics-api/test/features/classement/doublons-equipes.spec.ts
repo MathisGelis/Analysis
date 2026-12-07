@@ -19,10 +19,19 @@ describe("meme club ?", () => {
 });
 
 describe("representantes : le meme club en deux exemplaires dans un championnat", () => {
-  const equipes = [eq("e1", "c1", "SCOL"), eq("e2", "c2", "SC Ouest Lyonnais"), eq("e3", "c3", "FC Villefranche"), eq("e4", "c4", "US Genas")];
+  const equipes = [
+    eq("e1", "c1", "SCOL"),
+    eq("e2", "c2", "SC Ouest Lyonnais"),
+    eq("e3", "c3", "FC Villefranche"),
+    eq("e4", "c4", "US Genas"),
+  ];
 
   it("le doublon abrege est represente par l'equipe au nom complet ; les autres ne changent pas", () => {
-    const rencontres = [{ dom: "e1", ext: "e3" }, { dom: "e4", ext: "e1" }, { dom: "e3", ext: "e2" }];
+    const rencontres = [
+      { dom: "e1", ext: "e3" },
+      { dom: "e4", ext: "e1" },
+      { dom: "e3", ext: "e2" },
+    ];
     const r = representantes(equipes, rencontres);
     expect(r.get("e1")).toBe("e2");
     expect(r.get("e2")).toBe("e2");
@@ -37,7 +46,14 @@ describe("representantes : le meme club en deux exemplaires dans un championnat"
   });
 
   it("deux noms equivalents, sans abrege : celle qui a le plus de matchs represente", () => {
-    const r = representantes([eq("a", "c1", "AS Meyzieu"), eq("b", "c2", "FC Meyzieu"), eq("c", "c3", "US Genas")], [{ dom: "b", ext: "c" }, { dom: "c", ext: "b" }, { dom: "a", ext: "c" }]);
+    const r = representantes(
+      [eq("a", "c1", "AS Meyzieu"), eq("b", "c2", "FC Meyzieu"), eq("c", "c3", "US Genas")],
+      [
+        { dom: "b", ext: "c" },
+        { dom: "c", ext: "b" },
+        { dom: "a", ext: "c" },
+      ],
+    );
     expect(r.get("a")).toBe("b");
     expect(r.get("b")).toBe("b");
   });

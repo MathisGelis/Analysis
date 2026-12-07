@@ -1,6 +1,14 @@
 import {
-  Apparition, apparitionsDesEquipes, changementDeClub, clubParSaison, derniereApparition, derniereSaison, saisonCourte, SaisonRef,
-  statutMutationDeduit, statutSaisi,
+  Apparition,
+  apparitionsDesEquipes,
+  changementDeClub,
+  clubParSaison,
+  derniereApparition,
+  derniereSaison,
+  saisonCourte,
+  SaisonRef,
+  statutMutationDeduit,
+  statutSaisi,
 } from "@/features/joueurs/parcours-joueur";
 
 const s24: SaisonRef = { id: "s24", nom: "2024-2025", anneeDebut: 2024 };
@@ -28,7 +36,12 @@ describe("derniereApparition", () => {
 
 describe("clubParSaison", () => {
   it("club de la fin de saison, une saison inconnue est ignoree", () => {
-    const apps = [app("A", "s25", "01/09/2025"), app("B", "s25", "01/03/2026"), app("C", "inconnue", "01/01/2026"), app("D", null, "01/01/2026")];
+    const apps = [
+      app("A", "s25", "01/09/2025"),
+      app("B", "s25", "01/03/2026"),
+      app("C", "inconnue", "01/01/2026"),
+      app("D", null, "01/01/2026"),
+    ];
     expect([...clubParSaison(apps, saisons)]).toEqual([["s25", "B"]]);
   });
 });
@@ -82,7 +95,11 @@ describe("rattachement a une equipe", () => {
   });
 
   it("un match plus recent dans la saison prime sur le rattachement (date du match contre debut de saison)", () => {
-    const apps = [...apparitionsDesEquipes([{ clubId: "OL", saisonId: "s26" }]), app("AUTRE", "s26", "06/09/2026"), app("OL", "s25", "01/10/2025")];
+    const apps = [
+      ...apparitionsDesEquipes([{ clubId: "OL", saisonId: "s26" }]),
+      app("AUTRE", "s26", "06/09/2026"),
+      app("OL", "s25", "01/10/2025"),
+    ];
     expect(changementDeClub(apps, saisons)).toBe("club_different");
   });
 });
@@ -112,15 +129,21 @@ describe("statutMutationDeduit", () => {
   });
 
   it("club different : la saisie du staff est respectee (hors delai, ou Pas mutation voulu)", () => {
-    expect(statutMutationDeduit({ ...base, actuel: "Mutation hors delai", saisi: true, changement: "club_different" })).toBe("Mutation hors delai");
+    expect(statutMutationDeduit({ ...base, actuel: "Mutation hors delai", saisi: true, changement: "club_different" })).toBe(
+      "Mutation hors delai",
+    );
     expect(statutMutationDeduit({ ...base, actuel: "Pas mutation", saisi: true, changement: "club_different" })).toBe("Pas mutation");
   });
 
   it("parcours insuffisant : la valeur en place, sinon la valeur par defaut", () => {
     expect(statutMutationDeduit({ parDefaut: "Pas mutation", actuel: null, saisi: false, changement: "inconnu" })).toBe("Pas mutation");
-    expect(statutMutationDeduit({ parDefaut: "Pas mutation", actuel: "Non connu", saisi: false, changement: "inconnu" })).toBe("Pas mutation");
+    expect(statutMutationDeduit({ parDefaut: "Pas mutation", actuel: "Non connu", saisi: false, changement: "inconnu" })).toBe(
+      "Pas mutation",
+    );
     expect(statutMutationDeduit({ parDefaut: "Non connu", actuel: "Non connu", saisi: false, changement: "inconnu" })).toBe("Non connu");
-    expect(statutMutationDeduit({ parDefaut: "Non connu", actuel: "Pas mutation", saisi: false, changement: "inconnu" })).toBe("Pas mutation");
+    expect(statutMutationDeduit({ parDefaut: "Non connu", actuel: "Pas mutation", saisi: false, changement: "inconnu" })).toBe(
+      "Pas mutation",
+    );
   });
 
   it("parcours insuffisant : un Non connu saisi a la main est conserve", () => {

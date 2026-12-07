@@ -20,20 +20,36 @@ export interface RegleAlerte {
 
 export const REGLES_ALERTE: RegleAlerte[] = [
   {
-    alerte: "alerte.consultations_massives", surveille: ["joueur.consultation_autre_club"], parCompte: true,
-    fenetreMin: 10, seuil: 60, libelle: "Consultations massives de fiches de joueurs d'autres clubs",
+    alerte: "alerte.consultations_massives",
+    surveille: ["joueur.consultation_autre_club"],
+    parCompte: true,
+    fenetreMin: 10,
+    seuil: 60,
+    libelle: "Consultations massives de fiches de joueurs d'autres clubs",
   },
   {
-    alerte: "alerte.recherches_massives", surveille: ["joueur.recherche_avancee"], parCompte: true,
-    fenetreMin: 10, seuil: 40, libelle: "Recherches avancees de joueurs en serie",
+    alerte: "alerte.recherches_massives",
+    surveille: ["joueur.recherche_avancee"],
+    parCompte: true,
+    fenetreMin: 10,
+    seuil: 40,
+    libelle: "Recherches avancees de joueurs en serie",
   },
   {
-    alerte: "alerte.export_massif", surveille: ["export.pptx"], parCompte: true,
-    fenetreMin: 60, seuil: 20, libelle: "Exports en serie",
+    alerte: "alerte.export_massif",
+    surveille: ["export.pptx"],
+    parCompte: true,
+    fenetreMin: 60,
+    seuil: 20,
+    libelle: "Exports en serie",
   },
   {
-    alerte: "alerte.echecs_connexion", surveille: ["connexion.echec"], parCompte: false,
-    fenetreMin: 15, seuil: 50, libelle: "Echecs de connexion repetes",
+    alerte: "alerte.echecs_connexion",
+    surveille: ["connexion.echec"],
+    parCompte: false,
+    fenetreMin: 15,
+    seuil: 50,
+    libelle: "Echecs de connexion repetes",
   },
 ];
 

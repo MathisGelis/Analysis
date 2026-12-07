@@ -17,7 +17,14 @@ const JOUR_MS = 86_400_000;
 /** Decalage de l'heure de Paris par rapport a UTC, en ms, a un instant donne (heure d'ete comprise). */
 function decalageParis(t: number): number {
   const parties = new Intl.DateTimeFormat("en-GB", {
-    timeZone: FUSEAU, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+    timeZone: FUSEAU,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
   }).formatToParts(new Date(t));
   const v = (type: string) => Number(parties.find((p) => p.type === type)!.value);
   return Date.UTC(v("year"), v("month") - 1, v("day"), v("hour"), v("minute"), v("second")) - Math.floor(t / 1000) * 1000;
@@ -43,7 +50,9 @@ function passagesAutour(maintenant: number): number[] {
 
 /** Le dernier passage prevu, au plus tard `maintenant` (ms UTC). */
 export function dernierPassage(maintenant: number): number {
-  return passagesAutour(maintenant).filter((t) => t <= maintenant).at(-1)!;
+  return passagesAutour(maintenant)
+    .filter((t) => t <= maintenant)
+    .at(-1)!;
 }
 
 /** Le prochain passage prevu, strictement apres `maintenant` (ms UTC). */
@@ -64,7 +73,11 @@ export interface ReglagePlanning {
   depuis: string;
 }
 
-export interface PassageAuto { creeLe: string; statut: string; message: string | null }
+export interface PassageAuto {
+  creeLe: string;
+  statut: string;
+  message: string | null;
+}
 
 /**
  * L'entrainement automatique de la semaine est-il a faire ? Oui quand le planning est actif, qu'un passage prevu depuis son

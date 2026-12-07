@@ -30,7 +30,9 @@ export class CalendrierFffPlanificateur implements OnApplicationBootstrap, OnMod
 
   onApplicationBootstrap() {
     if (process.env.ENTRETIEN_AUTO === "false") return;
-    const lancer = () => { this.toutSynchroniser().catch((e) => this.log.error(`Calendriers FFF : ${(e as Error).message}`)); };
+    const lancer = () => {
+      this.toutSynchroniser().catch((e) => this.log.error(`Calendriers FFF : ${(e as Error).message}`));
+    };
     this.premier = setTimeout(lancer, 5 * 60_000);
     this.premier.unref();
     this.quotidien = setInterval(lancer, JOUR_MS);
@@ -47,8 +49,11 @@ export class CalendrierFffPlanificateur implements OnApplicationBootstrap, OnMod
     const saisons = await this.saisons.find();
     const actuelle = saisonActuelle(saisons);
     const ouvertes = new Set(saisons.filter((s) => !actuelle || s.anneeDebut >= actuelle.anneeDebut).map((s) => s.id));
-    const equipes = (await this.equipes.find({ where: { calendrierUrl: Not(IsNull()) } })).filter((e) => !e.saisonId || ouvertes.has(e.saisonId));
-    let reussies = 0, echecs = 0;
+    const equipes = (await this.equipes.find({ where: { calendrierUrl: Not(IsNull()) } })).filter(
+      (e) => !e.saisonId || ouvertes.has(e.saisonId),
+    );
+    let reussies = 0,
+      echecs = 0;
     for (const e of equipes) {
       try {
         await this.svc.synchroniserAdresse(e, null, maintenant);

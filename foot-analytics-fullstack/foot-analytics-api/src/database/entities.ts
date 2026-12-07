@@ -27,6 +27,7 @@ import { IaEntrainement } from "@/features/ia/ia-entrainement.entity";
 import { IaModele } from "@/features/ia/ia-modele.entity";
 import { IaReglage } from "@/features/ia/ia-reglage.entity";
 import { Joueur } from "@/features/joueurs/joueur.entity";
+import { PointsFairPlay } from "@/features/fair-play/points-fair-play.entity";
 import { LigneClassement } from "@/features/classement/ligne-classement.entity";
 import { Match } from "@/features/matchs/match.entity";
 import { RapportScouting } from "@/features/scouting/rapport-scouting.entity";
@@ -41,12 +42,38 @@ import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
 import { GenerateurIdentifiants } from "./identifiants";
 
 export const ALL_ENTITIES = [
-  Club, Equipe, Joueur, Match, Composition, EvenementMatch,
-  Entrainement, Blessure, RapportScouting, LigneClassement,
-  Arbitre, ArbitreMatch, Coach, StaffMatch, Saison, Utilisateur,
-  StatJoueurEquipe, Tactique, IaEntrainement, IaModele, IaReglage, Session,
-  JournalAudit, Direct, EvenementDirect, NoteJoueurMatch, BilanMatch, ObservationAdversaire, InvitationDirect,
-  PlanningEquipe, EvenementEquipe,
+  Club,
+  Equipe,
+  Joueur,
+  Match,
+  Composition,
+  EvenementMatch,
+  Entrainement,
+  Blessure,
+  RapportScouting,
+  LigneClassement,
+  PointsFairPlay,
+  Arbitre,
+  ArbitreMatch,
+  Coach,
+  StaffMatch,
+  Saison,
+  Utilisateur,
+  StatJoueurEquipe,
+  Tactique,
+  IaEntrainement,
+  IaModele,
+  IaReglage,
+  Session,
+  JournalAudit,
+  Direct,
+  EvenementDirect,
+  NoteJoueurMatch,
+  BilanMatch,
+  ObservationAdversaire,
+  InvitationDirect,
+  PlanningEquipe,
+  EvenementEquipe,
 ];
 
 /** A etendre dans chaque DataSource : les entites et le generateur d'identifiants vont ensemble. */

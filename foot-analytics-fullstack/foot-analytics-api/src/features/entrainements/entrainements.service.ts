@@ -36,15 +36,16 @@ export class EntrainementsService {
    * (pas tout le rebuildAll), c'est suffisant et bien plus rapide.
    */
   private async refreshFatigueAsync() {
-    try { await this.derivation.recomputeJoueurs(); }
-    catch (e) { /* swallow : la sauvegarde principale a deja reussi */ }
+    try {
+      await this.derivation.recomputeJoueurs();
+    } catch (e) {
+      /* swallow : la sauvegarde principale a deja reussi */
+    }
   }
 
   async create(dto: CreateEntrainementDto) {
     const charge = calcCharge(dto.dureeMin, dto.intensite, dto.type, dto.espace);
-    const presents = dto.joueursPresents
-      ? dto.joueursPresents.length
-      : dto.presents ?? 0;
+    const presents = dto.joueursPresents ? dto.joueursPresents.length : (dto.presents ?? 0);
     const saved = await this.repo.save(this.repo.create({ ...dto, charge, presents }));
     await this.refreshFatigueAsync();
     return saved;

@@ -31,3 +31,18 @@ export function confianceProxy(valeur = process.env.TRUST_PROXY): boolean | numb
   const n = Number(v);
   return Number.isInteger(n) && n > 0 ? n : false;
 }
+
+/**
+ * Demarrage : en production, BFF_SECRET est obligatoire. Sans lui, l'API ne croit jamais l'adresse transmise par le BFF
+ * et voit partout celle du serveur Next : tous les visiteurs partageraient le meme compteur de limite de connexion.
+ * Hors production, rien n'est exige. Un secret vide ou fait d'espaces compte comme absent.
+ */
+export function verifierBffSecret(env: Record<string, string | undefined> = process.env): void {
+  const production = (env.NODE_ENV ?? "").trim().toLowerCase() === "production";
+  if (production && !env.BFF_SECRET?.trim()) {
+    throw new Error(
+      "BFF_SECRET est obligatoire en production (secret partage avec le front, meme valeur des deux cotes). " +
+        "Genere-le : openssl rand -hex 32",
+    );
+  }
+}

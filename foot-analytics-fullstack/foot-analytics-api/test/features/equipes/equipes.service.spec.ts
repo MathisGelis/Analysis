@@ -26,8 +26,13 @@ describe("EquipesService", () => {
       const s25 = await f.saison("2025-2026", 2025);
       const s26 = await f.saison("2026-2027", 2026);
       await f.equipe({
-        clubId: club.id, nom: "Seniors D2 Poule C", categorie: "Seniors", division: "D2",
-        poule: "C", competitionLibelle: "Seniors D2 / Phase Unique", saisonId: s25.id,
+        clubId: club.id,
+        nom: "Seniors D2 Poule C",
+        categorie: "Seniors",
+        division: "D2",
+        poule: "C",
+        competitionLibelle: "Seniors D2 / Phase Unique",
+        saisonId: s25.id,
       });
       const joueur = await f.joueur({ nom: "DUPONT", clubId: club.id });
 
@@ -36,8 +41,12 @@ describe("EquipesService", () => {
       expect(r).toEqual({ creees: 1, existaient: 0 });
       const clone = (await svc.findAll({ clubId: club.id, saisonId: s26.id }))[0];
       expect(clone).toMatchObject({
-        nom: "Seniors D2 Poule C", categorie: "Seniors", division: "D2", poule: "C",
-        competitionLibelle: "Seniors D2 / Phase Unique", saisonId: s26.id,
+        nom: "Seniors D2 Poule C",
+        categorie: "Seniors",
+        division: "D2",
+        poule: "C",
+        competitionLibelle: "Seniors D2 / Phase Unique",
+        saisonId: s26.id,
       });
       const j = await ds.getRepository("Joueur").findOneByOrFail({ id: joueur.id });
       expect((j as any).equipesAttachees ?? []).toEqual([]);
@@ -94,7 +103,11 @@ describe("EquipesService", () => {
       const club = await f.club("OL Sud");
       const s = await f.saison("2025-2026", 2025);
       const existante = await f.equipe({
-        clubId: club.id, nom: "Seniors D2 Poule C", categorie: "Seniors", ...base, saisonId: s.id,
+        clubId: club.id,
+        nom: "Seniors D2 Poule C",
+        categorie: "Seniors",
+        ...base,
+        saisonId: s.id,
       });
 
       const eq = await svc.upsertForFmi({ clubId: club.id, ...base, saisonId: s.id });
@@ -108,11 +121,18 @@ describe("EquipesService", () => {
       const s = await f.saison("2025-2026", 2025);
 
       const eq = await svc.upsertForFmi({
-        clubId: club.id, competitionLibelle: "U20 Regional 2 / Unique", poule: "B", saisonId: s.id,
+        clubId: club.id,
+        competitionLibelle: "U20 Regional 2 / Unique",
+        poule: "B",
+        saisonId: s.id,
       });
 
       expect(eq).toMatchObject({
-        nom: "U20 R2 Poule B", categorie: "U20", division: "R2", poule: "B", saisonId: s.id,
+        nom: "U20 R2 Poule B",
+        categorie: "U20",
+        division: "R2",
+        poule: "B",
+        saisonId: s.id,
       });
     });
 
@@ -120,12 +140,20 @@ describe("EquipesService", () => {
       const club = await f.club("OL Sud");
       const s26 = await f.saison("2026-2027", 2026);
       const clonee = await f.equipe({
-        clubId: club.id, nom: "Seniors D2 Poule C", categorie: "Seniors", division: "D2",
-        poule: "C", competitionLibelle: "Seniors D2 / Phase Unique", saisonId: s26.id,
+        clubId: club.id,
+        nom: "Seniors D2 Poule C",
+        categorie: "Seniors",
+        division: "D2",
+        poule: "C",
+        competitionLibelle: "Seniors D2 / Phase Unique",
+        saisonId: s26.id,
       });
 
       const eq = await svc.upsertForFmi({
-        clubId: club.id, competitionLibelle: "Seniors D1 / Phase Unique", poule: "A", saisonId: s26.id,
+        clubId: club.id,
+        competitionLibelle: "Seniors D1 / Phase Unique",
+        poule: "A",
+        saisonId: s26.id,
       });
 
       expect(eq.id).toBe(clonee.id);
@@ -136,11 +164,28 @@ describe("EquipesService", () => {
     it("etape 2 : plusieurs orphelines de meme categorie -> pas de choix arbitraire, nouvelle equipe", async () => {
       const club = await f.club("OL Sud");
       const s26 = await f.saison("2026-2027", 2026);
-      await f.equipe({ clubId: club.id, nom: "Seniors 1", categorie: "Seniors", competitionLibelle: "Seniors D2 / Phase Unique", poule: "C", saisonId: s26.id });
-      await f.equipe({ clubId: club.id, nom: "Seniors 2", categorie: "Seniors", competitionLibelle: "Seniors D4 / Phase Unique", poule: "A", saisonId: s26.id });
+      await f.equipe({
+        clubId: club.id,
+        nom: "Seniors 1",
+        categorie: "Seniors",
+        competitionLibelle: "Seniors D2 / Phase Unique",
+        poule: "C",
+        saisonId: s26.id,
+      });
+      await f.equipe({
+        clubId: club.id,
+        nom: "Seniors 2",
+        categorie: "Seniors",
+        competitionLibelle: "Seniors D4 / Phase Unique",
+        poule: "A",
+        saisonId: s26.id,
+      });
 
       await svc.upsertForFmi({
-        clubId: club.id, competitionLibelle: "Seniors D1 / Phase Unique", poule: "A", saisonId: s26.id,
+        clubId: club.id,
+        competitionLibelle: "Seniors D1 / Phase Unique",
+        poule: "A",
+        saisonId: s26.id,
       });
 
       expect(await svc.findAll({ clubId: club.id })).toHaveLength(3);
@@ -151,13 +196,20 @@ describe("EquipesService", () => {
       const adv = await f.club("Adverse");
       const s26 = await f.saison("2026-2027", 2026);
       const active = await f.equipe({
-        clubId: club.id, nom: "Seniors D2 Poule C", categorie: "Seniors",
-        competitionLibelle: "Seniors D2 / Phase Unique", poule: "C", saisonId: s26.id,
+        clubId: club.id,
+        nom: "Seniors D2 Poule C",
+        categorie: "Seniors",
+        competitionLibelle: "Seniors D2 / Phase Unique",
+        poule: "C",
+        saisonId: s26.id,
       });
       await f.match({ clubDom: club.id, clubExt: adv.id, equipeDomId: active.id, saisonId: s26.id });
 
       const eq = await svc.upsertForFmi({
-        clubId: club.id, competitionLibelle: "Seniors D1 / Phase Unique", poule: "A", saisonId: s26.id,
+        clubId: club.id,
+        competitionLibelle: "Seniors D1 / Phase Unique",
+        poule: "A",
+        saisonId: s26.id,
       });
 
       expect(eq.id).not.toBe(active.id);
@@ -168,7 +220,14 @@ describe("EquipesService", () => {
       const club = await f.club("OL Sud");
       const s25 = await f.saison("2025-2026", 2025);
       const s26 = await f.saison("2026-2027", 2026);
-      const ancienne = await f.equipe({ clubId: club.id, nom: "Seniors D2 Poule C", categorie: "Seniors", competitionLibelle: "Seniors D2 / Phase Unique", poule: "C", saisonId: s25.id });
+      const ancienne = await f.equipe({
+        clubId: club.id,
+        nom: "Seniors D2 Poule C",
+        categorie: "Seniors",
+        competitionLibelle: "Seniors D2 / Phase Unique",
+        poule: "C",
+        saisonId: s25.id,
+      });
 
       const eq = await svc.upsertForFmi({ clubId: club.id, competitionLibelle: "Seniors D1 / Phase Unique", poule: "A", saisonId: s26.id });
 
@@ -191,10 +250,27 @@ describe("EquipesService", () => {
       const s25 = await f.saison("2025-2026", 2025);
       const s26 = await f.saison("2026-2027", 2026);
       const eq25 = await f.equipe({ clubId: club.id, nom: "Seniors D2 Poule C", ...D2C, saisonId: s25.id });
-      const r2 = await f.equipe({ clubId: club.id, nom: "Seniors R2 Poule C", categorie: "Seniors", division: "R2", poule: "C", competitionLibelle: "Seniors Regional 2 / Unique", saisonId: s25.id });
+      const r2 = await f.equipe({
+        clubId: club.id,
+        nom: "Seniors R2 Poule C",
+        categorie: "Seniors",
+        division: "R2",
+        poule: "C",
+        competitionLibelle: "Seniors Regional 2 / Unique",
+        saisonId: s25.id,
+      });
       await svc.cloneSaison({ clubId: club.id, fromSaisonId: s25.id, toSaisonId: s26.id });
       const clones = await svc.findAll({ clubId: club.id, saisonId: s26.id });
-      return { club, adv, s25, s26, eq25, r2, cloneD2: clones.find((e) => e.division === "D2")!, cloneR2: clones.find((e) => e.division === "R2")! };
+      return {
+        club,
+        adv,
+        s25,
+        s26,
+        eq25,
+        r2,
+        cloneD2: clones.find((e) => e.division === "D2")!,
+        cloneR2: clones.find((e) => e.division === "R2")!,
+      };
     }
     const ratacher = (clubId: string, saisonId: string, equipeId: string, adv: string) =>
       f.match({ clubDom: clubId, clubExt: adv, equipeDomId: equipeId, saisonId });
@@ -226,7 +302,15 @@ describe("EquipesService", () => {
     it("cree la vraie equipe puis absorbe les clones provisoires du meme niveau (joueurs et seances suivent)", async () => {
       const c = await contexte();
       // Deux clones D2 (double clonage historique) : ambigu pour la reprise -> creation, puis absorption.
-      const doublon = await f.equipe({ clubId: c.club.id, nom: "Seniors D2 Poule B", categorie: "Seniors", division: "D2", poule: "B", competitionLibelle: "Seniors D2 / Phase Unique", saisonId: c.s26.id });
+      const doublon = await f.equipe({
+        clubId: c.club.id,
+        nom: "Seniors D2 Poule B",
+        categorie: "Seniors",
+        division: "D2",
+        poule: "B",
+        competitionLibelle: "Seniors D2 / Phase Unique",
+        saisonId: c.s26.id,
+      });
       const j1 = await f.joueur({ nom: "UN", clubId: c.club.id, equipesAttachees: [c.cloneD2.id] });
       const j2 = await f.joueur({ nom: "DEUX", clubId: c.club.id, equipesAttachees: [doublon.id, c.cloneD2.id] });
       await ds.getRepository(Entrainement).save({ equipeId: doublon.id, date: "2026-08-20" } as any);
@@ -258,7 +342,10 @@ describe("EquipesService", () => {
 
       const lignes = await repoS.find();
       expect(lignes.map((l) => [l.joueurId, l.equipeId, l.buts]).sort()).toEqual(
-        [[j1.id, cible.id, 4], [j2.id, cible.id, 2]].sort(),
+        [
+          [j1.id, cible.id, 4],
+          [j2.id, cible.id, 2],
+        ].sort(),
       );
     });
 
@@ -267,8 +354,22 @@ describe("EquipesService", () => {
       const source = await f.equipe({ clubId: c.club.id, nom: "Provisoire", categorie: "U20", division: "D1", saisonId: c.s26.id });
       const cible = await f.equipe({ clubId: c.club.id, nom: "Reelle", categorie: "U20", division: "D1", poule: "B", saisonId: c.s26.id });
       const repoU = ds.getRepository(Utilisateur);
-      const u = await repoU.save({ login: "MGELIS", prenom: "M", nom: "Gelis", passwordHash: "x", role: "user", equipeIds: ["autre", source.id, cible.id] } as any);
-      const autre = await repoU.save({ login: "XUSER", prenom: "X", nom: "User", passwordHash: "x", role: "user", equipeIds: ["autre"] } as any);
+      const u = await repoU.save({
+        login: "MGELIS",
+        prenom: "M",
+        nom: "Gelis",
+        passwordHash: "x",
+        role: "user",
+        equipeIds: ["autre", source.id, cible.id],
+      } as any);
+      const autre = await repoU.save({
+        login: "XUSER",
+        prenom: "X",
+        nom: "User",
+        passwordHash: "x",
+        role: "user",
+        equipeIds: ["autre"],
+      } as any);
 
       await svc.fusionner(source.id, cible.id);
 
@@ -293,9 +394,32 @@ describe("EquipesService", () => {
       const club = await f.club("OL Sud");
       const adv = await f.club("Adverse");
       const s26 = await f.saison("2026-2027", 2026);
-      const reelle = await f.equipe({ clubId: club.id, nom: "Seniors D2 Poule A", categorie: "Seniors", division: "D2", poule: "A", competitionLibelle: "Seniors D2 / Phase Unique", saisonId: s26.id });
-      const clone = await f.equipe({ clubId: club.id, nom: "Seniors D2 Poule C", categorie: "Seniors", division: "D2", poule: "C", competitionLibelle: "Seniors D2 / Phase Unique", saisonId: s26.id });
-      const r2 = await f.equipe({ clubId: club.id, nom: "Seniors R2 Poule C", categorie: "Seniors", division: "R2", poule: "C", saisonId: s26.id });
+      const reelle = await f.equipe({
+        clubId: club.id,
+        nom: "Seniors D2 Poule A",
+        categorie: "Seniors",
+        division: "D2",
+        poule: "A",
+        competitionLibelle: "Seniors D2 / Phase Unique",
+        saisonId: s26.id,
+      });
+      const clone = await f.equipe({
+        clubId: club.id,
+        nom: "Seniors D2 Poule C",
+        categorie: "Seniors",
+        division: "D2",
+        poule: "C",
+        competitionLibelle: "Seniors D2 / Phase Unique",
+        saisonId: s26.id,
+      });
+      const r2 = await f.equipe({
+        clubId: club.id,
+        nom: "Seniors R2 Poule C",
+        categorie: "Seniors",
+        division: "R2",
+        poule: "C",
+        saisonId: s26.id,
+      });
       await f.match({ clubDom: club.id, clubExt: adv.id, equipeDomId: reelle.id, saisonId: s26.id });
       const joueur = await f.joueur({ nom: "ATTACHE", clubId: club.id, equipesAttachees: [clone.id] });
       await ds.getRepository(Entrainement).save({ equipeId: clone.id, date: "2026-08-20" } as any);
@@ -308,12 +432,16 @@ describe("EquipesService", () => {
       const r = await svc.reconcilier(false);
 
       expect(r.appliquer).toBe(false);
-      expect(r.fusions).toEqual([{
-        club: "OL Sud", saison: "2026-2027",
-        source: { id: x.clone.id, nom: "Seniors D2 Poule C", poule: "C" },
-        cible: { id: x.reelle.id, nom: "Seniors D2 Poule A", poule: "A" },
-        joueursDeplaces: 1, seancesDeplacees: 1,
-      }]);
+      expect(r.fusions).toEqual([
+        {
+          club: "OL Sud",
+          saison: "2026-2027",
+          source: { id: x.clone.id, nom: "Seniors D2 Poule C", poule: "C" },
+          cible: { id: x.reelle.id, nom: "Seniors D2 Poule A", poule: "A" },
+          joueursDeplaces: 1,
+          seancesDeplacees: 1,
+        },
+      ]);
       expect(await svc.findAll({ clubId: x.club.id })).toHaveLength(3);
     });
 
@@ -344,7 +472,14 @@ describe("EquipesService", () => {
       const r = await svc.reconcilier(true);
 
       expect(r.fusions).toHaveLength(0);
-      expect(r.ambigus).toEqual([{ club: "OL Sud", saison: "2026-2027", niveau: "Seniors D2", equipes: expect.arrayContaining(["Seniors D2 Poule A", "Seniors D2 Poule C"]) }]);
+      expect(r.ambigus).toEqual([
+        {
+          club: "OL Sud",
+          saison: "2026-2027",
+          niveau: "Seniors D2",
+          equipes: expect.arrayContaining(["Seniors D2 Poule A", "Seniors D2 Poule C"]),
+        },
+      ]);
       expect(await svc.findAll({ clubId: x.club.id })).toHaveLength(3);
     });
   });

@@ -1,10 +1,20 @@
 import { designeLeJoueur, minutesJouees } from "@/features/matchs/minutes";
 
 const compo = (o: Record<string, any> = {}) => ({
-  nom: "LAZIBU", prenom: "Zide", cote: "ext" as const, titulaire: true, minutes: 0, ...o,
+  nom: "LAZIBU",
+  prenom: "Zide",
+  cote: "ext" as const,
+  titulaire: true,
+  minutes: 0,
+  ...o,
 });
-const remplacement = (sortant: string, entrant: string, minute: number, equipe: "dom" | "ext" = "ext") =>
-  ({ type: "remplacement", equipe, joueur: sortant, joueur2: entrant, minute });
+const remplacement = (sortant: string, entrant: string, minute: number, equipe: "dom" | "ext" = "ext") => ({
+  type: "remplacement",
+  equipe,
+  joueur: sortant,
+  joueur2: entrant,
+  minute,
+});
 
 describe("minutesJouees", () => {
   it("la valeur stockee prime quand elle est positive", () => {
@@ -27,10 +37,7 @@ describe("minutesJouees", () => {
 
   it("deux homonymes d'une meme equipe ne se voient pas attribuer les remplacements l'un de l'autre", () => {
     // Cas reel : Zide LAZIBU (titulaire) sort a la 65e, Kabum LAZIBU (remplacant) entre a la 80e.
-    const evts = [
-      remplacement("LAZIBU Zide", "REPELEN Gekavogiv", 65),
-      remplacement("NEKUGE Simote", "LAZIBU Kabum", 80),
-    ];
+    const evts = [remplacement("LAZIBU Zide", "REPELEN Gekavogiv", 65), remplacement("NEKUGE Simote", "LAZIBU Kabum", 80)];
     expect(minutesJouees(compo({ prenom: "Zide", titulaire: true }), evts)).toBe(65);
     expect(minutesJouees(compo({ prenom: "Kabum", titulaire: false }), evts)).toBe(10);
     // Kabum titulaire fictif ne "sort" pas a la place d'Zide.

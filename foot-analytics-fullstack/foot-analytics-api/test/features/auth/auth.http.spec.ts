@@ -134,10 +134,10 @@ describe("authentification (HTTP)", () => {
     const ok = await tmp("POST", "/auth/change-password", { oldPassword: cree.corps.initialPassword, newPassword: MDP });
     expect(ok.statut).toBe(201);
     expect(ok.corps).toMatchObject({ token: expect.any(String), refreshToken: expect.any(String), user: { mustChangePassword: false } });
-    expect((await tmp("GET", "/auth/me")).statut).toBe(401);                           // l'ancien jeton est revoque
+    expect((await tmp("GET", "/auth/me")).statut).toBe(401); // l'ancien jeton est revoque
     expect((await anonyme()("POST", "/auth/refresh", { refreshToken: premiere.corps.refreshToken })).statut).toBe(401);
     expect((await avecJeton(ok.corps.token)("GET", "/matchs")).statut).toBe(200);
-    expect((await connexion("JPETIT", cree.corps.initialPassword)).statut).toBe(401);   // usage unique
+    expect((await connexion("JPETIT", cree.corps.initialPassword)).statut).toBe(401); // usage unique
   });
 
   it("l'ancien mot de passe commun n'ouvre plus un compte qui ne l'a jamais change", async () => {
@@ -159,7 +159,7 @@ describe("authentification (HTTP)", () => {
     const refus = await connexion("LDURAND");
     expect(refus.statut).toBe(403);
     expect(refus.corps.code).toBe("COMPTE_DESACTIVE");
-    expect((await connexion("LDURAND", "faux mot de passe")).statut).toBe(401);       // rien revele sans le bon mot de passe
+    expect((await connexion("LDURAND", "faux mot de passe")).statut).toBe(401); // rien revele sans le bon mot de passe
 
     await t.appel(admin)("PATCH", `/utilisateurs/${user.id}`, { actif: true });
     expect((await connexion("LDURAND")).statut).toBe(201);
@@ -173,7 +173,7 @@ describe("authentification (HTTP)", () => {
     const { user: referent } = await compte("RINACTIF", { role: "referent", derniereActivite: vieux });
     const { user: actif } = await compte("ACTIF", { derniereActivite: "2026-09-01T00:00:00.000Z" });
     const { user: admin } = await t.compte({ login: "AADMIN", role: "admin", derniereActivite: vieux } as any);
-    const jeton = (await connexion("INACTIF")).corps.token;   // la connexion met a jour l'activite : on la remet a l'ancienne
+    const jeton = (await connexion("INACTIF")).corps.token; // la connexion met a jour l'activite : on la remet a l'ancienne
     await repo.update(inactif.id, { derniereActivite: vieux });
 
     const r = await t.app.get(EntretienComptesService).entretenir(new Date("2026-10-16T08:00:00.000Z"));

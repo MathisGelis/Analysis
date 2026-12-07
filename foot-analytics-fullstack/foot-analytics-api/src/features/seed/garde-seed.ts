@@ -16,6 +16,8 @@ export function seedAutomatique(env: Env): boolean {
 /** `npm run seed` vide la base : refuse sur Postgres, sauf SEED_FORCE=true. */
 export function verifierResetAutorise(env: Env): void {
   if (estPostgres(env) && env.SEED_FORCE !== "true") {
-    throw new Error("Le peuplement de demonstration vide toutes les tables : refuse sur une base Postgres (SEED_FORCE=true pour passer outre).");
+    throw new Error(
+      "Le peuplement de demonstration vide toutes les tables : refuse sur une base Postgres (SEED_FORCE=true pour passer outre).",
+    );
   }
 }

@@ -7,7 +7,18 @@
 import { trierChronologiquement } from "@/common/dates";
 
 import {
-  bilan, Bilan, dynamiqueForme, Issue, issueDe, lieux, MatchTendance, MIN_MATCHS_LIEU, MIN_MATCHS_TENDANCE, series, SensTendance, TypeSerie,
+  bilan,
+  Bilan,
+  dynamiqueForme,
+  Issue,
+  issueDe,
+  lieux,
+  MatchTendance,
+  MIN_MATCHS_LIEU,
+  MIN_MATCHS_TENDANCE,
+  series,
+  SensTendance,
+  TypeSerie,
 } from "./tendances";
 
 const fr = (x: number, d = 1) => x.toFixed(d).replace(".", ",");
@@ -43,10 +54,18 @@ export function profilEquipe(nom: string, matchs: MatchTendance[], ligne?: { ran
   const l = lieux(ordonnes);
   const s = series(ordonnes).enCours.find((x) => x.longueur >= 3);
   return {
-    nom, matchs: ordonnes.length,
-    rang: ligne?.rang ?? null, pts: ligne?.pts ?? null,
-    ppm: f.saison.ppm, bpm: f.saison.bpm, bcm: f.saison.bcm,
-    sens: f.sens, attaque: f.attaque, defense: f.defense, score: f.score, libelle: f.libelle,
+    nom,
+    matchs: ordonnes.length,
+    rang: ligne?.rang ?? null,
+    pts: ligne?.pts ?? null,
+    ppm: f.saison.ppm,
+    bpm: f.saison.bpm,
+    bcm: f.saison.bcm,
+    sens: f.sens,
+    attaque: f.attaque,
+    defense: f.defense,
+    score: f.score,
+    libelle: f.libelle,
     domicile: { joues: l.domicile.joues, ppm: l.domicile.ppm },
     exterieur: { joues: l.exterieur.joues, ppm: l.exterieur.ppm },
     formeRecente: ordonnes.slice(-5).map((m) => issueDe(m.bp, m.bc)),
@@ -56,28 +75,53 @@ export function profilEquipe(nom: string, matchs: MatchTendance[], ligne?: { ran
 
 /* ------------------------------- bilan de saison (rapport) ------------------------------ */
 
-export interface BilanLieu { joues: number; v: number; n: number; d: number; bp: number; bc: number }
+export interface BilanLieu {
+  joues: number;
+  v: number;
+  n: number;
+  d: number;
+  bp: number;
+  bc: number;
+}
 
 const bilanVide = (): BilanLieu => ({ joues: 0, v: 0, n: 0, d: 0, bp: 0, bc: 0 });
 
 function cumuler(b: BilanLieu, m: Pick<MatchTendance, "bp" | "bc">): void {
-  b.joues++; b.bp += m.bp; b.bc += m.bc;
-  if (m.bp > m.bc) b.v++; else if (m.bp === m.bc) b.n++; else b.d++;
+  b.joues++;
+  b.bp += m.bp;
+  b.bc += m.bc;
+  if (m.bp > m.bc) b.v++;
+  else if (m.bp === m.bc) b.n++;
+  else b.d++;
 }
 
 /** Bilan complet, a domicile et a l'exterieur, a partir des scores des matchs joues. */
-export function bilanParLieu(matchs: Pick<MatchTendance, "domicile" | "bp" | "bc">[]): { total: BilanLieu; domicile: BilanLieu; exterieur: BilanLieu } {
-  const total = bilanVide(), domicile = bilanVide(), exterieur = bilanVide();
-  for (const m of matchs) { cumuler(total, m); cumuler(m.domicile ? domicile : exterieur, m); }
+export function bilanParLieu(matchs: Pick<MatchTendance, "domicile" | "bp" | "bc">[]): {
+  total: BilanLieu;
+  domicile: BilanLieu;
+  exterieur: BilanLieu;
+} {
+  const total = bilanVide(),
+    domicile = bilanVide(),
+    exterieur = bilanVide();
+  for (const m of matchs) {
+    cumuler(total, m);
+    cumuler(m.domicile ? domicile : exterieur, m);
+  }
   return { total, domicile, exterieur };
 }
 
 /** Un match recent vu d'une equipe, pour la page "3 derniers matchs" du rapport. */
 export interface MatchRecent {
-  matchId: string; date: string | null; journee: string | null;
+  matchId: string;
+  date: string | null;
+  journee: string | null;
   /** Nom du club affronte. */
   adversaire: string;
-  domicile: boolean; bp: number; bc: number; issue: Issue;
+  domicile: boolean;
+  bp: number;
+  bc: number;
+  issue: Issue;
 }
 
 /* ----------------------------------- face-a-face ----------------------------------- */
@@ -125,19 +169,33 @@ export interface EntreePistes {
     faiblesses: { niveau: "info" | "alerte" | "critique"; titre: string; detail: string }[];
   } | null;
   arbitre: { nom: string; profil: string | null; matchsPrincipal: number; cartonsParMatch: number } | null;
-  faceAFace: { joues: number; v: number; n: number; d: number; derniere?: { bp: number; bc: number; domicile: boolean; issue: Issue } | null };
+  faceAFace: {
+    joues: number;
+    v: number;
+    n: number;
+    d: number;
+    derniere?: { bp: number; bc: number; domicile: boolean; issue: Issue } | null;
+  };
   /** Systeme de jeu probable de l'adversaire (voir features/analyse/systeme-probable.ts) ; null sans dispositif ni indice. */
   systeme?: {
-    systeme: string; confiance: number; observations: number; fiabilite: "faible" | "moyenne" | "bonne";
+    systeme: string;
+    confiance: number;
+    observations: number;
+    fiabilite: "faible" | "moyenne" | "bonne";
     /** Dispositifs saisis, changements de numero, ou les deux. Absent : dispositifs saisis. */
-    source?: "renseigne" | "numeros" | "mixte"; matchsNumeros?: number;
+    source?: "renseigne" | "numeros" | "mixte";
+    matchsNumeros?: number;
   } | null;
 }
 
 export const LIBELLE_SERIE: Record<TypeSerie, string> = {
-  victoires: "victoires de suite", invaincu: "matchs sans defaite", defaites: "defaites de suite",
-  sans_victoire: "matchs sans victoire", sans_encaisser: "matchs sans encaisser",
-  sans_marquer: "matchs sans marquer", marque: "matchs avec un but marque",
+  victoires: "victoires de suite",
+  invaincu: "matchs sans defaite",
+  defaites: "defaites de suite",
+  sans_victoire: "matchs sans victoire",
+  sans_encaisser: "matchs sans encaisser",
+  sans_marquer: "matchs sans marquer",
+  marque: "matchs avec un but marque",
 };
 
 export function pistesPrematch(e: EntreePistes): Piste[] {
@@ -150,15 +208,35 @@ export function pistesPrematch(e: EntreePistes): Piste[] {
   // -- Niveau general : notre rythme contre le leur --
   if (assez && moi.matchs >= MIN_MATCHS_TENDANCE) {
     const ecart = moi.ppm - adv.ppm;
-    if (ecart >= 0.5) add("atout", 2, "Nous sommes sur un meilleur rythme", `${fr(moi.ppm, 2)} points par match pour nous, ${fr(adv.ppm, 2)} pour ${adv.nom}.`);
-    else if (ecart <= -0.5) add("vigilance", 3, "Adversaire sur un meilleur rythme", `${adv.nom} prend ${fr(adv.ppm, 2)} points par match, nous ${fr(moi.ppm, 2)}.`);
+    if (ecart >= 0.5)
+      add(
+        "atout",
+        2,
+        "Nous sommes sur un meilleur rythme",
+        `${fr(moi.ppm, 2)} points par match pour nous, ${fr(adv.ppm, 2)} pour ${adv.nom}.`,
+      );
+    else if (ecart <= -0.5)
+      add(
+        "vigilance",
+        3,
+        "Adversaire sur un meilleur rythme",
+        `${adv.nom} prend ${fr(adv.ppm, 2)} points par match, nous ${fr(moi.ppm, 2)}.`,
+      );
   }
 
   // -- Defense et attaque de l'adversaire --
   if (assez) {
-    if (adv.bcm >= 1.8) add("atout", 3, "Defense permeable", `${adv.nom} encaisse ${fr(adv.bcm)} buts par match : chercher les situations de but.`);
-    else if (adv.bcm <= 0.8) add("vigilance", 2, "Defense tres solide", `${adv.nom} n'encaisse que ${fr(adv.bcm)} but par match : patience et coups de pied arretes.`);
-    if (adv.bpm >= 2.2) add("vigilance", 3, "Attaque prolifique", `${adv.nom} marque ${fr(adv.bpm)} buts par match : resserrer l'axe, limiter les espaces.`);
+    if (adv.bcm >= 1.8)
+      add("atout", 3, "Defense permeable", `${adv.nom} encaisse ${fr(adv.bcm)} buts par match : chercher les situations de but.`);
+    else if (adv.bcm <= 0.8)
+      add(
+        "vigilance",
+        2,
+        "Defense tres solide",
+        `${adv.nom} n'encaisse que ${fr(adv.bcm)} but par match : patience et coups de pied arretes.`,
+      );
+    if (adv.bpm >= 2.2)
+      add("vigilance", 3, "Attaque prolifique", `${adv.nom} marque ${fr(adv.bpm)} buts par match : resserrer l'axe, limiter les espaces.`);
     else if (adv.bpm < 1.0) add("atout", 2, "Attaque en panne", `${adv.nom} ne marque que ${fr(adv.bpm)} but par match.`);
   }
 
@@ -166,11 +244,16 @@ export function pistesPrematch(e: EntreePistes): Piste[] {
   if (e.systeme) {
     const { systeme, confiance, observations, fiabilite, source = "renseigne", matchsNumeros = 0 } = e.systeme;
     const mince = fiabilite === "faible" ? ", echantillon mince" : "";
-    add("info", 2, `Systeme probable : ${systeme}`, source === "numeros"
-      ? `Deduit des changements de numero sur ${matchsNumeros} feuille${matchsNumeros > 1 ? "s" : ""} de ${adv.nom} (aucun dispositif renseigne, ${confiance} % de confiance) : a confirmer.`
-      : observations === 1
-        ? `Vu sur le seul match renseigne de ${adv.nom}${source === "mixte" ? ", recoupe par les numeros de maillot" : ""} : a confirmer.`
-        : `Retenu sur ${observations} matchs renseignes de ${adv.nom} (${confiance} % du poids)${source === "mixte" ? ", recoupes par les numeros de maillot" : ""}${mince}.`);
+    add(
+      "info",
+      2,
+      `Systeme probable : ${systeme}`,
+      source === "numeros"
+        ? `Deduit des changements de numero sur ${matchsNumeros} feuille${matchsNumeros > 1 ? "s" : ""} de ${adv.nom} (aucun dispositif renseigne, ${confiance} % de confiance) : a confirmer.`
+        : observations === 1
+          ? `Vu sur le seul match renseigne de ${adv.nom}${source === "mixte" ? ", recoupe par les numeros de maillot" : ""} : a confirmer.`
+          : `Retenu sur ${observations} matchs renseignes de ${adv.nom} (${confiance} % du poids)${source === "mixte" ? ", recoupes par les numeros de maillot" : ""}${mince}.`,
+    );
   }
 
   // -- Le lieu du match --
@@ -180,14 +263,18 @@ export function pistesPrematch(e: EntreePistes): Piste[] {
     if (ici.joues >= MIN_MATCHS_LIEU && ailleurs.joues >= MIN_MATCHS_LIEU) {
       const ecart = ici.ppm - ailleurs.ppm;
       const lieu = e.advJoue === "domicile" ? "a domicile" : "a l'exterieur";
-      if (ecart >= 0.6) add("vigilance", 2, `Redoutable ${lieu}`, `${fr(ici.ppm, 2)} points par match ${lieu}, contre ${fr(ailleurs.ppm, 2)} ailleurs.`);
-      else if (ecart <= -0.6) add("atout", 2, `Moins a l'aise ${lieu}`, `${fr(ici.ppm, 2)} points par match ${lieu}, contre ${fr(ailleurs.ppm, 2)} ailleurs.`);
+      if (ecart >= 0.6)
+        add("vigilance", 2, `Redoutable ${lieu}`, `${fr(ici.ppm, 2)} points par match ${lieu}, contre ${fr(ailleurs.ppm, 2)} ailleurs.`);
+      else if (ecart <= -0.6)
+        add("atout", 2, `Moins a l'aise ${lieu}`, `${fr(ici.ppm, 2)} points par match ${lieu}, contre ${fr(ailleurs.ppm, 2)} ailleurs.`);
     }
   }
 
   // -- Dynamique et serie en cours --
-  if (adv.sens === "hausse") add("vigilance", 2, "En confiance", `${adv.nom} est en progression sur ses derniers matchs (${adv.libelle.toLowerCase()}).`);
-  else if (adv.sens === "baisse") add("atout", 2, "En perte de vitesse", `${adv.nom} recule sur ses derniers matchs (${adv.libelle.toLowerCase()}).`);
+  if (adv.sens === "hausse")
+    add("vigilance", 2, "En confiance", `${adv.nom} est en progression sur ses derniers matchs (${adv.libelle.toLowerCase()}).`);
+  else if (adv.sens === "baisse")
+    add("atout", 2, "En perte de vitesse", `${adv.nom} recule sur ses derniers matchs (${adv.libelle.toLowerCase()}).`);
   if (adv.serie) {
     const bonne = adv.serie.type === "victoires" || adv.serie.type === "invaincu";
     const mauvaise = adv.serie.type === "defaites" || adv.serie.type === "sans_victoire";
@@ -205,31 +292,51 @@ export function pistesPrematch(e: EntreePistes): Piste[] {
       if (/dependance/i.test(f.titre)) add("atout", 3, f.titre.replace(/^Forte d/i, "D"), f.detail);
       else add("atout", 1, f.titre, f.detail);
     }
-    if (r.scoreChaos >= 65) add("info", 1, "Onze difficile a prevoir", `Indice de chaos de ${r.scoreChaos} sur 100 : beaucoup de rotation d'un match a l'autre.`);
+    if (r.scoreChaos >= 65)
+      add("info", 1, "Onze difficile a prevoir", `Indice de chaos de ${r.scoreChaos} sur 100 : beaucoup de rotation d'un match a l'autre.`);
     if (r.partFinDeMatch !== null && r.partFinDeMatch >= 0.35 && r.cartonsAvecMinute >= 8) {
       add("atout", 1, "Se crispe en fin de match", `${Math.round(r.partFinDeMatch * 100)} % de ses cartons tombent apres la 75e minute.`);
     }
     if (r.fatigueMoy !== null && r.fatigueMoy >= 60) {
-      add("atout", 1, "Titulaires tres sollicites", `Fatigue estimee a ${r.fatigueMoy} sur 100 chez ses titulaires types (minutes jouees recemment).`);
+      add(
+        "atout",
+        1,
+        "Titulaires tres sollicites",
+        `Fatigue estimee a ${r.fatigueMoy} sur 100 chez ses titulaires types (minutes jouees recemment).`,
+      );
     }
     if (r.matchsAnalyses >= 8 && r.matchsSerres / r.matchsAnalyses >= 0.5) {
-      add("info", 1, "Matchs tres fermes", `${r.matchsSerres} de ses ${r.matchsAnalyses} matchs se jouent a un but : rester concentres jusqu'au bout.`);
+      add(
+        "info",
+        1,
+        "Matchs tres fermes",
+        `${r.matchsSerres} de ses ${r.matchsAnalyses} matchs se jouent a un but : rester concentres jusqu'au bout.`,
+      );
     }
   }
 
   // -- Arbitre --
   if (e.arbitre && e.arbitre.matchsPrincipal >= 3) {
     const a = e.arbitre;
-    if (a.profil === "Strict") add("vigilance", 1, "Arbitre severe", `${a.nom} distribue ${fr(a.cartonsParMatch)} cartons par match : eviter la contestation.`);
-    else if (a.profil === "Permissif") add("info", 1, "Arbitre permissif", `${a.nom} distribue ${fr(a.cartonsParMatch)} cartons par match : jeu plus physique possible.`);
+    if (a.profil === "Strict")
+      add("vigilance", 1, "Arbitre severe", `${a.nom} distribue ${fr(a.cartonsParMatch)} cartons par match : eviter la contestation.`);
+    else if (a.profil === "Permissif")
+      add("info", 1, "Arbitre permissif", `${a.nom} distribue ${fr(a.cartonsParMatch)} cartons par match : jeu plus physique possible.`);
   }
 
   // -- Face-a-face --
   const f = e.faceAFace;
   if (f.joues > 0) {
     const d = f.derniere;
-    const dernier = d ? ` Derniere rencontre : ${d.issue === "V" ? "victoire" : d.issue === "N" ? "nul" : "defaite"} ${d.bp}-${d.bc} ${d.domicile ? "a domicile" : "a l'exterieur"}.` : "";
-    add("info", 1, "Historique des confrontations", `${f.v} victoire${f.v > 1 ? "s" : ""}, ${f.n} nul${f.n > 1 ? "s" : ""}, ${f.d} defaite${f.d > 1 ? "s" : ""} en ${f.joues} rencontre${f.joues > 1 ? "s" : ""}.${dernier}`);
+    const dernier = d
+      ? ` Derniere rencontre : ${d.issue === "V" ? "victoire" : d.issue === "N" ? "nul" : "defaite"} ${d.bp}-${d.bc} ${d.domicile ? "a domicile" : "a l'exterieur"}.`
+      : "";
+    add(
+      "info",
+      1,
+      "Historique des confrontations",
+      `${f.v} victoire${f.v > 1 ? "s" : ""}, ${f.n} nul${f.n > 1 ? "s" : ""}, ${f.d} defaite${f.d > 1 ? "s" : ""} en ${f.joues} rencontre${f.joues > 1 ? "s" : ""}.${dernier}`,
+    );
   }
 
   return p.sort((a, b) => b.importance - a.importance).slice(0, 10);

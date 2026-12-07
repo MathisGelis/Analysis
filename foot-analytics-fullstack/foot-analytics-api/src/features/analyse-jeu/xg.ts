@@ -21,13 +21,13 @@ const XG_COUP_FRANC = 0.06;
 /** Les contextes qui changent la qualite d'une occasion (multiplicateurs, cumulables, le resultat reste borne). */
 const FACTEURS_CONTEXTE: Record<string, number> = {
   "1 contre 1": 1.5,
-  "Rebond": 1.2,
+  Rebond: 1.2,
   "Contre-attaque": 1.15,
   "Jeu en profondeur": 1.2,
   "Relance du gardien": 1.1,
   "Frappe de loin": 0.6,
-  "Centre": 0.85,
-  "CPA": 0.9,
+  Centre: 0.85,
+  CPA: 0.9,
 };
 
 export interface TirPourXg {
@@ -42,9 +42,17 @@ export interface TirPourXg {
 export function xgDuTir(t: TirPourXg): number {
   if (t.type === "penalty") return XG_PENALTY;
   if (t.type !== "tir" && t.type !== "coup_franc") return 0;
-  let xg = t.type === "coup_franc" ? XG_COUP_FRANC
-    : t.zoneTier != null && t.zoneCouloir != null && t.zoneTier >= 0 && t.zoneTier < XG_ZONE.length && t.zoneCouloir >= 0 && t.zoneCouloir < COULOIRS
-      ? XG_ZONE[t.zoneTier][t.zoneCouloir] : XG_SANS_ZONE;
+  let xg =
+    t.type === "coup_franc"
+      ? XG_COUP_FRANC
+      : t.zoneTier != null &&
+          t.zoneCouloir != null &&
+          t.zoneTier >= 0 &&
+          t.zoneTier < XG_ZONE.length &&
+          t.zoneCouloir >= 0 &&
+          t.zoneCouloir < COULOIRS
+        ? XG_ZONE[t.zoneTier][t.zoneCouloir]
+        : XG_SANS_ZONE;
   for (const c of t.contextes ?? []) xg *= FACTEURS_CONTEXTE[c] ?? 1;
   if (t.resultat === "contre") xg *= 0.5;
   return Math.min(0.95, +xg.toFixed(4));

@@ -14,7 +14,12 @@
 // erreurs commises. Fonctions pures.
 
 import {
-  analyserNumeros, AnalyseNumeros, FENETRE_NUMEROS, FORMATIONS_NUMEROS, LigneFeuille, SEUIL_NUMEROS_FIABLES,
+  analyserNumeros,
+  AnalyseNumeros,
+  FENETRE_NUMEROS,
+  FORMATIONS_NUMEROS,
+  LigneFeuille,
+  SEUIL_NUMEROS_FIABLES,
 } from "@/features/analyse/compo-numeros";
 import { ligneDuNumero, LignePoste } from "@/features/matchs/numeros-postes";
 
@@ -37,52 +42,131 @@ export const HYPER_PAR_DEFAUT: Hyper = { fenetre: 10, l2: 1, demiVie: null };
 
 /* ------------------------------------ catalogue des caracteristiques ------------------------------------ */
 
-export interface Caracteristique { id: string; libelle: string; aide: string }
+export interface Caracteristique {
+  id: string;
+  libelle: string;
+  aide: string;
+}
 
 export const CARACTERISTIQUES_TITULAIRE: readonly Caracteristique[] = [
   { id: "biais", libelle: "Point de depart", aide: "Chance de base de partir titulaire, avant tout indice." },
-  { id: "tauxPondere", libelle: "Titularisations (les matchs recents comptent plus)", aide: "Part des matchs ou le joueur a commence, les plus recents pesant davantage." },
+  {
+    id: "tauxPondere",
+    libelle: "Titularisations (les matchs recents comptent plus)",
+    aide: "Part des matchs ou le joueur a commence, les plus recents pesant davantage.",
+  },
   { id: "tauxFenetre", libelle: "Titularisations sur la fenetre", aide: "Part des derniers matchs ou le joueur a commence, tous egaux." },
-  { id: "taux3", libelle: "Titularisations sur les 3 derniers matchs", aide: "La forme tres recente : combien de fois titulaire sur les trois derniers matchs." },
+  {
+    id: "taux3",
+    libelle: "Titularisations sur les 3 derniers matchs",
+    aide: "La forme tres recente : combien de fois titulaire sur les trois derniers matchs.",
+  },
   { id: "titDernier", libelle: "Titulaire au dernier match", aide: "Le joueur a commence le match precedent." },
-  { id: "presentDernier", libelle: "Sur la feuille du dernier match", aide: "Le joueur etait titulaire ou remplacant au match precedent (absent = blesse, suspendu, indisponible ?)." },
+  {
+    id: "presentDernier",
+    libelle: "Sur la feuille du dernier match",
+    aide: "Le joueur etait titulaire ou remplacant au match precedent (absent = blesse, suspendu, indisponible ?).",
+  },
   { id: "entreDuBanc", libelle: "Entrees en jeu depuis le banc", aide: "Part des matchs ou le joueur est entre en cours de jeu." },
   { id: "banc", libelle: "Presence sur le banc", aide: "Part des matchs ou le joueur etait remplacant (entre ou non)." },
-  { id: "absence", libelle: "Matchs depuis sa derniere titularisation", aide: "Plus un joueur n'a pas commence depuis longtemps, moins il est probable." },
+  {
+    id: "absence",
+    libelle: "Matchs depuis sa derniere titularisation",
+    aide: "Plus un joueur n'a pas commence depuis longtemps, moins il est probable.",
+  },
   { id: "jamaisTitulaire", libelle: "Jamais titulaire", aide: "Le joueur n'a jamais commence sur la fenetre (remplacant ou jeune)." },
-  { id: "ancienneSaison", libelle: "Titularisations d'une saison precedente", aide: "Part de ses titularisations datant d'une autre saison (effectif qui a pu changer)." },
+  {
+    id: "ancienneSaison",
+    libelle: "Titularisations d'une saison precedente",
+    aide: "Part de ses titularisations datant d'une autre saison (effectif qui a pu changer).",
+  },
   { id: "experience", libelle: "Experience dans l'equipe", aide: "Nombre de titularisations sur la fenetre (rarete des revenants)." },
   { id: "minutesDernier", libelle: "Temps de jeu au dernier match", aide: "Minutes jouees au match precedent, rapportees a 90." },
-  { id: "tauxAuPoste", libelle: "Titularisations a son poste habituel", aide: "Part des matchs ou le joueur a commence AU numero qu'il porte le plus : un joueur d'un poste fixe est plus previsible qu'un joueur qui comble des trous un peu partout." },
-  { id: "titulaireDuPoste", libelle: "Titulaire habituel d'un poste", aide: "Le joueur est celui qui a le plus souvent commence au numero qu'il porte le plus : un poste a toujours son titulaire." },
-  { id: "indisponible", libelle: "Blessé ou indisponible ce jour-là", aide: "Une blessure saisie par le club couvre la date du match : le joueur ne sera presque jamais titulaire." },
-  { id: "reprise", libelle: "En reprise après blessure", aide: "Le joueur reprend après une blessure : titulaire moins souvent, ou avec moins de minutes." },
-  { id: "rougeDernier", libelle: "Expulsé au dernier match", aide: "Carton rouge ou second jaune au match précédent : suspendu au moins un match." },
-  { id: "sortiTot", libelle: "Sorti tôt au dernier match", aide: "Titulaire remplacé avant la 60e minute au match précédent (blessure, méforme ou choix du coach)." },
-  { id: "entreDernier", libelle: "Entré en jeu au dernier match", aide: "Remplaçant entré au match précédent : il revient souvent dans le groupe, plus rarement dans le onze." },
-  { id: "jaunesRecents", libelle: "Cartons jaunes récents", aide: "Nombre de matchs avec un carton jaune sur les 5 derniers : risque de suspension, et joueur au tempérament vif." },
-  { id: "minutesRecentes", libelle: "Charge des 3 derniers matchs", aide: "Minutes jouées sur les 3 derniers matchs, rapportées à 270 : un joueur très sollicité peut être ménagé." },
+  {
+    id: "tauxAuPoste",
+    libelle: "Titularisations a son poste habituel",
+    aide: "Part des matchs ou le joueur a commence AU numero qu'il porte le plus : un joueur d'un poste fixe est plus previsible qu'un joueur qui comble des trous un peu partout.",
+  },
+  {
+    id: "titulaireDuPoste",
+    libelle: "Titulaire habituel d'un poste",
+    aide: "Le joueur est celui qui a le plus souvent commence au numero qu'il porte le plus : un poste a toujours son titulaire.",
+  },
+  {
+    id: "indisponible",
+    libelle: "Blessé ou indisponible ce jour-là",
+    aide: "Une blessure saisie par le club couvre la date du match : le joueur ne sera presque jamais titulaire.",
+  },
+  {
+    id: "reprise",
+    libelle: "En reprise après blessure",
+    aide: "Le joueur reprend après une blessure : titulaire moins souvent, ou avec moins de minutes.",
+  },
+  {
+    id: "rougeDernier",
+    libelle: "Expulsé au dernier match",
+    aide: "Carton rouge ou second jaune au match précédent : suspendu au moins un match.",
+  },
+  {
+    id: "sortiTot",
+    libelle: "Sorti tôt au dernier match",
+    aide: "Titulaire remplacé avant la 60e minute au match précédent (blessure, méforme ou choix du coach).",
+  },
+  {
+    id: "entreDernier",
+    libelle: "Entré en jeu au dernier match",
+    aide: "Remplaçant entré au match précédent : il revient souvent dans le groupe, plus rarement dans le onze.",
+  },
+  {
+    id: "jaunesRecents",
+    libelle: "Cartons jaunes récents",
+    aide: "Nombre de matchs avec un carton jaune sur les 5 derniers : risque de suspension, et joueur au tempérament vif.",
+  },
+  {
+    id: "minutesRecentes",
+    libelle: "Charge des 3 derniers matchs",
+    aide: "Minutes jouées sur les 3 derniers matchs, rapportées à 270 : un joueur très sollicité peut être ménagé.",
+  },
 ];
 
 export const CARACTERISTIQUES_NUMERO: readonly Caracteristique[] = [
   { id: "frequence", libelle: "Son numero habituel", aide: "Part (ponderee par la recence) de ses titularisations a ce numero." },
   { id: "dernier", libelle: "Son numero au dernier match", aide: "Le joueur retrouve le numero de sa derniere titularisation." },
   { id: "ligne", libelle: "Sa ligne habituelle", aide: "Gardien, defense, milieu ou attaque : le joueur reste dans sa ligne." },
-  { id: "vacant", libelle: "Numero laisse vacant", aide: "Le titulaire habituel du numero est absent : un joueur de la meme ligne le remplace." },
+  {
+    id: "vacant",
+    libelle: "Numero laisse vacant",
+    aide: "Le titulaire habituel du numero est absent : un joueur de la meme ligne le remplace.",
+  },
 ];
 
 export const CARACTERISTIQUES_SYSTEME: readonly Caracteristique[] = [
-  { id: "manuel", libelle: "Dispositifs saisis par le staff", aide: "Part (ponderee par la recence) des matchs ou ce dispositif a ete saisi." },
+  {
+    id: "manuel",
+    libelle: "Dispositifs saisis par le staff",
+    aide: "Part (ponderee par la recence) des matchs ou ce dispositif a ete saisi.",
+  },
   { id: "manuelDernier", libelle: "Dernier dispositif saisi", aide: "Le dispositif du dernier match ou le staff en a saisi un." },
-  { id: "manuelSolide", libelle: "Dispositifs saisis, base solide", aide: "Comme le premier, mais seulement quand au moins 5 matchs sont saisis." },
+  {
+    id: "manuelSolide",
+    libelle: "Dispositifs saisis, base solide",
+    aide: "Comme le premier, mais seulement quand au moins 5 matchs sont saisis.",
+  },
   { id: "numeros", libelle: "Lecture des numeros de maillot", aide: "Part du dispositif dans ce que disent les changements de numero." },
-  { id: "structure", libelle: "Structure lue dans les numeros", aide: "Le dispositif a la meme defense (a 4, a 3...) et le meme nombre d'attaquants que les numeros." },
+  {
+    id: "structure",
+    libelle: "Structure lue dans les numeros",
+    aide: "Le dispositif a la meme defense (a 4, a 3...) et le meme nombre d'attaquants que les numeros.",
+  },
   { id: "frequence", libelle: "Dispositif courant", aide: "Frequence generale de ce dispositif dans les matchs deja vus (log)." },
 ];
 
 /* ------------------------------------------ poids ------------------------------------------ */
 
-export interface Poids { noms: string[]; w: number[] }
+export interface Poids {
+  noms: string[];
+  w: number[];
+}
 
 export interface PoidsIa {
   version: 1;
@@ -113,15 +197,22 @@ const W_SYSTEME_DEPART = [3, 1, 1, 2, 1, 0.5];
  * avant l'ajout d'une caracteristique continue ainsi de fonctionner, sans elle.
  */
 export function alignerPoids(poids: Poids, catalogue: readonly Caracteristique[]): number[] {
-  return catalogue.map((c) => { const i = poids.noms.indexOf(c.id); return i >= 0 ? poids.w[i] : 0; });
+  return catalogue.map((c) => {
+    const i = poids.noms.indexOf(c.id);
+    return i >= 0 ? poids.w[i] : 0;
+  });
 }
 
-const poidsDe = (caracteristiques: readonly Caracteristique[], w: number[]): Poids => ({ noms: caracteristiques.map((c) => c.id), w: [...w] });
+const poidsDe = (caracteristiques: readonly Caracteristique[], w: number[]): Poids => ({
+  noms: caracteristiques.map((c) => c.id),
+  w: [...w],
+});
 
 /** Les poids de depart : l'heuristique a regles, avant tout entrainement. */
 export function poidsInitiaux(hyper: Hyper = HYPER_PAR_DEFAUT): PoidsIa {
   return {
-    version: 1, hyper: { ...hyper },
+    version: 1,
+    hyper: { ...hyper },
     titularisation: poidsDe(CARACTERISTIQUES_TITULAIRE, W_TITULAIRE_DEPART),
     numeros: poidsDe(CARACTERISTIQUES_NUMERO, W_NUMERO_DEPART),
     systeme: poidsDe(CARACTERISTIQUES_SYSTEME, W_SYSTEME_DEPART),
@@ -166,7 +257,10 @@ const dansLesOnze = (numero: number) => Number.isInteger(numero) && numero >= 1 
  * caracteristiques. `saisonId` : la saison du match a predire (pour reperer ce qui date d'une saison precedente).
  */
 export function preparerCandidats(
-  recentesDAbord: readonly FeuilleEquipe[], saisonId: string | null, fenetre: number, disponibilite?: { absents?: ReadonlySet<string>; reprise?: ReadonlySet<string> },
+  recentesDAbord: readonly FeuilleEquipe[],
+  saisonId: string | null,
+  fenetre: number,
+  disponibilite?: { absents?: ReadonlySet<string>; reprise?: ReadonlySet<string> },
 ): Preparation {
   const fs = recentesDAbord.slice(0, fenetre);
   const n = fs.length;
@@ -175,10 +269,25 @@ export function preparerCandidats(
   const poidsTotal = poids.reduce((s, p) => s + p, 0);
 
   interface Cumul {
-    nom: string; starts: number; start3: number; wStart: number; wAncienne: number; banc: number; entrees: number;
-    premier: number; presentDernier: number; minutesDernier: number; titDernier: number; dernierNumero: number | null;
-    numeros: number[]; lignes: number[];
-    rougeDernier: number; sortiTot: number; entreDernier: number; jaunes5: number; minutes3: number;
+    nom: string;
+    starts: number;
+    start3: number;
+    wStart: number;
+    wAncienne: number;
+    banc: number;
+    entrees: number;
+    premier: number;
+    presentDernier: number;
+    minutesDernier: number;
+    titDernier: number;
+    dernierNumero: number | null;
+    numeros: number[];
+    lignes: number[];
+    rougeDernier: number;
+    sortiTot: number;
+    entreDernier: number;
+    jaunes5: number;
+    minutes3: number;
   }
   const cumuls = new Map<string, Cumul>();
   let titulaires = 0;
@@ -186,13 +295,34 @@ export function preparerCandidats(
   fs.forEach((f, r) => {
     const w = poids[r];
     for (const l of f.lignes) {
-      const c = cumuls.get(l.joueur) ?? cumuls.set(l.joueur, {
-        nom: l.nom, starts: 0, start3: 0, wStart: 0, wAncienne: 0, banc: 0, entrees: 0, premier: -1, presentDernier: 0,
-        minutesDernier: 0, titDernier: 0, dernierNumero: null, numeros: new Array(11).fill(0), lignes: new Array(4).fill(0),
-        rougeDernier: 0, sortiTot: 0, entreDernier: 0, jaunes5: 0, minutes3: 0,
-      }).get(l.joueur)!;
+      const c =
+        cumuls.get(l.joueur) ??
+        cumuls
+          .set(l.joueur, {
+            nom: l.nom,
+            starts: 0,
+            start3: 0,
+            wStart: 0,
+            wAncienne: 0,
+            banc: 0,
+            entrees: 0,
+            premier: -1,
+            presentDernier: 0,
+            minutesDernier: 0,
+            titDernier: 0,
+            dernierNumero: null,
+            numeros: new Array(11).fill(0),
+            lignes: new Array(4).fill(0),
+            rougeDernier: 0,
+            sortiTot: 0,
+            entreDernier: 0,
+            jaunes5: 0,
+            minutes3: 0,
+          })
+          .get(l.joueur)!;
       if (r === 0) {
-        c.presentDernier = 1; c.minutesDernier = Math.min(1, l.minutes / 90);
+        c.presentDernier = 1;
+        c.minutesDernier = Math.min(1, l.minutes / 90);
         if (l.rouge) c.rougeDernier = 1;
         if (l.titulaire && l.minutes > 0 && l.minutes < 60) c.sortiTot = 1;
         if (!l.titulaire && l.minutes > 0) c.entreDernier = 1;
@@ -202,7 +332,8 @@ export function preparerCandidats(
       if (l.titulaire) {
         titulaires++;
         if (dansLesOnze(l.numero)) enRegle++;
-        c.starts++; c.wStart += w;
+        c.starts++;
+        c.wStart += w;
         if (r < 3) c.start3++;
         if (r === 0) c.titDernier = 1;
         if (c.premier < 0) c.premier = r;
@@ -226,49 +357,59 @@ export function preparerCandidats(
   for (let k = 0; k < 11; k++) {
     let meilleur = 0;
     for (const [joueur, c] of [...cumuls].sort((a, b) => a[0].localeCompare(b[0]))) {
-      if (c.numeros[k] > meilleur + 1e-12) { meilleur = c.numeros[k]; proprietaire[k] = joueur; }
+      if (c.numeros[k] > meilleur + 1e-12) {
+        meilleur = c.numeros[k];
+        proprietaire[k] = joueur;
+      }
     }
   }
-  const candidats: Candidat[] = [...cumuls].sort((a, b) => a[0].localeCompare(b[0])).map(([joueur, c]) => {
-    const maxPoste = Math.max(...c.numeros);
-    const poste = maxPoste > 0 ? c.numeros.indexOf(maxPoste) : -1;
-    return {
-      joueur, nom: c.nom,
-      x: [
-        1,
-        c.wStart / poidsTotal,
-        c.starts / n,
-        c.start3 / Math.min(3, n),
-        c.titDernier,
-        c.presentDernier,
-        c.entrees / n,
-        c.banc / n,
-        (c.premier >= 0 ? c.premier : n) / n,
-        c.starts === 0 ? 1 : 0,
-        c.wStart > 0 ? c.wAncienne / c.wStart : 0,
-        Math.log(1 + c.starts) / logN,
-        c.minutesDernier,
-        maxPoste / poidsTotal,
-        poste >= 0 && proprietaire[poste] === joueur ? 1 : 0,
-        disponibilite?.absents?.has(joueur) ? 1 : 0,
-        disponibilite?.reprise?.has(joueur) ? 1 : 0,
-        c.rougeDernier,
-        c.sortiTot,
-        c.entreDernier,
-        c.jaunes5 / Math.min(5, n),
-        Math.min(1, c.minutes3 / (90 * Math.min(3, n))),
-      ],
-      numeros: c.wStart > 0 ? c.numeros.map((v) => v / c.wStart) : c.numeros,
-      lignes: c.wStart > 0 ? c.lignes.map((v) => v / c.wStart) : c.lignes,
-      dernierNumero: c.dernierNumero, titularisations: c.starts,
-    };
-  });
+  const candidats: Candidat[] = [...cumuls]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([joueur, c]) => {
+      const maxPoste = Math.max(...c.numeros);
+      const poste = maxPoste > 0 ? c.numeros.indexOf(maxPoste) : -1;
+      return {
+        joueur,
+        nom: c.nom,
+        x: [
+          1,
+          c.wStart / poidsTotal,
+          c.starts / n,
+          c.start3 / Math.min(3, n),
+          c.titDernier,
+          c.presentDernier,
+          c.entrees / n,
+          c.banc / n,
+          (c.premier >= 0 ? c.premier : n) / n,
+          c.starts === 0 ? 1 : 0,
+          c.wStart > 0 ? c.wAncienne / c.wStart : 0,
+          Math.log(1 + c.starts) / logN,
+          c.minutesDernier,
+          maxPoste / poidsTotal,
+          poste >= 0 && proprietaire[poste] === joueur ? 1 : 0,
+          disponibilite?.absents?.has(joueur) ? 1 : 0,
+          disponibilite?.reprise?.has(joueur) ? 1 : 0,
+          c.rougeDernier,
+          c.sortiTot,
+          c.entreDernier,
+          c.jaunes5 / Math.min(5, n),
+          Math.min(1, c.minutes3 / (90 * Math.min(3, n))),
+        ],
+        numeros: c.wStart > 0 ? c.numeros.map((v) => v / c.wStart) : c.numeros,
+        lignes: c.wStart > 0 ? c.lignes.map((v) => v / c.wStart) : c.lignes,
+        dernierNumero: c.dernierNumero,
+        titularisations: c.starts,
+      };
+    });
 
   const derniersTitulaires = new Map<number, string>();
-  for (const l of fs[0].lignes) if (l.titulaire && dansLesOnze(l.numero) && !derniersTitulaires.has(l.numero)) derniersTitulaires.set(l.numero, l.joueur);
+  for (const l of fs[0].lignes)
+    if (l.titulaire && dansLesOnze(l.numero) && !derniersTitulaires.has(l.numero)) derniersTitulaires.set(l.numero, l.joueur);
 
   return {
-    candidats, derniersTitulaires, n,
+    candidats,
+    derniersTitulaires,
+    n,
     numerosExploitables: titulaires > 0 && enRegle / titulaires >= SEUIL_NUMEROS_FIABLES,
   };
 }
@@ -293,7 +434,12 @@ function phiNumero(c: Candidat, numero: number, pris: ReadonlySet<string>, derni
   const ligne = indiceLigne(ligneDuNumero(numero));
   const titulaireHabituel = derniers.get(numero);
   const partLigne = ligne >= 0 ? c.lignes[ligne] : 0;
-  return [c.numeros[numero - 1], c.dernierNumero === numero ? 1 : 0, partLigne, titulaireHabituel && !pris.has(titulaireHabituel) ? partLigne : 0];
+  return [
+    c.numeros[numero - 1],
+    c.dernierNumero === numero ? 1 : 0,
+    partLigne,
+    titulaireHabituel && !pris.has(titulaireHabituel) ? partLigne : 0,
+  ];
 }
 
 const NUMEROS = Array.from({ length: 11 }, (_, i) => i + 1);
@@ -318,7 +464,12 @@ export function numerosDeFeuilleExploitables(titulaires: readonly { numero: numb
 
 /* ---------------------------------------------- le onze ---------------------------------------------- */
 
-interface JoueurPredit { joueur: string; nom: string; proba: number; numero: number | null }
+interface JoueurPredit {
+  joueur: string;
+  nom: string;
+  proba: number;
+  numero: number | null;
+}
 
 export interface PredictionOnze {
   /** Les 11 titulaires predits, par numero quand il est lisible, sinon du plus au moins probable. */
@@ -339,7 +490,8 @@ export function predireOnze(poids: PoidsIa, prep: Preparation): PredictionOnze |
   const wTitulaire = alignerPoids(poids.titularisation, CARACTERISTIQUES_TITULAIRE);
   const wNumero = alignerPoids(poids.numeros, CARACTERISTIQUES_NUMERO);
   const probas = new Map(prep.candidats.map((c) => [c.joueur, probaTitulaire(wTitulaire, c.x)]));
-  const parProba = (a: Candidat, b: Candidat) => probas.get(b.joueur)! - probas.get(a.joueur)! || b.titularisations - a.titularisations || a.nom.localeCompare(b.nom);
+  const parProba = (a: Candidat, b: Candidat) =>
+    probas.get(b.joueur)! - probas.get(a.joueur)! || b.titularisations - a.titularisations || a.nom.localeCompare(b.nom);
   const tries = [...prep.candidats].sort(parProba);
 
   // Le onze : les 11 plus probables, avec exactement un gardien quand les numeros permettent de les reconnaitre.
@@ -359,17 +511,24 @@ export function predireOnze(poids: PoidsIa, prep: Preparation): PredictionOnze |
   let numeros: (number | null)[] = choisis.map(() => null);
   if (prep.numerosExploitables && choisis.length > 0) {
     const couts = choisis.map((c) => {
-      const pi = probabilitesChoix(wNumero, NUMEROS.map((k) => phiNumero(c, k, choisisIds, prep.derniersTitulaires)));
+      const pi = probabilitesChoix(
+        wNumero,
+        NUMEROS.map((k) => phiNumero(c, k, choisisIds, prep.derniersTitulaires)),
+      );
       return pi.map((p) => -p);
     });
     numeros = assigner(couts).map((j) => j + 1);
   }
 
-  const titulaires: JoueurPredit[] = choisis.map((c, i) => ({ joueur: c.joueur, nom: c.nom, proba: probas.get(c.joueur)!, numero: numeros[i] }))
+  const titulaires: JoueurPredit[] = choisis
+    .map((c, i) => ({ joueur: c.joueur, nom: c.nom, proba: probas.get(c.joueur)!, numero: numeros[i] }))
     .sort((a, b) => (a.numero ?? 99) - (b.numero ?? 99) || b.proba - a.proba || a.nom.localeCompare(b.nom));
   return {
     titulaires,
-    banc: tries.filter((c) => !choisisIds.has(c.joueur)).slice(0, 7).map((c) => ({ joueur: c.joueur, nom: c.nom, proba: probas.get(c.joueur)! })),
+    banc: tries
+      .filter((c) => !choisisIds.has(c.joueur))
+      .slice(0, 7)
+      .map((c) => ({ joueur: c.joueur, nom: c.nom, proba: probas.get(c.joueur)! })),
     confiance: titulaires.reduce((s, t) => s + t.proba, 0) / titulaires.length,
     probas,
   };
@@ -377,7 +536,10 @@ export function predireOnze(poids: PoidsIa, prep: Preparation): PredictionOnze |
 
 /* -------------------------------------------- le dispositif -------------------------------------------- */
 
-export interface FrequencesSysteme { effectifs: Map<string, number>; total: number }
+export interface FrequencesSysteme {
+  effectifs: Map<string, number>;
+  total: number;
+}
 
 export const frequencesVides = (): FrequencesSysteme => ({ effectifs: new Map(), total: 0 });
 
@@ -404,23 +566,36 @@ export const structureDuSysteme = (systeme: string) => {
 const FENETRE_SAISIS = 8;
 
 export function preparerSysteme(
-  recentesDAbord: readonly FeuilleEquipe[], frequences: FrequencesSysteme, fenetreNumeros = FENETRE_NUMEROS,
+  recentesDAbord: readonly FeuilleEquipe[],
+  frequences: FrequencesSysteme,
+  fenetreNumeros = FENETRE_NUMEROS,
 ): PreparationSysteme {
   const saisis = recentesDAbord.filter((f) => f.formation).slice(0, FENETRE_SAISIS);
   const poidsSaisis = new Map<string, number>();
   saisis.forEach((f, r) => poidsSaisis.set(f.formation!, (poidsSaisis.get(f.formation!) ?? 0) + (saisis.length - r)));
   const totalSaisis = [...poidsSaisis.values()].reduce((s, p) => s + p, 0);
 
-  const lignes: LigneFeuille[] = recentesDAbord.flatMap((f) => f.lignes.map((l) => ({
-    matchId: f.matchId, date: f.date, journee: f.journee, joueur: l.joueur, nom: l.nom, numero: l.numero, titulaire: l.titulaire,
-  })));
+  const lignes: LigneFeuille[] = recentesDAbord.flatMap((f) =>
+    f.lignes.map((l) => ({
+      matchId: f.matchId,
+      date: f.date,
+      journee: f.journee,
+      joueur: l.joueur,
+      nom: l.nom,
+      numero: l.numero,
+      titulaire: l.titulaire,
+    })),
+  );
   const numeros = analyserNumeros(lignes, fenetreNumeros);
   const distribution = new Map((numeros.systeme?.distribution ?? []).map((d) => [d.systeme, d.poids / 100]));
 
-  const candidats = [...new Set<string>([
-    ...FORMATIONS_NUMEROS, ...poidsSaisis.keys(),
-    ...[...frequences.effectifs].filter(([, n]) => n >= 3).map(([s]) => s),
-  ])].sort();
+  const candidats = [
+    ...new Set<string>([
+      ...FORMATIONS_NUMEROS,
+      ...poidsSaisis.keys(),
+      ...[...frequences.effectifs].filter(([, n]) => n >= 3).map(([s]) => s),
+    ]),
+  ].sort();
   const solide = Math.min(1, saisis.length / 5);
   const K = Math.max(1, candidats.length);
   const phi = candidats.map((s) => {
@@ -430,16 +605,25 @@ export function preparerSysteme(
     if (numeros.structure.defense) accord += numeros.structure.defense.lignes === defense ? 1 : -1;
     if (numeros.structure.attaque) accord += numeros.structure.attaque.attaquants === attaque ? 1 : -1;
     return [
-      part, saisis[0]?.formation === s ? 1 : 0, part * solide, distribution.get(s) ?? 0, accord / 2,
+      part,
+      saisis[0]?.formation === s ? 1 : 0,
+      part * solide,
+      distribution.get(s) ?? 0,
+      accord / 2,
       Math.log(((frequences.effectifs.get(s) ?? 0) + 1) / (frequences.total + K)),
     ];
   });
   return { candidats, phi, numeros, nbSaisis: saisis.length, dernierSaisi: saisis[0]?.formation ?? null };
 }
 
-export function predireSysteme(w: readonly number[], prep: PreparationSysteme): { systeme: string; proba: number; classement: { systeme: string; proba: number }[] } | null {
+export function predireSysteme(
+  w: readonly number[],
+  prep: PreparationSysteme,
+): { systeme: string; proba: number; classement: { systeme: string; proba: number }[] } | null {
   if (prep.candidats.length === 0) return null;
   const pi = probabilitesChoix(w, prep.phi);
-  const classement = prep.candidats.map((systeme, i) => ({ systeme, proba: pi[i] })).sort((a, b) => b.proba - a.proba || a.systeme.localeCompare(b.systeme));
+  const classement = prep.candidats
+    .map((systeme, i) => ({ systeme, proba: pi[i] }))
+    .sort((a, b) => b.proba - a.proba || a.systeme.localeCompare(b.systeme));
   return { systeme: classement[0].systeme, proba: classement[0].proba, classement };
 }

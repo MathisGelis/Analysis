@@ -14,9 +14,9 @@ describe("suspensions", () => {
   it("expulse dans le match : le bon joueur, du bon cote, et seulement un evenement carton", () => {
     const evts = [evt("rouge", "LUDENOZ Dofufulik"), evt("jaune", "REPELEN Gekavogiv")];
     expect(expulseDansLeMatch(compo("LUDENOZ", "Dofufulik"), evts)).toBe(true);
-    expect(expulseDansLeMatch(compo("REPELEN", "Gekavogiv"), evts)).toBe(false);          // un jaune
-    expect(expulseDansLeMatch(compo("LUDENOZ", "Dofufulik", "ext"), evts)).toBe(false);   // l'autre equipe
-    expect(expulseDansLeMatch(compo("BUVORAS", "Nadi"), [evt("rouge", "BUVORAS Nadi", "dom", "carton_staff")])).toBe(false);   // le staff
+    expect(expulseDansLeMatch(compo("REPELEN", "Gekavogiv"), evts)).toBe(false); // un jaune
+    expect(expulseDansLeMatch(compo("LUDENOZ", "Dofufulik", "ext"), evts)).toBe(false); // l'autre equipe
+    expect(expulseDansLeMatch(compo("BUVORAS", "Nadi"), [evt("rouge", "BUVORAS Nadi", "dom", "carton_staff")])).toBe(false); // le staff
   });
 
   it("dernier match joue : par date, sans compter un match programme", () => {

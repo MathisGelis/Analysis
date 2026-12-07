@@ -1,13 +1,9 @@
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import { DataSource } from "typeorm";
 
-
-
-
 import { IaEntrainement } from "@/features/ia/ia-entrainement.entity";
 
 import { IaService } from "@/features/ia/ia.service";
-
 
 import { creerBaseTest } from "@test/support/test-db";
 import { creerIaService, insererLigue, ligue } from "./ligue";
@@ -47,7 +43,7 @@ describe("IaService", () => {
 
     const modeles = await svc.listeModeles();
     expect(modeles).toHaveLength(1);
-    expect(modeles[0]).not.toHaveProperty("poids");                      // la liste ne charge pas les poids
+    expect(modeles[0]).not.toHaveProperty("poids"); // la liste ne charge pas les poids
     expect(modeles[0].entrainementId).toBe(lance.id);
   });
 
@@ -93,7 +89,13 @@ describe("IaService", () => {
 
   it("un entrainement 'en cours' sans tache vivante ni nouvelles depuis des minutes (serveur arrete) est marque interrompu", async () => {
     const vieux = new Date(Date.now() - 10 * 60_000).toISOString();
-    const orphelin = await ds.getRepository(IaEntrainement).save({ statut: "en_cours", progression: 40, options: { optimiser: true, saisonIds: null }, maj: vieux, creeLe: vieux } as IaEntrainement);
+    const orphelin = await ds.getRepository(IaEntrainement).save({
+      statut: "en_cours",
+      progression: 40,
+      options: { optimiser: true, saisonIds: null },
+      maj: vieux,
+      creeLe: vieux,
+    } as IaEntrainement);
     await svc.onModuleInit();
     expect(await svc.resume(orphelin.id)).toMatchObject({ statut: "echec", message: expect.stringMatching(/Interrompu/) });
     // Et il ne bloque pas un nouvel entrainement.
@@ -104,7 +106,13 @@ describe("IaService", () => {
   });
 
   it("un entrainement 'en cours' qui donne signe de vie (un autre serveur le fait tourner) n'est pas touche", async () => {
-    const vivant = await ds.getRepository(IaEntrainement).save({ statut: "en_cours", progression: 40, options: { optimiser: true, saisonIds: null }, maj: new Date().toISOString(), creeLe: new Date(Date.now() - 600_000).toISOString() } as IaEntrainement);
+    const vivant = await ds.getRepository(IaEntrainement).save({
+      statut: "en_cours",
+      progression: 40,
+      options: { optimiser: true, saisonIds: null },
+      maj: new Date().toISOString(),
+      creeLe: new Date(Date.now() - 600_000).toISOString(),
+    } as IaEntrainement);
     await svc.onModuleInit();
     expect(await svc.resume(vivant.id)).toMatchObject({ statut: "en_cours" });
     await expect(svc.lancer(null, { optimiser: false })).rejects.toThrow(ConflictException);
@@ -142,7 +150,12 @@ describe("IaService", () => {
   it("etat : donnees disponibles par saison, modele actif, entrainement en cours et dernier entrainement", async () => {
     await insererLigue(ds, ligue({ clubs: 4, semaines: 8 }));
     const vide = await svc.etat();
-    expect(vide).toMatchObject({ actif: null, enCours: null, dernier: null, donnees: { matchsJoues: 16, saisons: [{ id: "s25", nom: "2025-2026", matchs: 16 }] } });
+    expect(vide).toMatchObject({
+      actif: null,
+      enCours: null,
+      dernier: null,
+      donnees: { matchsJoues: 16, saisons: [{ id: "s25", nom: "2025-2026", matchs: 16 }] },
+    });
 
     const lance = await svc.lancer("admin-1", { optimiser: false });
     expect((await svc.etat()).enCours).toMatchObject({ id: lance.id, statut: "en_cours" });
@@ -173,7 +186,10 @@ describe("IaService", () => {
     expect(sain.modele!.resume.systemeAppris).toBe(true);
 
     const e = ligue({ clubs: 6, semaines: 14 });
-    for (const m of e.matchs) { m.formationDom = "4-4-2"; m.formationExt = "4-2-3-1"; }
+    for (const m of e.matchs) {
+      m.formationDom = "4-4-2";
+      m.formationExt = "4-2-3-1";
+    }
     const ds2 = await creerBaseTest();
     try {
       const svc2 = creerIaService(ds2);
@@ -183,6 +199,8 @@ describe("IaService", () => {
       const invente = await svc2.detail(lance.id);
       expect(invente.resultat!.systeme).toBeNull();
       expect(invente.modele!.resume.systemeAppris).toBe(false);
-    } finally { await ds2.destroy(); }
+    } finally {
+      await ds2.destroy();
+    }
   });
 });

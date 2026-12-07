@@ -45,12 +45,17 @@ const pct = (x: number | null) => (x === null ? "?" : `${(x * 100).toFixed(1).re
  */
 export function decider(aUnActif: boolean, comparaison: ComparaisonActif | null): Omit<Decision, "appliquee"> {
   if (!aUnActif) {
-    return { action: "sans_actif", comparaison: null, raison: "Aucun modele n'est actif : le nouveau modele est range dans l'historique, a activer a la main." };
+    return {
+      action: "sans_actif",
+      comparaison: null,
+      raison: "Aucun modele n'est actif : le nouveau modele est range dans l'historique, a activer a la main.",
+    };
   }
   if (!comparaison || comparaison.feuilles < MIN_FEUILLES_COMPARAISON) {
     const n = comparaison?.feuilles ?? 0;
     return {
-      action: "conserve", comparaison,
+      action: "conserve",
+      comparaison,
       raison: `Seulement ${n} feuille${n > 1 ? "s" : ""} posterieure${n > 1 ? "s" : ""} a ce que le modele actif avait vu (il en faut ${MIN_FEUILLES_COMPARAISON}) : comparaison impossible, le modele actif est conserve et le nouveau garde dans l'historique.`,
     };
   }
@@ -58,16 +63,32 @@ export function decider(aUnActif: boolean, comparaison: ComparaisonActif | null)
   const base = `sur ${feuilles} feuilles posterieures a celles de ${actif.nom}`;
   const dOnze = (nouveau.onze ?? 0) - (ancien.onze ?? 0);
   if (dOnze > EPSILON) {
-    return { action: "remplace", comparaison, raison: `Meilleur que ${actif.nom} ${base} : ${pct(nouveau.onze)} des titulaires predits contre ${pct(ancien.onze)}.` };
+    return {
+      action: "remplace",
+      comparaison,
+      raison: `Meilleur que ${actif.nom} ${base} : ${pct(nouveau.onze)} des titulaires predits contre ${pct(ancien.onze)}.`,
+    };
   }
   if (dOnze < -EPSILON) {
-    return { action: "conserve", comparaison, raison: `Moins bon que ${actif.nom} ${base} : ${pct(nouveau.onze)} des titulaires predits contre ${pct(ancien.onze)}. Le modele actif est conserve, le nouveau garde dans l'historique.` };
+    return {
+      action: "conserve",
+      comparaison,
+      raison: `Moins bon que ${actif.nom} ${base} : ${pct(nouveau.onze)} des titulaires predits contre ${pct(ancien.onze)}. Le modele actif est conserve, le nouveau garde dans l'historique.`,
+    };
   }
   // Meme part de titulaires : la calibration departage (perte plus basse = mieux ; a perte egale, le plus recent).
   const meilleurePerte = (nouveau.perte ?? Infinity) <= (ancien.perte ?? Infinity) + EPSILON;
   return meilleurePerte
-    ? { action: "remplace", comparaison, raison: `Aussi bon que ${actif.nom} ${base} (${pct(nouveau.onze)} des titulaires predits) et probabilites au moins aussi bien calibrees : il le remplace.` }
-    : { action: "conserve", comparaison, raison: `Autant de titulaires predits que ${actif.nom} ${base} (${pct(nouveau.onze)}) mais des probabilites moins bien calibrees : le modele actif est conserve.` };
+    ? {
+        action: "remplace",
+        comparaison,
+        raison: `Aussi bon que ${actif.nom} ${base} (${pct(nouveau.onze)} des titulaires predits) et probabilites au moins aussi bien calibrees : il le remplace.`,
+      }
+    : {
+        action: "conserve",
+        comparaison,
+        raison: `Autant de titulaires predits que ${actif.nom} ${base} (${pct(nouveau.onze)}) mais des probabilites moins bien calibrees : le modele actif est conserve.`,
+      };
 }
 
 /* ------------------------------------------- historique des modeles ------------------------------------------- */
@@ -75,7 +96,12 @@ export function decider(aUnActif: boolean, comparaison: ComparaisonActif | null)
 /** Nombre de modeles gardes : les meilleurs, plus le modele actif s'il n'en fait pas partie. */
 export const MODELES_GARDES = 5;
 
-interface ModeleClassable { id: string; actif: boolean; creeLe: string; resume: { onze: number | null; perte: number | null } }
+interface ModeleClassable {
+  id: string;
+  actif: boolean;
+  creeLe: string;
+  resume: { onze: number | null; perte: number | null };
+}
 
 /**
  * Les modeles a supprimer pour ne garder que les `garder` meilleurs. Classement : part du onze bien predite (la plus haute),
@@ -83,10 +109,9 @@ interface ModeleClassable { id: string; actif: boolean; creeLe: string; resume: 
  */
 export function modelesAElaguer(modeles: readonly ModeleClassable[], garder = MODELES_GARDES): string[] {
   const note = (m: ModeleClassable) => m.resume.onze ?? -1;
-  const classes = [...modeles].sort((a, b) =>
-    note(b) - note(a)
-    || (a.resume.perte ?? Infinity) - (b.resume.perte ?? Infinity)
-    || b.creeLe.localeCompare(a.creeLe));
+  const classes = [...modeles].sort(
+    (a, b) => note(b) - note(a) || (a.resume.perte ?? Infinity) - (b.resume.perte ?? Infinity) || b.creeLe.localeCompare(a.creeLe),
+  );
   const gardes = new Set<string>(classes.filter((m) => m.actif).map((m) => m.id));
   for (const m of classes) {
     if (gardes.size >= Math.max(garder, gardes.size)) break;

@@ -24,7 +24,15 @@ describe("CoachsService.fiche", () => {
     const mions = await f.club("Mions");
     const ol = await f.club("OL Sud");
     const adv = await f.club("Adverse");
-    const coach = await ds.getRepository(Coach).save({ nom: "MARTIN", prenom: "Luc", licence: "C1", clubId: mions.id, cartonsJaunes: 2, cartonsRouges: 0, motifsTop: "Contestation" });
+    const coach = await ds.getRepository(Coach).save({
+      nom: "MARTIN",
+      prenom: "Luc",
+      licence: "C1",
+      clubId: mions.id,
+      cartonsJaunes: 2,
+      cartonsRouges: 0,
+      motifsTop: "Contestation",
+    });
     const banc = async (club: { id: string }, saisonId: string, date: string, sd: number, se: number, fonctions = "E", statut = "joue") => {
       const m = await f.match({ clubDom: club.id, clubExt: adv.id, saisonId, date, scoreDom: sd, scoreExt: se, statut });
       await ds.getRepository(StaffMatch).save({ matchId: m.id, coachId: coach.id, cote: "dom", fonctions });
@@ -44,7 +52,8 @@ describe("CoachsService.fiche", () => {
     expect(fiche.coach).toMatchObject({ id: c.coach.id, nom: "MARTIN", clubId: c.ol.id, cartonsJaunes: 2 });
     expect(fiche.bilan).toMatchObject({ matchs: 3, v: 1, n: 1, d: 1 });
     expect(fiche.parSaison.map((s) => [s.saisonNom, s.clubId, s.bilan.matchs])).toEqual([
-      ["2026-2027", c.ol.id, 1], ["2025-2026", c.mions.id, 2],
+      ["2026-2027", c.ol.id, 1],
+      ["2025-2026", c.mions.id, 2],
     ]);
     expect(fiche.parcours.map((p) => p.clubId)).toEqual([c.ol.id, c.mions.id]);
     expect(fiche.matchs[0].date).toBe("06/09/2026");
@@ -135,7 +144,7 @@ describe("CoachsService.rechercher / findAll", () => {
     const mions = await f.club("Mions");
     const ol = await f.club("OL Sud");
     await coach("MARTIN", "Luc", mions.id);
-    await coach("DURAND", "Martin", ol.id);      // "martin" dans le prenom, mais dans un autre club
+    await coach("DURAND", "Martin", ol.id); // "martin" dans le prenom, mais dans un autre club
 
     const r = await svc.findAll(mions.id, "martin");
 

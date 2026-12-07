@@ -11,11 +11,7 @@ import { EntrainementsService } from "./entrainements.service";
 import { EntrainementsController } from "./entrainements.controller";
 
 @Module({
-  imports: [
-    AccesModule,
-    TypeOrmModule.forFeature([Entrainement]),
-    DerivationModule,
-  ],
+  imports: [AccesModule, TypeOrmModule.forFeature([Entrainement]), DerivationModule],
   controllers: [EntrainementsController],
   providers: [EntrainementsService],
 })

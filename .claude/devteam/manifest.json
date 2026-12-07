@@ -1,0 +1,177 @@
+{
+  "kitVersion": "0.1.3",
+  "profile": "pro",
+  "mode": "committed",
+  "layers": [
+    "back",
+    "front"
+  ],
+  "db": true,
+  "files": {
+    ".claude/agents/chef.md": {
+      "kind": "static",
+      "template": "agents/chef.md",
+      "sha256": "cdbdc20095ff9662e4bbc8ca633e02e1ff5c8f29bc099127744d8b1335e7e962"
+    },
+    ".claude/agents/Explore.md": {
+      "kind": "static",
+      "template": "agents/Explore.md",
+      "sha256": "c86f64af39cfc122d74c13926b1eeab3004c4644493dcd8fedcbc0d21479f9ff"
+    },
+    ".claude/agents/tester.md": {
+      "kind": "static",
+      "template": "agents/tester.md",
+      "sha256": "41d0a2a7dcd8efb12d6dd6bfd91146611d3d77c69b70a31830fc0e7e763e21c7"
+    },
+    ".claude/agents/pr-reporter.md": {
+      "kind": "static",
+      "template": "agents/pr-reporter.md",
+      "sha256": "bed7dd5fb34a4640479cfaa3ccc52a6c506c58b7fa1ca34b6de819297b944520"
+    },
+    ".claude/agents/security.md": {
+      "kind": "static",
+      "template": "agents/security.md",
+      "sha256": "b51c658492cc56a34e9d625fa880dc8464f3424eecf16dce52b6ee3b3a42b084"
+    },
+    ".claude/agents/dev-back.md": {
+      "kind": "static",
+      "template": "agents/dev-back.md",
+      "sha256": "e7e04073f0cf5f43e1f2f1f8e771c7e17fe1cfb2e743ef5f9b7204fa282e539d"
+    },
+    ".claude/agents/reviewer-back.md": {
+      "kind": "static",
+      "template": "agents/reviewer-back.md",
+      "sha256": "700825893aec272e30f1f35d74fd89df941a9c9c271b152ef18ee4ca3838b3f5"
+    },
+    ".claude/agents/perf-back.md": {
+      "kind": "static",
+      "template": "agents/perf-back.md",
+      "sha256": "fe65d54b078927da79d2622f01dfa0256237c74fc5534c5cea69db5b3c7058e2"
+    },
+    ".claude/agents/migration-reviewer.md": {
+      "kind": "static",
+      "template": "agents/migration-reviewer.md",
+      "sha256": "1590b17516edd1b5de69d1eba5b2993e9c6d151780b474512a65080f5ab49251"
+    },
+    ".claude/agents/dev-front.md": {
+      "kind": "static",
+      "template": "agents/dev-front.md",
+      "sha256": "2feb98bd3299814a7f79616e34d1b9f33ad7c4c712ca8329fe44b2e4f83167f6"
+    },
+    ".claude/agents/reviewer-front.md": {
+      "kind": "static",
+      "template": "agents/reviewer-front.md",
+      "sha256": "150c8fa9debf6d4d2e7d464e5440f86474a0b20355f11adbee844372a421454c"
+    },
+    ".claude/agents/perf-front.md": {
+      "kind": "static",
+      "template": "agents/perf-front.md",
+      "sha256": "503fc11931ebaaa86843d1279009bb509d36e632c00de75adeb18c42dcdfae2a"
+    },
+    ".claude/hooks/devteam/git-policy.sh": {
+      "kind": "static",
+      "template": "hooks/git-policy.sh",
+      "sha256": "65ccb11eab002f19896e0caccbeaf7bea8ac045c1b3b303dc6a060ba76a8c417"
+    },
+    ".claude/hooks/devteam/protect-secrets.sh": {
+      "kind": "static",
+      "template": "hooks/protect-secrets.sh",
+      "sha256": "5df9c551f26f6402082eff3771c92793c69fa30cf3b60fc553e406a6089e6a32"
+    },
+    ".claude/hooks/devteam/pr-gate.sh": {
+      "kind": "static",
+      "template": "hooks/pr-gate.sh",
+      "sha256": "d544aa605499aad676e7a63a4843b8f203936400c85322c94e03a15e9e100a9f"
+    },
+    ".claude/devteam/report-template.md": {
+      "kind": "static",
+      "template": "devteam/report-template.md",
+      "sha256": "4c8797463568e3e96fa76e25479536a6c5dac6512044757298f74fa159ae6b8e"
+    },
+    ".githooks/commit-msg": {
+      "kind": "static",
+      "template": "githooks/commit-msg",
+      "sha256": "96d0b06d882c6d85be3403c091c387fb5b13872faf00036c6cc2df870ef262b3"
+    },
+    ".githooks/pre-push": {
+      "kind": "static",
+      "template": "githooks/pre-push",
+      "sha256": "9bc7dc2637b59b5359be95f21ab20b5c859b0e43180bc462f4c9e78107938fb4"
+    },
+    "docs/adr/0000-template.md": {
+      "kind": "static",
+      "template": "docs/adr/0000-template.md",
+      "sha256": "9144e52314ac5da4ce5bd92ab98d891d87fafa84423172458f6acb90263987d6"
+    },
+    "docs/adr/README.md": {
+      "kind": "static",
+      "template": "docs/adr/README.md",
+      "sha256": "85a944b743c5dc5a6479eb25d709319dcf367095a062281afca9743cfcf9b344"
+    },
+    ".github/pull_request_template.md": {
+      "kind": "static",
+      "template": "github/pull_request_template.md",
+      "sha256": "80c5732f0d3d3ff09426a87eaaa3eb4a1561fc6f872ac3cf6cd9359f3fc654d4"
+    },
+    ".github/ISSUE_TEMPLATE/feature.yml": {
+      "kind": "static",
+      "template": "github/ISSUE_TEMPLATE/feature.yml",
+      "sha256": "9750a956ce0082578e2254e3154afe2c2d432adb3eb3d1ea60f766644e2c28b1"
+    },
+    ".github/ISSUE_TEMPLATE/bug.yml": {
+      "kind": "static",
+      "template": "github/ISSUE_TEMPLATE/bug.yml",
+      "sha256": "ed212bd74a4c4589df8b0b09c0749e619373ab1d667ca8c83c9d622bbd4720bb"
+    },
+    ".github/ISSUE_TEMPLATE/config.yml": {
+      "kind": "static",
+      "template": "github/ISSUE_TEMPLATE/config.yml",
+      "sha256": "13064e7bea658e01e718b414fbb7b3b244f36411fe25ee2055c151f7b534547a"
+    },
+    ".github/workflows/devteam-pr-title.yml": {
+      "kind": "static",
+      "template": "github/workflows/pr-title.yml",
+      "sha256": "60f7ff76243ea893efc8eb10f85f5b2b3e94676837fbfb9c9282d840628f3530"
+    },
+    ".claude/devteam/project.md": {
+      "kind": "rendered",
+      "sha256": "6749480bdd4dd6aef8c32fc88b262b8f8bccea7aa9e6bf51081fcd00ce55a7a0"
+    },
+    ".claude/devteam/checks.sh": {
+      "kind": "rendered",
+      "sha256": "5ed2de7ca9edc5124e8976e723383000daca619513ae4bd91a24c2c720d92ec1"
+    },
+    ".claude/rules/git-workflow.md": {
+      "kind": "rendered",
+      "sha256": "72b85837296f019ecc265da36113676f892556244a02618fbb8c0a3df0ba0e2e"
+    },
+    ".claude/rules/nestjs.md": {
+      "kind": "rendered",
+      "sha256": "695da1b070fae789379d6ac1f33ba1dfbe36a94ca1d45fe39b10bcca00c3021b"
+    },
+    ".claude/rules/typeorm.md": {
+      "kind": "rendered",
+      "sha256": "2f5e545bca9799601eae98d9292550f3f13827299ac5217a061fea3a8db692bc"
+    },
+    ".claude/rules/react-web.md": {
+      "kind": "rendered",
+      "sha256": "ce832d87f57dd914390298ef2f73473e832382dd48d22b7d317ec84b2a9c999d"
+    },
+    ".claude/rules/python.md": {
+      "kind": "rendered",
+      "sha256": "9e147e7f7c8274c1c1a85157b66b20b867c1a7bdbf7fa8bef61ceeaad2d1bd81"
+    },
+    ".claude/rules/personal-data.md": {
+      "kind": "rendered",
+      "sha256": "b3db13d5e8b657e0bcd3268b3d2b233b28cfac4cff13f1d1355791eec9277536"
+    },
+    ".claude/settings.json": {
+      "kind": "rendered",
+      "sha256": "6d5e0ee08962b2635e640b96092ddd5bc73cdca118669ce767b9748895237fdd"
+    },
+    ".githooks/commit-scopes": {
+      "kind": "rendered",
+      "sha256": "97d12a8025749c5d98822c5947bccb237fc427ef771392f452555af4ead07ea9"
+    }
+  }
+}

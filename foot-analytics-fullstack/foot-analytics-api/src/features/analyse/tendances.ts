@@ -49,31 +49,59 @@ const pointsDe = (i: Issue): number => (i === "V" ? 3 : i === "N" ? 1 : 0);
 /* ---------------------------------- Bilans --------------------------------- */
 
 export interface Bilan {
-  joues: number; v: number; n: number; d: number;
-  pts: number; ppm: number;
-  bp: number; bc: number; bpm: number; bcm: number;
+  joues: number;
+  v: number;
+  n: number;
+  d: number;
+  pts: number;
+  ppm: number;
+  bp: number;
+  bc: number;
+  bpm: number;
+  bcm: number;
 }
 
 export function bilan(matchs: Pick<MatchTendance, "bp" | "bc">[]): Bilan {
-  let v = 0, n = 0, d = 0, bp = 0, bc = 0;
+  let v = 0,
+    n = 0,
+    d = 0,
+    bp = 0,
+    bc = 0;
   for (const m of matchs) {
     const i = issueDe(m.bp, m.bc);
-    if (i === "V") v++; else if (i === "N") n++; else d++;
-    bp += m.bp; bc += m.bc;
+    if (i === "V") v++;
+    else if (i === "N") n++;
+    else d++;
+    bp += m.bp;
+    bc += m.bc;
   }
   const joues = matchs.length;
   const pts = 3 * v + n;
   return {
-    joues, v, n, d, pts, ppm: joues ? arrondi(pts / joues) : 0,
-    bp, bc, bpm: joues ? arrondi(bp / joues) : 0, bcm: joues ? arrondi(bc / joues) : 0,
+    joues,
+    v,
+    n,
+    d,
+    pts,
+    ppm: joues ? arrondi(pts / joues) : 0,
+    bp,
+    bc,
+    bpm: joues ? arrondi(bp / joues) : 0,
+    bcm: joues ? arrondi(bc / joues) : 0,
   };
 }
 
 /* ------------------------------- Courbe de forme ---------------------------- */
 
 export interface PointCourbe {
-  matchId: string; journee: string | null; date: string | null;
-  issue: Issue; domicile: boolean; bp: number; bc: number; adversaireId: string | null;
+  matchId: string;
+  journee: string | null;
+  date: string | null;
+  issue: Issue;
+  domicile: boolean;
+  bp: number;
+  bc: number;
+  adversaireId: string | null;
   ptsCumules: number;
   /** Points par match sur les 5 derniers matchs (moins s'il y en a moins). */
   ppmGlissant: number;
@@ -89,9 +117,18 @@ export function courbeForme(matchs: MatchTendance[], fenetre = 5): PointCourbe[]
     const f = matchs.slice(Math.max(0, i - fenetre + 1), i + 1);
     const b = bilan(f);
     return {
-      matchId: m.matchId, journee: m.journee, date: m.date, issue, domicile: m.domicile,
-      bp: m.bp, bc: m.bc, adversaireId: m.adversaireId,
-      ptsCumules: cumul, ppmGlissant: b.ppm, bpGlissant: b.bpm, bcGlissant: b.bcm,
+      matchId: m.matchId,
+      journee: m.journee,
+      date: m.date,
+      issue,
+      domicile: m.domicile,
+      bp: m.bp,
+      bc: m.bc,
+      adversaireId: m.adversaireId,
+      ptsCumules: cumul,
+      ppmGlissant: b.ppm,
+      bpGlissant: b.bpm,
+      bcGlissant: b.bcm,
     };
   });
 }
@@ -135,9 +172,18 @@ export function dynamiqueForme(matchs: MatchTendance[]): DynamiqueForme {
   const saison = bilan(matchs);
   if (matchs.length < MIN_MATCHS_TENDANCE) {
     return {
-      fenetre: 0, saison, recente: saison, avant: bilan([]), sens: "insuffisant",
-      ecartPpm: 0, ecartBpm: 0, ecartBcm: 0, attaque: "insuffisant", defense: "insuffisant",
-      score: null, libelle: "Pas assez de matchs",
+      fenetre: 0,
+      saison,
+      recente: saison,
+      avant: bilan([]),
+      sens: "insuffisant",
+      ecartPpm: 0,
+      ecartBpm: 0,
+      ecartBcm: 0,
+      attaque: "insuffisant",
+      defense: "insuffisant",
+      score: null,
+      libelle: "Pas assez de matchs",
     };
   }
   const k = tailleFenetre(matchs.length);
@@ -147,25 +193,36 @@ export function dynamiqueForme(matchs: MatchTendance[]): DynamiqueForme {
   const ecartBpm = arrondi(recente.bpm - avant.bpm);
   const ecartBcm = arrondi(recente.bcm - avant.bcm);
   // Niveau (60 %) et direction (40 %) : une equipe a 2,4 pts/match qui recule reste haute.
-  const score = Math.round(100 * (
-    0.6 * (recente.ppm / 3) + 0.4 * ((borne(ecartPpm, -1.5, 1.5) + 1.5) / 3)
-  ));
-  const libelle = score >= 70 ? "Tres bonne dynamique" : score >= 55 ? "Bonne dynamique"
-    : score >= 40 ? "Dynamique neutre" : score >= 25 ? "En difficulte" : "En crise";
+  const score = Math.round(100 * (0.6 * (recente.ppm / 3) + 0.4 * ((borne(ecartPpm, -1.5, 1.5) + 1.5) / 3)));
+  const libelle =
+    score >= 70
+      ? "Tres bonne dynamique"
+      : score >= 55
+        ? "Bonne dynamique"
+        : score >= 40
+          ? "Dynamique neutre"
+          : score >= 25
+            ? "En difficulte"
+            : "En crise";
   return {
-    fenetre: k, saison, recente, avant,
+    fenetre: k,
+    saison,
+    recente,
+    avant,
     sens: sensDe(ecartPpm, SEUIL_PPM),
-    ecartPpm, ecartBpm, ecartBcm,
+    ecartPpm,
+    ecartBpm,
+    ecartBcm,
     attaque: sensDe(ecartBpm, SEUIL_BUTS),
-    defense: sensDe(ecartBcm, SEUIL_BUTS, true),      // encaisser moins = hausse
-    score, libelle,
+    defense: sensDe(ecartBcm, SEUIL_BUTS, true), // encaisser moins = hausse
+    score,
+    libelle,
   };
 }
 
 /* ---------------------------------- Series --------------------------------- */
 
-export type TypeSerie =
-  | "victoires" | "invaincu" | "defaites" | "sans_victoire" | "sans_encaisser" | "sans_marquer" | "marque";
+export type TypeSerie = "victoires" | "invaincu" | "defaites" | "sans_victoire" | "sans_encaisser" | "sans_marquer" | "marque";
 
 const CONDITIONS: Record<TypeSerie, (m: MatchTendance) => boolean> = {
   victoires: (m) => m.bp > m.bc,
@@ -177,7 +234,10 @@ const CONDITIONS: Record<TypeSerie, (m: MatchTendance) => boolean> = {
   marque: (m) => m.bp > 0,
 };
 
-interface Serie { type: TypeSerie; longueur: number }
+interface Serie {
+  type: TypeSerie;
+  longueur: number;
+}
 
 export interface Series {
   /** Series encore ouvertes au dernier match (au moins 2 matchs), les plus longues d'abord ; "marque" en dernier. */
@@ -192,7 +252,8 @@ export function series(matchs: MatchTendance[]): Series {
   const records: Serie[] = [];
   for (const type of types) {
     const ok = CONDITIONS[type];
-    let courante = 0, record = 0;
+    let courante = 0,
+      record = 0;
     for (const m of matchs) {
       courante = ok(m) ? courante + 1 : 0;
       record = Math.max(record, courante);
@@ -201,10 +262,13 @@ export function series(matchs: MatchTendance[]): Series {
     records.push({ type, longueur: record });
   }
   // "invaincu" contient "victoires" (meme chose en plus large) : on garde la plus parlante.
-  const filtrees = enCours.filter((s) => !(
-    (s.type === "invaincu" && enCours.some((x) => x.type === "victoires" && x.longueur === s.longueur))
-    || (s.type === "sans_victoire" && enCours.some((x) => x.type === "defaites" && x.longueur === s.longueur))
-  ));
+  const filtrees = enCours.filter(
+    (s) =>
+      !(
+        (s.type === "invaincu" && enCours.some((x) => x.type === "victoires" && x.longueur === s.longueur)) ||
+        (s.type === "sans_victoire" && enCours.some((x) => x.type === "defaites" && x.longueur === s.longueur))
+      ),
+  );
   // Les plus longues d'abord ; marquer a chaque match est banal, cette serie passe apres les autres.
   const banale = (s: Serie) => (s.type === "marque" ? 1 : 0);
   return { enCours: filtrees.sort((a, b) => banale(a) - banale(b) || b.longueur - a.longueur), records };
@@ -233,7 +297,7 @@ export interface ProfilScores {
   /** Matchs decides par un but d'ecart au plus. */
   matchsSerres: number;
   recordMatchsSerres: Bilan;
-  grossesVictoires: number;      // 3 buts d'ecart ou plus
+  grossesVictoires: number; // 3 buts d'ecart ou plus
   grossesDefaites: number;
 }
 
@@ -252,7 +316,11 @@ export function profilScores(matchs: MatchTendance[]): ProfilScores {
 
 /* ------------------------------- Deux moities ------------------------------- */
 
-export interface Moities { premiere: Bilan; seconde: Bilan; ecartPpm: number }
+export interface Moities {
+  premiere: Bilan;
+  seconde: Bilan;
+  ecartPpm: number;
+}
 
 /** Premiere et seconde moitie des matchs joues ; null sous 8 matchs. */
 export function moities(matchs: MatchTendance[]): Moities | null {
@@ -290,9 +358,14 @@ export function discipline(matchs: MatchTendance[]): Discipline {
   const parMatch = (ms: MatchTendance[]) => (ms.length ? ms.reduce((s, m) => s + m.cartonsJaunes, 0) / ms.length : 0);
   const parTranche = [0, 0, 0, 0, 0, 0];
   let avecMinute = 0;
-  for (const m of matchs) for (const mn of m.minutesCartons) { parTranche[tranche(mn)]++; avecMinute++; }
+  for (const m of matchs)
+    for (const mn of m.minutesCartons) {
+      parTranche[tranche(mn)]++;
+      avecMinute++;
+    }
   return {
-    jaunes, rouges,
+    jaunes,
+    rouges,
     jaunesParMatch: arrondi(parMatch(matchs)),
     recentJaunesParMatch: arrondi(parMatch(recents)),
     avantJaunesParMatch: arrondi(parMatch(avant)),
@@ -321,11 +394,18 @@ export interface ButsParTranche {
 export function butsParTranche(matchs: MatchTendance[]): ButsParTranche {
   const pour = [0, 0, 0, 0, 0, 0];
   const contre = [0, 0, 0, 0, 0, 0];
-  let dates = 0, total = 0;
+  let dates = 0,
+    total = 0;
   for (const m of matchs) {
     total += m.bp + m.bc;
-    for (const mn of m.minutesButsPour) { pour[tranche(mn)]++; dates++; }
-    for (const mn of m.minutesButsContre) { contre[tranche(mn)]++; dates++; }
+    for (const mn of m.minutesButsPour) {
+      pour[tranche(mn)]++;
+      dates++;
+    }
+    for (const mn of m.minutesButsContre) {
+      contre[tranche(mn)]++;
+      dates++;
+    }
   }
   const couverture = total ? arrondi(dates / total) : 0;
   return { disponible: total >= 8 && couverture >= 0.6, couverture, pour, contre };
@@ -339,7 +419,7 @@ export interface Rotation {
   moyenne: number;
   recente: number;
   avant: number;
-  sens: SensTendance;     // "hausse" = le onze bouge de plus en plus
+  sens: SensTendance; // "hausse" = le onze bouge de plus en plus
 }
 
 export function rotation(matchs: MatchTendance[]): Rotation {
@@ -381,7 +461,9 @@ export interface ParNiveau {
  * `rangDe` donne le rang de l'adversaire ; null = inconnu, le match est ignore.
  */
 export function parNiveauAdversaire(
-  matchs: MatchTendance[], rangDe: (m: MatchTendance) => number | null, nbEquipes: number,
+  matchs: MatchTendance[],
+  rangDe: (m: MatchTendance) => number | null,
+  nbEquipes: number,
 ): ParNiveau[] | null {
   if (nbEquipes < 6) return null;
   const tiers = Math.floor(nbEquipes / 3);
@@ -432,8 +514,7 @@ export function calculerTendances(
     discipline: discipline(matchs),
     butsParTranche: butsParTranche(matchs),
     rotation: rotation(matchs),
-    parNiveau: contexte.rangDe && contexte.nbEquipes
-      ? parNiveauAdversaire(matchs, contexte.rangDe, contexte.nbEquipes) : null,
+    parNiveau: contexte.rangDe && contexte.nbEquipes ? parNiveauAdversaire(matchs, contexte.rangDe, contexte.nbEquipes) : null,
   };
   return { ...t, insights: genererInsights(t) };
 }
@@ -479,29 +560,64 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
 
   /* Dynamique */
   if (forme.sens !== "insuffisant") {
-    const r = forme.recente, a = forme.avant;
+    const r = forme.recente,
+      a = forme.avant;
     if (forme.sens === "hausse") {
-      add({ id: "forme-hausse", ton: "positif", categorie: "forme", importance: 3,
+      add({
+        id: "forme-hausse",
+        ton: "positif",
+        categorie: "forme",
+        importance: 3,
         titre: "Dynamique en hausse",
-        detail: `${r.pts} points sur les ${forme.fenetre} derniers matchs (${fr(r.ppm)} par match) contre ${fr(a.ppm)} auparavant.` });
+        detail: `${r.pts} points sur les ${forme.fenetre} derniers matchs (${fr(r.ppm)} par match) contre ${fr(a.ppm)} auparavant.`,
+      });
     } else if (forme.sens === "baisse") {
-      add({ id: "forme-baisse", ton: "negatif", categorie: "forme", importance: 3,
+      add({
+        id: "forme-baisse",
+        ton: "negatif",
+        categorie: "forme",
+        importance: 3,
         titre: "Dynamique en baisse",
-        detail: `${r.pts} points sur les ${forme.fenetre} derniers matchs (${fr(r.ppm)} par match) contre ${fr(a.ppm)} auparavant.` });
+        detail: `${r.pts} points sur les ${forme.fenetre} derniers matchs (${fr(r.ppm)} par match) contre ${fr(a.ppm)} auparavant.`,
+      });
     }
     if (forme.attaque === "hausse") {
-      add({ id: "attaque-hausse", ton: "positif", categorie: "attaque", importance: 2,
-        titre: "L'attaque se libere", detail: `${quant(r.bpm, "but marque", "buts marques")} par match recemment, contre ${fr(a.bpm)} avant.` });
+      add({
+        id: "attaque-hausse",
+        ton: "positif",
+        categorie: "attaque",
+        importance: 2,
+        titre: "L'attaque se libere",
+        detail: `${quant(r.bpm, "but marque", "buts marques")} par match recemment, contre ${fr(a.bpm)} avant.`,
+      });
     } else if (forme.attaque === "baisse") {
-      add({ id: "attaque-baisse", ton: "negatif", categorie: "attaque", importance: 2,
-        titre: "L'attaque s'essouffle", detail: `${quant(r.bpm, "but marque", "buts marques")} par match recemment, contre ${fr(a.bpm)} avant.` });
+      add({
+        id: "attaque-baisse",
+        ton: "negatif",
+        categorie: "attaque",
+        importance: 2,
+        titre: "L'attaque s'essouffle",
+        detail: `${quant(r.bpm, "but marque", "buts marques")} par match recemment, contre ${fr(a.bpm)} avant.`,
+      });
     }
     if (forme.defense === "hausse") {
-      add({ id: "defense-hausse", ton: "positif", categorie: "defense", importance: 2,
-        titre: "La defense se resserre", detail: `${quant(r.bcm, "but encaisse", "buts encaisses")} par match recemment, contre ${fr(a.bcm)} avant.` });
+      add({
+        id: "defense-hausse",
+        ton: "positif",
+        categorie: "defense",
+        importance: 2,
+        titre: "La defense se resserre",
+        detail: `${quant(r.bcm, "but encaisse", "buts encaisses")} par match recemment, contre ${fr(a.bcm)} avant.`,
+      });
     } else if (forme.defense === "baisse") {
-      add({ id: "defense-baisse", ton: "negatif", categorie: "defense", importance: 2,
-        titre: "La defense se fragilise", detail: `${quant(r.bcm, "but encaisse", "buts encaisses")} par match recemment, contre ${fr(a.bcm)} avant.` });
+      add({
+        id: "defense-baisse",
+        ton: "negatif",
+        categorie: "defense",
+        importance: 2,
+        titre: "La defense se fragilise",
+        detail: `${quant(r.bcm, "but encaisse", "buts encaisses")} par match recemment, contre ${fr(a.bcm)} avant.`,
+      });
     }
   }
 
@@ -510,52 +626,96 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
     const positive = s.type === "victoires" || s.type === "invaincu" || s.type === "sans_encaisser" || s.type === "marque";
     const seuil = s.type === "victoires" ? 3 : s.type === "invaincu" ? 4 : s.type === "marque" ? 6 : 3;
     if (s.longueur < seuil) continue;
-    add({ id: `serie-${s.type}`, ton: positive ? "positif" : "negatif", categorie: s.type === "sans_marquer" || s.type === "marque" ? "attaque" : s.type === "sans_encaisser" ? "defense" : "forme",
-      importance: s.longueur >= 5 ? 3 : 2, titre: `Serie en cours : ${LIBELLE_SERIE[s.type](s.longueur)}`,
-      detail: `Record de la saison : ${t.series.records.find((r) => r.type === s.type)?.longueur ?? s.longueur}.` });
+    add({
+      id: `serie-${s.type}`,
+      ton: positive ? "positif" : "negatif",
+      categorie: s.type === "sans_marquer" || s.type === "marque" ? "attaque" : s.type === "sans_encaisser" ? "defense" : "forme",
+      importance: s.longueur >= 5 ? 3 : 2,
+      titre: `Serie en cours : ${LIBELLE_SERIE[s.type](s.longueur)}`,
+      detail: `Record de la saison : ${t.series.records.find((r) => r.type === s.type)?.longueur ?? s.longueur}.`,
+    });
   }
 
   /* Domicile / exterieur */
   if (l.ecartPpm !== null && Math.abs(l.ecartPpm) >= 1) {
     const dom = l.ecartPpm > 0;
-    add({ id: "lieux-ecart", ton: "neutre", categorie: "domicile", importance: 2,
+    add({
+      id: "lieux-ecart",
+      ton: "neutre",
+      categorie: "domicile",
+      importance: 2,
       titre: dom ? "Bien plus fort a domicile" : "Plus a l'aise a l'exterieur",
-      detail: `${fr(l.domicile.ppm)} pt/match a domicile (${pluriel(l.domicile.joues, "match")}) contre ${fr(l.exterieur.ppm)} a l'exterieur (${pluriel(l.exterieur.joues, "match")}).` });
+      detail: `${fr(l.domicile.ppm)} pt/match a domicile (${pluriel(l.domicile.joues, "match")}) contre ${fr(l.exterieur.ppm)} a l'exterieur (${pluriel(l.exterieur.joues, "match")}).`,
+    });
   }
   if (l.exterieur.joues >= MIN_MATCHS_LIEU && l.exterieur.bcm >= 2) {
-    add({ id: "defense-exterieur", ton: "negatif", categorie: "defense", importance: 2,
-      titre: "Fragile en deplacement", detail: `${fr(l.exterieur.bcm)} buts encaisses par match a l'exterieur.` });
+    add({
+      id: "defense-exterieur",
+      ton: "negatif",
+      categorie: "defense",
+      importance: 2,
+      titre: "Fragile en deplacement",
+      detail: `${fr(l.exterieur.bcm)} buts encaisses par match a l'exterieur.`,
+    });
   }
 
   /* Profil des scores */
   if (p.matchs >= MIN_MATCHS_PROFIL) {
     const taux = (x: number) => Math.round((x / p.matchs) * 100);
     if (p.matchsSansEncaisser / p.matchs >= 0.4) {
-      add({ id: "profil-solide", ton: "positif", categorie: "defense", importance: 2,
-        titre: "Defense solide", detail: `${pluriel(p.matchsSansEncaisser, "match")} sans encaisser (${taux(p.matchsSansEncaisser)} %).` });
+      add({
+        id: "profil-solide",
+        ton: "positif",
+        categorie: "defense",
+        importance: 2,
+        titre: "Defense solide",
+        detail: `${pluriel(p.matchsSansEncaisser, "match")} sans encaisser (${taux(p.matchsSansEncaisser)} %).`,
+      });
     }
     if (p.matchsSansMarquer / p.matchs >= 0.3) {
-      add({ id: "profil-muet", ton: "negatif", categorie: "attaque", importance: 2,
-        titre: "Attaque parfois muette", detail: `${pluriel(p.matchsSansMarquer, "match")} sans marquer (${taux(p.matchsSansMarquer)} %).` });
+      add({
+        id: "profil-muet",
+        ton: "negatif",
+        categorie: "attaque",
+        importance: 2,
+        titre: "Attaque parfois muette",
+        detail: `${pluriel(p.matchsSansMarquer, "match")} sans marquer (${taux(p.matchsSansMarquer)} %).`,
+      });
     }
     const rs = p.recordMatchsSerres;
     if (p.matchsSerres / p.matchs >= 0.4 && rs.joues >= 4) {
-      add({ id: "profil-serres", ton: rs.ppm >= 1.8 ? "positif" : rs.ppm <= 1 ? "negatif" : "neutre", categorie: "forme", importance: 1,
+      add({
+        id: "profil-serres",
+        ton: rs.ppm >= 1.8 ? "positif" : rs.ppm <= 1 ? "negatif" : "neutre",
+        categorie: "forme",
+        importance: 1,
         titre: "Beaucoup de matchs serres",
-        detail: `${p.matchsSerres} matchs sur ${p.matchs} se jouent a un but : ${rs.v}V ${rs.n}N ${rs.d}D dans ces matchs (${fr(rs.ppm)} pt/match)${rs.ppm >= 1.8 ? ", reussite a confirmer" : ""}.` });
+        detail: `${p.matchsSerres} matchs sur ${p.matchs} se jouent a un but : ${rs.v}V ${rs.n}N ${rs.d}D dans ces matchs (${fr(rs.ppm)} pt/match)${rs.ppm >= 1.8 ? ", reussite a confirmer" : ""}.`,
+      });
     }
     if (p.grossesDefaites >= 2) {
-      add({ id: "profil-grosses-defaites", ton: "negatif", categorie: "defense", importance: 2,
-        titre: "Des defaites lourdes", detail: `${pluriel(p.grossesDefaites, "defaite")} avec 3 buts d'ecart ou plus.` });
+      add({
+        id: "profil-grosses-defaites",
+        ton: "negatif",
+        categorie: "defense",
+        importance: 2,
+        titre: "Des defaites lourdes",
+        detail: `${pluriel(p.grossesDefaites, "defaite")} avec 3 buts d'ecart ou plus.`,
+      });
     }
   }
 
   /* Deux moities de saison */
   if (t.moities && Math.abs(t.moities.ecartPpm) >= 0.6) {
     const hausse = t.moities.ecartPpm > 0;
-    add({ id: "moities", ton: hausse ? "positif" : "negatif", categorie: "forme", importance: 1,
+    add({
+      id: "moities",
+      ton: hausse ? "positif" : "negatif",
+      categorie: "forme",
+      importance: 1,
       titre: hausse ? "Meilleure seconde partie de saison" : "Seconde partie de saison plus difficile",
-      detail: `${fr(t.moities.premiere.ppm)} pt/match sur la premiere moitie, ${fr(t.moities.seconde.ppm)} sur la seconde.` });
+      detail: `${fr(t.moities.premiere.ppm)} pt/match sur la premiere moitie, ${fr(t.moities.seconde.ppm)} sur la seconde.`,
+    });
   }
 
   /* Niveau des adversaires */
@@ -563,30 +723,66 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
     const haut = t.parNiveau.find((n) => n.niveau === "haut")!.bilan;
     const bas = t.parNiveau.find((n) => n.niveau === "bas")!.bilan;
     if (bas.joues >= MIN_MATCHS_NIVEAU && bas.ppm < 1.5) {
-      add({ id: "niveau-bas", ton: "negatif", categorie: "adversaires", importance: 2,
-        titre: "Perd des points contre le bas du classement", detail: `${fr(bas.ppm)} pt/match contre les equipes du dernier tiers (${bas.v}V ${bas.n}N ${bas.d}D).` });
+      add({
+        id: "niveau-bas",
+        ton: "negatif",
+        categorie: "adversaires",
+        importance: 2,
+        titre: "Perd des points contre le bas du classement",
+        detail: `${fr(bas.ppm)} pt/match contre les equipes du dernier tiers (${bas.v}V ${bas.n}N ${bas.d}D).`,
+      });
     }
     if (haut.joues >= MIN_MATCHS_NIVEAU && haut.ppm >= 1.6) {
-      add({ id: "niveau-haut", ton: "positif", categorie: "adversaires", importance: 2,
-        titre: "Tient tete aux meilleurs", detail: `${fr(haut.ppm)} pt/match contre le premier tiers du classement (${haut.v}V ${haut.n}N ${haut.d}D).` });
+      add({
+        id: "niveau-haut",
+        ton: "positif",
+        categorie: "adversaires",
+        importance: 2,
+        titre: "Tient tete aux meilleurs",
+        detail: `${fr(haut.ppm)} pt/match contre le premier tiers du classement (${haut.v}V ${haut.n}N ${haut.d}D).`,
+      });
     } else if (haut.joues >= MIN_MATCHS_NIVEAU && haut.ppm < 0.7) {
-      add({ id: "niveau-haut-faible", ton: "negatif", categorie: "adversaires", importance: 1,
-        titre: "Cale contre les meilleurs", detail: `${fr(haut.ppm)} pt/match contre le premier tiers du classement.` });
+      add({
+        id: "niveau-haut-faible",
+        ton: "negatif",
+        categorie: "adversaires",
+        importance: 1,
+        titre: "Cale contre les meilleurs",
+        detail: `${fr(haut.ppm)} pt/match contre le premier tiers du classement.`,
+      });
     }
   }
 
   /* Discipline */
   if (d.rouges >= 2) {
-    add({ id: "discipline-rouges", ton: "negatif", categorie: "discipline", importance: 2,
-      titre: "Des expulsions a repetition", detail: `${pluriel(d.rouges, "carton rouge")} cette saison.` });
+    add({
+      id: "discipline-rouges",
+      ton: "negatif",
+      categorie: "discipline",
+      importance: 2,
+      titre: "Des expulsions a repetition",
+      detail: `${pluriel(d.rouges, "carton rouge")} cette saison.`,
+    });
   }
   if (t.forme.sens !== "insuffisant" && d.ecartJaunes >= 0.7) {
-    add({ id: "discipline-hausse", ton: "negatif", categorie: "discipline", importance: 2,
-      titre: "Les cartons s'accumulent", detail: `${quant(d.recentJaunesParMatch, "jaune", "jaunes")} par match recemment, contre ${fr(d.avantJaunesParMatch)} avant.` });
+    add({
+      id: "discipline-hausse",
+      ton: "negatif",
+      categorie: "discipline",
+      importance: 2,
+      titre: "Les cartons s'accumulent",
+      detail: `${quant(d.recentJaunesParMatch, "jaune", "jaunes")} par match recemment, contre ${fr(d.avantJaunesParMatch)} avant.`,
+    });
   }
   if (d.partFinDeMatch !== null && d.cartonsAvecMinute >= 6 && d.partFinDeMatch >= 0.4) {
-    add({ id: "discipline-fin", ton: "negatif", categorie: "discipline", importance: 1,
-      titre: "Les cartons tombent en fin de match", detail: `${Math.round(d.partFinDeMatch * 100)} % des cartons apres la 75e minute : la fatigue coute des fautes.` });
+    add({
+      id: "discipline-fin",
+      ton: "negatif",
+      categorie: "discipline",
+      importance: 1,
+      titre: "Les cartons tombent en fin de match",
+      detail: `${Math.round(d.partFinDeMatch * 100)} % des cartons apres la 75e minute : la fatigue coute des fautes.`,
+    });
   }
 
   /* Buts par tranche (si les feuilles les datent) */
@@ -595,22 +791,46 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
     const totalContre = b.contre.reduce((s, x) => s + x, 0);
     const totalPour = b.pour.reduce((s, x) => s + x, 0);
     if (totalContre >= 6 && (b.contre[0] + b.contre[5]) / totalContre >= 0.5) {
-      add({ id: "buts-contre-bords", ton: "negatif", categorie: "defense", importance: 1,
-        titre: "Encaisse aux extremites du match", detail: `${b.contre[0] + b.contre[5]} buts encaisses sur ${totalContre} tombent dans les 15 premieres ou 15 dernieres minutes.` });
+      add({
+        id: "buts-contre-bords",
+        ton: "negatif",
+        categorie: "defense",
+        importance: 1,
+        titre: "Encaisse aux extremites du match",
+        detail: `${b.contre[0] + b.contre[5]} buts encaisses sur ${totalContre} tombent dans les 15 premieres ou 15 dernieres minutes.`,
+      });
     }
     if (totalPour >= 6 && (b.pour[3] + b.pour[4] + b.pour[5]) / totalPour >= 0.6) {
-      add({ id: "buts-pour-fin", ton: "positif", categorie: "attaque", importance: 1,
-        titre: "Finit fort", detail: `${b.pour[3] + b.pour[4] + b.pour[5]} buts marques sur ${totalPour} apres la 45e minute.` });
+      add({
+        id: "buts-pour-fin",
+        ton: "positif",
+        categorie: "attaque",
+        importance: 1,
+        titre: "Finit fort",
+        detail: `${b.pour[3] + b.pour[4] + b.pour[5]} buts marques sur ${totalPour} apres la 45e minute.`,
+      });
     }
   }
 
   /* Rotation */
   if (t.rotation.sens === "hausse") {
-    add({ id: "rotation-hausse", ton: "negatif", categorie: "effectif", importance: 2,
-      titre: "Le onze bouge de plus en plus", detail: `${quant(t.rotation.recente, "titulaire different", "titulaires differents")} d'un match a l'autre recemment, contre ${fr(t.rotation.avant)} avant.` });
+    add({
+      id: "rotation-hausse",
+      ton: "negatif",
+      categorie: "effectif",
+      importance: 2,
+      titre: "Le onze bouge de plus en plus",
+      detail: `${quant(t.rotation.recente, "titulaire different", "titulaires differents")} d'un match a l'autre recemment, contre ${fr(t.rotation.avant)} avant.`,
+    });
   } else if (t.rotation.sens === "baisse") {
-    add({ id: "rotation-baisse", ton: "positif", categorie: "effectif", importance: 1,
-      titre: "Le onze se stabilise", detail: `${quant(t.rotation.recente, "changement", "changements")} par match recemment, contre ${fr(t.rotation.avant)} avant.` });
+    add({
+      id: "rotation-baisse",
+      ton: "positif",
+      categorie: "effectif",
+      importance: 1,
+      titre: "Le onze se stabilise",
+      detail: `${quant(t.rotation.recente, "changement", "changements")} par match recemment, contre ${fr(t.rotation.avant)} avant.`,
+    });
   }
 
   return out.sort((a, b2) => b2.importance - a.importance);

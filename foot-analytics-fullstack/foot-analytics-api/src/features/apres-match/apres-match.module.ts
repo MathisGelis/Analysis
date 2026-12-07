@@ -18,7 +18,11 @@ import { NoteJoueurMatch } from "./note-joueur-match.entity";
 import { ObservationAdversaire } from "./observation-adversaire.entity";
 
 @Module({
-  imports: [AccesModule, DirectModule, TypeOrmModule.forFeature([NoteJoueurMatch, BilanMatch, ObservationAdversaire, Match, Direct, EvenementDirect, ArbitreMatch, Arbitre])],
+  imports: [
+    AccesModule,
+    DirectModule,
+    TypeOrmModule.forFeature([NoteJoueurMatch, BilanMatch, ObservationAdversaire, Match, Direct, EvenementDirect, ArbitreMatch, Arbitre]),
+  ],
   controllers: [ApresMatchController],
   providers: [ApresMatchService],
 })

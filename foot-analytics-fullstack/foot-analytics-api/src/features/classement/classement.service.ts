@@ -18,13 +18,21 @@ import { representantes } from "./doublons-equipes";
 import { LigneClassement } from "./ligne-classement.entity";
 
 /** Le club ; suivi du nom de l'equipe seulement si le club en aligne plusieurs dans ce championnat. */
-export function nomAffiche(e: Pick<Equipe, "id" | "clubId" | "nom">, nomClub: string | undefined, championnat: readonly Pick<Equipe, "id" | "clubId">[]): string {
+export function nomAffiche(
+  e: Pick<Equipe, "id" | "clubId" | "nom">,
+  nomClub: string | undefined,
+  championnat: readonly Pick<Equipe, "id" | "clubId">[],
+): string {
   const club = nomClub ?? e.nom;
   return championnat.filter((x) => x.clubId === e.clubId).length > 1 ? `${club} (${e.nom})` : club;
 }
 
 /** Ce que la reponse ajoute a la simulation : la saison (controle d'acces) et l'origine des buts attendus. */
-export interface ReponsePredit { saisonId: string | null; source: "ia" | "poisson"; modele: string | null }
+export interface ReponsePredit {
+  saisonId: string | null;
+  source: "ia" | "poisson";
+  modele: string | null;
+}
 
 @Injectable()
 export class ClassementService implements OnApplicationBootstrap {
@@ -56,17 +64,34 @@ export class ClassementService implements OnApplicationBootstrap {
   async predit(equipeId: string): Promise<(ClassementPredit & ReponsePredit) | null> {
     const equipe = await this.equipes.findOne({ where: { id: equipeId } });
     if (!equipe) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
-    const memeChampionnat = (e: Equipe) => (e.saisonId ?? null) === (equipe.saisonId ?? null)
-      && (e.competitionLibelle ?? null) === (equipe.competitionLibelle ?? null) && (e.poule ?? null) === (equipe.poule ?? null);
+    const memeChampionnat = (e: Equipe) =>
+      (e.saisonId ?? null) === (equipe.saisonId ?? null) &&
+      (e.competitionLibelle ?? null) === (equipe.competitionLibelle ?? null) &&
+      (e.poule ?? null) === (equipe.poule ?? null);
     const championnat = (await this.equipes.find({ where: equipe.saisonId ? { saisonId: equipe.saisonId } : {} })).filter(memeChampionnat);
     const ids = new Set(championnat.map((e) => e.id));
-    const brutes = (await this.matchs.find({ where: equipe.saisonId ? { saisonId: equipe.saisonId } : {} }))
-      .filter((m) => estMatchJoue(m) && !/\bcoupe\b/i.test(m.competition ?? "")
-        && !!m.equipeDomId && !!m.equipeExtId && ids.has(m.equipeDomId) && ids.has(m.equipeExtId));
+    const brutes = (await this.matchs.find({ where: equipe.saisonId ? { saisonId: equipe.saisonId } : {} })).filter(
+      (m) =>
+        estMatchJoue(m) &&
+        !/\bcoupe\b/i.test(m.competition ?? "") &&
+        !!m.equipeDomId &&
+        !!m.equipeExtId &&
+        ids.has(m.equipeDomId) &&
+        ids.has(m.equipeExtId),
+    );
     // Le meme club present deux fois (nom abrege d'une feuille de match et nom complet du calendrier) : on le regroupe, matchs compris.
-    const clubsDuChampionnat = new Map((await this.clubs.find({ where: { id: In([...new Set(championnat.map((e) => e.clubId))]) } })).map((c) => [c.id, c.nom]));
-    const rep = representantes(championnat.map((e) => ({ id: e.id, clubId: e.clubId, nomClub: clubsDuChampionnat.get(e.clubId) ?? e.nom })), brutes.map((m) => ({ dom: m.equipeDomId!, ext: m.equipeExtId! })));
-    const joues = brutes.map((m) => ({ ...m, equipeDomId: rep.get(m.equipeDomId!) ?? m.equipeDomId, equipeExtId: rep.get(m.equipeExtId!) ?? m.equipeExtId }));
+    const clubsDuChampionnat = new Map(
+      (await this.clubs.find({ where: { id: In([...new Set(championnat.map((e) => e.clubId))]) } })).map((c) => [c.id, c.nom]),
+    );
+    const rep = representantes(
+      championnat.map((e) => ({ id: e.id, clubId: e.clubId, nomClub: clubsDuChampionnat.get(e.clubId) ?? e.nom })),
+      brutes.map((m) => ({ dom: m.equipeDomId!, ext: m.equipeExtId! })),
+    );
+    const joues = brutes.map((m) => ({
+      ...m,
+      equipeDomId: rep.get(m.equipeDomId!) ?? m.equipeDomId,
+      equipeExtId: rep.get(m.equipeExtId!) ?? m.equipeExtId,
+    }));
     const championnatFusionne = championnat.filter((e) => rep.get(e.id) === e.id);
 
     const modele = this.ia ? await this.ia.modeleActif() : null;
@@ -78,10 +103,16 @@ export class ClassementService implements OnApplicationBootstrap {
     const passes = new Map<string, MatchPasse[]>();
     for (const e of championnatFusionne) {
       const siens = joues.filter((m) => m.equipeDomId === e.id || m.equipeExtId === e.id);
-      passes.set(e.id, trierChronologiquement(siens.map((m) => ({ m, date: m.date ?? null, journee: m.journee ?? null }))).map((x) => x.m).reverse().map((m) => {
-        const dom = m.equipeDomId === e.id;
-        return { buts: dom ? m.scoreDom : m.scoreExt, butsContre: dom ? m.scoreExt : m.scoreDom, domicile: dom };
-      }));
+      passes.set(
+        e.id,
+        trierChronologiquement(siens.map((m) => ({ m, date: m.date ?? null, journee: m.journee ?? null })))
+          .map((x) => x.m)
+          .reverse()
+          .map((m) => {
+            const dom = m.equipeDomId === e.id;
+            return { buts: dom ? m.scoreDom : m.scoreExt, butsContre: dom ? m.scoreExt : m.scoreDom, domicile: dom };
+          }),
+      );
     }
     const buts = joues.flatMap((m) => [m.scoreDom, m.scoreExt]);
     const moyenne = buts.length ? buts.reduce((s, b) => s + b, 0) / buts.length : 1.3;
@@ -92,14 +123,31 @@ export class ClassementService implements OnApplicationBootstrap {
       const a = attendusDuModele(poids, passes.get(dom) ?? [], passes.get(ext) ?? [], true);
       return a ? { dom: a.moi, ext: a.adv } : { dom: moyenne * 1.12, ext: moyenne * 0.88 };
     };
-    const matchsJoues: MatchJoue[] = joues.map((m) => ({ dom: m.equipeDomId!, ext: m.equipeExtId!, butsDom: m.scoreDom, butsExt: m.scoreExt }));
+    const matchsJoues: MatchJoue[] = joues.map((m) => ({
+      dom: m.equipeDomId!,
+      ext: m.equipeExtId!,
+      butsDom: m.scoreDom,
+      butsExt: m.scoreExt,
+    }));
     // Le nom affiche est celui du club (comme au classement) : le nom d'une equipe est sa division et sa poule ("Seniors D2 Poule C").
     const clubs = clubsDuChampionnat;
-    const res = predireClassement(championnatFusionne.map((e) => ({ id: e.id, clubId: e.clubId, nom: nomAffiche(e, clubs.get(e.clubId), championnatFusionne) })), matchsJoues, attendus);
+    const res = predireClassement(
+      championnatFusionne.map((e) => ({ id: e.id, clubId: e.clubId, nom: nomAffiche(e, clubs.get(e.clubId), championnatFusionne) })),
+      matchsJoues,
+      attendus,
+    );
     if (!res) return null;
     // Une ligne qui regroupe un doublon garde les clubs regroupes : l'ecran repere ainsi « mon club » meme s'il etait l'exemplaire abrege.
-    for (const l of res.equipes) (l as typeof l & { clubIdsRegroupes: string[] }).clubIdsRegroupes = championnat.filter((e) => rep.get(e.id) === l.equipeId).map((e) => e.clubId);
-    const reponse = { ...res, saisonId: equipe.saisonId ?? null, source: score ? "ia" as const : "poisson" as const, modele: score ? modele!.nom : null };
+    for (const l of res.equipes)
+      (l as typeof l & { clubIdsRegroupes: string[] }).clubIdsRegroupes = championnat
+        .filter((e) => rep.get(e.id) === l.equipeId)
+        .map((e) => e.clubId);
+    const reponse = {
+      ...res,
+      saisonId: equipe.saisonId ?? null,
+      source: score ? ("ia" as const) : ("poisson" as const),
+      modele: score ? modele!.nom : null,
+    };
     if (this.cachePredit.size > 50) this.cachePredit.clear();
     this.cachePredit.set(cle, reponse);
     return reponse;

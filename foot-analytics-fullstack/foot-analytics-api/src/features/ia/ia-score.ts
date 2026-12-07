@@ -11,7 +11,11 @@
 import type { Caracteristique, Poids } from "./ia-modele";
 
 /** Un match deja joue par une equipe, vu de son cote. */
-export interface MatchPasse { buts: number; butsContre: number; domicile: boolean }
+export interface MatchPasse {
+  buts: number;
+  butsContre: number;
+  domicile: boolean;
+}
 
 /** Nombre de matchs recents pris en compte, et poids du lissage vers la moyenne de la ligue (en matchs "virtuels"). */
 export const FENETRE_SCORE = 10;
@@ -24,16 +28,34 @@ const MOYENNE_LIGUE_DEFAUT = 1.3;
 export const CARACTERISTIQUES_SCORE: readonly Caracteristique[] = [
   { id: "biais", libelle: "Point de depart", aide: "Niveau de buts attendu avant tout indice." },
   { id: "domicile", libelle: "Avantage du terrain", aide: "Une equipe qui recoit marque plus ; en deplacement, moins." },
-  { id: "attaque", libelle: "Ce que l'equipe marque (lisse)", aide: "Buts marques par match sur les derniers matchs, tires vers la moyenne de la ligue quand il y en a peu." },
-  { id: "defenseAdverse", libelle: "Ce que l'adversaire encaisse (lisse)", aide: "Buts encaisses par match de l'adversaire, lisses de la meme facon." },
-  { id: "formeAttaque", libelle: "Forme offensive recente", aide: "Ses 3 derniers matchs marquent plus ou moins que sa moyenne : la dynamique du moment." },
-  { id: "formeDefense", libelle: "Forme defensive recente de l'adversaire", aide: "Les 3 derniers matchs de l'adversaire encaissent plus ou moins que sa moyenne." },
+  {
+    id: "attaque",
+    libelle: "Ce que l'equipe marque (lisse)",
+    aide: "Buts marques par match sur les derniers matchs, tires vers la moyenne de la ligue quand il y en a peu.",
+  },
+  {
+    id: "defenseAdverse",
+    libelle: "Ce que l'adversaire encaisse (lisse)",
+    aide: "Buts encaisses par match de l'adversaire, lisses de la meme facon.",
+  },
+  {
+    id: "formeAttaque",
+    libelle: "Forme offensive recente",
+    aide: "Ses 3 derniers matchs marquent plus ou moins que sa moyenne : la dynamique du moment.",
+  },
+  {
+    id: "formeDefense",
+    libelle: "Forme defensive recente de l'adversaire",
+    aide: "Les 3 derniers matchs de l'adversaire encaissent plus ou moins que sa moyenne.",
+  },
 ];
 
 /** log(lambda) = 0,12 x terrain + 0,5 x log(attaque) + 0,5 x log(defense adverse) : la moyenne geometrique du modele a regles. */
 export const W_SCORE_DEPART = [0, 0.12, 0.5, 0.5, 0, 0];
 
-export interface PoidsScore extends Poids { moyenneLigue: number }
+export interface PoidsScore extends Poids {
+  moyenneLigue: number;
+}
 
 export function poidsScoreInitiaux(): PoidsScore {
   return { noms: CARACTERISTIQUES_SCORE.map((c) => c.id), w: [...W_SCORE_DEPART], moyenneLigue: MOYENNE_LIGUE_DEFAUT };
@@ -49,7 +71,10 @@ const lisse = (valeurs: readonly number[], n: number, moyenneLigue: number): num
  * recent d'abord. null quand l'une des deux a trop peu de matchs. `domicile` : null = terrain inconnu.
  */
 export function caracteristiquesScore(
-  equipe: readonly MatchPasse[], adversaire: readonly MatchPasse[], domicile: boolean | null, moyenneLigue: number,
+  equipe: readonly MatchPasse[],
+  adversaire: readonly MatchPasse[],
+  domicile: boolean | null,
+  moyenneLigue: number,
 ): number[] | null {
   if (equipe.length < MIN_MATCHS_SCORE || adversaire.length < MIN_MATCHS_SCORE) return null;
   const mu = Math.max(0.3, moyenneLigue);
@@ -81,11 +106,17 @@ export function butsAttendus(w: readonly number[], x: readonly number[]): number
  * Les poids sont ranges dans l'ordre du catalogue (un poids absent vaut zero).
  */
 export function attendusDuModele(
-  poids: PoidsScore, moi: readonly MatchPasse[], adv: readonly MatchPasse[], domicileMoi: boolean | null,
+  poids: PoidsScore,
+  moi: readonly MatchPasse[],
+  adv: readonly MatchPasse[],
+  domicileMoi: boolean | null,
 ): { moi: number; adv: number } | null {
   const xMoi = caracteristiquesScore(moi, adv, domicileMoi, poids.moyenneLigue);
   const xAdv = caracteristiquesScore(adv, moi, domicileMoi === null ? null : !domicileMoi, poids.moyenneLigue);
   if (!xMoi || !xAdv) return null;
-  const w = CARACTERISTIQUES_SCORE.map((c) => { const i = poids.noms.indexOf(c.id); return i >= 0 ? poids.w[i] : 0; });
+  const w = CARACTERISTIQUES_SCORE.map((c) => {
+    const i = poids.noms.indexOf(c.id);
+    return i >= 0 ? poids.w[i] : 0;
+  });
   return { moi: butsAttendus(w, xMoi), adv: butsAttendus(w, xAdv) };
 }

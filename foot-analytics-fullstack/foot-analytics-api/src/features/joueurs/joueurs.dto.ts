@@ -1,13 +1,36 @@
 // src/features/joueurs/joueurs.dto.ts
 import {
-  ArrayMaxSize, IsArray, IsIn, IsInt, IsNumber, IsOptional, IsString, Max, MaxLength, Min,
+  ArrayMaxSize,
+  IsArray,
+  IsIn,
+  IsInt,
+  IsISO8601,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+  ValidateBy,
 } from "class-validator";
+import { ApiPropertyOptional } from "@nestjs/swagger";
 
 import { POSTES_FICHE, STATUTS_SITUATION } from "./recherche-avancee";
 
-const STATUTS_VALIDES = [
-  "Pas mutation", "Mutation", "Mutation hors delai", "Non connu",
-];
+/** Date de naissance plausible : entre 1900-01-01 et aujourd'hui (format ISO, comparaison lexicographique sur AAAA-MM-JJ). */
+function DateNaissancePlausible(): PropertyDecorator {
+  return ValidateBy({
+    name: "dateNaissancePlausible",
+    validator: {
+      validate: (v: unknown) =>
+        typeof v === "string" && v.slice(0, 10) >= "1900-01-01" && v.slice(0, 10) <= new Date().toISOString().slice(0, 10),
+      defaultMessage: () => "dateNaissance doit etre une date passee posterieure a 1900",
+    },
+  });
+}
+
+const STATUTS_VALIDES = ["Pas mutation", "Mutation", "Mutation hors delai", "Non connu"];
 const PIEDS_VALIDES = ["droit", "gauche", "ambidextre"];
 
 export class CreateJoueurDto {
@@ -18,7 +41,7 @@ export class CreateJoueurDto {
   @IsOptional() @IsInt() @Min(1) @Max(99) numeroFavori?: number;
   @IsOptional() @IsString() licence?: string;
   @IsOptional() @IsIn(STATUTS_VALIDES) statutMutation?: string;
-  @IsOptional() @IsString() commentaire?: string;
+  @IsOptional() @IsString() @MaxLength(2000) commentaire?: string;
   @IsOptional() @IsString() dateNaissance?: string;
   @IsOptional() @IsInt() @Min(100) @Max(230) tailleCm?: number;
   @IsOptional() @IsInt() @Min(30) @Max(160) poidsKg?: number;
@@ -35,6 +58,26 @@ export class CreateJoueurDto {
   @IsOptional() @IsString() typeDiscipline?: string;
 }
 
+/**
+ * Creation d'un joueur dans une equipe : ni id, ni stat (matchs, buts, minutes... demarrent a zero et se calculent ensuite),
+ * ni champ derive ou interne. clubId n'est lu que pour l'administrateur ; hors administrateur il est force au club de l'equipe.
+ * Les champs optionnels acceptent null (le front en envoie). Tout champ absent de cette classe est refuse (400).
+ */
+export class CreateJoueurDansEquipeDto {
+  @IsString() @IsNotEmpty() @MaxLength(100) nom: string;
+  @IsOptional() @IsString() @MaxLength(100) prenom?: string;
+  @IsOptional() @IsString() @IsNotEmpty() @MaxLength(64) clubId?: string;
+  @IsOptional() @IsString() @MaxLength(20) poste?: string;
+  @IsOptional() @IsInt() @Min(1) @Max(99) numeroFavori?: number;
+  @IsOptional() @IsString() @MaxLength(30) licence?: string;
+  @IsOptional() @IsIn(STATUTS_VALIDES) statutMutation?: string;
+  @IsOptional() @IsString() @MaxLength(2000) commentaire?: string;
+  @IsOptional() @ApiPropertyOptional({ format: "date" }) @IsISO8601({ strict: true }) @DateNaissancePlausible() dateNaissance?: string;
+  @IsOptional() @IsInt() @Min(100) @Max(230) tailleCm?: number;
+  @IsOptional() @IsInt() @Min(30) @Max(160) poidsKg?: number;
+  @IsOptional() @IsIn(PIEDS_VALIDES) piedFort?: string;
+}
+
 // Toutes les proprietes optionnelles pour la mise a jour partielle (PATCH).
 export class UpdateJoueurDto {
   @IsOptional() @IsString() nom?: string;
@@ -44,7 +87,7 @@ export class UpdateJoueurDto {
   @IsOptional() @IsInt() @Min(1) @Max(99) numeroFavori?: number;
   @IsOptional() @IsString() licence?: string;
   @IsOptional() @IsIn(STATUTS_VALIDES) statutMutation?: string;
-  @IsOptional() @IsString() commentaire?: string;
+  @IsOptional() @IsString() @MaxLength(2000) commentaire?: string;
   @IsOptional() @IsString() dateNaissance?: string;
   @IsOptional() @IsInt() @Min(100) @Max(230) tailleCm?: number;
   @IsOptional() @IsInt() @Min(30) @Max(160) poidsKg?: number;

@@ -24,7 +24,10 @@ export const METHODES: readonly Methode[] = ["modele", "dernier", "moteur", "fre
 const titulairesDe = (f: FeuilleEquipe) => f.lignes.filter((l) => l.titulaire);
 
 /** Les trois methodes de reference pour une equipe dont on connait l'historique (le plus recent d'abord). */
-export function previsionsDeReference(recentesDAbord: readonly FeuilleEquipe[], fenetre: number): Record<Exclude<Methode, "modele">, PrevisionPlate | null> {
+export function previsionsDeReference(
+  recentesDAbord: readonly FeuilleEquipe[],
+  fenetre: number,
+): Record<Exclude<Methode, "modele">, PrevisionPlate | null> {
   if (recentesDAbord.length === 0) return { dernier: null, moteur: null, frequence: null };
 
   const dernier: PrevisionPlate = new Map(titulairesDe(recentesDAbord[0]).map((l) => [l.joueur, l.numero]));
@@ -37,9 +40,17 @@ export function previsionsDeReference(recentesDAbord: readonly FeuilleEquipe[], 
   const frequence: PrevisionPlate = new Map(parFrequence.slice(0, 11).map(([joueur]) => [joueur, null]));
 
   // Le moteur actuel : un joueur par numero quand les numeros sont exploitables, sinon les 11 plus utilises.
-  const lignes: LigneFeuille[] = recentesDAbord.flatMap((f) => f.lignes.map((l) => ({
-    matchId: f.matchId, date: f.date, journee: f.journee, joueur: l.joueur, nom: l.nom, numero: l.numero, titulaire: l.titulaire,
-  })));
+  const lignes: LigneFeuille[] = recentesDAbord.flatMap((f) =>
+    f.lignes.map((l) => ({
+      matchId: f.matchId,
+      date: f.date,
+      journee: f.journee,
+      joueur: l.joueur,
+      nom: l.nom,
+      numero: l.numero,
+      titulaire: l.titulaire,
+    })),
+  );
   const numeros = analyserNumeros(lignes, FENETRE_NUMEROS);
   const moteur: PrevisionPlate = numeros.fiabilite.exploitable
     ? new Map(numeros.onze.filter((p) => p.joueur).map((p) => [p.joueur!, p.numero]))
@@ -59,9 +70,10 @@ export function noter(prevision: PrevisionPlate, reels: readonly LigneJoueur[]):
   const titulaires = reels.filter((l) => l.titulaire);
   const onze = titulaires.filter((l) => prevision.has(l.joueur)).length / 11;
   const numerosConnus = [...prevision.values()].some((n) => n !== null);
-  const postes = numerosDeFeuilleExploitables(titulaires) && numerosConnus
-    ? titulaires.filter((l) => prevision.get(l.joueur) === l.numero).length / 11
-    : null;
+  const postes =
+    numerosDeFeuilleExploitables(titulaires) && numerosConnus
+      ? titulaires.filter((l) => prevision.get(l.joueur) === l.numero).length / 11
+      : null;
   return { onze, postes };
 }
 
@@ -79,24 +91,46 @@ export class Agregat {
     this.n++;
     this.sommeOnze += note.onze;
     if (note.onze >= 1 - 1e-9) this.parfaits++;
-    if (note.postes !== null) { this.nPostes++; this.sommePostes += note.postes; }
+    if (note.postes !== null) {
+      this.nPostes++;
+      this.sommePostes += note.postes;
+    }
   }
 
   fusionner(autre: Agregat): void {
-    this.n += autre.n; this.sommeOnze += autre.sommeOnze; this.nPostes += autre.nPostes;
-    this.sommePostes += autre.sommePostes; this.parfaits += autre.parfaits;
+    this.n += autre.n;
+    this.sommeOnze += autre.sommeOnze;
+    this.nPostes += autre.nPostes;
+    this.sommePostes += autre.sommePostes;
+    this.parfaits += autre.parfaits;
   }
 
-  get onze(): number | null { return this.n ? this.sommeOnze / this.n : null; }
-  get postes(): number | null { return this.nPostes ? this.sommePostes / this.nPostes : null; }
+  get onze(): number | null {
+    return this.n ? this.sommeOnze / this.n : null;
+  }
+  get postes(): number | null {
+    return this.nPostes ? this.sommePostes / this.nPostes : null;
+  }
 }
 
 /** Resume serialisable d'un agregat (valeurs arrondies a 4 decimales). */
-export interface ResumeNote { n: number; onze: number | null; postes: number | null; nPostes: number; parfaits: number }
+export interface ResumeNote {
+  n: number;
+  onze: number | null;
+  postes: number | null;
+  nPostes: number;
+  parfaits: number;
+}
 
 const arrondi = (x: number | null, d = 4): number | null => (x === null ? null : +x.toFixed(d));
 
-const resumer = (a: Agregat): ResumeNote => ({ n: a.n, onze: arrondi(a.onze), postes: arrondi(a.postes), nPostes: a.nPostes, parfaits: a.parfaits });
+const resumer = (a: Agregat): ResumeNote => ({
+  n: a.n,
+  onze: arrondi(a.onze),
+  postes: arrondi(a.postes),
+  nPostes: a.nPostes,
+  parfaits: a.parfaits,
+});
 export { arrondi };
 
 /** La qualite du modele sur un groupe (une equipe, une categorie) face a la meilleure methode simple sur les memes matchs. */
@@ -119,20 +153,34 @@ export function ligneGroupe(nom: string, categorie: string | null, a: Agregats):
   const modele = arrondi(a.modele.onze);
   const referenceOnze = meilleure ? arrondi(a[meilleure].onze) : null;
   return {
-    nom, categorie, n: a.modele.n, modele, referenceOnze, reference: meilleure,
+    nom,
+    categorie,
+    n: a.modele.n,
+    modele,
+    referenceOnze,
+    reference: meilleure,
     ecart: modele !== null && referenceOnze !== null ? +(modele - referenceOnze).toFixed(4) : null,
   };
 }
 
 /** Du groupe le plus mal servi (ecart le plus bas) au mieux servi ; ceux qui ont trop peu de predictions sont ecartes. */
 export function classerGroupes(lignes: readonly LigneGroupe[], minPredictions = 3, limite = 20): LigneGroupe[] {
-  return lignes.filter((l) => l.n >= minPredictions)
+  return lignes
+    .filter((l) => l.n >= minPredictions)
     .sort((x, y) => (x.ecart ?? Infinity) - (y.ecart ?? Infinity) || y.n - x.n || x.nom.localeCompare(y.nom))
     .slice(0, limite);
 }
 
 export type Agregats = Record<Methode, Agregat>;
-export const agregatsVides = (): Agregats => ({ modele: new Agregat(), dernier: new Agregat(), moteur: new Agregat(), frequence: new Agregat() });
+export const agregatsVides = (): Agregats => ({
+  modele: new Agregat(),
+  dernier: new Agregat(),
+  moteur: new Agregat(),
+  frequence: new Agregat(),
+});
 export const resumerTous = (a: Agregats): Record<Methode, ResumeNote> => ({
-  modele: resumer(a.modele), dernier: resumer(a.dernier), moteur: resumer(a.moteur), frequence: resumer(a.frequence),
+  modele: resumer(a.modele),
+  dernier: resumer(a.dernier),
+  moteur: resumer(a.moteur),
+  frequence: resumer(a.frequence),
 });

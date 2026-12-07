@@ -16,8 +16,7 @@ import type { EvenementMatch } from "./evenement-match.entity";
 type Compo = Pick<Composition, "minutes" | "titulaire" | "nom" | "prenom" | "cote">;
 type Evt = Pick<EvenementMatch, "type" | "equipe" | "joueur" | "joueur2" | "minute">;
 
-const norm = (s: string | null | undefined) =>
-  (s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+const norm = (s: string | null | undefined) => (s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
 
 /**
  * Le libelle d'evenement ("LAZIBU Zide") designe-t-il ce joueur ? On compare
@@ -35,9 +34,7 @@ export function designeLeJoueur(libelle: string | null | undefined, compo: Pick<
 export function minutesJouees(compo: Compo, evenementsDuMatch: Evt[]): number {
   if (typeof compo.minutes === "number" && compo.minutes > 0) return compo.minutes;
 
-  const remplacements = evenementsDuMatch.filter(
-    (e) => e.type === "remplacement" && e.equipe === compo.cote,
-  );
+  const remplacements = evenementsDuMatch.filter((e) => e.type === "remplacement" && e.equipe === compo.cote);
   if (compo.titulaire) {
     const sortie = remplacements.find((r) => designeLeJoueur(r.joueur, compo));
     return sortie ? (sortie.minute ?? 90) : 90;

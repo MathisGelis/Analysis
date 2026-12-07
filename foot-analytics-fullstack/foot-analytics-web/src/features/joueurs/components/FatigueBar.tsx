@@ -1,8 +1,8 @@
 // src/features/joueurs/components/FatigueBar.tsx
 //
 // Jauge de fatigue d'un joueur : barre + nombre, colores selon le niveau (frais / normal / charge /
-// surcharge). Sans score, un tiret : jamais une barre vide qui ressemble a un joueur frais. Une
-// estimation (matchs seuls, historique court) est marquee d'un asterisque et adoucie.
+// surcharge). Sans score (absent ou masque), un tiret lu "Non disponible" : jamais une barre vide qui
+// ressemble a un joueur frais. Une estimation (matchs seuls, historique court) est marquee d'un asterisque et adoucie.
 
 import {
   estEstimation, FOND_NIVEAU, LIBELLE_NIVEAU, lireDetailFatigue, niveauFatigue, TEXTE_NIVEAU,
@@ -17,7 +17,11 @@ export function FatigueBar({
   largeur?: string;
 }) {
   const niveau = niveauFatigue(score);
-  if (score == null || !niveau) return <span className="text-xs text-faint" title="Pas de charge récente connue">—</span>;
+  if (score == null || !niveau) return (
+    <span className="text-xs text-faint">
+      <span aria-hidden>—</span><span className="sr-only">Non disponible</span>
+    </span>
+  );
   const estimation = estEstimation(lireDetailFatigue(detail));
   return (
     <div className="flex items-center gap-2" title={`Fatigue ${LIBELLE_NIVEAU[niveau].toLowerCase()}${estimation ? " (estimation)" : ""}`}>

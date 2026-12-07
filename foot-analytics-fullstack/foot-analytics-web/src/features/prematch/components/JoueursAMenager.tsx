@@ -15,7 +15,7 @@ export function JoueursAMenager({ joueurs, saisonActive }: { joueurs: JoueurFati
     return (
       <p className="text-sm text-muted">
         {saisonActive
-          ? "Aucune charge récente connue : la fatigue se calcule sur les séances et les matchs des 28 derniers jours."
+          ? "Aucune fatigue disponible : la fatigue se calcule sur les séances et les matchs des 28 derniers jours, et elle peut être masquée pour les joueurs hors de vos équipes."
           : "La fatigue est une mesure du moment : elle n'est disponible que sur la saison en cours."}
       </p>
     );

@@ -7,11 +7,31 @@ const saisons = new Map([s25, s26].map((s) => [s.id, s]));
 
 let n = 0;
 /** Participation : le coach est du cote `cote` ; scores vus de la feuille (dom - ext). */
-function part(cote: "dom" | "ext", sd: number, se: number, date: string, saisonId: string, extra: Partial<MatchCoach> = {}, fonctions = "E"): ParticipationCoach {
+function part(
+  cote: "dom" | "ext",
+  sd: number,
+  se: number,
+  date: string,
+  saisonId: string,
+  extra: Partial<MatchCoach> = {},
+  fonctions = "E",
+): ParticipationCoach {
   n++;
   return {
-    cote, fonctions,
-    match: { id: `m${n}`, date, journee: String(n), saisonId, clubDom: cote === "dom" ? "MON" : "ADV", clubExt: cote === "dom" ? "ADV" : "MON", scoreDom: sd, scoreExt: se, statut: "joue", ...extra },
+    cote,
+    fonctions,
+    match: {
+      id: `m${n}`,
+      date,
+      journee: String(n),
+      saisonId,
+      clubDom: cote === "dom" ? "MON" : "ADV",
+      clubExt: cote === "dom" ? "ADV" : "MON",
+      scoreDom: sd,
+      scoreExt: se,
+      statut: "joue",
+      ...extra,
+    },
   };
 }
 
@@ -26,23 +46,32 @@ describe("fonctionsDeBanc", () => {
 
 describe("ficheCoach", () => {
   it("bilan vu du cote du coach : victoire a domicile, defaite a l'exterieur, nul", () => {
-    const f = ficheCoach([part("dom", 2, 0, "07/09/2025", "s25"), part("ext", 3, 1, "14/09/2025", "s25"), part("dom", 1, 1, "21/09/2025", "s25")], saisons);
+    const f = ficheCoach(
+      [part("dom", 2, 0, "07/09/2025", "s25"), part("ext", 3, 1, "14/09/2025", "s25"), part("dom", 1, 1, "21/09/2025", "s25")],
+      saisons,
+    );
     expect(f.bilan).toMatchObject({ matchs: 3, v: 1, n: 1, d: 1, bp: 4, bc: 4, pts: 4, ppm: 1.33, pctV: 33 });
   });
 
   it("matchs non joues, participations sans fonction de banc et matchs sans donnee : ignores", () => {
-    const f = ficheCoach([
-      part("dom", 0, 0, "25/10/2026", "s26", { statut: "prevu" }),
-      part("dom", 2, 0, "07/09/2025", "s25", {}, "DR"),
-      { cote: "dom", fonctions: "E", match: null },
-      part("dom", 1, 0, "14/09/2025", "s25"),
-    ], saisons);
+    const f = ficheCoach(
+      [
+        part("dom", 0, 0, "25/10/2026", "s26", { statut: "prevu" }),
+        part("dom", 2, 0, "07/09/2025", "s25", {}, "DR"),
+        { cote: "dom", fonctions: "E", match: null },
+        part("dom", 1, 0, "14/09/2025", "s25"),
+      ],
+      saisons,
+    );
     expect(f.bilan.matchs).toBe(1);
     expect(f.matchs).toHaveLength(1);
   });
 
   it("matchs du plus recent au plus ancien, par date et non par chaine (2026 avant 2025)", () => {
-    const f = ficheCoach([part("dom", 1, 0, "22/11/2025", "s25"), part("dom", 1, 0, "06/09/2026", "s26"), part("dom", 1, 0, "07/09/2025", "s25")], saisons);
+    const f = ficheCoach(
+      [part("dom", 1, 0, "22/11/2025", "s25"), part("dom", 1, 0, "06/09/2026", "s26"), part("dom", 1, 0, "07/09/2025", "s25")],
+      saisons,
+    );
     expect(f.matchs.map((m) => m.date)).toEqual(["06/09/2026", "22/11/2025", "07/09/2025"]);
   });
 
@@ -51,7 +80,10 @@ describe("ficheCoach", () => {
     const f = ficheCoach(parts, saisons, "s26");
     expect(f.bilan).toMatchObject({ matchs: 1, d: 1 });
     expect(f.matchs).toHaveLength(1);
-    expect(f.parSaison.map((s) => [s.saisonNom, s.bilan.matchs])).toEqual([["2026-2027", 1], ["2025-2026", 1]]);
+    expect(f.parSaison.map((s) => [s.saisonNom, s.bilan.matchs])).toEqual([
+      ["2026-2027", 1],
+      ["2025-2026", 1],
+    ]);
   });
 
   it("parcours : un coach passe d'un club a l'autre, le plus recent d'abord", () => {
@@ -66,13 +98,30 @@ describe("ficheCoach", () => {
   });
 
   it("fonction principale : la plus frequente sur la portee", () => {
-    const f = ficheCoach([part("dom", 1, 0, "07/09/2025", "s25", {}, "A"), part("dom", 1, 0, "14/09/2025", "s25", {}, "E"), part("dom", 1, 0, "21/09/2025", "s25", {}, "E/DR")], saisons);
+    const f = ficheCoach(
+      [
+        part("dom", 1, 0, "07/09/2025", "s25", {}, "A"),
+        part("dom", 1, 0, "14/09/2025", "s25", {}, "E"),
+        part("dom", 1, 0, "21/09/2025", "s25", {}, "E/DR"),
+      ],
+      saisons,
+    );
     expect(f.fonctionPrincipale).toBe("Entraineur");
-    expect(f.fonctions).toEqual([{ code: "E", libelle: "Entraineur", matchs: 2 }, { code: "A", libelle: "Adjoint", matchs: 1 }]);
+    expect(f.fonctions).toEqual([
+      { code: "E", libelle: "Entraineur", matchs: 2 },
+      { code: "A", libelle: "Adjoint", matchs: 1 },
+    ]);
   });
 
   it("aucune participation : fiche vide, sans planter", () => {
     const f = ficheCoach([], saisons);
-    expect(f).toMatchObject({ bilan: { matchs: 0, ppm: 0, pctV: 0 }, clubActuelId: null, fonctionPrincipale: null, matchs: [], parSaison: [], parcours: [] });
+    expect(f).toMatchObject({
+      bilan: { matchs: 0, ppm: 0, pctV: 0 },
+      clubActuelId: null,
+      fonctionPrincipale: null,
+      matchs: [],
+      parSaison: [],
+      parcours: [],
+    });
   });
 });

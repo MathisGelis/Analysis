@@ -16,7 +16,11 @@ export interface Apparition {
   equipeId?: string | null;
 }
 
-export interface SaisonRef { id: string; nom: string; anneeDebut: number }
+export interface SaisonRef {
+  id: string;
+  nom: string;
+  anneeDebut: number;
+}
 
 /** Debut de saison retenu quand seule la saison est connue : 1er juillet. */
 const debutSaison = (s: SaisonRef) => Date.UTC(s.anneeDebut, 6, 1);

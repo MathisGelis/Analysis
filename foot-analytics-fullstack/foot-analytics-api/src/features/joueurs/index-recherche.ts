@@ -10,9 +10,24 @@
 
 import { motsNormalises, scoreMot } from "@/common/fuzzy";
 
-export interface JoueurIndexe { id: string; nom: string; licence: string | null; clubId: string | null; mots: number[] }
-export interface LigneJoueur { id: string; nom: string; prenom?: string | null; licence?: string | null; clubId?: string | null }
-export interface Index { entrees: JoueurIndexe[]; dictionnaire: string[] }
+export interface JoueurIndexe {
+  id: string;
+  nom: string;
+  licence: string | null;
+  clubId: string | null;
+  mots: number[];
+}
+export interface LigneJoueur {
+  id: string;
+  nom: string;
+  prenom?: string | null;
+  licence?: string | null;
+  clubId?: string | null;
+}
+export interface Index {
+  entrees: JoueurIndexe[];
+  dictionnaire: string[];
+}
 
 /** Passe ce delai, l'index est relu : rattrape toute ecriture qui ne l'aurait pas invalide (import, derivation). */
 export const DUREE_MAX_MS = 30_000;
@@ -24,7 +39,11 @@ export function construireIndex(lignes: readonly LigneJoueur[]): Index {
     // « nom prenom » et « prenom nom » ont les memes mots : un seul jeu de mots suffit.
     const mots = [...new Set(motsNormalises(`${j.nom} ${j.prenom ?? ""}`))].map((m) => {
       let id = ids.get(m);
-      if (id === undefined) { id = dictionnaire.length; ids.set(m, id); dictionnaire.push(m); }
+      if (id === undefined) {
+        id = dictionnaire.length;
+        ids.set(m, id);
+        dictionnaire.push(m);
+      }
       return id;
     });
     return { id: j.id, nom: j.nom, licence: j.licence ?? null, clubId: j.clubId ?? null, mots };
@@ -37,7 +56,9 @@ export class IndexJoueurs {
   private construitLe = 0;
   private enCours: Promise<Index> | null = null;
 
-  invalider() { this.index = null; }
+  invalider() {
+    this.index = null;
+  }
 
   /**
    * L'index. Invalide (creation, modification, suppression) ou jamais construit : on attend la relecture, la recherche voit la base a jour.
@@ -47,16 +68,23 @@ export class IndexJoueurs {
   async obtenir(lire: () => Promise<LigneJoueur[]>, maintenant = Date.now()): Promise<Index> {
     const relire = () => {
       if (!this.enCours) {
-        this.enCours = lire().then((lignes) => {
-          this.index = construireIndex(lignes);
-          this.construitLe = maintenant;
-          return this.index;
-        }).finally(() => { this.enCours = null; });
+        this.enCours = lire()
+          .then((lignes) => {
+            this.index = construireIndex(lignes);
+            this.construitLe = maintenant;
+            return this.index;
+          })
+          .finally(() => {
+            this.enCours = null;
+          });
       }
       return this.enCours;
     };
     if (!this.index) return relire();
-    if (maintenant - this.construitLe >= DUREE_MAX_MS) relire().catch(() => { /* garde l'index en place, reessaie a la prochaine recherche */ });
+    if (maintenant - this.construitLe >= DUREE_MAX_MS)
+      relire().catch(() => {
+        /* garde l'index en place, reessaie a la prochaine recherche */
+      });
     return this.index;
   }
 }
@@ -74,19 +102,27 @@ export function chercherParNom(index: Index, saisie: string, seuil: number, limi
     for (const n of notes) {
       let meilleur = 0;
       for (const m of e.mots) if (n[m] > meilleur) meilleur = n[m];
-      if (meilleur === 0) { ok = false; break; }
+      if (meilleur === 0) {
+        ok = false;
+        break;
+      }
       total += meilleur;
     }
     if (!ok) continue;
     const score = total / q.length;
     if (score >= seuil) trouves.push({ id: e.id, nom: e.nom, score });
   }
-  return trouves.sort((a, b) => b.score - a.score || (a.nom ?? "").localeCompare(b.nom ?? "")).slice(0, limite).map((x) => x.id);
+  return trouves
+    .sort((a, b) => b.score - a.score || (a.nom ?? "").localeCompare(b.nom ?? ""))
+    .slice(0, limite)
+    .map((x) => x.id);
 }
 
 /** Les `limite` premiers joueurs dont la licence commence par la saisie (de mon club seulement si `clubId` est donne). */
 export function chercherParLicence(index: Index, saisie: string, clubId: string | null | undefined, limite: number): string[] {
   return index.entrees
     .filter((e) => (!clubId || e.clubId === clubId) && (e.licence ?? "").startsWith(saisie))
-    .sort((a, b) => (a.nom ?? "").localeCompare(b.nom ?? "")).slice(0, limite).map((e) => e.id);
+    .sort((a, b) => (a.nom ?? "").localeCompare(b.nom ?? ""))
+    .slice(0, limite)
+    .map((e) => e.id);
 }

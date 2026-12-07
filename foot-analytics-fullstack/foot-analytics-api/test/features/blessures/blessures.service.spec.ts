@@ -33,13 +33,20 @@ describe("BlessuresService - chevauchements", () => {
 
   it("signale memeZone quand la localisation est identique (probable doublon)", async () => {
     await svc.create(mars);
-    await expect(svc.create({ ...mars, dateDebut: "2026-03-10", retourEstime: "2026-03-12" }))
-      .rejects.toMatchObject({ response: { conflits: [expect.objectContaining({ memeZone: true })] } });
+    await expect(svc.create({ ...mars, dateDebut: "2026-03-10", retourEstime: "2026-03-12" })).rejects.toMatchObject({
+      response: { conflits: [expect.objectContaining({ memeZone: true })] },
+    });
   });
 
   it("accepte le chevauchement confirme (forcer)", async () => {
     await svc.create(mars);
-    const b = await svc.create({ ...mars, localisation: "Epaule gauche", dateDebut: "2026-03-20", retourEstime: "2026-04-10", forcer: true });
+    const b = await svc.create({
+      ...mars,
+      localisation: "Epaule gauche",
+      dateDebut: "2026-03-20",
+      retourEstime: "2026-04-10",
+      forcer: true,
+    });
     expect(b.id).toBeDefined();
     expect((b as any).forcer).toBeUndefined();
     expect(await svc.findAll("j1")).toHaveLength(2);
@@ -54,8 +61,7 @@ describe("BlessuresService - chevauchements", () => {
 
   it("une blessure en cours bloque toute nouvelle blessure ulterieure", async () => {
     await svc.create({ joueurId: "j1", localisation: "Genou droit", dateDebut: "2026-03-01", statut: "Indisponible" });
-    await expect(svc.create({ ...mars, dateDebut: "2026-06-01", retourEstime: "2026-06-10" }))
-      .rejects.toBeInstanceOf(ConflictException);
+    await expect(svc.create({ ...mars, dateDebut: "2026-06-01", retourEstime: "2026-06-10" })).rejects.toBeInstanceOf(ConflictException);
   });
 
   it("modifier une blessure ne la compare pas a elle-meme", async () => {

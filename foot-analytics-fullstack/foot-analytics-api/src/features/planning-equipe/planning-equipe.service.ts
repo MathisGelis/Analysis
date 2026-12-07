@@ -21,7 +21,13 @@ export class PlanningEquipeService {
     ]);
     return {
       planning: planning ? { jours: planning.jours, heure: planning.heure } : null,
-      autres: autres.map((e) => ({ id: e.id, date: e.date, heure: e.heure ?? undefined, titre: e.titre, description: e.description ?? undefined })),
+      autres: autres.map((e) => ({
+        id: e.id,
+        date: e.date,
+        heure: e.heure ?? undefined,
+        titre: e.titre,
+        description: e.description ?? undefined,
+      })),
     };
   }
 
@@ -35,9 +41,15 @@ export class PlanningEquipeService {
   async enregistrerEvenement(equipeId: string, id: string, dto: EvenementEquipeDto) {
     const existant = await this.evenements.findOne({ where: { id } });
     if (existant && existant.equipeId !== equipeId) throw new NotFoundException("Evenement introuvable.");
-    const e = await this.evenements.save(this.evenements.create({
-      ...(existant ?? { id, equipeId }), date: dto.date, heure: dto.heure || null, titre: dto.titre.trim(), description: dto.description?.trim() || null,
-    }));
+    const e = await this.evenements.save(
+      this.evenements.create({
+        ...(existant ?? { id, equipeId }),
+        date: dto.date,
+        heure: dto.heure || null,
+        titre: dto.titre.trim(),
+        description: dto.description?.trim() || null,
+      }),
+    );
     return { id: e.id, date: e.date, heure: e.heure ?? undefined, titre: e.titre, description: e.description ?? undefined };
   }
 

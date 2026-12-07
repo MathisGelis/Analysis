@@ -4,7 +4,8 @@ const EQUIPES = ["A", "B", "C", "D"].map((id) => ({ id, clubId: `c${id}`, nom: `
 const egaux = () => ({ dom: 1.4, ext: 1.1 });
 const m = (dom: string, ext: string, butsDom: number, butsExt: number): MatchJoue => ({ dom, ext, butsDom, butsExt });
 /** Tous les matchs d'une double confrontation, A gagnant toujours. */
-const toutJoue = (): MatchJoue[] => EQUIPES.flatMap((a) => EQUIPES.filter((b) => b.id !== a.id).map((b) => m(a.id, b.id, a.id < b.id ? 2 : 0, a.id < b.id ? 0 : 1)));
+const toutJoue = (): MatchJoue[] =>
+  EQUIPES.flatMap((a) => EQUIPES.filter((b) => b.id !== a.id).map((b) => m(a.id, b.id, a.id < b.id ? 2 : 0, a.id < b.id ? 0 : 1)));
 
 describe("matchsRestants : chaque equipe en rencontre chaque autre deux fois", () => {
   it("sans match joue : n x (n - 1) matchs ; un match joue enleve exactement ce couple (recevant, visiteur)", () => {
@@ -12,7 +13,7 @@ describe("matchsRestants : chaque equipe en rencontre chaque autre deux fois", (
     const reste = matchsRestants(EQUIPES, [m("A", "B", 1, 0)]);
     expect(reste).toHaveLength(11);
     expect(reste).not.toContainEqual({ dom: "A", ext: "B" });
-    expect(reste).toContainEqual({ dom: "B", ext: "A" });          // le retour reste a jouer
+    expect(reste).toContainEqual({ dom: "B", ext: "A" }); // le retour reste a jouer
     expect(matchsRestants(EQUIPES, toutJoue())).toEqual([]);
   });
 });
@@ -49,7 +50,10 @@ describe("predireClassement", () => {
   });
 
   it("une equipe bien plus forte finit devant, une equipe plus faible derriere ; plus de matchs restants = plus d'incertitude", () => {
-    const force = (dom: string, ext: string) => ({ dom: (dom === "A" ? 3 : dom === "D" ? 0.4 : 1.2), ext: (ext === "A" ? 3 : ext === "D" ? 0.4 : 1.2) });
+    const force = (dom: string, ext: string) => ({
+      dom: dom === "A" ? 3 : dom === "D" ? 0.4 : 1.2,
+      ext: ext === "A" ? 3 : ext === "D" ? 0.4 : 1.2,
+    });
     const r = predireClassement(EQUIPES, [], force, 2000)!;
     expect(r.equipes[0].equipeId).toBe("A");
     expect(r.equipes[3].equipeId).toBe("D");

@@ -1,6 +1,7 @@
 // src/shared/lib/api.ts
 //
-// Client d'acces au backend NestJS (foot-analytics-api).
+// Client d'acces au backend NestJS (foot-analytics-api), construit sur openapi-fetch et sur les types generes depuis le
+// contrat OpenAPI (api-schema.ts, `npm run api:generate`).
 // - Dans le navigateur : tout passe par le relais /api/backend du serveur Next (meme origine), qui ajoute le jeton
 //   d'acces du cookie HttpOnly (voir middleware.ts). Le navigateur ne connait ni le jeton ni l'adresse de l'API.
 // - Cote serveur (Server Components) : appel direct de l'API (API_URL, a defaut NEXT_PUBLIC_API_URL), avec le jeton
@@ -8,6 +9,8 @@
 // - Chaque lecture a un repli ("fallback") sur les donnees locales de demo
 //   pour que l'app reste affichable meme si le backend n'est pas demarre.
 // - Les mutations (POST/PATCH/DELETE) requierent le backend.
+
+import createClient from "openapi-fetch";
 
 import {
   CLUBS as DEMO_CLUBS,
@@ -27,6 +30,7 @@ import type { EntrainementDetail, EntrainementResume, EtatIa, ModeleListe, Plann
 import type { PageJournal } from "@/features/audit/lib/journal";
 import { reconstruire, type EtatReconstruction } from "@/features/fmi/lib/reconstruction";
 import type { RapportFff } from "@/features/calendrier/lib/calendrier-fff";
+import type { TableauFairPlay } from "@/features/classement/lib/fair-play";
 import type { EtatApresMatch, BilanMatch, NoteJoueur } from "@/features/apres-match/lib/apres-types";
 import type { EtatObservations, ValeursSection } from "@/features/apres-match/lib/observations";
 import type { Lieu, ReponseAdversaire, ReponseCroisements, ReponseJeu, ResumeMatch } from "@/features/analyse-jeu/lib/jeu-types";
@@ -35,6 +39,7 @@ import type { BilanMiTemps } from "@/features/direct/lib/bilan-types";
 import type { ActionChrono, EtatDirect, EvenementDirect, InvitationCreee, InvitationVue, SaisieEvenement } from "@/features/direct/lib/direct-types";
 import type { CriteresApi, OptionsRecherche, ReponseRecherche } from "@/features/recherche-joueurs/lib/recherche-joueurs";
 
+import type { paths } from "./api-schema";
 import type {
   Club, ClassementPredit, HistoriqueSaison, Joueur, LigneClassement, Match, MatchJoue, RapportScouting, TactiquePlan,
 } from "./types";
@@ -119,41 +124,88 @@ function versConnexion(): void {
   window.location.href = `/login?from=${encodeURIComponent(ici)}`;
 }
 
-/**
- * Appel HTTP brut vers l'API : URL de base, JWT, cache desactive.
- * Renvoie la Response telle quelle (le statut est a la charge de l'appelant).
- *
- * Content-Type JSON par defaut, sauf pour un FormData : le navigateur doit
- * fixer lui-meme la boundary multipart, un Content-Type manuel casserait
- * l'upload.
- */
-async function fetchApi(path: string, init: RequestInit = {}): Promise<Response> {
-  const estFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
-  const { base, entetes } = await cibleEtEntetes();
-  const res = await fetch(`${base}${path}`, {
-    // Lectures cote serveur Next : toujours frais (pas de cache fige).
-    cache: "no-store",
-    ...init,
-    headers: {
-      ...(estFormData ? {} : { "Content-Type": "application/json" }),
-      ...entetes,
-      ...((init.headers as Record<string, string> | undefined) ?? {}),
-    },
-  });
-  if (res.status === 401 && !estServeur()) versConnexion();
-  return res;
+/* ------------------- Transport : openapi-fetch + types generes ------------------- */
+
+type Methode = "get" | "post" | "put" | "patch" | "delete";
+
+/** Parametres de chemin et de requete d'une operation du contrat (api-schema.ts, genere depuis openapi.json). */
+type Params<P extends keyof paths, M extends keyof paths[P]> = paths[P][M] extends { parameters: infer X }
+  ? { path?: X extends { path: infer A } ? A : never; query?: X extends { query?: infer Q } ? NonNullable<Q> : never }
+  : never;
+
+/** Une operation du contrat : methode + chemin (verifies a la compilation contre `paths`) + parametres. */
+interface Route {
+  methode: Methode;
+  /** Gabarit du contrat, ex. "/clubs/{id}". */
+  gabarit: string;
+  path: Record<string, unknown>;
+  query: Record<string, unknown>;
+  /** Chemin concret avec sa requete (messages d'erreur, journaux). */
+  chemin: string;
 }
 
-/** Appel d'une route de session du serveur Next (/api/session/...) : erreur detaillee comme pour l'API. */
-async function session<T>(chemin: string, corps?: unknown): Promise<T> {
-  const res = await fetch(chemin, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: corps === undefined ? undefined : JSON.stringify(corps),
-  });
-  const json = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, chemin, json);
-  return json as T;
+/** Filtre de portee des analyses du jeu : les valeurs vides sont omises de la requete. */
+const queryJeu = (p: { equipeId?: string; saisonId?: string; lieu: string; derniers: number | null }) => ({
+  equipeId: p.equipeId || undefined, saisonId: p.saisonId || undefined, lieu: p.lieu, derniers: p.derniers ? String(p.derniers) : undefined,
+});
+
+const vide = (v: unknown) => v === undefined || v === null || v === "";
+
+function route<P extends keyof paths & string, M extends Methode & keyof paths[P]>(
+  methode: M, gabarit: P, params?: Params<P, M>,
+): Route {
+  const p = params as { path?: Record<string, unknown>; query?: Record<string, unknown> } | undefined;
+  const path = p?.path ?? {};
+  const query = Object.fromEntries(Object.entries(p?.query ?? {}).filter(([, v]) => !vide(v)));
+  const qs = new URLSearchParams(Object.entries(query).map(([k, v]) => [k, String(v)])).toString();
+  const concret = gabarit.replace(/\{(\w+)\}/g, (_, k: string) => encodeURIComponent(String(path[k])));
+  return { methode, gabarit, path, query, chemin: qs ? `${concret}?${qs}` : concret };
+}
+
+const client = createClient<paths>();
+
+let lectureMemo: ((url: string) => Promise<{ statut: number; texte: string }>) | null = null;
+
+/** Reponse brute d'un appel (le corps n'est pas lu) + texte du corps d'erreur quand le statut n'est pas 2xx. */
+async function appelBrut(r: Route, body?: unknown, sansMemo = false): Promise<{ response: Response; texteErreur: string }> {
+  const estFormData = typeof FormData !== "undefined" && body instanceof FormData;
+  const { base, entetes } = await cibleEtEntetes();
+  let texteErreur = "";
+
+  // Transport de l'appel : cache desactive, 401 -> connexion (navigateur), et cote serveur une lecture n'est faite qu'UNE fois
+  // par requete de page (React.cache : propre a chaque requete, jamais partage entre comptes ni d'une requete a la suivante).
+  const transport = async (rq: Request): Promise<Response> => {
+    if (!sansMemo && estServeur() && rq.method === "GET") {
+      if (!lectureMemo) {
+        const { cache } = await import("react");
+        lectureMemo = cache(async (url: string) => {
+          const rep = await fetch(url, { cache: "no-store", headers: Object.fromEntries(rq.headers) });
+          return { statut: rep.status, texte: await rep.text() };
+        });
+      }
+      const { statut, texte } = await lectureMemo(rq.url);
+      if (statut < 200 || statut > 299) texteErreur = texte;
+      // Chaque appelant recoit sa propre Response.
+      return new Response(statut === 204 || statut === 205 ? null : texte, { status: statut });
+    }
+    const res = await fetch(rq, { cache: "no-store" });
+    if (!res.ok) texteErreur = await res.clone().text().catch(() => "");
+    if (res.status === 401 && !estServeur()) versConnexion();
+    return res;
+  };
+
+  // Methode et chemin verifies contre `paths` par route() ; openapi-fetch ne sait pas les relier ici.
+  const { response } = await (client.request as (m: string, u: string, o: unknown) => Promise<{ response: Response }>)(
+    r.methode.toUpperCase(), r.gabarit, {
+      baseUrl: base,
+      fetch: transport,
+      parseAs: "stream",
+      params: { path: r.path, query: r.query },
+      headers: { ...entetes, ...(estFormData ? { "Content-Type": null } : {}) },
+      ...(body === undefined ? {} : { body, ...(estFormData ? { bodySerializer: (b: unknown) => b } : {}) }),
+    },
+  );
+  return { response, texteErreur };
 }
 
 /**
@@ -168,46 +220,29 @@ async function parseJson<T>(res: Response, vide: T | null = null): Promise<T> {
   return JSON.parse(text) as T;
 }
 
-let lectureMemo: ((chemin: string) => Promise<{ statut: number; texte: string }>) | null = null;
+const jsonOuNull = (t: string): any => { try { return JSON.parse(t); } catch { return null; } };
 
 /**
- * GET memorise pour la duree d'UNE requete de page (React.cache : propre a chaque requete, jamais partage entre comptes ni d'une
- * requete a la suivante, donc sans risque pour des donnees filtrees par compte). Chaque appelant recoit sa propre Response.
+ * Appel d'une operation du contrat. `T` : type de retour ecrit a la main (les 43 operations a schema libre n'ont pas de type
+ * genere exploitable ; pour les autres on garde les types existants pour ne rien changer chez les appelants).
  */
-async function lectureUneFoisParRequete(path: string): Promise<Response> {
-  if (!lectureMemo) {
-    const { cache } = await import("react");
-    lectureMemo = cache(async (chemin: string) => {
-      const r = await fetchApi(chemin);
-      return { statut: r.status, texte: await r.text() };
-    });
-  }
-  const { statut, texte } = await lectureMemo(path);
-  return new Response(statut === 204 || statut === 205 ? null : texte, { status: statut });
-}
-
 async function req<T>(
-  path: string,
-  opts: RequestInit & { fallback?: T; introuvable?: boolean } = {},
+  r: Route,
+  opts: { body?: unknown; fallback?: T; introuvable?: boolean } = {},
 ): Promise<T> {
   // `introuvable` : un 404 de l'API (identifiant inconnu) rend `undefined` au lieu de lever l'erreur : la page appelle alors
   // notFound() et affiche sa page « introuvable », au lieu de l'ecran d'erreur generique.
-  const { fallback, introuvable, ...init } = opts;
+  const { fallback, introuvable, body } = opts;
+  const chemin = r.chemin;
   try {
-    // Cote serveur, une lecture n'est faite qu'UNE fois par requete de page (le layout et la page demandent les memes clubs et
-    // saisons) ; les ecritures, et tout appel avec options particulieres, partent toujours.
-    const lecture = estServeur() && (init.method ?? "GET").toUpperCase() === "GET" && !init.body && !init.headers;
-    const res = lecture ? await lectureUneFoisParRequete(path) : await fetchApi(path, init);
-    if (!res.ok) {
-      const corps = await res.json().catch(() => null);
-      throw new ApiError(res.status, path, corps);
-    }
+    const { response: res, texteErreur } = await appelBrut(r, body);
+    if (!res.ok) throw new ApiError(res.status, chemin, jsonOuNull(texteErreur));
     return await parseJson<T>(res, fallback !== undefined ? fallback : null);
   } catch (e) {
     if (estSignalNext(e)) throw e;
     if (fallback !== undefined) {
       if (typeof console !== "undefined") {
-        console.warn(`[api] repli demo pour ${path} :`, (e as Error).message);
+        console.warn(`[api] repli demo pour ${r.gabarit} :`, (e as Error).message);
       }
       return fallback;
     }
@@ -216,34 +251,39 @@ async function req<T>(
   }
 }
 
+/** Appel d'une route de session du serveur Next (/api/session/...) : erreur detaillee comme pour l'API. */
+async function session<T>(chemin: string, corps?: unknown): Promise<T> {
+  const res = await fetch(chemin, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: corps === undefined ? undefined : JSON.stringify(corps),
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, chemin, json);
+  return json as T;
+}
+
 /** Upload multipart : erreur detaillee (statut + corps) si le backend refuse. */
-async function uploadApi<T>(path: string, fd: FormData, libelle: string): Promise<T> {
-  const res = await fetchApi(path, { method: "POST", body: fd });
-  if (!res.ok) {
-    const txt = await res.text().catch(() => "");
-    throw new Error(`${libelle} echoue (${res.status}). ${txt}`);
-  }
+async function uploadApi<T>(r: Route, fd: FormData, libelle: string): Promise<T> {
+  const { response: res, texteErreur } = await appelBrut(r, fd);
+  if (!res.ok) throw new Error(`${libelle} echoue (${res.status}). ${texteErreur}`);
   return res.json() as Promise<T>;
 }
 
 /* ----------------------------- LECTURES ---------------------------------- */
 
-function paramsJeu(p: { equipeId?: string; saisonId?: string; lieu: string; derniers: number | null }): string {
-  const q = new URLSearchParams({ lieu: p.lieu });
-  if (p.equipeId) q.set("equipeId", p.equipeId);
-  if (p.saisonId) q.set("saisonId", p.saisonId);
-  if (p.derniers) q.set("derniers", String(p.derniers));
-  return q.toString();
-}
+/** Filtre de portee (equipe, saison) : les valeurs vides sont omises de la requete. */
+const portee2 = (p: { equipeId?: string | null; saisonId?: string | null }) =>
+  ({ equipeId: p.equipeId || undefined, saisonId: p.saisonId || undefined });
 
 export const api = {
   // Clubs
-  clubs: () => req<Club[]>("/clubs", { fallback: DEMO_CLUBS }),
+  clubs: () => req<Club[]>(route("get", "/clubs"), { fallback: DEMO_CLUBS }),
   /** Cree un club (un adversaire absent de la base). */
   createClub: (body: { nom: string; ville?: string }) =>
-    req<Club>("/clubs", { method: "POST", body: JSON.stringify(body) }),
+    req<Club>(route("post", "/clubs"), { body }),
   club: (id: string) =>
-    req<Club | undefined>(`/clubs/${id}`, {
+    req<Club | undefined>(route("get", "/clubs/{id}", { path: { id } }), {
       fallback: DEMO_CLUBS.find((c) => c.id === id),
       introuvable: true,
     }),
@@ -252,13 +292,13 @@ export const api = {
 
   // Joueurs
   joueurs: (clubId?: string) =>
-    req<Joueur[]>(`/joueurs${clubId ? `?clubId=${clubId}` : ""}`, {
+    req<Joueur[]>(route("get", "/joueurs", { query: { clubId } }), {
       fallback: clubId
         ? DEMO_JOUEURS.filter((j) => j.clubId === clubId)
         : DEMO_JOUEURS,
     }),
   joueur: (id: string) =>
-    req<Joueur | undefined>(`/joueurs/${id}`, {
+    req<Joueur | undefined>(route("get", "/joueurs/{id}", { path: { id } }), {
       fallback: DEMO_JOUEURS.find((j) => j.id === id),
       introuvable: true,
     }),
@@ -266,27 +306,27 @@ export const api = {
   /** Frequence des numeros de maillot portes par un joueur :
    *  { "6": 3, "8": 5 } -> 3 fois le 6 et 5 fois le 8. */
   joueurNumeros: (id: string) =>
-    req<Record<string, number>>(`/joueurs/${id}/numeros`, { fallback: {} }),
+    req<Record<string, number>>(route("get", "/joueurs/{id}/numeros", { path: { id } }), { fallback: {} }),
 
   /** Parcours du joueur par saison, avec ses stats (buts, passes, cartons...)
    *  par equipe et en total de saison. */
   joueurHistorique: (id: string) =>
-    req<HistoriqueSaison[]>(`/joueurs/${id}/historique`, { fallback: [] }),
+    req<HistoriqueSaison[]>(route("get", "/joueurs/{id}/historique", { path: { id } }), { fallback: [] }),
 
   /** Derniers matchs joues (feuille personnelle), restreints a une saison. */
-  joueurMatchs: (id: string, saisonId?: string | null, limite = 8) => {
-    const qs = new URLSearchParams({ limite: String(limite) });
-    if (saisonId) qs.set("saisonId", saisonId);
-    return req<MatchJoue[]>(`/joueurs/${id}/matchs?${qs}`, { fallback: [] });
-  },
+  joueurMatchs: (id: string, saisonId?: string | null, limite = 8) =>
+    req<MatchJoue[]>(
+      route("get", "/joueurs/{id}/matchs", { path: { id }, query: { limite: String(limite), saisonId: saisonId || undefined } }),
+      { fallback: [] },
+    ),
 
   // Matchs
   matchs: (clubId?: string) =>
-    req<Match[]>(`/matchs${clubId ? `?clubId=${clubId}` : ""}`, {
+    req<Match[]>(route("get", "/matchs", { query: { clubId } }), {
       fallback: DEMO_MATCHS,
     }),
   match: (id: string) =>
-    req<Match | undefined>(`/matchs/${id}`, {
+    req<Match | undefined>(route("get", "/matchs/{id}", { path: { id } }), {
       fallback: id === "m-fmi" ? DEMO_MATCH_FMI : DEMO_MATCHS.find((m) => m.id === id),
       introuvable: true,
     }),
@@ -294,104 +334,77 @@ export const api = {
   // Scouting
   /** Rapports de scouting, restreints a une saison quand `saisonId` est donne
    *  (un rapport est un document date : il appartient a la saison de sa date). */
-  rapports: (clubId?: string, saisonId?: string | null) => {
-    const qs = new URLSearchParams();
-    if (clubId) qs.set("clubId", clubId);
-    if (saisonId) qs.set("saisonId", saisonId);
-    const s = qs.toString();
-    return req<RapportScouting[]>(`/scouting${s ? `?${s}` : ""}`, {
+  rapports: (clubId?: string, saisonId?: string | null) =>
+    req<RapportScouting[]>(route("get", "/scouting", { query: { clubId, saisonId: saisonId || undefined } }), {
       fallback: saisonId ? [] : [DEMO_RAPPORT],
-    });
-  },
+    }),
   // Un club sans rapport renvoie un 404 -> on traite ca comme "pas de
   // rapport" (null), surtout pas comme une erreur qui casse la page club.
   rapportClub: (clubId: string, saisonId?: string | null) =>
     req<RapportScouting | null>(
-      `/scouting/club/${clubId}${saisonId ? `?saisonId=${saisonId}` : ""}`, {
+      route("get", "/scouting/club/{clubId}", { path: { clubId }, query: { saisonId: saisonId || undefined } }), {
         fallback: clubId === "neuv" && !saisonId ? (DEMO_RAPPORT as any) : (null as any),
       }),
 
   // Classement
   classement: () =>
-    req<LigneClassement[]>("/classement", { fallback: DEMO_CLASSEMENT }),
-
-  // Classement final predit du championnat d'une equipe (simulation de la fin de saison).
-  classementPredit: (equipeId: string) => req<ClassementPredit | null>(`/classement/predit/${equipeId}`),
+    req<LigneClassement[]>(route("get", "/classement"), { fallback: DEMO_CLASSEMENT }),
 
   // Entrainements
   entrainements: (equipeId?: string) =>
-    req<any[]>(`/entrainements${equipeId ? `?equipeId=${equipeId}` : ""}`, {
+    req<any[]>(route("get", "/entrainements", { query: { equipeId } }), {
       fallback: [],
     }),
 
-  // Planning de l'equipe (jours d'entrainement recurrents, evenements « autre ») : garde par le serveur, le meme sur tous les appareils.
-  planningEquipe: (equipeId: string) =>
-    req<{ planning: { jours: number[]; heure: string } | null; autres: { id: string; date: string; heure?: string; titre: string; description?: string }[] }>(`/planning-equipe/${equipeId}`),
-  enregistrerPlanning: (equipeId: string, p: { jours: number[]; heure: string }) =>
-    req<{ jours: number[]; heure: string }>(`/planning-equipe/${equipeId}/planning`, { method: "PUT", body: JSON.stringify(p) }),
-  enregistrerAutre: (equipeId: string, e: { id: string; date: string; heure?: string; titre: string; description?: string }) => {
-    const { id, ...corps } = e;
-    return req<unknown>(`/planning-equipe/${equipeId}/autres/${id}`, { method: "PUT", body: JSON.stringify(corps) });
-  },
-  supprimerAutre: (equipeId: string, id: string) =>
-    req<void>(`/planning-equipe/${equipeId}/autres/${id}`, { method: "DELETE" }),
-
   // Blessures
   blessures: (joueurId?: string) =>
-    req<any[]>(`/blessures${joueurId ? `?joueurId=${joueurId}` : ""}`, {
+    req<any[]>(route("get", "/blessures", { query: { joueurId } }), {
       fallback: [],
     }),
 
   // Stats agregees
-  bilan: (clubId: string, portee: { equipeId?: string | null; saisonId?: string | null } = {}) => {
-    const qs = new URLSearchParams();
-    if (portee.equipeId) qs.set("equipeId", portee.equipeId);
-    if (portee.saisonId) qs.set("saisonId", portee.saisonId);
-    const s = qs.toString();
-    return req<any>(`/stats/bilan/${clubId}${s ? `?${s}` : ""}`, { fallback: null });
-  },
+  bilan: (clubId: string, portee: { equipeId?: string | null; saisonId?: string | null } = {}) =>
+    req<any>(route("get", "/stats/bilan/{clubId}", { path: { clubId }, query: portee2(portee) }), { fallback: null }),
 
   /* ----------------------------- MUTATIONS ------------------------------- */
   // (necessitent le backend ; pas de fallback)
 
   updateJoueur: (id: string, body: Json) =>
-    req<Joueur>(`/joueurs/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+    req<Joueur>(route("patch", "/joueurs/{id}", { path: { id } }), { body }),
   createJoueur: (body: Json) =>
-    req<Joueur>("/joueurs", { method: "POST", body: JSON.stringify(body) }),
+    req<Joueur>(route("post", "/joueurs"), { body }),
   /** Buts / passes saisis a la main pour CETTE equipe (donc cette saison) ;
    *  `null` efface la saisie et revient au calcul depuis les feuilles. */
   definirStatEquipe: (joueurId: string, equipeId: string,
     body: { buts?: number | null; passesDecisives?: number | null }) =>
-    req<any>(`/joueurs/${joueurId}/stats-equipe/${equipeId}`, {
-      method: "PUT", body: JSON.stringify(body),
-    }),
+    req<any>(route("put", "/joueurs/{id}/stats-equipe/{equipeId}", { path: { id: joueurId, equipeId } }), { body }),
   deleteJoueur: (id: string) =>
-    req<{ ok: boolean }>(`/joueurs/${id}`, { method: "DELETE" }),
+    req<{ ok: boolean }>(route("delete", "/joueurs/{id}", { path: { id } })),
 
   createEntrainement: (body: Json) =>
-    req<any>("/entrainements", { method: "POST", body: JSON.stringify(body) }),
+    req<any>(route("post", "/entrainements"), { body }),
   updateEntrainement: (id: string, body: Json) =>
-    req<any>(`/entrainements/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+    req<any>(route("patch", "/entrainements/{id}", { path: { id } }), { body }),
   deleteEntrainement: (id: string) =>
-    req<any>(`/entrainements/${id}`, { method: "DELETE" }),
+    req<any>(route("delete", "/entrainements/{id}", { path: { id } })),
 
   createBlessure: (body: Json) =>
-    req<any>("/blessures", { method: "POST", body: JSON.stringify(body) }),
+    req<any>(route("post", "/blessures"), { body }),
   updateBlessure: (id: string, body: Json) =>
-    req<any>(`/blessures/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+    req<any>(route("patch", "/blessures/{id}", { path: { id } }), { body }),
   deleteBlessure: (id: string) =>
-    req<any>(`/blessures/${id}`, { method: "DELETE" }),
+    req<any>(route("delete", "/blessures/{id}", { path: { id } })),
 
   updateMatch: (id: string, body: Json) =>
-    req<Match>(`/matchs/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+    req<Match>(route("patch", "/matchs/{id}", { path: { id } }), { body }),
   /** Saisir les systemes de jeu d'un match ("" efface) : ouvert a tous pour un dispositif vide, voir `Match.droits`. */
   updateDispositifs: (id: string, body: { formationDom?: string; formationExt?: string }) =>
-    req<Match>(`/matchs/${id}/dispositifs`, { method: "PATCH", body: JSON.stringify(body) }),
+    req<Match>(route("patch", "/matchs/{id}/dispositifs", { path: { id } }), { body }),
   createMatch: (body: Json) =>
-    req<Match>("/matchs", { method: "POST", body: JSON.stringify(body) }),
+    req<Match>(route("post", "/matchs"), { body }),
 
   updateRapport: (id: string, body: Json) =>
-    req<RapportScouting>(`/scouting/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+    req<RapportScouting>(route("patch", "/scouting/{id}", { path: { id } }), { body }),
 
   // Import FMI (upload multipart). On n'envoie pas de Content-Type :
   // le navigateur fixe la boundary multipart lui-meme.
@@ -400,286 +413,280 @@ export const api = {
   importFmi: (file: File, recompute = true) => {
     const fd = new FormData();
     fd.append("file", file);
-    return uploadApi<any>(`/fmi/import${recompute ? "" : "?recompute=false"}`, fd, "Import FMI");
+    return uploadApi<any>(route("post", "/fmi/import", { query: recompute ? {} : { recompute: "false" } }), fd, "Import FMI");
   },
-
-  // Direct d'un match : l'ecran entier en une lecture, le chrono, les evenements (idempotents : l'identifiant est celui de l'appareil).
-  direct: (matchId: string) => req<EtatDirect>(`/direct/matchs/${matchId}`),
-  directChrono: (matchId: string, action: ActionChrono, minute?: number) =>
-    req<EtatDirect>(`/direct/matchs/${matchId}/chrono`, { method: "POST", body: JSON.stringify({ action, ...(minute === undefined ? {} : { minute }) }) }),
-  directEnregistrer: (matchId: string, e: SaisieEvenement) => {
-    const { id, ...corps } = e;
-    return req<EvenementDirect>(`/direct/matchs/${matchId}/evenements/${id}`, { method: "PUT", body: JSON.stringify(corps) });
-  },
-  directSupprimer: (matchId: string, id: string) => req<void>(`/direct/matchs/${matchId}/evenements/${id}`, { method: "DELETE" }),
-  directInviter: (matchId: string, corps: { libelle: string; peutChrono: boolean; dureeHeures: number }) =>
-    req<InvitationCreee>(`/direct/matchs/${matchId}/invitations`, { method: "POST", body: JSON.stringify(corps) }),
-  directInvitations: (matchId: string) => req<InvitationVue[]>(`/direct/matchs/${matchId}/invitations`),
-  directRevoquer: (matchId: string, id: string) => req<InvitationVue>(`/direct/matchs/${matchId}/invitations/${id}`, { method: "DELETE" }),
-  directCloturer: (matchId: string) => req<EtatDirect>(`/direct/matchs/${matchId}/cloture`, { method: "POST" }),
-  jeuEquipe: (clubId: string, p: { equipeId?: string; saisonId?: string; lieu: Lieu; derniers: number | null }) =>
-    req<ReponseJeu>(`/analyse-jeu/club/${clubId}/jeu?${paramsJeu(p)}`),
-  croisementsJeu: (clubId: string, p: { equipeId?: string; saisonId?: string; lieu: Lieu; derniers: number | null }) =>
-    req<ReponseCroisements>(`/analyse-jeu/club/${clubId}/croisements?${paramsJeu(p)}`),
-  jeuAdversaire: (equipeId: string, adversaireId: string) =>
-    req<ReponseAdversaire>(`/analyse-jeu/adversaire?${new URLSearchParams({ equipeId, adversaireId })}`),
-  resumeMatch: (matchId: string) => req<ResumeMatch>(`/analyse-jeu/matchs/${matchId}/resume`),
-  /** Le bilan de la premiere periode, pour la mi-temps (chiffres, ou l'on concede, joueurs a suivre, pistes). */
-  bilanMiTemps: (matchId: string) => req<BilanMiTemps>(`/analyse-jeu/matchs/${matchId}/mi-temps`),
-  /** Le Data Hub de mon equipe (resultats, attaque, defense, coups de pied arretes, discipline, joueurs, tendance). */
-  dataHub: (clubId: string, p: { equipeId?: string; saisonId?: string; lieu: Lieu; derniers: number | null }) => {
-    const q = new URLSearchParams();
-    if (p.equipeId) q.set("equipeId", p.equipeId);
-    if (p.saisonId) q.set("saisonId", p.saisonId);
-    if (p.lieu !== "tous") q.set("lieu", p.lieu);
-    if (p.derniers) q.set("derniers", String(p.derniers));
-    return req<ReponseDataHub>(`/analyse-jeu/club/${clubId}/data-hub${q.size ? `?${q}` : ""}`);
-  },
-  /** Les stats d'un joueur de mon club d'apres le jeu saisi en direct. */
-  statsJoueurDirect: (joueurId: string, saisonId?: string | null) =>
-    req<ReponseStatsJoueur>(`/analyse-jeu/joueurs/${joueurId}/stats${saisonId ? `?saisonId=${saisonId}` : ""}`),
-  apresMatch: (matchId: string) => req<EtatApresMatch>(`/apres-match/matchs/${matchId}`),
-  apresMatchNoter: (matchId: string, joueurId: string, corps: { note?: number | null; commentaire?: string | null }) =>
-    req<NoteJoueur>(`/apres-match/matchs/${matchId}/joueurs/${joueurId}`, { method: "PUT", body: JSON.stringify(corps) }),
-  apresMatchAdversaire: (matchId: string) => req<EtatObservations>(`/apres-match/matchs/${matchId}/adversaire`),
-  apresMatchObserver: (matchId: string, section: string, valeurs: ValeursSection) =>
-    req<{ section: string; valeurs: ValeursSection; avancement: { sections: number; total: number } }>(`/apres-match/matchs/${matchId}/adversaire/${section}`, { method: "PUT", body: JSON.stringify(valeurs) }),
-  apresMatchBilan: (matchId: string, corps: Partial<BilanMatch>) =>
-    req<BilanMatch>(`/apres-match/matchs/${matchId}/bilan`, { method: "PUT", body: JSON.stringify(corps) }),
-  directRouvrir: (matchId: string) => req<EtatDirect>(`/direct/matchs/${matchId}/reouverture`, { method: "POST" }),
 
   // Calendrier FFF d'une equipe : adresse du fichier .ics (myFFF), synchronisation, ou fichier depose a la main.
   definirCalendrierFff: (equipeId: string, url: string | null) =>
-    req<{ calendrierUrl: string | null; calendrierSynchroLe: string | null }>(`/calendrier-fff/equipes/${equipeId}/adresse`, {
-      method: "PUT", body: JSON.stringify({ url }),
-    }),
+    req<{ calendrierUrl: string | null; calendrierSynchroLe: string | null }>(
+      route("put", "/calendrier-fff/equipes/{equipeId}/adresse", { path: { equipeId } }), { body: { url } }),
   synchroniserCalendrierFff: (equipeId: string) =>
-    req<RapportFff>(`/calendrier-fff/equipes/${equipeId}/synchroniser`, { method: "POST" }),
+    req<RapportFff>(route("post", "/calendrier-fff/equipes/{equipeId}/synchroniser", { path: { equipeId } })),
   importerCalendrierFff: (equipeId: string, fichier: File) => {
     const fd = new FormData();
     fd.append("file", fichier);
-    return req<RapportFff>(`/calendrier-fff/equipes/${equipeId}/importer`, { method: "POST", body: fd });
+    return req<RapportFff>(route("post", "/calendrier-fff/equipes/{equipeId}/importer", { path: { equipeId } }), { body: fd });
   },
+
+  // Fair-play points of the league of a team, counted by hand by the club's staff.
+  fairPlay: (equipeId: string) =>
+    req<TableauFairPlay>(route("get", "/fair-play/equipes/{equipeId}", { path: { equipeId } })),
+  enregistrerFairPlay: (equipeId: string, lignes: { equipeId: string; sanctions: number[] }[]) =>
+    req<TableauFairPlay>(route("put", "/fair-play/equipes/{equipeId}", { path: { equipeId } }), { body: { lignes } }),
 
   // Reconstruit effectifs (tous clubs) + classement, en tache de fond suivie jusqu'a la fin (voir
   // features/fmi/lib/reconstruction.ts : une requete de plus de 2 minutes serait coupee par le relais Vercel).
   rebuildDerivation: () => reconstruire({
-    lancer: () => req<EtatReconstruction>("/derivation/rebuild/tache", { method: "POST" }),
-    lire: (id) => req<EtatReconstruction>(`/derivation/rebuild/tache/${encodeURIComponent(id)}`),
+    lancer: () => req<EtatReconstruction>(route("post", "/derivation/rebuild/tache")),
+    lire: (id) => req<EtatReconstruction>(route("get", "/derivation/rebuild/tache/{id}", { path: { id } })),
   }),
 
   /* ---- Arbitres ---- */
-  arbitres: () => req<any[]>("/arbitres", { fallback: [] }),
-  arbitre: (id: string) => req<any>(`/arbitres/${id}`, { fallback: null }),
+  arbitres: () => req<any[]>(route("get", "/arbitres"), { fallback: [] }),
+  arbitre: (id: string) => req<any>(route("get", "/arbitres/{id}", { path: { id } }), { fallback: null }),
   arbitresForMatch: (matchId: string) =>
-    req<any[]>(`/arbitres/match/${matchId}`, { fallback: [] }),
+    req<any[]>(route("get", "/arbitres/match/{matchId}", { path: { matchId } }), { fallback: [] }),
   createArbitre: (body: Json) =>
-    req<any>("/arbitres", { method: "POST", body: JSON.stringify(body) }),
+    req<any>(route("post", "/arbitres"), { body }),
   linkArbitre: (body: Json) =>
-    req<any>("/arbitres/link", { method: "POST", body: JSON.stringify(body) }),
+    req<any>(route("post", "/arbitres/link"), { body }),
   updateArbitreLink: (linkId: string, body: Json) =>
-    req<any>(`/arbitres/link/${linkId}`, { method: "PATCH", body: JSON.stringify(body) }),
+    req<any>(route("patch", "/arbitres/link/{id}", { path: { id: linkId } }), { body }),
   deleteArbitreLink: (linkId: string) =>
-    req<any>(`/arbitres/link/${linkId}`, { method: "DELETE" }),
+    req<any>(route("delete", "/arbitres/link/{id}", { path: { id: linkId } })),
 
   // Suppression de match (CRUD complet expose)
   deleteMatch: (id: string) =>
-    req<{ ok: boolean }>(`/matchs/${id}`, { method: "DELETE" }),
+    req<{ ok: boolean }>(route("delete", "/matchs/{id}", { path: { id } })),
 
   /* ---- Encadrement (coachs) d'un match ---- */
   coachsForMatch: (matchId: string) =>
-    req<any[]>(`/coachs/match/${matchId}`, { fallback: [] }),
+    req<any[]>(route("get", "/coachs/match/{matchId}", { path: { matchId } }), { fallback: [] }),
   /** Recherche d'entraineurs par nom (tous clubs) ; le club renvoye est le plus recent. */
   coachs: (q: string) => req<{ id: string; nom: string; prenom?: string | null; clubId?: string | null }[]>(
-    "/coachs/recherche", { method: "POST", body: JSON.stringify({ q }), fallback: [] }),
+    route("post", "/coachs/recherche"), { body: { q }, fallback: [] }),
   /** Fiche d'un entraineur : bilan (sur une saison, sinon toute la carriere), par saison, parcours, matchs. */
   ficheCoach: (id: string, saisonId?: string | null) =>
-    req<FicheCoach | null>(`/coachs/${id}/fiche${saisonId ? `?saisonId=${saisonId}` : ""}`, { fallback: null }),
+    req<FicheCoach | null>(
+      route("get", "/coachs/{id}/fiche", { path: { id }, query: { saisonId: saisonId || undefined } }), { fallback: null }),
 
   /* ---- Analyse equipe ---- */
   /** Rapport d'analyse d'un club, restreint a une equipe (donc une saison) ou a une saison. */
-  analyseClub: (clubId: string, portee: { equipeId?: string | null; saisonId?: string | null } = {}) => {
-    const qs = new URLSearchParams();
-    if (portee.equipeId) qs.set("equipeId", portee.equipeId);
-    if (portee.saisonId) qs.set("saisonId", portee.saisonId);
-    const s = qs.toString();
-    return req<any>(`/analyse/club/${clubId}${s ? `?${s}` : ""}`, { fallback: null });
-  },
+  analyseClub: (clubId: string, portee: { equipeId?: string | null; saisonId?: string | null } = {}) =>
+    req<any>(route("get", "/analyse/club/{clubId}", { path: { clubId }, query: portee2(portee) }), { fallback: null }),
   /** Dynamique de toutes les equipes du championnat de l'equipe donnee (forme, series, sens). */
   dynamiquePoule: (equipeId: string) =>
-    req<DynamiquePoule | null>(`/analyse/poule?equipeId=${equipeId}`, { fallback: null }),
+    req<DynamiquePoule | null>(route("get", "/analyse/poule", { query: { equipeId } }), { fallback: null }),
 
   /** Dispositif joue (d'apres les matchs renseignes) et dernier onze d'un club, ou d'une de ses equipes. */
-  situationClub: (clubId: string, portee: { equipeId?: string | null; saisonId?: string | null } = {}) => {
-    const qs = new URLSearchParams();
-    if (portee.equipeId) qs.set("equipeId", portee.equipeId);
-    if (portee.saisonId) qs.set("saisonId", portee.saisonId);
-    return req<SituationClub | null>(`/analyse/club/${clubId}/situation${qs.size ? `?${qs}` : ""}`, { fallback: null });
-  },
+  situationClub: (clubId: string, portee: { equipeId?: string | null; saisonId?: string | null } = {}) =>
+    req<SituationClub | null>(
+      route("get", "/analyse/club/{clubId}/situation", { path: { clubId }, query: portee2(portee) }), { fallback: null }),
 
   /** Rapport pre-match : mon equipe contre un club adverse (match optionnel, sinon le prochain programme). */
-  prematch: (equipeId: string, adversaireId: string, matchId?: string | null) => {
-    const qs = new URLSearchParams({ equipeId, adversaireId });
-    if (matchId) qs.set("matchId", matchId);
-    return req<RapportPrematch | null>(`/analyse/prematch?${qs}`, { fallback: null });
-  },
+  prematch: (equipeId: string, adversaireId: string, matchId?: string | null) =>
+    req<RapportPrematch | null>(
+      route("get", "/analyse/prematch", { query: { equipeId, adversaireId, matchId: matchId || undefined } }), { fallback: null }),
 
   /** Les pages du rapport d'avant-match en PowerPoint (pour proposer le choix) ; vide si l'API ne repond pas. */
-  pagesPrematch: () => req<PageExport[]>("/analyse/prematch/pages", { fallback: [] }),
+  pagesPrematch: () => req<PageExport[]>(route("get", "/analyse/prematch/pages"), { fallback: [] }),
 
   /** Rapport pre-match en PowerPoint (`.pptx`), limite aux pages `pages` : le fichier et le nom que propose le serveur. */
+  // Classement final predit du championnat d'une equipe (simulation de la fin de saison).
+  classementPredit: (equipeId: string) =>
+    req<ClassementPredit | null>(route("get", "/classement/predit/{equipeId}", { path: { equipeId } })),
+
+  // Planning de l'equipe (jours d'entrainement recurrents, evenements « autre ») : garde par le serveur, le meme sur tous les appareils.
+  planningEquipe: (equipeId: string) =>
+    req<{ planning: { jours: number[]; heure: string } | null; autres: { id: string; date: string; heure?: string; titre: string; description?: string }[] }>(
+      route("get", "/planning-equipe/{equipeId}", { path: { equipeId } })),
+  enregistrerPlanning: (equipeId: string, p: { jours: number[]; heure: string }) =>
+    req<{ jours: number[]; heure: string }>(route("put", "/planning-equipe/{equipeId}/planning", { path: { equipeId } }), { body: p }),
+  enregistrerAutre: (equipeId: string, e: { id: string; date: string; heure?: string; titre: string; description?: string }) => {
+    const { id, ...corps } = e;
+    return req<unknown>(route("put", "/planning-equipe/{equipeId}/autres/{id}", { path: { equipeId, id } }), { body: corps });
+  },
+  supprimerAutre: (equipeId: string, id: string) =>
+    req<void>(route("delete", "/planning-equipe/{equipeId}/autres/{id}", { path: { equipeId, id } })),
+
+  // Direct d'un match : l'ecran entier en une lecture, le chrono, les evenements (idempotents : l'identifiant est celui de l'appareil).
+  direct: (matchId: string) => req<EtatDirect>(route("get", "/direct/matchs/{matchId}", { path: { matchId } })),
+  directChrono: (matchId: string, action: ActionChrono, minute?: number) =>
+    req<EtatDirect>(route("post", "/direct/matchs/{matchId}/chrono", { path: { matchId } }),
+      { body: { action, ...(minute === undefined ? {} : { minute }) } }),
+  directEnregistrer: (matchId: string, e: SaisieEvenement) => {
+    const { id, ...corps } = e;
+    return req<EvenementDirect>(route("put", "/direct/matchs/{matchId}/evenements/{id}", { path: { matchId, id } }), { body: corps });
+  },
+  directSupprimer: (matchId: string, id: string) =>
+    req<void>(route("delete", "/direct/matchs/{matchId}/evenements/{id}", { path: { matchId, id } })),
+  directInviter: (matchId: string, corps: { libelle: string; peutChrono: boolean; dureeHeures: number }) =>
+    req<InvitationCreee>(route("post", "/direct/matchs/{matchId}/invitations", { path: { matchId } }), { body: corps }),
+  directInvitations: (matchId: string) =>
+    req<InvitationVue[]>(route("get", "/direct/matchs/{matchId}/invitations", { path: { matchId } })),
+  directRevoquer: (matchId: string, id: string) =>
+    req<InvitationVue>(route("delete", "/direct/matchs/{matchId}/invitations/{id}", { path: { matchId, id } })),
+  directCloturer: (matchId: string) => req<EtatDirect>(route("post", "/direct/matchs/{matchId}/cloture", { path: { matchId } })),
+  directRouvrir: (matchId: string) => req<EtatDirect>(route("post", "/direct/matchs/{matchId}/reouverture", { path: { matchId } })),
+
+  // Analyse du jeu saisi en direct.
+  jeuEquipe: (clubId: string, p: { equipeId?: string; saisonId?: string; lieu: Lieu; derniers: number | null }) =>
+    req<ReponseJeu>(route("get", "/analyse-jeu/club/{clubId}/jeu", { path: { clubId }, query: queryJeu(p) })),
+  croisementsJeu: (clubId: string, p: { equipeId?: string; saisonId?: string; lieu: Lieu; derniers: number | null }) =>
+    req<ReponseCroisements>(route("get", "/analyse-jeu/club/{clubId}/croisements", { path: { clubId }, query: queryJeu(p) })),
+  jeuAdversaire: (equipeId: string, adversaireId: string) =>
+    req<ReponseAdversaire>(route("get", "/analyse-jeu/adversaire", { query: { equipeId, adversaireId } })),
+  resumeMatch: (matchId: string) => req<ResumeMatch>(route("get", "/analyse-jeu/matchs/{matchId}/resume", { path: { matchId } })),
+  /** Le bilan de la premiere periode, pour la mi-temps (chiffres, ou l'on concede, joueurs a suivre, pistes). */
+  bilanMiTemps: (matchId: string) => req<BilanMiTemps>(route("get", "/analyse-jeu/matchs/{matchId}/mi-temps", { path: { matchId } })),
+  /** Le Data Hub de mon equipe (resultats, attaque, defense, coups de pied arretes, discipline, joueurs, tendance). */
+  dataHub: (clubId: string, p: { equipeId?: string; saisonId?: string; lieu: Lieu; derniers: number | null }) =>
+    req<ReponseDataHub>(route("get", "/analyse-jeu/club/{clubId}/data-hub", {
+      path: { clubId }, query: { ...queryJeu(p), lieu: p.lieu !== "tous" ? p.lieu : undefined },
+    })),
+  /** Les stats d'un joueur de mon club d'apres le jeu saisi en direct. */
+  statsJoueurDirect: (joueurId: string, saisonId?: string | null) =>
+    req<ReponseStatsJoueur>(route("get", "/analyse-jeu/joueurs/{joueurId}/stats", { path: { joueurId }, query: { saisonId: saisonId || undefined } })),
+
+  // Apres-match : notes des joueurs, observations de l'adversaire, bilan.
+  apresMatch: (matchId: string) => req<EtatApresMatch>(route("get", "/apres-match/matchs/{matchId}", { path: { matchId } })),
+  apresMatchNoter: (matchId: string, joueurId: string, corps: { note?: number | null; commentaire?: string | null }) =>
+    req<NoteJoueur>(route("put", "/apres-match/matchs/{matchId}/joueurs/{joueurId}", { path: { matchId, joueurId } }), { body: corps }),
+  apresMatchAdversaire: (matchId: string) =>
+    req<EtatObservations>(route("get", "/apres-match/matchs/{matchId}/adversaire", { path: { matchId } })),
+  apresMatchObserver: (matchId: string, section: string, valeurs: ValeursSection) =>
+    req<{ section: string; valeurs: ValeursSection; avancement: { sections: number; total: number } }>(
+      route("put", "/apres-match/matchs/{matchId}/adversaire/{section}", { path: { matchId, section } }), { body: valeurs }),
+  apresMatchBilan: (matchId: string, corps: Partial<BilanMatch>) =>
+    req<BilanMatch>(route("put", "/apres-match/matchs/{matchId}/bilan", { path: { matchId } }), { body: corps }),
+
   exporterPrematch: async (equipeId: string, adversaireId: string, matchId: string | null, pages: string[], format: "pptx" | "pdf" = "pptx", apercu = false) => {
-    const qs = new URLSearchParams({ equipeId, adversaireId, pages: pages.join(","), format });
-    if (apercu) qs.set("apercu", "1");
-    if (matchId) qs.set("matchId", matchId);
-    const chemin = `/analyse/prematch/export?${qs}`;
-    const res = await fetchApi(chemin);
-    if (!res.ok) throw new ApiError(res.status, chemin, await res.json().catch(() => null));
+    const r = route("get", "/analyse/prematch/export", {
+      query: { equipeId, adversaireId, pages: pages.join(","), format, apercu: apercu ? "1" : undefined, matchId: matchId || undefined },
+    });
+    const { response: res, texteErreur } = await appelBrut(r, undefined, true); // binaire : jamais memorise
+    if (!res.ok) throw new ApiError(res.status, r.chemin, jsonOuNull(texteErreur));
     return { fichier: await res.blob(), nom: nomFichier(res.headers.get("Content-Disposition")) };
   },
-
   /** Le rapport d'apres-match d'un de mes matchs en PowerPoint ou en PDF : le fichier et le nom que propose le serveur. */
   exporterApresMatch: async (matchId: string, format: "pptx" | "pdf" = "pptx") => {
-    const chemin = `/analyse-jeu/matchs/${matchId}/export?format=${format}`;
-    const res = await fetchApi(chemin);
-    if (!res.ok) throw new ApiError(res.status, chemin, await res.json().catch(() => null));
+    const r = route("get", "/analyse-jeu/matchs/{matchId}/export", { path: { matchId }, query: { format } });
+    const { response: res, texteErreur } = await appelBrut(r, undefined, true);
+    if (!res.ok) throw new ApiError(res.status, r.chemin, jsonOuNull(texteErreur));
     return { fichier: await res.blob(), nom: nomFichier(res.headers.get("Content-Disposition")) };
   },
 
   /* ---- IA : entrainement et modeles de prediction (administrateur) ---- */
-  iaEtat: () => req<EtatIa>("/ia/etat"),
-  iaEntrainements: () => req<EntrainementResume[]>("/ia/entrainements"),
-  iaEntrainement: (id: string) => req<EntrainementDetail>(`/ia/entrainements/${id}`),
+  iaEtat: () => req<EtatIa>(route("get", "/ia/etat")),
+  iaEntrainements: () => req<EntrainementResume[]>(route("get", "/ia/entrainements")),
+  iaEntrainement: (id: string) => req<EntrainementDetail>(route("get", "/ia/entrainements/{id}", { path: { id } })),
   /** Progression et statut sans le resultat detaille : fait pour etre interroge chaque seconde. */
-  iaResume: (id: string) => req<EntrainementResume>(`/ia/entrainements/${id}/resume`),
+  iaResume: (id: string) => req<EntrainementResume>(route("get", "/ia/entrainements/{id}/resume", { path: { id } })),
   iaLancer: (body: { optimiser?: boolean; saisonIds?: string[] }) =>
-    req<EntrainementResume>("/ia/entrainements", { method: "POST", body: JSON.stringify(body) }),
-  iaAnnuler: (id: string) => req<EntrainementResume>(`/ia/entrainements/${id}/annuler`, { method: "POST" }),
-  iaModeles: () => req<ModeleListe[]>("/ia/modeles"),
-  iaActiver: (id: string) => req<void>(`/ia/modeles/${id}/activer`, { method: "POST" }),
-  iaDesactiver: () => req<void>("/ia/modeles/desactiver", { method: "POST" }),
-  iaSupprimerModele: (id: string) => req<void>(`/ia/modeles/${id}`, { method: "DELETE" }),
+    req<EntrainementResume>(route("post", "/ia/entrainements"), { body }),
+  iaAnnuler: (id: string) => req<EntrainementResume>(route("post", "/ia/entrainements/{id}/annuler", { path: { id } })),
+  iaModeles: () => req<ModeleListe[]>(route("get", "/ia/modeles")),
+  iaActiver: (id: string) => req<void>(route("post", "/ia/modeles/{id}/activer", { path: { id } })),
+  iaDesactiver: () => req<void>(route("post", "/ia/modeles/desactiver")),
+  iaSupprimerModele: (id: string) => req<void>(route("delete", "/ia/modeles/{id}", { path: { id } })),
   /** Active ou suspend le reentrainement automatique du mercredi. */
-  iaDefinirPlanning: (actif: boolean) => req<PlanningIa>("/ia/planning", { method: "PUT", body: JSON.stringify({ actif }) }),
+  iaDefinirPlanning: (actif: boolean) => req<PlanningIa>(route("put", "/ia/planning"), { body: { actif } }),
 
   /* ---- Saisons ---- */
-  saisons: () => req<any[]>("/saisons", { fallback: [] }),
-  saisonActive: () => req<any>("/saisons/active", { fallback: null }),
+  saisons: () => req<any[]>(route("get", "/saisons"), { fallback: [] }),
+  saisonActive: () => req<any>(route("get", "/saisons/active"), { fallback: null }),
   activerSaison: (id: string) =>
-    req<any>(`/saisons/${id}/activer`, { method: "PATCH" }),
+    req<any>(route("patch", "/saisons/{id}/activer", { path: { id } })),
   creerSaison: (body: { nom: string; anneeDebut: number; actif?: boolean }) =>
-    req<any>("/saisons", { method: "POST", body: JSON.stringify(body) }),
+    req<any>(route("post", "/saisons"), { body }),
   /** clubId optionnel : limite le clone aux equipes de ce club (sinon tous les clubs). */
   autoCloneSaison: (id: string, clubId?: string) =>
-    req<any>(
-      `/saisons/${id}/auto-clone${clubId ? `?clubId=${encodeURIComponent(clubId)}` : ""}`,
-      { method: "POST" },
-    ),
+    req<any>(route("post", "/saisons/{id}/auto-clone", { path: { id }, query: { clubId } })),
 
   /* ---- Equipes ---- */
   equipes: (filtres?: string | { clubId?: string; saisonId?: string }) => {
-    const qs = new URLSearchParams();
-    if (typeof filtres === "string") {
-      if (filtres) qs.set("clubId", filtres);
-    } else if (filtres) {
-      if (filtres.clubId) qs.set("clubId", filtres.clubId);
-      if (filtres.saisonId) qs.set("saisonId", filtres.saisonId);
-    }
-    const s = qs.toString();
-    return req<any[]>(`/equipes${s ? `?${s}` : ""}`, { fallback: [] });
+    const f = typeof filtres === "string" ? { clubId: filtres } : (filtres ?? {});
+    return req<any[]>(route("get", "/equipes", { query: { clubId: f.clubId, saisonId: f.saisonId } }), { fallback: [] });
   },
 
   /** Effectif d'une equipe avec stats filtrees sur ses propres matchs
    *  (matchs, buts, cartons...) et fatigue globale (toutes equipes). */
   effectifEquipe: (equipeId: string) =>
-    req<any[]>(`/joueurs/effectif?equipeId=${equipeId}`, { fallback: [] }),
+    req<any[]>(route("get", "/joueurs/effectif", { query: { equipeId } }), { fallback: [] }),
 
   /* ---- Tactique ---- */
   /** Plan de jeu de l'equipe (pour un match, ou plan courant) ; null s'il n'y en a pas. */
-  tactique: (equipeId: string, matchId?: string | null) => {
-    const qs = new URLSearchParams({ equipeId });
-    if (matchId) qs.set("matchId", matchId);
-    return req<TactiquePlan | null>(`/tactiques?${qs}`, { fallback: null });
-  },
+  tactique: (equipeId: string, matchId?: string | null) =>
+    req<TactiquePlan | null>(route("get", "/tactiques", { query: { equipeId, matchId: matchId || undefined } }), { fallback: null }),
   /** Plan prepare contre feuille de match jouee : pour `matchId`, sinon le dernier match joue qui avait un plan. */
-  planContreRealise: (equipeId: string, matchId?: string | null) => {
-    const qs = new URLSearchParams({ equipeId });
-    if (matchId) qs.set("matchId", matchId);
-    return req<PlanContreRealise | null>(`/tactiques/comparaison?${qs}`, { fallback: null });
-  },
+  planContreRealise: (equipeId: string, matchId?: string | null) =>
+    req<PlanContreRealise | null>(
+      route("get", "/tactiques/comparaison", { query: { equipeId, matchId: matchId || undefined } }), { fallback: null }),
   /** Enregistre le plan. Refus 422 (code REGLE_MUTATIONS) si plus de 6 mutes dont 2 hors delai. */
   enregistrerTactique: (plan: {
     equipeId: string; matchId?: string | null; formation: string; titulaires: (string | null)[];
     remplacants: string[]; capitaineId?: string | null; notes?: string | null; numeros?: Record<string, number> | null;
-  }) => req<TactiquePlan>("/tactiques", { method: "PUT", body: JSON.stringify(plan) }),
-  supprimerTactique: (equipeId: string, matchId?: string | null) => {
-    const qs = new URLSearchParams({ equipeId });
-    if (matchId) qs.set("matchId", matchId);
-    return req<{ ok: boolean; supprime: boolean }>(`/tactiques?${qs}`, { method: "DELETE" });
-  },
+  }) => req<TactiquePlan>(route("put", "/tactiques"), { body: plan }),
+  supprimerTactique: (equipeId: string, matchId?: string | null) =>
+    req<{ ok: boolean; supprime: boolean }>(
+      route("delete", "/tactiques", { query: { equipeId, matchId: matchId || undefined } })),
 
   /* ---- Auth (les jetons restent dans les cookies HttpOnly du serveur Next) ---- */
   authLogin: (login: string, password: string) =>
     session<{ user: any }>("/api/session/login", { login, password }),
-  authMe: () => req<any>("/auth/me"),
+  authMe: () => req<any>(route("get", "/auth/me")),
   authChangePassword: (oldPassword: string, newPassword: string) =>
     session<{ user: any }>("/api/session/mot-de-passe", { oldPassword, newPassword }),
   /** Acceptation des conditions d'utilisation (version courante). */
-  accepterCgu: (version: string) => req<any>("/auth/cgu", { method: "POST", body: JSON.stringify({ version }) }),
+  accepterCgu: (version: string) => req<any>(route("post", "/auth/cgu"), { body: { version } }),
 
   /* ---- Journal d'audit (admin) ---- */
-  journalAudit: (filtres: { action?: string; utilisateurId?: string; page?: number; parPage?: number } = {}) => {
-    const qs = new URLSearchParams();
-    for (const [cle, valeur] of Object.entries(filtres)) if (valeur !== undefined && valeur !== "") qs.set(cle, String(valeur));
-    const s = qs.toString();
-    return req<PageJournal>(`/audit${s ? `?${s}` : ""}`);
-  },
+  journalAudit: (filtres: { action?: string; utilisateurId?: string; page?: number; parPage?: number } = {}) =>
+    req<PageJournal>(route("get", "/audit", {
+      query: { ...filtres, page: filtres.page?.toString(), parPage: filtres.parPage?.toString() },
+    })),
 
   /* ---- Utilisateurs (admin) ---- */
-  utilisateurs: () => req<any[]>("/utilisateurs", { fallback: [] }),
+  utilisateurs: () => req<any[]>(route("get", "/utilisateurs"), { fallback: [] }),
   createUtilisateur: (body: Json) =>
-    req<any>("/utilisateurs", { method: "POST", body: JSON.stringify(body) }),
+    req<any>(route("post", "/utilisateurs"), { body }),
   updateUtilisateur: (id: string, body: Json) =>
-    req<any>(`/utilisateurs/${id}`, { method: "PATCH", body: JSON.stringify(body) }),
+    req<any>(route("patch", "/utilisateurs/{id}", { path: { id } }), { body }),
   deleteUtilisateur: (id: string) =>
-    req<any>(`/utilisateurs/${id}`, { method: "DELETE" }),
+    req<any>(route("delete", "/utilisateurs/{id}", { path: { id } })),
 
   /* ---- Joueurs : recherche + attache + creation dans equipe ---- */
   /** Recherche un joueur par nom dans toute la base (au moins 2 lettres). */
   /** En POST : le nom cherche n'apparait dans aucune URL (journaux des serveurs). */
   searchJoueurs: (q: string) =>
-    req<any[]>("/joueurs/recherche", { method: "POST", body: JSON.stringify({ q }), fallback: [] }),
+    req<any[]>(route("post", "/joueurs/recherche"), { body: { q }, fallback: [] }),
   /** Recherche avancee par criteres (poste, saison, categorie, division, club, situation une autre saison). */
   rechercheAvanceeJoueurs: (criteres: CriteresApi) =>
-    req<ReponseRecherche>("/joueurs/recherche-avancee", { method: "POST", body: JSON.stringify(criteres) }),
+    req<ReponseRecherche>(route("post", "/joueurs/recherche-avancee"), { body: criteres }),
   /** Saisons, niveaux (categorie, division) et saisons par defaut du formulaire de recherche avancee. */
-  optionsRechercheJoueurs: () => req<OptionsRecherche>("/joueurs/recherche-avancee/options"),
+  optionsRechercheJoueurs: () => req<OptionsRecherche>(route("get", "/joueurs/recherche-avancee/options")),
   /** Attache un joueur existant a une equipe. */
   attachJoueur: (equipeId: string, joueurId: string) =>
-    req<any>(`/joueurs/equipe/${equipeId}/attach/${joueurId}`, { method: "POST" }),
+    req<any>(route("post", "/joueurs/equipe/{equipeId}/attach/{joueurId}", { path: { equipeId, joueurId } })),
   /** Detache un joueur d'une equipe (le joueur reste en base). */
   detachJoueur: (equipeId: string, joueurId: string) =>
-    req<any>(`/joueurs/equipe/${equipeId}/attach/${joueurId}`, { method: "DELETE" }),
+    req<any>(route("delete", "/joueurs/equipe/{equipeId}/attach/{joueurId}", { path: { equipeId, joueurId } })),
   /** Cree un joueur ET l'attache directement a l'equipe. */
   createJoueurDansEquipe: (equipeId: string, body: Json) =>
-    req<any>(`/joueurs/equipe/${equipeId}/create`, {
-      method: "POST", body: JSON.stringify(body),
-    }),
+    req<any>(route("post", "/joueurs/equipe/{equipeId}/create", { path: { equipeId } }), { body }),
   /** Stats joueurs DU CHAMPIONNAT (pas globales). */
   joueursChampionnat: (equipeId: string) =>
-    req<any[]>(`/joueurs/championnat?equipeId=${equipeId}`, { fallback: [] }),
+    req<any[]>(route("get", "/joueurs/championnat", { query: { equipeId } }), { fallback: [] }),
 
   /** Admin : clones provisoires de la saison precedente devenus doublons de la vraie
    *  equipe. Simulation par defaut (`appliquer` = true pour fusionner). null si non admin. */
   reconcilierEquipes: (appliquer = false) =>
-    req<any>(`/equipes/maintenance/reconcilier${appliquer ? "?appliquer=true" : ""}`, {
-      method: "POST", fallback: null,
+    req<any>(route("post", "/equipes/maintenance/reconcilier", { query: appliquer ? { appliquer: "true" } : {} }), {
+      fallback: null,
     }),
 
   /* ---- Equipes : clone saison ---- */
   /** Clone toutes les equipes d'un club d'une saison vers une autre. */
   cloneEquipesSaison: (body: { clubId: string; fromSaisonId: string; toSaisonId: string }) =>
-    req<{ creees: number; existaient: number }>("/equipes/clone-saison", {
-      method: "POST", body: JSON.stringify(body),
-    }),
+    req<{ creees: number; existaient: number }>(route("post", "/equipes/clone-saison"), { body }),
 };

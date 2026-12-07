@@ -8,22 +8,39 @@ let n = 0;
 const ev = (e: object) => ({ cote: "dom" as const, minute: 10 + ++n, ...e }) as any;
 const tir = (cote: "dom" | "ext", resultat: string, extra: object = {}) => ev({ cote, type: "tir", resultat, ...extra });
 const match = (evenements: any[], extra: Partial<MatchJeu> = {}): MatchJeu => ({
-  matchId: `m${++n}`, date: `0${(n % 9) + 1}/10/2025`, domicile: true, adversaireId: "adv", formation: null, bp: 1, bc: 0, evenements, fmi: [], gardien: "gk1", ...extra,
+  matchId: `m${++n}`,
+  date: `0${(n % 9) + 1}/10/2025`,
+  domicile: true,
+  adversaireId: "adv",
+  formation: null,
+  bp: 1,
+  bc: 0,
+  evenements,
+  fmi: [],
+  gardien: "gk1",
+  ...extra,
 });
 
 describe("arrets du gardien attribues", () => {
   it("les tirs adverses arretes vont au gardien de depart, puis a son remplacant des qu'il sort", () => {
     const m = match([
-      tir("ext", "cadre", { minute: 20 }), tir("ext", "cadre", { minute: 30 }), tir("ext", "but", { minute: 35 }),
+      tir("ext", "cadre", { minute: 20 }),
+      tir("ext", "cadre", { minute: 30 }),
+      tir("ext", "but", { minute: 35 }),
       ev({ cote: "dom", type: "remplacement", minute: 60, joueurId: "gk1", joueur2Id: "gk2" }),
-      tir("ext", "arrete", { minute: 70 }), ev({ cote: "ext", type: "penalty", resultat: "arrete", minute: 80 }),
+      tir("ext", "arrete", { minute: 70 }),
+      ev({ cote: "ext", type: "penalty", resultat: "arrete", minute: 80 }),
     ]);
     expect(arretsDuMatch(m)).toEqual({ total: 4, parGardien: { gk1: 2, gk2: 2 } });
   });
 
   it("sans gardien connu l'arret compte pour l'equipe, pas pour un joueur ; des arrets saisis avec le gardien gardent leur attribution", () => {
     expect(arretsDuMatch(match([tir("ext", "cadre")], { gardien: null }))).toEqual({ total: 1, parGardien: {} });
-    const saisi = match([ev({ cote: "dom", type: "arret", joueurId: "gk1" }), ev({ cote: "dom", type: "arret", joueurId: "gk1" }), tir("ext", "cadre")]);
+    const saisi = match([
+      ev({ cote: "dom", type: "arret", joueurId: "gk1" }),
+      ev({ cote: "dom", type: "arret", joueurId: "gk1" }),
+      tir("ext", "cadre"),
+    ]);
     expect(arretsDuMatch(saisi)).toEqual({ total: 2, parGardien: { gk1: 2 } });
   });
 });
@@ -37,7 +54,7 @@ describe("xG estime", () => {
     expect(xgDuTir({ type: "tir", zoneTier: 0, zoneCouloir: 2, resultat: "contre" })).toBeCloseTo(surLeBut / 2, 3);
     expect(xgDuTir({ type: "tir", zoneTier: 0, zoneCouloir: 2, contextes: ["1 contre 1"] })).toBeGreaterThan(surLeBut);
     expect(xgDuTir({ type: "corner" })).toBe(0);
-    expect(xgDuTir({ type: "tir" })).toBeGreaterThan(0);                       // zone non saisie : valeur moyenne
+    expect(xgDuTir({ type: "tir" })).toBeGreaterThan(0); // zone non saisie : valeur moyenne
     expect(xgDuTir({ type: "tir", zoneTier: 0, zoneCouloir: 2, contextes: Array(10).fill("1 contre 1") })).toBeLessThanOrEqual(0.95);
     expect(xgTotal([{ type: "penalty" }, { type: "tir", zoneTier: 0, zoneCouloir: 2 }])).toBeCloseTo(XG_PENALTY + surLeBut, 2);
   });
@@ -59,7 +76,7 @@ describe("resume du match : penalty dans les stats finales, carte detaillee, cag
     expect(stat("penaltys")).toMatchObject({ nous: 1, eux: 1 });
     expect(stat("tirs")).toMatchObject({ nous: 4, eux: 2 });
     expect(stat("cadres")).toMatchObject({ nous: 3, eux: 2 });
-    expect(stat("arrets")).toMatchObject({ nous: 2, eux: 1 });                 // nous : le penalty et le tir cadre adverses arretes ; eux : notre tir cadre
+    expect(stat("arrets")).toMatchObject({ nous: 2, eux: 1 }); // nous : le penalty et le tir cadre adverses arretes ; eux : notre tir cadre
   });
 
   it("chaque tir est detaille (resultat, zone, cadre, xG), les nôtres et ceux de l'adversaire", () => {
@@ -72,27 +89,37 @@ describe("resume du match : penalty dans les stats finales, carte detaillee, cag
 });
 
 describe("stats d'un joueur et data hub", () => {
-  const m1 = match([
-    tir("dom", "but", { joueurId: "p9", joueur2Id: "p7", zoneTier: 0, zoneCouloir: 2, zoneCadre: 1, minute: 10 }),
-    tir("dom", "cadre", { joueurId: "p9", joueur2Id: "p7", zoneTier: 0, zoneCouloir: 3, minute: 20 }),
-    tir("dom", "non_cadre", { joueurId: "p10", zoneTier: 1, zoneCouloir: 2, minute: 30 }),
-    ev({ cote: "dom", type: "penalty", resultat: "but", joueurId: "p9", minute: 40 }),
-    ev({ cote: "dom", type: "corner", joueurId: "p7", minute: 41 }), ev({ cote: "dom", type: "faute", joueurId: "p4", minute: 42 }),
-    ev({ cote: "dom", type: "carton_jaune", joueurId: "p4", minute: 43 }),
-    ev({ cote: "dom", type: "remplacement", joueurId: "p9", joueur2Id: "p11", minute: 70 }),
-    tir("ext", "cadre", { minute: 50 }), tir("ext", "but", { minute: 60 }), ev({ cote: "ext", type: "faute", minute: 61 }),
-  ], { bp: 2, bc: 1 });
-  const m2 = match([tir("dom", "non_cadre", { joueurId: "p9", minute: 15 }), tir("ext", "non_cadre", { minute: 25 })], { bp: 0, bc: 0, gardien: "gk1" });
+  const m1 = match(
+    [
+      tir("dom", "but", { joueurId: "p9", joueur2Id: "p7", zoneTier: 0, zoneCouloir: 2, zoneCadre: 1, minute: 10 }),
+      tir("dom", "cadre", { joueurId: "p9", joueur2Id: "p7", zoneTier: 0, zoneCouloir: 3, minute: 20 }),
+      tir("dom", "non_cadre", { joueurId: "p10", zoneTier: 1, zoneCouloir: 2, minute: 30 }),
+      ev({ cote: "dom", type: "penalty", resultat: "but", joueurId: "p9", minute: 40 }),
+      ev({ cote: "dom", type: "corner", joueurId: "p7", minute: 41 }),
+      ev({ cote: "dom", type: "faute", joueurId: "p4", minute: 42 }),
+      ev({ cote: "dom", type: "carton_jaune", joueurId: "p4", minute: 43 }),
+      ev({ cote: "dom", type: "remplacement", joueurId: "p9", joueur2Id: "p11", minute: 70 }),
+      tir("ext", "cadre", { minute: 50 }),
+      tir("ext", "but", { minute: 60 }),
+      ev({ cote: "ext", type: "faute", minute: 61 }),
+    ],
+    { bp: 2, bc: 1 },
+  );
+  const m2 = match([tir("dom", "non_cadre", { joueurId: "p9", minute: 15 }), tir("ext", "non_cadre", { minute: 25 })], {
+    bp: 0,
+    bc: 0,
+    gardien: "gk1",
+  });
 
   it("toutes les stats attribuees a un joueur atterrissent dans son profil", () => {
     const s = statsJoueur([m1, m2], "p9");
     expect(s).toMatchObject({ matchs: 2, tirs: 4, cadres: 3, buts: 2, sorties: 1, penaltys: { tires: 1, marques: 1 } });
     expect(s.tirsDetail).toHaveLength(4);
     expect(s.parMatch).toHaveLength(2);
-    expect(statsJoueur([m1, m2], "p7")).toMatchObject({ passes: 1, passesCles: 1, corners: 1 });     // un but et un tir cadre non marque : une passe decisive, une passe cle
+    expect(statsJoueur([m1, m2], "p7")).toMatchObject({ passes: 1, passesCles: 1, corners: 1 }); // un but et un tir cadre non marque : une passe decisive, une passe cle
     expect(statsJoueur([m1, m2], "p4")).toMatchObject({ fautes: 1, jaunes: 1, tirs: 0 });
     expect(statsJoueur([m1, m2], "p11")).toMatchObject({ entrees: 1, matchs: 1 });
-    expect(statsJoueur([m1, m2], "gk1")).toMatchObject({ arrets: 1, matchs: 1 });                      // le tir adverse cadre de m1 (le gardien de depart)
+    expect(statsJoueur([m1, m2], "gk1")).toMatchObject({ arrets: 1, matchs: 1 }); // le tir adverse cadre de m1 (le gardien de depart)
     expect(statsJoueur([m1, m2], "inconnu")).toMatchObject({ matchs: 0, tirs: 0 });
   });
 

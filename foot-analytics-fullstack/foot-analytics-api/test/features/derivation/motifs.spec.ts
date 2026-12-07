@@ -5,7 +5,7 @@ describe("nettoyerMotif", () => {
     expect(nettoyerMotif("  comportement   antisportif ")).toBe("Comportement antisportif");
     expect(nettoyerMotif("Staff:manifester sa désapprobation")).toBe("Staff : manifester sa désapprobation");
   });
-  it("retire l'initiale de couleur restee collee au texte (\"...brutalite r\")", () => {
+  it('retire l\'initiale de couleur restee collee au texte ("...brutalite r")', () => {
     expect(nettoyerMotif("Commet un acte de brutalité r")).toBe("Commet un acte de brutalité");
     expect(nettoyerMotif("Commet un acte de brutalité")).toBe("Commet un acte de brutalité");
   });
@@ -28,9 +28,12 @@ describe("compterMotifs", () => {
   });
   it("regroupe les ecritures d'un meme motif (accents, casse, lettre parasite) sous la plus frequente", () => {
     const d = compterMotifs([
-      "Désapprobation en paroles ou en actes", "Desapprobation en paroles ou en actes",
-      "DÉSAPPROBATION EN PAROLES OU EN ACTES", "Désapprobation en paroles ou en actes",
-      "Commet un acte de brutalité", "Commet un acte de brutalité r",
+      "Désapprobation en paroles ou en actes",
+      "Desapprobation en paroles ou en actes",
+      "DÉSAPPROBATION EN PAROLES OU EN ACTES",
+      "Désapprobation en paroles ou en actes",
+      "Commet un acte de brutalité",
+      "Commet un acte de brutalité r",
     ]);
     expect(d.motifs).toEqual([
       { motif: "Désapprobation en paroles ou en actes", n: 4 },

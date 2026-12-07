@@ -31,12 +31,19 @@ export function oublierAncienStockage(): void {
   try { for (const cle of ANCIENNES_CLES) localStorage.removeItem(cle); } catch { /* stockage indisponible */ }
 }
 
+/** Cote client : efface la liste des imports FMI gardee dans sessionStorage (cle de features/fmi/lib/import-store.ts). */
+function oublierImportsFmi(): void {
+  if (typeof window === "undefined") return;
+  try { sessionStorage.removeItem("fa:fmi-imports:v1"); } catch { /* stockage indisponible */ }
+}
+
 /** Cote client : ferme la session (ou toutes les sessions du compte) puis retourne a l'ecran de connexion. */
 export async function deconnecter(partout = false): Promise<void> {
   try {
     await fetch(`/api/session/logout${partout ? "?partout=1" : ""}`, { method: "POST" });
   } finally {
     oublierAncienStockage();
+    oublierImportsFmi();
     window.location.href = "/login";
   }
 }

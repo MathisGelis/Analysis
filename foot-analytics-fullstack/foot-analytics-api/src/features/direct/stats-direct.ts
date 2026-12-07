@@ -21,8 +21,11 @@ export function scoreDirect(evenements: EvenementCalcul[]): { dom: number; ext: 
 
 /** Un tir qui a ete arrete : cadre (« cadre » = arrete par le gardien, voir actions du direct) ou penalty arrete. */
 export const estTirArrete = (e: EvenementCalcul): boolean =>
-  (e.type === "tir" || e.type === "coup_franc") ? e.resultat === "cadre" || e.resultat === "arrete"
-  : e.type === "penalty" ? e.resultat === "arrete" : false;
+  e.type === "tir" || e.type === "coup_franc"
+    ? e.resultat === "cadre" || e.resultat === "arrete"
+    : e.type === "penalty"
+      ? e.resultat === "arrete"
+      : false;
 
 export interface CompteursCote {
   tirs: number;
@@ -38,7 +41,19 @@ export interface CompteursCote {
   rouges: number;
 }
 
-const vide = (): CompteursCote => ({ tirs: 0, tirsCadres: 0, buts: 0, corners: 0, coupsFrancs: 0, penaltys: 0, fautes: 0, horsJeux: 0, arrets: 0, jaunes: 0, rouges: 0 });
+const vide = (): CompteursCote => ({
+  tirs: 0,
+  tirsCadres: 0,
+  buts: 0,
+  corners: 0,
+  coupsFrancs: 0,
+  penaltys: 0,
+  fautes: 0,
+  horsJeux: 0,
+  arrets: 0,
+  jaunes: 0,
+  rouges: 0,
+});
 
 /** Un tir compte pour les tirs ; cadre = but ou arrete par le gardien. Un coup franc ou un penalty tire au but compte aussi. */
 export function compteurs(evenements: EvenementCalcul[]): { dom: CompteursCote; ext: CompteursCote } {

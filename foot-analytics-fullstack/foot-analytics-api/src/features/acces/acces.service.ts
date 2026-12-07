@@ -60,10 +60,18 @@ export class AccesService {
       u.role === "user" && equipeIds.length > 0 ? this.equipes.find({ where: { id: In(equipeIds) } }) : Promise.resolve([] as Equipe[]),
       restreint ? this.saisons.find() : Promise.resolve([] as Saison[]),
     ]);
-    return new ContexteAcces({
-      id: u.id, role: u.role, clubId: u.clubId ?? null, equipeIds,
-      toutesSaisons: u.toutesSaisons !== false, saisonIds: u.saisonIds ?? [],
-    }, attribuees, saisons);
+    return new ContexteAcces(
+      {
+        id: u.id,
+        role: u.role,
+        clubId: u.clubId ?? null,
+        equipeIds,
+        toutesSaisons: u.toutesSaisons !== false,
+        saisonIds: u.saisonIds ?? [],
+      },
+      attribuees,
+      saisons,
+    );
   }
 
   exigerAdmin(ctx: ContexteAcces): void {
@@ -95,7 +103,8 @@ export class AccesService {
    * Sans precision, un compte aux saisons restreintes obtient la saison actuelle plutot que toutes les saisons melangees.
    */
   async portee(
-    ctx: ContexteAcces, demande: { equipeId?: string | null; saisonId?: string | null },
+    ctx: ContexteAcces,
+    demande: { equipeId?: string | null; saisonId?: string | null },
   ): Promise<{ equipeId?: string; saisonId?: string }> {
     const equipeId = demande.equipeId || undefined;
     let saisonId = demande.saisonId || undefined;
@@ -149,12 +158,11 @@ export class AccesService {
   }
 
   /** Les equipes de MON cote d'un match doivent etre de mon perimetre : 403 sinon. */
-  async exigerEquipesDuMatch(
-    ctx: ContexteAcces,
-    m: Pick<Match, "equipeDomId" | "equipeExtId" | "clubDom" | "clubExt">,
-  ): Promise<void> {
+  async exigerEquipesDuMatch(ctx: ContexteAcces, m: Pick<Match, "equipeDomId" | "equipeExtId" | "clubDom" | "clubExt">): Promise<void> {
     if (!ctx.equipesDuMatchGerees(m, await this.equipesDesMatchs([m]))) {
-      throw new ForbiddenException("Cette equipe n'est pas dans ton perimetre : ce match concerne une equipe de ton club qui ne t'est pas attribuee.");
+      throw new ForbiddenException(
+        "Cette equipe n'est pas dans ton perimetre : ce match concerne une equipe de ton club qui ne t'est pas attribuee.",
+      );
     }
   }
 
@@ -171,6 +179,49 @@ export class AccesService {
     if (ctx.admin) return null;
     if (!ctx.clubId) return new Set();
     return new Set((await this.joueurs.find({ where: { clubId: ctx.clubId }, select: { id: true } })).map((j) => j.id));
+  }
+
+  /**
+   * Ids des joueurs rattaches a au moins une equipe que je gere (null pour un admin : tous). La portee des donnees
+   * medicales : une seule requete par appel, a calculer une fois par requete.
+   */
+  async idsJoueursDeMesEquipes(ctx: ContexteAcces): Promise<Set<string> | null> {
+    if (ctx.admin) return null;
+    const mesEquipes = (await this.idsEquipesGerees(ctx)) ?? new Set<string>();
+    if (!ctx.clubId || mesEquipes.size === 0) return new Set();
+    // Sans filtre de club : une blessure suit son club saisisseur (clubId), pas le club actuel du joueur.
+    const qb = this.joueurs.createQueryBuilder("j").select(["j.id", "j.equipesAttachees"]);
+    qb.where(
+      [...mesEquipes].map((_, i) => `j.equipesAttachees LIKE :p${i}`).join(" OR "),
+      Object.fromEntries([...mesEquipes].map((id, i) => [`p${i}`, `%${id}%`])),
+    );
+    const joueurs = await qb.getMany();
+    return new Set(joueurs.filter((j) => (j.equipesAttachees ?? []).some((id) => mesEquipes.has(id))).map((j) => j.id));
+  }
+
+  /** Un joueur d'une equipe que je gere (404 sinon : on ne revele pas qu'il existe). */
+  async joueurDeMesEquipes(ctx: ContexteAcces, id: string): Promise<Joueur> {
+    const j = await this.joueurDuClub(ctx, id);
+    const ids = await this.idsJoueursDeMesEquipes(ctx);
+    if (ids && !ids.has(id)) throw new NotFoundException(`Joueur ${id} introuvable`);
+    return j;
+  }
+
+  /**
+   * Un joueur de mon club que je peux rattacher ou detacher d'une equipe : il est deja dans une equipe que je gere, ou
+   * dans aucune equipe (admin : sans limite). 403 pour un autre club, 404 pour un joueur d'une equipe hors de mon perimetre.
+   */
+  async joueurRattachable(ctx: ContexteAcces, id: string): Promise<Joueur> {
+    const j = await this.joueurDuClub(ctx, id);
+    const ids = await this.idsJoueursDeMesEquipes(ctx);
+    if (ids && !ids.has(id) && (j.equipesAttachees ?? []).length > 0) throw new NotFoundException(`Joueur ${id} introuvable`);
+    return j;
+  }
+
+  /** Ids des equipes que je gere (null pour un admin : toutes), a calculer une fois par requete. */
+  async idsEquipesGerees(ctx: ContexteAcces): Promise<Set<string> | null> {
+    if (ctx.admin) return null;
+    return new Set((await this.equipesGerees(ctx)).map((e) => e.id));
   }
 
   /** Ids des equipes de mon club que je gere (saisons ouvertes) : la portee des donnees privees (seances...). */

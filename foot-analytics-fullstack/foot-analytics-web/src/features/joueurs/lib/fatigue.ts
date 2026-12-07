@@ -81,7 +81,7 @@ export function facteursPrincipaux(detail: FatigueDetail, max = 3): FacteurFatig
 export const estEstimation = (detail: FatigueDetail | null): boolean => !!detail && detail.fiabilite === "partielle";
 
 /** Joueurs a surveiller : les plus fatigues d'abord, ceux sans score ecartes. */
-export function plusFatigues<T extends { scoreFatigue?: number | null }>(joueurs: T[], max = 5): T[] {
+export function plusFatigues<T extends { scoreFatigue?: number | null }>(joueurs: T[], max = 5): Array<T & { scoreFatigue: number }> {
   return joueurs
     .filter((j): j is T & { scoreFatigue: number } => typeof j.scoreFatigue === "number")
     .sort((a, b) => b.scoreFatigue - a.scoreFatigue)

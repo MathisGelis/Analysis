@@ -1,8 +1,8 @@
 // src/features/matchs/matchs.controller.ts
 
-import {
-  Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Patch, Post, Query,
-} from "@nestjs/common";
+import { ApiOkResponse } from "@nestjs/swagger";
+import { MatchDetailDto, MatchListeDto, SuppressionDto } from "@/openapi/reponses.dto";
+import { Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Patch, Post, Query } from "@nestjs/common";
 
 import { Acces } from "@/features/acces/acces.decorator";
 import { AccesService } from "@/features/acces/acces.service";
@@ -15,7 +15,11 @@ import { refusSaisieDispositifs } from "./systeme";
 
 @Controller("matchs")
 export class MatchsController {
-  constructor(private svc: MatchsService, private acces: AccesService, private classement: ClassementService) {}
+  constructor(
+    private svc: MatchsService,
+    private acces: AccesService,
+    private classement: ClassementService,
+  ) {}
 
   /**
    * Programmer ou modifier un match : l'un des deux clubs doit etre le mien et, de mon cote, l'equipe qui m'est attribuee
@@ -23,7 +27,14 @@ export class MatchsController {
    */
   private async exigerMatchDeMonClub(
     ctx: ContexteAcces,
-    m: { clubDom?: string; clubExt?: string; equipeDomId?: string | null; equipeExtId?: string | null; saisonId?: string | null; date?: string | null },
+    m: {
+      clubDom?: string;
+      clubExt?: string;
+      equipeDomId?: string | null;
+      equipeExtId?: string | null;
+      saisonId?: string | null;
+      date?: string | null;
+    },
   ) {
     // Ni par sa saison, ni par sa date (la saison se deduit de la date a la reconstruction) : rien dans une saison fermee.
     if (!ctx.voitSaison(m.saisonId) || !ctx.voitDate(m.date)) throw new NotFoundException("Saison introuvable");
@@ -34,7 +45,7 @@ export class MatchsController {
 
   // Les matchs des saisons fermees au compte ne sont pas renvoyes ; `modifiable` dit si le compte peut modifier ou
   // supprimer chacun (le front ne propose pas ce que l'API refuserait).
-  @Get() async list(@Acces() ctx: ContexteAcces, @Query("clubId") clubId?: string) {
+  @ApiOkResponse({ type: [MatchListeDto] }) @Get() async list(@Acces() ctx: ContexteAcces, @Query("clubId") clubId?: string) {
     const matchs = ctx.filtrerSaison(await this.svc.findAll(clubId), (m) => m.saisonId);
     const modifiables = await this.acces.matchsModifiables(ctx, matchs);
     return matchs.map((m) => Object.assign(m, { modifiable: modifiables.has(m.id) }));
@@ -43,7 +54,7 @@ export class MatchsController {
    * Le match, avec ce que MON compte peut en faire (`droits`) : le front ne propose ni modification ni suppression que
    * l'API refuserait, et sait si un dispositif deja saisi est modifiable ou seulement a renseigner.
    */
-  @Get(":id") async get(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: MatchDetailDto }) @Get(":id") async get(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     const m = await this.acces.match(ctx, id);
     const modifier = await this.acces.peutModifierMatch(ctx, m);
     const trouve = await this.svc.findOne(id);
@@ -52,7 +63,7 @@ export class MatchsController {
   @Post() async create(@Acces() ctx: ContexteAcces, @Body() dto: UpsertMatchDto) {
     await this.exigerMatchDeMonClub(ctx, dto);
     const cree = await this.svc.create(dto);
-    await this.classement.recalculer();                 // un score saisi change le classement
+    await this.classement.recalculer(); // un score saisi change le classement
     return cree;
   }
   @Patch(":id") async update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: UpdateMatchDto) {
@@ -78,7 +89,7 @@ export class MatchsController {
     if (dto.formationExt !== undefined) saisie.formationExt = dto.formationExt;
     return this.svc.update(id, saisie);
   }
-  @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
+  @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     await this.acces.matchGere(ctx, id);
     const supprime = await this.svc.remove(id);
     await this.classement.recalculer();

@@ -1,11 +1,23 @@
 import {
-  croiserSegments, estFormationInventee, FORMATION_LOSANGE, formationDepuisLibelle, formationValide, libelleFormation, normaliserFormation, ObservationSysteme, predireSysteme,
-  refusSaisieDispositifs, segmentsDeSysteme, systemesRenseignes,
+  croiserSegments,
+  estFormationInventee,
+  FORMATION_LOSANGE,
+  formationDepuisLibelle,
+  formationValide,
+  libelleFormation,
+  normaliserFormation,
+  ObservationSysteme,
+  predireSysteme,
+  refusSaisieDispositifs,
+  segmentsDeSysteme,
+  systemesRenseignes,
 } from "@/features/matchs/systeme";
 
 describe("formationValide / normaliserFormation", () => {
   it.each(["4-4-2", "4-2-3-1", "3-5-2", "5-3-2", "4-1-4-1", "4-3-3"])("%s est valide", (f) => expect(formationValide(f)).toBe(true));
-  it.each(["4-4-3", "4-4", "abc", "", null, "4-4-2-1-1-1", "0-5-5", "7-2-1"])("%s est invalide", (f) => expect(formationValide(f as string)).toBe(false));
+  it.each(["4-4-3", "4-4", "abc", "", null, "4-4-2-1-1-1", "0-5-5", "7-2-1"])("%s est invalide", (f) =>
+    expect(formationValide(f as string)).toBe(false),
+  );
 
   it("normalise la saisie : espaces et tirets typographiques, vide -> null", () => {
     expect(normaliserFormation(" 4 - 3 - 3 ")).toBe("4-3-3");
@@ -33,7 +45,7 @@ describe("couple invente par l'ancien import", () => {
     const saisi = { formationDom: "4-4-2", formationExt: "4-2-3-1", dispositifsSaisis: true };
     expect(estFormationInventee(saisi)).toBe(false);
     expect(systemesRenseignes(saisi)).toEqual({ dom: "4-4-2", ext: "4-2-3-1" });
-    expect(estFormationInventee({ ...saisi, dispositifsSaisis: false })).toBe(true);        // un import ancien, jamais saisi : toujours ecarte
+    expect(estFormationInventee({ ...saisi, dispositifsSaisis: false })).toBe(true); // un import ancien, jamais saisi : toujours ecarte
   });
 
   it("valeur illisible : ecartee", () => {
@@ -51,14 +63,18 @@ describe("predireSysteme", () => {
 
   it("un seul match renseigne : ce systeme, fiabilite faible", () => {
     expect(predireSysteme(obs(["01/09/2025", "4-3-3"]))).toEqual({
-      systeme: "4-3-3", confiance: 100, observations: 1, fiabilite: "faible", alternatives: [],
+      systeme: "4-3-3",
+      confiance: 100,
+      observations: 1,
+      fiabilite: "faible",
+      alternatives: [],
     });
   });
 
   it("le systeme le plus frequent gagne, les matchs recents pesant plus", () => {
-    const p = predireSysteme(obs(
-      ["07/09/2025", "4-4-2"], ["14/09/2025", "4-4-2"], ["21/09/2025", "4-4-2"], ["05/10/2025", "4-3-3"], ["12/10/2025", "4-3-3"],
-    ))!;
+    const p = predireSysteme(
+      obs(["07/09/2025", "4-4-2"], ["14/09/2025", "4-4-2"], ["21/09/2025", "4-4-2"], ["05/10/2025", "4-3-3"], ["12/10/2025", "4-3-3"]),
+    )!;
     // poids : 4-3-3 = 5 + 4 = 9 ; 4-4-2 = 3 + 2 + 1 = 6 -> les deux derniers matchs l'emportent.
     expect(p).toMatchObject({ systeme: "4-3-3", confiance: 60, observations: 5, fiabilite: "bonne" });
     expect(p.alternatives).toEqual([{ systeme: "4-4-2", poids: 40 }]);
@@ -66,7 +82,7 @@ describe("predireSysteme", () => {
 
   it("dates comparees comme des dates (2026 apres 2025), pas comme des chaines", () => {
     const p = predireSysteme(obs(["22/11/2025", "4-4-2"], ["06/09/2026", "3-5-2"]))!;
-    expect(p.systeme).toBe("3-5-2");      // "06/09/2026" < "22/11/2025" comme chaine
+    expect(p.systeme).toBe("3-5-2"); // "06/09/2026" < "22/11/2025" comme chaine
   });
 
   it("deux matchs, deux systemes : le plus recent pese plus", () => {
@@ -89,7 +105,8 @@ describe("predireSysteme", () => {
   });
 
   it("fiabilite selon le nombre de matchs : faible, moyenne, bonne", () => {
-    const n = (k: number) => predireSysteme(Array.from({ length: k }, (_, i) => ({ date: `0${i + 1}/09/2025`, systeme: "4-4-2" })))!.fiabilite;
+    const n = (k: number) =>
+      predireSysteme(Array.from({ length: k }, (_, i) => ({ date: `0${i + 1}/09/2025`, systeme: "4-4-2" })))!.fiabilite;
     expect([n(1), n(2), n(3), n(4), n(5), n(8)]).toEqual(["faible", "faible", "moyenne", "moyenne", "bonne", "bonne"]);
   });
 });
@@ -98,20 +115,24 @@ describe("refusSaisieDispositifs : qui peut saisir un dispositif", () => {
   const vide = { formationDom: null, formationExt: null };
 
   it("celui qui gere le match (libre) fait ce qu'il veut : renseigner, corriger, effacer", () => {
-    expect(refusSaisieDispositifs({ formationDom: "4-3-3", formationExt: "4-4-2" }, { formationDom: "3-5-2", formationExt: "" }, true)).toBeNull();
+    expect(
+      refusSaisieDispositifs({ formationDom: "4-3-3", formationExt: "4-4-2" }, { formationDom: "3-5-2", formationExt: "" }, true),
+    ).toBeNull();
   });
 
   it("les autres peuvent renseigner un dispositif encore vide, d'un cote ou des deux", () => {
     expect(refusSaisieDispositifs(vide, { formationDom: "4-3-3" }, false)).toBeNull();
     expect(refusSaisieDispositifs(vide, { formationDom: "4-3-3", formationExt: "4-4-2" }, false)).toBeNull();
-    expect(refusSaisieDispositifs(vide, { formationDom: "" }, false)).toBeNull();     // effacer du vide : rien a perdre
+    expect(refusSaisieDispositifs(vide, { formationDom: "" }, false)).toBeNull(); // effacer du vide : rien a perdre
   });
 
   it("ils ne corrigent ni n'effacent un dispositif deja saisi, et la raison dit lequel", () => {
     const saisi = { formationDom: "4-3-3", formationExt: null };
     expect(refusSaisieDispositifs(saisi, { formationDom: "4-4-2" }, false)).toMatch(/recevante.*deja renseigne \(4-3-3\)/);
     expect(refusSaisieDispositifs(saisi, { formationDom: "" }, false)).toMatch(/recevante/);
-    expect(refusSaisieDispositifs({ formationDom: null, formationExt: "3-5-2" }, { formationExt: "4-4-2" }, false)).toMatch(/visiteuse.*\(3-5-2\)/);
+    expect(refusSaisieDispositifs({ formationDom: null, formationExt: "3-5-2" }, { formationExt: "4-4-2" }, false)).toMatch(
+      /visiteuse.*\(3-5-2\)/,
+    );
   });
 
   it("redire la meme valeur n'est pas une correction ; un cote non touche n'est pas juge", () => {
@@ -120,7 +141,9 @@ describe("refusSaisieDispositifs : qui peut saisir un dispositif", () => {
   });
 
   it("le couple invente par l'ancien import compte pour vide : on peut le remplacer", () => {
-    expect(refusSaisieDispositifs({ formationDom: "4-4-2", formationExt: "4-2-3-1" }, { formationDom: "4-3-3", formationExt: "5-3-2" }, false)).toBeNull();
+    expect(
+      refusSaisieDispositifs({ formationDom: "4-4-2", formationExt: "4-2-3-1" }, { formationDom: "4-3-3", formationExt: "5-3-2" }, false),
+    ).toBeNull();
   });
 });
 
@@ -134,8 +157,19 @@ describe("4-4-2 losange et changements de systeme", () => {
   });
 
   it("les segments : coup d'envoi puis chaque changement, poids = part du match, le dernier va jusqu'au bout", () => {
-    const s = segmentsDeSysteme("4-2-3-1", [{ minute: 64, formation: "4-1-2-1-2" }, { minute: 30, formation: "4-4-2" }], 90);
-    expect(s.map((x) => [x.formation, x.debut, x.poids])).toEqual([["4-2-3-1", 0, 30 / 90], ["4-4-2", 30, 34 / 90], ["4-1-2-1-2", 64, 26 / 90]]);
+    const s = segmentsDeSysteme(
+      "4-2-3-1",
+      [
+        { minute: 64, formation: "4-1-2-1-2" },
+        { minute: 30, formation: "4-4-2" },
+      ],
+      90,
+    );
+    expect(s.map((x) => [x.formation, x.debut, x.poids])).toEqual([
+      ["4-2-3-1", 0, 30 / 90],
+      ["4-4-2", 30, 34 / 90],
+      ["4-1-2-1-2", 64, 26 / 90],
+    ]);
     expect(s.reduce((t, x) => t + x.poids, 0)).toBeCloseTo(1, 6);
     expect(s[2].fin).toBe(Number.POSITIVE_INFINITY);
   });
@@ -147,8 +181,13 @@ describe("4-4-2 losange et changements de systeme", () => {
   });
 
   it("les couples de dispositifs tenus en meme temps", () => {
-    const adv = segmentsDeSysteme("4-4-2", [{ minute: 45, formation: "4-1-2-1-2" }], 90), nous = segmentsDeSysteme("4-3-3", [{ minute: 60, formation: "4-4-2" }], 90);
+    const adv = segmentsDeSysteme("4-4-2", [{ minute: 45, formation: "4-1-2-1-2" }], 90),
+      nous = segmentsDeSysteme("4-3-3", [{ minute: 60, formation: "4-4-2" }], 90);
     const c = croiserSegments(adv, nous, 90);
-    expect(c.map((x) => [x.adverse, x.nous, +x.poids.toFixed(3)])).toEqual([["4-4-2", "4-3-3", 0.5], ["4-1-2-1-2", "4-3-3", 0.167], ["4-1-2-1-2", "4-4-2", 0.333]]);
+    expect(c.map((x) => [x.adverse, x.nous, +x.poids.toFixed(3)])).toEqual([
+      ["4-4-2", "4-3-3", 0.5],
+      ["4-1-2-1-2", "4-3-3", 0.167],
+      ["4-1-2-1-2", "4-4-2", 0.333],
+    ]);
   });
 });

@@ -7,10 +7,8 @@
 // automatiquement a partir des matchs (sauf si recompute=false, utile pour
 // les gros lots ou l'on recalcule une seule fois a la fin).
 
-import { BadRequestException, Injectable, Logger, Optional } from "@nestjs/common";
+import { BadRequestException, GatewayTimeoutException, Injectable, Logger, Optional, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { execFile } from "child_process";
-import { promisify } from "util";
 import { mkdtemp, writeFile, rm } from "fs/promises";
 import { tmpdir } from "os";
 import { join } from "path";
@@ -25,14 +23,16 @@ import { CoachsService } from "@/features/coachs/coachs.service";
 import { EquipesService } from "@/features/equipes/equipes.service";
 import { SaisonsService } from "@/features/saisons/saisons.service";
 import { estCartonDuStaff } from "./carton-staff";
+import { DelaiParseurDepasse, entierPositif, executerParseur } from "./fmi-limites";
 
 // Normalise une chaine pour comparaison (NFD + lowercase + trim).
 function norm(s?: string | null): string {
-  return (s ?? "").toLowerCase().normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "").trim();
+  return (s ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
 }
-
-const execFileAsync = promisify(execFile);
 
 /**
  * Resume d'une erreur pour le journal du serveur, sans donnee personnelle : la sortie du parseur ou le message d'une
@@ -40,13 +40,26 @@ const execFileAsync = promisify(execFile);
  */
 export function resumeErreur(e: any): string {
   const code = e?.code != null ? `code ${e.code}` : null;
-  const derniere = String(e?.stderr ?? "").trim().split("\n").pop() ?? "";
+  const derniere =
+    String(e?.stderr ?? "")
+      .trim()
+      .split("\n")
+      .pop() ?? "";
   const type = (derniere.match(/^([A-Za-z_][\w.]*(Error|Exception))\b/) ?? [])[1] ?? e?.name ?? "Error";
   return [type, code].filter(Boolean).join(", ");
 }
 
+const PDF_MAGIC = Buffer.from("%PDF-");
+
+/** Vrai si le contenu commence par la signature d'un PDF ("%PDF-"). */
+export function estPdf(buffer?: Buffer | null): boolean {
+  return !!buffer && buffer.length >= PDF_MAGIC.length && buffer.subarray(0, PDF_MAGIC.length).equals(PDF_MAGIC);
+}
+
 type CacheClubs = {
-  clubsByCleanedName: Map<string, string>; clubsByFff: Map<string, string>; clean: (s: string) => string;
+  clubsByCleanedName: Map<string, string>;
+  clubsByFff: Map<string, string>;
+  clean: (s: string) => string;
   /** Les clubs connus (id, nom), pour reconnaitre un sigle (FCLCR = FC Lyon Croix Rousse). */
   clubs?: { id: string; nom: string }[];
 };
@@ -74,27 +87,71 @@ export class FmiService {
   private async noterProvenance(match: { id: string; numeroFmi?: string | null }, reimport: boolean, acteur?: ActeurAudit | null) {
     await this.matchs.noterImportFmi(match.id, acteur?.id ?? null);
     await this.journal?.noter("fmi.import", {
-      acteur, cible: `match:${match.id}`, details: { numeroFmi: match.numeroFmi ?? null, miseAJour: reimport },
+      acteur,
+      cible: `match:${match.id}`,
+      details: { numeroFmi: match.numeroFmi ?? null, miseAJour: reimport },
     });
+  }
+
+  /** Entier strictement positif lu en config, sinon la valeur par defaut. */
+  private entierConfig(cle: string, defaut: number): number {
+    return entierPositif(this.cfg.get<string | number>(cle), defaut);
+  }
+
+  private parsesActifs = 0;
+  private readonly fileAttente: (() => void)[] = [];
+
+  /** Limite le nombre de parseurs Python simultanes (FMI_MAX_CONCURRENT_PARSES) ; les autres attendent leur tour. */
+  private async avecLimite<T>(tache: () => Promise<T>): Promise<T> {
+    const max = this.entierConfig("FMI_MAX_CONCURRENT_PARSES", 2);
+    if (this.parsesActifs >= max) {
+      if (this.fileAttente.length >= this.entierConfig("FMI_MAX_QUEUE", 10)) {
+        throw new ServiceUnavailableException("Trop d'imports en cours, reessayez dans un instant.");
+      }
+      await new Promise<void>((resolve) => this.fileAttente.push(resolve));
+    } else {
+      this.parsesActifs++;
+    }
+    try {
+      return await tache();
+    } finally {
+      const suivant = this.fileAttente.shift();
+      if (suivant) {
+        suivant(); // la place est transmise directement au suivant
+      } else {
+        this.parsesActifs--;
+      }
+    }
+  }
+
+  /** Erreur HTTP sans detail interne pour un parseur tue sur delai. */
+  private erreurDelai(): GatewayTimeoutException {
+    return new GatewayTimeoutException("Le traitement du PDF a depasse le delai autorise.");
   }
 
   /** Execute le parser Python sur un buffer PDF et renvoie le JSON parse. */
   async parseBuffer(buffer: Buffer, filename: string): Promise<any> {
+    return this.avecLimite(() => this.parseBufferSansLimite(buffer, filename));
+  }
+
+  private async parseBufferSansLimite(buffer: Buffer, filename: string): Promise<any> {
     const python = this.cfg.get<string>("PYTHON_BIN", "python3");
     const parser = this.cfg.get<string>("FMI_PARSER_PATH", "parser/parse_fmi.py");
     const dir = await mkdtemp(join(tmpdir(), "fmi-"));
     const pdfPath = join(dir, filename.replace(/[^\w.\-]/g, "_") || "feuille.pdf");
     try {
       await writeFile(pdfPath, buffer);
-      const { stdout } = await execFileAsync(python, [parser, pdfPath], {
+      const { stdout } = await executerParseur(python, [parser, pdfPath], {
         maxBuffer: 1024 * 1024 * 20,
+        delaiMs: this.entierConfig("FMI_PARSE_TIMEOUT_MS", 30000),
       });
       return JSON.parse(stdout);
     } catch (e: any) {
       this.log.error(`Echec parsing FMI : ${resumeErreur(e)}`);
+      if (e instanceof DelaiParseurDepasse) throw this.erreurDelai();
       throw new BadRequestException(
         "Impossible de parser ce PDF. Verifiez qu'il s'agit bien d'une FMI FFF " +
-        "et que Python + pdfplumber sont installes (voir parser/requirements.txt).",
+          "et que Python + pdfplumber sont installes (voir parser/requirements.txt).",
       );
     } finally {
       await rm(dir, { recursive: true, force: true });
@@ -112,6 +169,12 @@ export class FmiService {
     files: { buffer: Buffer; originalname: string }[],
   ): Promise<{ originalname: string; parsed: any | null; error?: string }[]> {
     if (files.length === 0) return [];
+    return this.avecLimite(() => this.parseBuffersBatchSansLimite(files));
+  }
+
+  private async parseBuffersBatchSansLimite(
+    files: { buffer: Buffer; originalname: string }[],
+  ): Promise<{ originalname: string; parsed: any | null; error?: string }[]> {
     const python = this.cfg.get<string>("PYTHON_BIN", "python3");
     const parser = this.cfg.get<string>("FMI_PARSER_PATH", "parser/parse_fmi.py");
     const dir = await mkdtemp(join(tmpdir(), "fmi-batch-"));
@@ -125,22 +188,28 @@ export class FmiService {
     // On numerote pour eviter les collisions et caracteres exotiques.
     const mapping = new Map<string, string>();
     try {
-      await Promise.all(files.map(async (f, i) => {
-        const safe = `f${i.toString().padStart(4, "0")}_${
-          f.originalname.replace(/[^\w.\-]/g, "_") || "feuille.pdf"
-        }`;
-        mapping.set(safe, f.originalname);
-        await writeFile(join(inDir, safe), f.buffer);
-      }));
+      await Promise.all(
+        files.map(async (f, i) => {
+          const safe = `f${i.toString().padStart(4, "0")}_${f.originalname.replace(/[^\w.\-]/g, "_") || "feuille.pdf"}`;
+          mapping.set(safe, f.originalname);
+          await writeFile(join(inDir, safe), f.buffer);
+        }),
+      );
 
       // Lancement unique : python parse_fmi.py --batch <inDir> --output <outDir>
-      await execFileAsync(python, [parser, inDir, "--batch", "--output", outDir], {
-        maxBuffer: 1024 * 1024 * 100,  // jusqu'a 100MB de stdout (pour les logs)
+      // Delai : un delai de base par fichier, plafonne par FMI_BATCH_MAX_TIMEOUT_MS.
+      const delaiMs = Math.min(
+        this.entierConfig("FMI_PARSE_TIMEOUT_MS", 30000) * files.length,
+        this.entierConfig("FMI_BATCH_MAX_TIMEOUT_MS", 120000),
+      );
+      await executerParseur(python, [parser, inDir, "--batch", "--output", outDir], {
+        maxBuffer: 1024 * 1024 * 100, // jusqu'a 100MB de stdout (pour les logs)
+        delaiMs,
       });
 
       // Lecture des JSON produits.
       const jsons = await readdir(outDir);
-      const byStem = new Map<string, string>();   // stem -> jsonFilename
+      const byStem = new Map<string, string>(); // stem -> jsonFilename
       for (const j of jsons) {
         if (j.endsWith(".json")) byStem.set(j.replace(/\.json$/, ""), j);
       }
@@ -150,7 +219,8 @@ export class FmiService {
         const jsonFile = byStem.get(stem);
         if (!jsonFile) {
           results.push({
-            originalname: original, parsed: null,
+            originalname: original,
+            parsed: null,
             error: "Parser n'a pas produit de JSON pour ce fichier",
           });
           continue;
@@ -165,9 +235,8 @@ export class FmiService {
       return results;
     } catch (e: any) {
       this.log.error(`Echec parsing batch FMI : ${resumeErreur(e)}`);
-      throw new BadRequestException(
-        "Impossible de parser ces PDF en batch. Verifiez Python + pdfplumber.",
-      );
+      if (e instanceof DelaiParseurDepasse) throw this.erreurDelai();
+      throw new BadRequestException("Impossible de parser ces PDF en batch. Verifiez Python + pdfplumber.");
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -198,11 +267,7 @@ export class FmiService {
    *  contrairement au nom qui inclut souvent le suffixe d'equipe
    *  ("O. Lyon Sud 1", "O. Lyon Sud 2", "O. Lyon Sud 21" = meme club 520061).
    */
-  private async resolveClub(
-    nom: string,
-    cache?: CacheClubs,
-    numeroFff?: string,
-  ): Promise<string> {
+  private async resolveClub(nom: string, cache?: CacheClubs, numeroFff?: string): Promise<string> {
     // 1) Si numero FFF dispo : match strict en priorite.
     if (numeroFff) {
       if (cache) {
@@ -277,11 +342,7 @@ export class FmiService {
    *  Valide les champs vitaux uniquement : equipes + score + numero FMI.
    *  Les compositions absentes ou incompletes ne bloquent pas l'import
    *  (le match compte pour le classement meme sans compo). */
-  async importParsed(
-    parsed: any,
-    cache?: CacheClubs,
-    rapport: { avertissements: string[] } = { avertissements: [] },
-  ) {
+  async importParsed(parsed: any, cache?: CacheClubs, rapport: { avertissements: string[] } = { avertissements: [] }) {
     const erreurs: string[] = [];
     if (!parsed?.equipe_recevante?.trim()) erreurs.push("equipe recevante manquante");
     if (!parsed?.equipe_visiteuse?.trim()) erreurs.push("equipe visiteuse manquante");
@@ -292,19 +353,13 @@ export class FmiService {
       erreurs.push("numero FMI manquant");
     }
     if (erreurs.length) {
-      throw new BadRequestException(
-        `FMI invalide ou illisible : ${erreurs.join(", ")}. ` +
-        "Aucun match n'a ete cree.",
-      );
+      throw new BadRequestException(`FMI invalide ou illisible : ${erreurs.join(", ")}. ` + "Aucun match n'a ete cree.");
     }
     // Compositions trop courtes : on accepte l'import (le match compte pour
     // le classement) mais on le signale dans le rapport de la feuille.
-    const compoCount = (parsed?.compo_recevante?.length ?? 0)
-      + (parsed?.compo_visiteuse?.length ?? 0);
+    const compoCount = (parsed?.compo_recevante?.length ?? 0) + (parsed?.compo_visiteuse?.length ?? 0);
     if (compoCount < 11) {
-      rapport.avertissements.push(
-        `compositions incompletes (${compoCount} joueur(s) releves) : effectifs et statistiques partiels`,
-      );
+      rapport.avertissements.push(`compositions incompletes (${compoCount} joueur(s) releves) : effectifs et statistiques partiels`);
     }
 
     const clubDom = await this.resolveClub(parsed.equipe_recevante, cache, parsed.club_recevant_id ?? undefined);
@@ -314,9 +369,7 @@ export class FmiService {
     // est absente, on retombe sur la saison active (ou null si aucune).
     let saisonId: string | null = null;
     try {
-      const saison = parsed.date
-        ? await this.saisons.ensureForDate(parsed.date)
-        : await this.saisons.findActive();
+      const saison = parsed.date ? await this.saisons.ensureForDate(parsed.date) : await this.saisons.findActive();
       saisonId = saison?.id ?? null;
     } catch (e: any) {
       this.log.warn(`Saison non deduite (${parsed.date}) : ${e.message}`);
@@ -333,12 +386,16 @@ export class FmiService {
     let equipeExtId: string | null = null;
     try {
       const eqDom = await this.equipes.upsertForFmi({
-        clubId: clubDom, competitionLibelle: parsed.competition ?? null,
-        poule: parsed.poule ?? null, saisonId,
+        clubId: clubDom,
+        competitionLibelle: parsed.competition ?? null,
+        poule: parsed.poule ?? null,
+        saisonId,
       });
       const eqExt = await this.equipes.upsertForFmi({
-        clubId: clubExt, competitionLibelle: parsed.competition ?? null,
-        poule: parsed.poule ?? null, saisonId,
+        clubId: clubExt,
+        competitionLibelle: parsed.competition ?? null,
+        poule: parsed.poule ?? null,
+        saisonId,
       });
       equipeDomId = eqDom.id;
       equipeExtId = eqExt.id;
@@ -347,9 +404,7 @@ export class FmiService {
       // dans un effectif ni dans un championnat : on le dit explicitement
       // (cette erreur etait auparavant avalee sans aucune trace).
       this.log.error(`Rattachement des equipes impossible (FMI ${parsed.numero_match}) : ${e.message}`);
-      rapport.avertissements.push(
-        `equipes non rattachees (${e.message}) : le match n'apparaitra pas dans les effectifs ni le championnat`,
-      );
+      rapport.avertissements.push(`equipes non rattachees (${e.message}) : le match n'apparaitra pas dans les effectifs ni le championnat`);
     }
 
     // Detection de cote pour les evenements : on compare le nom d'equipe
@@ -359,45 +414,67 @@ export class FmiService {
     const isRecev = (s?: string) => {
       if (!s) return false;
       const e = norm(s);
-      return e === "recevante" || e === "recev"
-        || recevNorm.includes(e) || e.includes(recevNorm);
+      return e === "recevante" || e === "recev" || recevNorm.includes(e) || e.includes(recevNorm);
     };
 
     const compositions = [
       ...(parsed.compo_recevante ?? []).map((p: any) => ({
-        cote: "dom", numero: p.numero, nom: p.nom, prenom: p.prenom,
-        licence: p.licence, titulaire: p.titulaire, capitaine: p.capitaine,
+        cote: "dom",
+        numero: p.numero,
+        nom: p.nom,
+        prenom: p.prenom,
+        licence: p.licence,
+        titulaire: p.titulaire,
+        capitaine: p.capitaine,
       })),
       ...(parsed.compo_visiteuse ?? []).map((p: any) => ({
-        cote: "ext", numero: p.numero, nom: p.nom, prenom: p.prenom,
-        licence: p.licence, titulaire: p.titulaire, capitaine: p.capitaine,
+        cote: "ext",
+        numero: p.numero,
+        nom: p.nom,
+        prenom: p.prenom,
+        licence: p.licence,
+        titulaire: p.titulaire,
+        capitaine: p.capitaine,
       })),
     ];
 
     const evenements: any[] = [];
     // Les cartons de l'encadrement (entraineur, dirigeant) sont ranges a part : jamais des cartons de joueurs.
-    const joueursFeuille = [...(parsed.compo_recevante ?? []), ...(parsed.compo_visiteuse ?? [])]
-      .map((p: any) => ({ licence: p.licence, nom: `${p.nom ?? ""} ${p.prenom ?? ""}`.trim() }));
+    const joueursFeuille = [...(parsed.compo_recevante ?? []), ...(parsed.compo_visiteuse ?? [])].map((p: any) => ({
+      licence: p.licence,
+      nom: `${p.nom ?? ""} ${p.prenom ?? ""}`.trim(),
+    }));
     const staffFeuille = (parsed.encadrement ?? []).map((s: any) => ({ licence: s.licence, nom: s.nom_complet ?? "" }));
     for (const c of parsed.cartons ?? []) {
       evenements.push({
-        type: estCartonDuStaff(c, joueursFeuille, staffFeuille) ? "carton_staff" : "carton", sousType: c.couleur, motif: c.motif,
-        minute: c.minute, arret: c.arret ?? 0, joueur: c.joueur,
+        type: estCartonDuStaff(c, joueursFeuille, staffFeuille) ? "carton_staff" : "carton",
+        sousType: c.couleur,
+        motif: c.motif,
+        minute: c.minute,
+        arret: c.arret ?? 0,
+        joueur: c.joueur,
         equipe: isRecev(c.equipe) ? "dom" : "ext",
       });
     }
     // Cartons verts (fair-play) : evenement a part, jamais compte comme sanction.
     for (const c of parsed.cartons_verts ?? []) {
       evenements.push({
-        type: "carton_vert", sousType: "vert", motif: c.motif,
-        minute: c.minute, arret: c.arret ?? 0, joueur: c.joueur,
+        type: "carton_vert",
+        sousType: "vert",
+        motif: c.motif,
+        minute: c.minute,
+        arret: c.arret ?? 0,
+        joueur: c.joueur,
         equipe: isRecev(c.equipe) ? "dom" : "ext",
       });
     }
     for (const s of parsed.remplacements ?? []) {
       evenements.push({
-        type: "remplacement", minute: s.minute, arret: s.arret ?? 0,
-        joueur: s.sortant_nom, joueur2: s.entrant_nom,
+        type: "remplacement",
+        minute: s.minute,
+        arret: s.arret ?? 0,
+        joueur: s.sortant_nom,
+        joueur2: s.entrant_nom,
         equipe: isRecev(s.equipe) ? "dom" : "ext",
       });
     }
@@ -405,21 +482,25 @@ export class FmiService {
     // remplacement), jamais la donnee de sante.
     for (const b of parsed.blessures ?? []) {
       evenements.push({
-        type: "blessure", minute: b.minute,
-        arret: b.arret ?? 0, joueur: b.joueur,
+        type: "blessure",
+        minute: b.minute,
+        arret: b.arret ?? 0,
+        joueur: b.joueur,
         equipe: isRecev(b.equipe) ? "dom" : "ext",
       });
     }
     for (const g of parsed.buteurs ?? []) {
       evenements.push({
-        type: "but", minute: g.minute, arret: g.arret ?? 0, joueur: g.buteur,
-        joueur2: g.passeur, equipe: isRecev(g.equipe) ? "dom" : "ext",
+        type: "but",
+        minute: g.minute,
+        arret: g.arret ?? 0,
+        joueur: g.buteur,
+        joueur2: g.passeur,
+        equipe: isRecev(g.equipe) ? "dom" : "ext",
       });
     }
 
-    const arbitre =
-      (parsed.officiels ?? []).find((o: any) =>
-        /centre/i.test(o.role ?? ""))?.nom_complet ?? null;
+    const arbitre = (parsed.officiels ?? []).find((o: any) => /centre/i.test(o.role ?? ""))?.nom_complet ?? null;
 
     const payload = {
       numeroFmi: parsed.numero_match,
@@ -429,8 +510,10 @@ export class FmiService {
       competition: parsed.competition,
       poule: parsed.poule,
       terrain: parsed.terrain,
-      clubDom, clubExt,
-      equipeDomId, equipeExtId,
+      clubDom,
+      clubExt,
+      equipeDomId,
+      equipeExtId,
       saisonId,
       scoreDom: parsed.score_recevant,
       scoreExt: parsed.score_visiteur,
@@ -478,7 +561,7 @@ export class FmiService {
     // dans leur libelle.
     let principalAffecte = false;
     let assistantsRestants = 2;
-    for (const o of (parsed.officiels ?? [])) {
+    for (const o of parsed.officiels ?? []) {
       const nom = (o.nom_complet ?? "").trim();
       if (!nom) continue;
       // Libelle normalise (sans accents) : la FMI ecrit "Délégué principal",
@@ -506,12 +589,12 @@ export class FmiService {
       try {
         const arb = await this.arbitres.upsertByNomComplet(nom);
         const existingLinks = await this.arbitres.listForMatch(savedMatch.id);
-        const dup = existingLinks.find(
-          (l) => l.arbitreId === arb.id && l.role === role,
-        );
+        const dup = existingLinks.find((l) => l.arbitreId === arb.id && l.role === role);
         if (!dup) {
           await this.arbitres.addToMatch({
-            matchId: savedMatch.id, arbitreId: arb.id, role,
+            matchId: savedMatch.id,
+            arbitreId: arb.id,
+            role,
           });
         }
       } catch (e: any) {
@@ -528,7 +611,7 @@ export class FmiService {
     if ((parsed.encadrement ?? []).length === 0) {
       rapport.avertissements.push("aucun encadrement (entraineur, dirigeant) lu sur la feuille");
     }
-    for (const s of (parsed.encadrement ?? [])) {
+    for (const s of parsed.encadrement ?? []) {
       const nomComplet = (s.nom_complet ?? "").trim();
       if (!nomComplet) continue;
       const fonctions = (s.fonction ?? "").trim();
@@ -538,13 +621,13 @@ export class FmiService {
         const coach = await this.coachs.upsert(nomComplet, s.licence, clubCoach);
         // Anti-doublon (re-import) : on ne recree pas le lien s'il existe deja.
         const existing = await this.coachs.listForMatch(savedMatch.id);
-        const dup = existing.find(
-          (l) => l.coachId === coach.id && l.cote === coteCoach,
-        );
+        const dup = existing.find((l) => l.coachId === coach.id && l.cote === coteCoach);
         if (!dup) {
           await this.coachs.addToMatch({
-            matchId: savedMatch.id, coachId: coach.id,
-            cote: coteCoach, fonctions,
+            matchId: savedMatch.id,
+            coachId: coach.id,
+            cote: coteCoach,
+            fonctions,
           });
         }
       } catch (e: any) {
@@ -603,12 +686,15 @@ export class FmiService {
 
     // Phase 3 : insertion sequentielle en base avec cache partage.
     const results: RapportFichierFmi[] = [];
-    const vusDansLeLot = new Map<string, string>();   // numero FMI -> 1er fichier
+    const vusDansLeLot = new Map<string, string>(); // numero FMI -> 1er fichier
     for (const pr of parsedResults) {
       if (!pr.parsed) {
         results.push({
-          fichier: pr.originalname, ok: false, statut: "echec",
-          code: "parse_impossible", erreur: pr.error ?? "Fichier illisible",
+          fichier: pr.originalname,
+          ok: false,
+          statut: "echec",
+          code: "parse_impossible",
+          erreur: pr.error ?? "Fichier illisible",
           avertissements: [],
         });
         continue;
@@ -627,16 +713,23 @@ export class FmiService {
         const reimport = (match as any).__reimport === true;
         await this.noterProvenance(match, reimport, acteur);
         results.push({
-          fichier: pr.originalname, ok: true,
+          fichier: pr.originalname,
+          ok: true,
           statut: reimport ? "mis_a_jour" : "importe",
-          reimport, matchId: match.id, numeroFmi: match.numeroFmi,
-          resume: this.resume(match), avertissements: rapport.avertissements,
+          reimport,
+          matchId: match.id,
+          numeroFmi: match.numeroFmi,
+          resume: this.resume(match),
+          avertissements: rapport.avertissements,
         });
       } catch (e: any) {
         results.push({
-          fichier: pr.originalname, ok: false, statut: "echec",
+          fichier: pr.originalname,
+          ok: false,
+          statut: "echec",
           code: e instanceof BadRequestException ? "fmi_invalide" : "erreur_interne",
-          erreur: e.message, avertissements: rapport.avertissements,
+          erreur: e.message,
+          avertissements: rapport.avertissements,
         });
       }
     }

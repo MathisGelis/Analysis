@@ -20,25 +20,57 @@ import { predireSysteme as predireSystemeSaisi } from "@/features/matchs/systeme
 
 import type { FeuilleEquipe, JeuDonnees, ResumeDonnees } from "./ia-donnees";
 import {
-  Agregat, Agregats, agregatsVides, arrondi, classerGroupes, LigneGroupe, ligneGroupe, Methode, METHODES, noter, PrevisionPlate,
-  previsionsDeReference, ResumeNote, resumerTous,
+  Agregat,
+  Agregats,
+  agregatsVides,
+  arrondi,
+  classerGroupes,
+  LigneGroupe,
+  ligneGroupe,
+  Methode,
+  METHODES,
+  noter,
+  PrevisionPlate,
+  previsionsDeReference,
+  ResumeNote,
+  resumerTous,
 } from "./ia-evaluation";
 import {
-  compterSysteme, exemplesNumeros, exemplesTitularisation, FrequencesSysteme, frequencesVides, Hyper, HYPER_PAR_DEFAUT,
-  numerosDeFeuilleExploitables, poidsInitiaux, PoidsIa, predireOnze, predireSysteme, preparerCandidats, preparerSysteme, Preparation,
-  PreparationSysteme, structureDuSysteme,
+  compterSysteme,
+  exemplesNumeros,
+  exemplesTitularisation,
+  FrequencesSysteme,
+  frequencesVides,
+  Hyper,
+  HYPER_PAR_DEFAUT,
+  numerosDeFeuilleExploitables,
+  poidsInitiaux,
+  PoidsIa,
+  predireOnze,
+  predireSysteme,
+  preparerCandidats,
+  preparerSysteme,
+  Preparation,
+  PreparationSysteme,
+  structureDuSysteme,
 } from "./ia-modele";
 import { ajusterChoix, ajusterLogistique, ajusterPoisson, ExempleBinaire, ExempleChoix, ExemplePoisson } from "./ia-maths";
 import { butsAttendus, caracteristiquesScore, FENETRE_SCORE, MatchPasse, W_SCORE_DEPART } from "./ia-score";
 
 /** Les jeux d'hyperparametres essayes par un entrainement complet. */
 export const GRILLE_COMPLETE: readonly Hyper[] = [
-  { fenetre: 6, l2: 0.3, demiVie: null }, { fenetre: 6, l2: 3, demiVie: null },
-  { fenetre: 10, l2: 0.3, demiVie: null }, { fenetre: 10, l2: 3, demiVie: null },
-  { fenetre: 14, l2: 0.3, demiVie: null }, { fenetre: 14, l2: 3, demiVie: null },
-  { fenetre: 20, l2: 0.3, demiVie: null }, { fenetre: 20, l2: 3, demiVie: null },
-  { fenetre: 10, l2: 0.3, demiVie: 12 }, { fenetre: 10, l2: 3, demiVie: 12 },
-  { fenetre: 20, l2: 0.3, demiVie: 12 }, { fenetre: 20, l2: 3, demiVie: 12 },
+  { fenetre: 6, l2: 0.3, demiVie: null },
+  { fenetre: 6, l2: 3, demiVie: null },
+  { fenetre: 10, l2: 0.3, demiVie: null },
+  { fenetre: 10, l2: 3, demiVie: null },
+  { fenetre: 14, l2: 0.3, demiVie: null },
+  { fenetre: 14, l2: 3, demiVie: null },
+  { fenetre: 20, l2: 0.3, demiVie: null },
+  { fenetre: 20, l2: 3, demiVie: null },
+  { fenetre: 10, l2: 0.3, demiVie: 12 },
+  { fenetre: 10, l2: 3, demiVie: 12 },
+  { fenetre: 20, l2: 0.3, demiVie: 12 },
+  { fenetre: 20, l2: 3, demiVie: 12 },
 ];
 
 const FENETRES = [4, 6, 8, 10, 14, 20, 28];
@@ -50,7 +82,7 @@ const DEMI_VIES: (number | null)[] = [null, 6, 12, 24];
  * une grille grossiere, on les essaie autour du gagnant pour affiner sans essayer toutes les combinaisons.
  */
 export function voisins(h: Hyper): Hyper[] {
-  const cran = <T,>(valeurs: readonly T[], v: T): T[] => {
+  const cran = <T>(valeurs: readonly T[], v: T): T[] => {
     const i = valeurs.indexOf(v);
     return i < 0 ? [] : [valeurs[i - 1], valeurs[i + 1]].filter((x): x is T => x !== undefined);
   };
@@ -74,7 +106,10 @@ const REFERENCE_FENETRE = 10;
 
 export class DonneesInsuffisantes extends Error {}
 
-export interface Progression { pourcentage: number; message: string }
+export interface Progression {
+  pourcentage: number;
+  message: string;
+}
 
 export interface OptionsEntrainement {
   /** Les essais ; `[HYPER_PAR_DEFAUT]` pour un seul passage. */
@@ -151,7 +186,11 @@ interface ResumeSysteme {
 }
 
 /** Ce que vaut une prediction de score : perte de Poisson par equipe (plus bas = mieux), bon vainqueur / nul, ecart moyen en buts. */
-interface MesureScore { perte: number | null; issue: number | null; ecart: number | null }
+interface MesureScore {
+  perte: number | null;
+  issue: number | null;
+  ecart: number | null;
+}
 
 /** Le modele de score face au modele de Poisson sur les moyennes, sur les memes matchs. */
 export interface ResumeScore {
@@ -166,7 +205,13 @@ export interface ResumeScore {
 /** Sous ce nombre de matchs compares, la comparaison n'est que du bruit : le modele de Poisson est conserve. */
 export const MIN_MATCHS_SCORE_COMPARES = 30;
 
-interface BandeCalibration { de: number; a: number; n: number; probaMoyenne: number | null; tauxObserve: number | null }
+interface BandeCalibration {
+  de: number;
+  a: number;
+  n: number;
+  probaMoyenne: number | null;
+  tauxObserve: number | null;
+}
 
 interface ResultatEssai {
   hyper: Hyper;
@@ -200,7 +245,11 @@ interface ResultatEssai {
 }
 
 /** Ce que vaut un modele sur les feuilles de la comparaison. */
-export interface MesureComparaison { onze: number | null; postes: number | null; perte: number | null }
+export interface MesureComparaison {
+  onze: number | null;
+  postes: number | null;
+  perte: number | null;
+}
 
 /** Le nouveau modele face au modele actif, sur les semaines posterieures a celles que l'actif avait vues. */
 export interface ComparaisonActif {
@@ -253,7 +302,9 @@ interface ScorePrepare {
 }
 
 const versPasses = (feuilles: readonly FeuilleEquipe[]): MatchPasse[] =>
-  feuilles.filter((f) => f.buts !== null && f.butsContre !== null).map((f) => ({ buts: f.buts!, butsContre: f.butsContre!, domicile: f.domicile }));
+  feuilles
+    .filter((f) => f.buts !== null && f.butsContre !== null)
+    .map((f) => ({ buts: f.buts!, butsContre: f.butsContre!, domicile: f.domicile }));
 
 /** Moyennes de buts de la saison (jusqu'ici) d'une equipe, comme le modele de Poisson les lit ; null sous 5 matchs. */
 function moyennesSaison(passe: readonly FeuilleEquipe[], saisonId: string | null): { bpm: number; bcm: number } | null {
@@ -270,9 +321,8 @@ interface FeuillePreparee {
 }
 
 /** Les blessures et reprises connues le jour du match, au format du modele. */
-const disponibiliteDe = (f: FeuilleEquipe) => f.disponibilite
-  ? { absents: new Set(f.disponibilite.absents), reprise: new Set(f.disponibilite.reprise) }
-  : undefined;
+const disponibiliteDe = (f: FeuilleEquipe) =>
+  f.disponibilite ? { absents: new Set(f.disponibilite.absents), reprise: new Set(f.disponibilite.reprise) } : undefined;
 
 /** Les `k` feuilles les plus recentes d'une equipe, la plus recente d'abord. */
 const recentes = (liste: readonly FeuilleEquipe[], k: number) => liste.slice(-k).reverse();
@@ -282,7 +332,10 @@ const recentes = (liste: readonly FeuilleEquipe[], k: number) => liste.slice(-k)
  * equipe juste avant le match. `communs` (references, dispositifs) ne depend pas des hyperparametres : calcule une fois.
  */
 function preparer(
-  jeu: JeuDonnees, fenetre: number, communsExistants: Commun[] | null, reference: OptionsEntrainement["reference"] = undefined,
+  jeu: JeuDonnees,
+  fenetre: number,
+  communsExistants: Commun[] | null,
+  reference: OptionsEntrainement["reference"] = undefined,
 ): { prepares: FeuillePreparee[]; communs: Commun[] } {
   const historiques = new Map<string, FeuilleEquipe[]>();
   const frequences: FrequencesSysteme = frequencesVides();
@@ -306,23 +359,38 @@ function preparer(
           const observations = passe.filter((x) => x.formation).map((x) => ({ date: x.date, systeme: x.formation! }));
           const frequent = [...frequences.effectifs].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null;
           systeme = {
-            prep: sp, label: f.formation, vrai: sp.candidats.indexOf(f.formation),
+            prep: sp,
+            label: f.formation,
+            vrai: sp.candidats.indexOf(f.formation),
             refs: {
               moteur: fusionnerSystemes(predireSystemeSaisi(observations), sp.numeros)?.systeme ?? null,
-              dernier: sp.dernierSaisi, frequent,
+              dernier: sp.dernierSaisi,
+              frequent,
             },
           };
         }
-        const prepActif = reference && etape.debut > reference.apres ? preparerCandidats(passe, f.saisonId, reference.poids.hyper.fenetre, dispo) : null;
+        const prepActif =
+          reference && etape.debut > reference.apres ? preparerCandidats(passe, f.saisonId, reference.poids.hyper.fenetre, dispo) : null;
         let score: ScorePrepare | null = null;
         if (f.buts !== null && f.butsContre !== null) {
-          const passeAdv = recentes((historiques.get(f.adversaireEquipe) ?? []).filter((x) => x.matchId !== f.matchId), HISTORIQUE_MAX);
-          const x = caracteristiquesScore(versPasses(passe).slice(0, FENETRE_SCORE), versPasses(passeAdv).slice(0, FENETRE_SCORE), f.domicile, ligue.n ? ligue.somme / ligue.n : 1.3);
+          const passeAdv = recentes(
+            (historiques.get(f.adversaireEquipe) ?? []).filter((x) => x.matchId !== f.matchId),
+            HISTORIQUE_MAX,
+          );
+          const x = caracteristiquesScore(
+            versPasses(passe).slice(0, FENETRE_SCORE),
+            versPasses(passeAdv).slice(0, FENETRE_SCORE),
+            f.domicile,
+            ligue.n ? ligue.somme / ligue.n : 1.3,
+          );
           const msMoi = moyennesSaison(passe, f.saisonId);
           const msAdv = moyennesSaison(passeAdv, f.saisonId);
           if (x) {
             score = {
-              x, y: f.buts, matchId: f.matchId, domicile: f.domicile,
+              x,
+              y: f.buts,
+              matchId: f.matchId,
+              domicile: f.domicile,
               poisson: msMoi && msAdv ? attendusPoisson({ moi: msMoi, adv: msAdv, domicileMoi: f.domicile }).moi : null,
             };
           }
@@ -336,7 +404,10 @@ function preparer(
     // Les frequences generales des dispositifs ne se mettent a jour qu'a la fin de la semaine (pas de fuite dans la semaine).
     for (const f of etape.feuilles) {
       if (f.formation) compterSysteme(frequences, f.formation);
-      if (f.buts !== null) { ligue.somme += f.buts; ligue.n++; }
+      if (f.buts !== null) {
+        ligue.somme += f.buts;
+        ligue.n++;
+      }
     }
   }
   return { prepares, communs };
@@ -377,7 +448,9 @@ async function essayer(hyper: Hyper, prepares: FeuillePreparee[], ctx: Contexte)
   const poolSc: { e: ExemplePoisson; etape: number }[] = [];
   const mesuresScore = { n: 0, modele: new MesureEnCours(), poisson: new MesureEnCours() };
   const poidsCourants = (): PoidsIa => ({
-    ...depart, titularisation: { noms: depart.titularisation.noms, w: wT }, numeros: { noms: depart.numeros.noms, w: wN },
+    ...depart,
+    titularisation: { noms: depart.titularisation.noms, w: wT },
+    numeros: { noms: depart.numeros.noms, w: wN },
     systeme: { noms: depart.systeme!.noms, w: wS },
   });
   // Les poids repartent de ceux de l'etape precedente : deux ou trois pas de Newton suffisent.
@@ -408,8 +481,14 @@ async function essayer(hyper: Hyper, prepares: FeuillePreparee[], ctx: Contexte)
   // Comparaison au modele actif : memes feuilles (semaines posterieures a celles qu'il avait vues), les deux sans fuite.
   const reference = ctx.leger ? undefined : ctx.options.reference;
   const cmp = {
-    semaines: new Set<number>(), premiere: null as string | null,
-    nouveau: new Agregat(), ancien: new Agregat(), perteNouveau: 0, perteAncien: 0, nPerteNouveau: 0, nPerteAncien: 0,
+    semaines: new Set<number>(),
+    premiere: null as string | null,
+    nouveau: new Agregat(),
+    ancien: new Agregat(),
+    perteNouveau: 0,
+    perteAncien: 0,
+    nPerteNouveau: 0,
+    nPerteAncien: 0,
   };
 
   const parEtapeIndice = new Map<number, FeuillePreparee[]>();
@@ -448,23 +527,33 @@ async function essayer(hyper: Hyper, prepares: FeuillePreparee[], ctx: Contexte)
           frequence: p.commun.refs.frequence ? noter(p.commun.refs.frequence, f.lignes) : null,
         };
         const saison = parSaison.get(f.saisonId ?? "?") ?? parSaison.set(f.saisonId ?? "?", agregatsVides()).get(f.saisonId ?? "?")!;
-        const equipe = parEquipe.get(f.equipe) ?? parEquipe.set(f.equipe, { nom: f.libelleEquipe, categorie: f.categorie, a: agregatsVides() }).get(f.equipe)!;
+        const equipe =
+          parEquipe.get(f.equipe) ??
+          parEquipe.set(f.equipe, { nom: f.libelleEquipe, categorie: f.categorie, a: agregatsVides() }).get(f.equipe)!;
         const categorie = parCategorie.get(f.categorie) ?? parCategorie.set(f.categorie, agregatsVides()).get(f.categorie)!;
         for (const m of METHODES) {
           const note = notes[m];
           if (!note) continue;
-          agregats[m].ajouter(note); global[m].ajouter(note); saison[m].ajouter(note); equipe.a[m].ajouter(note); categorie[m].ajouter(note);
+          agregats[m].ajouter(note);
+          global[m].ajouter(note);
+          saison[m].ajouter(note);
+          equipe.a[m].ajouter(note);
+          categorie[m].ajouter(note);
         }
 
         // Le meme match, predit par le modele actif avec ses poids figes (seulement les semaines qu'il n'avait pas vues).
-        const predActif = reference && p.commun.prepActif && p.commun.prepActif.candidats.length > 0 ? predireOnze(reference.poids, p.commun.prepActif) : null;
+        const predActif =
+          reference && p.commun.prepActif && p.commun.prepActif.candidats.length > 0
+            ? predireOnze(reference.poids, p.commun.prepActif)
+            : null;
         if (predActif) {
           cmp.semaines.add(etape.indice);
           cmp.premiere ??= etape.libelle;
           cmp.nouveau.ajouter(notes.modele);
           cmp.ancien.ajouter(noter(new Map(predActif.titulaires.map((t) => [t.joueur, t.numero])), f.lignes));
           for (const c of p.commun.prepActif!.candidats) {
-            cmp.perteAncien += perteBinaire(predActif.probas.get(c.joueur)!, reelsIds.has(c.joueur) ? 1 : 0); cmp.nPerteAncien++;
+            cmp.perteAncien += perteBinaire(predActif.probas.get(c.joueur)!, reelsIds.has(c.joueur) ? 1 : 0);
+            cmp.nPerteAncien++;
           }
         }
 
@@ -473,27 +562,54 @@ async function essayer(hyper: Hyper, prepares: FeuillePreparee[], ctx: Contexte)
           const y = reelsIds.has(c.joueur) ? 1 : 0;
           const pr = pred.probas.get(c.joueur)!;
           const perte = perteBinaire(pr, y);
-          sommePerte += perte; nPerte++; perteEtape += perte; nPerteEtape++;
-          if (predActif) { cmp.perteNouveau += perte; cmp.nPerteNouveau++; }
+          sommePerte += perte;
+          nPerte++;
+          perteEtape += perte;
+          nPerteEtape++;
+          if (predActif) {
+            cmp.perteNouveau += perte;
+            cmp.nPerteNouveau++;
+          }
           const cle = `${f.equipe}|${c.joueur}`;
-          const l = lectures.get(cle) ?? lectures.set(cle, { nom: c.nom, equipe: f.libelleEquipe, n: 0, proba: 0, titu: 0, perte: 0 }).get(cle)!;
-          l.n++; l.proba += pr; l.titu += y; l.perte += perte;
+          const l =
+            lectures.get(cle) ?? lectures.set(cle, { nom: c.nom, equipe: f.libelleEquipe, n: 0, proba: 0, titu: 0, perte: 0 }).get(cle)!;
+          l.n++;
+          l.proba += pr;
+          l.titu += y;
+          l.perte += perte;
           const bande = calibrage[Math.min(BANDES - 1, Math.floor(pr * BANDES))];
-          bande.n++; bande.somme += pr; bande.vrais += y;
+          bande.n++;
+          bande.somme += pr;
+          bande.vrais += y;
         }
 
         // Les erreurs : qui n'etait pas prevu, qui l'etait a tort.
         const connus = new Set(p.prep.candidats.map((c) => c.joueur));
         const predits = new Set(pred.titulaires.map((t) => t.joueur));
-        const manques = reels.filter((l) => !predits.has(l.joueur)).map((l) => ({ nom: l.nom, proba: connus.has(l.joueur) ? +pred.probas.get(l.joueur)!.toFixed(3) : null }));
-        const fauxPositifs = pred.titulaires.filter((t) => !reelsIds.has(t.joueur)).map((t) => ({ nom: t.nom, proba: +t.proba.toFixed(3) }));
+        const manques = reels
+          .filter((l) => !predits.has(l.joueur))
+          .map((l) => ({ nom: l.nom, proba: connus.has(l.joueur) ? +pred.probas.get(l.joueur)!.toFixed(3) : null }));
+        const fauxPositifs = pred.titulaires
+          .filter((t) => !reelsIds.has(t.joueur))
+          .map((t) => ({ nom: t.nom, proba: +t.proba.toFixed(3) }));
         inconnus += reels.filter((l) => !connus.has(l.joueur)).length;
         if (manques.length > 0) {
           pires.push({
-            matchId: f.matchId, etape: etape.indice, date: f.date, journee: f.journee, equipe: f.libelleEquipe, adversaire: f.adversaire,
-            domicile: f.domicile, onze: +notes.modele.onze.toFixed(3), manques, fauxPositifs,
+            matchId: f.matchId,
+            etape: etape.indice,
+            date: f.date,
+            journee: f.journee,
+            equipe: f.libelleEquipe,
+            adversaire: f.adversaire,
+            domicile: f.domicile,
+            onze: +notes.modele.onze.toFixed(3),
+            manques,
+            fauxPositifs,
           });
-          if (pires.length > 200) { pires.sort((a, b) => a.onze - b.onze || a.date.localeCompare(b.date)); pires.length = 60; }
+          if (pires.length > 200) {
+            pires.sort((a, b) => a.onze - b.onze || a.date.localeCompare(b.date));
+            pires.length = 60;
+          }
         }
       }
 
@@ -545,32 +661,57 @@ async function essayer(hyper: Hyper, prepares: FeuillePreparee[], ctx: Contexte)
     // 4) La semaine est decouverte : on reajuste le modele sur tout ce qu'il a vu.
     poolSc.push(...nouveauxSc);
     if (poolSc.length > MAX_EXEMPLES_TITULAIRES) poolSc.splice(0, poolSc.length - MAX_EXEMPLES_TITULAIRES);
-    poolT.push(...nouveauxT); poolN.push(...nouveauxN); poolS.push(...nouveauxS);
+    poolT.push(...nouveauxT);
+    poolN.push(...nouveauxN);
+    poolS.push(...nouveauxS);
     if (poolT.length > MAX_EXEMPLES_TITULAIRES) poolT.splice(0, poolT.length - MAX_EXEMPLES_TITULAIRES);
     if (poolN.length > MAX_EXEMPLES_NUMEROS) poolN.splice(0, poolN.length - MAX_EXEMPLES_NUMEROS);
     if (poolS.length > MAX_EXEMPLES_SYSTEME) poolS.splice(0, poolS.length - MAX_EXEMPLES_SYSTEME);
     const oubli = (etapeExemple: number) => (hyper.demiVie ? 0.5 ** ((etape.indice - etapeExemple) / hyper.demiVie) : 1);
     if (nouveauxSc.length > 0) {
       for (const x of poolSc) x.e.s = oubli(x.etape);
-      wSc = ajusterPoisson(poolSc.map((x) => x.e), wSc, priorSc, optionsAjust);
+      wSc = ajusterPoisson(
+        poolSc.map((x) => x.e),
+        wSc,
+        priorSc,
+        optionsAjust,
+      );
     }
     if (nouveauxT.length > 0) {
       for (const x of poolT) x.e.s = oubli(x.etape);
-      wT = ajusterLogistique(poolT.map((x) => x.e), wT, priorT, optionsAjust);
+      wT = ajusterLogistique(
+        poolT.map((x) => x.e),
+        wT,
+        priorT,
+        optionsAjust,
+      );
     }
     if (nouveauxN.length > 0) {
       for (const x of poolN) x.e.s = oubli(x.etape);
-      wN = ajusterChoix(poolN.map((x) => x.e), wN, priorN, optionsAjust);
+      wN = ajusterChoix(
+        poolN.map((x) => x.e),
+        wN,
+        priorN,
+        optionsAjust,
+      );
     }
     if (nouveauxS.length > 0 && poolS.length >= MIN_DISPOSITIFS_APPRIS) {
       for (const x of poolS) x.e.s = oubli(x.etape);
-      wS = ajusterChoix(poolS.map((x) => x.e), wS, priorS, optionsAjust);
+      wS = ajusterChoix(
+        poolS.map((x) => x.e),
+        wS,
+        priorS,
+        optionsAjust,
+      );
     }
     for (const f of feuilles) if (f.feuille.formation) compterFrequence(depart, f.feuille.formation);
 
     parEtape.push(agregats);
     courbe.push({
-      etape: etape.indice, libelle: etape.libelle, journees: etape.journees, n: agregats.modele.n,
+      etape: etape.indice,
+      libelle: etape.libelle,
+      journees: etape.journees,
+      n: agregats.modele.n,
       modele: { onze: arrondi(agregats.modele.onze), postes: arrondi(agregats.modele.postes) },
       dernier: { onze: arrondi(agregats.dernier.onze), postes: arrondi(agregats.dernier.postes) },
       moteur: { onze: arrondi(agregats.moteur.onze), postes: arrondi(agregats.moteur.postes) },
@@ -595,7 +736,8 @@ async function essayer(hyper: Hyper, prepares: FeuillePreparee[], ctx: Contexte)
   const frequencesFinales = depart.frequencesSysteme;
   const systemeAppris = poolS.length >= MIN_DISPOSITIFS_APPRIS;
   const poidsFinaux: PoidsIa = {
-    ...poidsCourants(), frequencesSysteme: frequencesFinales,
+    ...poidsCourants(),
+    frequencesSysteme: frequencesFinales,
     systeme: systemeAppris ? { noms: depart.systeme!.noms, w: wS } : null,
     score: { noms: depart.score!.noms, w: wSc, moyenneLigue: moyenneButs(ctx.jeu.feuilles) },
     scoreRetenu: score?.retenu === true,
@@ -603,11 +745,22 @@ async function essayer(hyper: Hyper, prepares: FeuillePreparee[], ctx: Contexte)
     systemeRetenu: systemeAppris && stats.n > 0 && stats.modele.top1 >= stats.moteur.top1,
   };
 
-  const mesure = (a: Agregat, perte: number, n: number): MesureComparaison => ({ onze: arrondi(a.onze), postes: arrondi(a.postes), perte: n ? arrondi(perte / n) : null });
-  const comparaison: ComparaisonActif | null = reference && cmp.nouveau.n > 0 ? {
-    actif: { id: reference.id, nom: reference.nom }, depuis: cmp.premiere!, semaines: cmp.semaines.size, feuilles: cmp.nouveau.n,
-    nouveau: mesure(cmp.nouveau, cmp.perteNouveau, cmp.nPerteNouveau), ancien: mesure(cmp.ancien, cmp.perteAncien, cmp.nPerteAncien),
-  } : null;
+  const mesure = (a: Agregat, perte: number, n: number): MesureComparaison => ({
+    onze: arrondi(a.onze),
+    postes: arrondi(a.postes),
+    perte: n ? arrondi(perte / n) : null,
+  });
+  const comparaison: ComparaisonActif | null =
+    reference && cmp.nouveau.n > 0
+      ? {
+          actif: { id: reference.id, nom: reference.nom },
+          depuis: cmp.premiere!,
+          semaines: cmp.semaines.size,
+          feuilles: cmp.nouveau.n,
+          nouveau: mesure(cmp.nouveau, cmp.perteNouveau, cmp.nPerteNouveau),
+          ancien: mesure(cmp.ancien, cmp.perteAncien, cmp.nPerteAncien),
+        }
+      : null;
 
   // Une reference ne propose qu'un dispositif : pas de "dans les trois premiers".
   const rapport = (k: "modele" | "moteur" | "dernier" | "frequent") => ({
@@ -618,32 +771,64 @@ async function essayer(hyper: Hyper, prepares: FeuillePreparee[], ctx: Contexte)
 
   const alertes: string[] = [];
   if (evaluees < 30) alertes.push(`Seulement ${evaluees} compositions predites : trop peu pour que les moyennes soient fiables.`);
-  if (global.modele.nPostes < Math.max(10, evaluees / 4)) alertes.push("Peu de feuilles aux numeros lisibles (convention des postes) : la precision par poste est peu significative.");
+  if (global.modele.nPostes < Math.max(10, evaluees / 4))
+    alertes.push("Peu de feuilles aux numeros lisibles (convention des postes) : la precision par poste est peu significative.");
   if (stats.n > 0 && stats.n < 20) alertes.push(`Seulement ${stats.n} dispositifs saisis : la lecture du systeme reste indicative.`);
   if (score && !score.retenu) {
-    alertes.push(score.n < MIN_MATCHS_SCORE_COMPARES
-      ? `Seulement ${score.n} matchs pour comparer le score appris au modele de Poisson : il n'est pas utilise au pre-match.`
-      : "Le score appris n'a pas fait mieux que le modele de Poisson sur les memes matchs : il n'est pas utilise au pre-match.");
+    alertes.push(
+      score.n < MIN_MATCHS_SCORE_COMPARES
+        ? `Seulement ${score.n} matchs pour comparer le score appris au modele de Poisson : il n'est pas utilise au pre-match.`
+        : "Le score appris n'a pas fait mieux que le modele de Poisson sur les memes matchs : il n'est pas utilise au pre-match.",
+    );
   }
-  if (systemeAppris && !poidsFinaux.systemeRetenu) alertes.push("Le modele de dispositif a fait moins bien que le moteur a regles sur les memes matchs : il n'est pas utilise en direct.");
+  if (systemeAppris && !poidsFinaux.systemeRetenu)
+    alertes.push("Le modele de dispositif a fait moins bien que le moteur a regles sur les memes matchs : il n'est pas utilise en direct.");
 
   return {
-    hyper, perte: nPerte ? arrondi(sommePerte / nPerte) : null, poids: poidsFinaux,
-    global: resumerTous(global), recent: resumerTous(recent), courbe,
+    hyper,
+    perte: nPerte ? arrondi(sommePerte / nPerte) : null,
+    poids: poidsFinaux,
+    global: resumerTous(global),
+    recent: resumerTous(recent),
+    courbe,
     parSaison: Object.fromEntries([...parSaison].map(([id, a]) => [id, resumerTous(a)])),
     parEquipe: ctx.leger ? undefined : classerGroupes([...parEquipe.values()].map((e) => ligneGroupe(e.nom, e.categorie, e.a))),
-    parCategorie: ctx.leger ? undefined : classerGroupes([...parCategorie].map(([nom, a]) => ligneGroupe(nom, nom, a)), 3, 12),
-    nouveaux: evaluees ? arrondi(inconnus / (evaluees * 11)) : null, sansHistorique,
-    systeme: stats.n > 0 ? { n: stats.n, modele: rapport("modele"), moteur: rapport("moteur"), dernier: rapport("dernier"), frequent: rapport("frequent") } : null,
-    comparaison, score,
+    parCategorie: ctx.leger
+      ? undefined
+      : classerGroupes(
+          [...parCategorie].map(([nom, a]) => ligneGroupe(nom, nom, a)),
+          3,
+          12,
+        ),
+    nouveaux: evaluees ? arrondi(inconnus / (evaluees * 11)) : null,
+    sansHistorique,
+    systeme:
+      stats.n > 0
+        ? { n: stats.n, modele: rapport("modele"), moteur: rapport("moteur"), dernier: rapport("dernier"), frequent: rapport("frequent") }
+        : null,
+    comparaison,
+    score,
     calibration: calibrage.map((b, i) => ({
-      de: i / BANDES, a: (i + 1) / BANDES, n: b.n,
-      probaMoyenne: b.n ? arrondi(b.somme / b.n) : null, tauxObserve: b.n ? arrondi(b.vrais / b.n) : null,
+      de: i / BANDES,
+      a: (i + 1) / BANDES,
+      n: b.n,
+      probaMoyenne: b.n ? arrondi(b.somme / b.n) : null,
+      tauxObserve: b.n ? arrondi(b.vrais / b.n) : null,
     })),
     pires: pires.sort((a, b) => a.onze - b.onze || a.date.localeCompare(b.date) || a.matchId.localeCompare(b.matchId)).slice(0, 30),
-    difficiles: [...lectures.values()].filter((l) => l.n >= 6)
-      .map((l) => ({ nom: l.nom, equipe: l.equipe, matchs: l.n, probaMoyenne: arrondi(l.proba / l.n)!, titularisations: l.titu, perteMoyenne: arrondi(l.perte / l.n)! }))
-      .sort((a, b) => b.perteMoyenne - a.perteMoyenne || b.matchs - a.matchs || a.nom.localeCompare(b.nom) || a.equipe.localeCompare(b.equipe))
+    difficiles: [...lectures.values()]
+      .filter((l) => l.n >= 6)
+      .map((l) => ({
+        nom: l.nom,
+        equipe: l.equipe,
+        matchs: l.n,
+        probaMoyenne: arrondi(l.proba / l.n)!,
+        titularisations: l.titu,
+        perteMoyenne: arrondi(l.perte / l.n)!,
+      }))
+      .sort(
+        (a, b) => b.perteMoyenne - a.perteMoyenne || b.matchs - a.matchs || a.nom.localeCompare(b.nom) || a.equipe.localeCompare(b.equipe),
+      )
       .slice(0, 12),
     alertes,
   };
@@ -667,7 +852,11 @@ class MesureEnCours {
 
   resume(): MesureScore {
     return this.matchs
-      ? { perte: arrondi(this.perte / (2 * this.matchs)), issue: arrondi(this.bons / this.matchs), ecart: arrondi(this.ecart / (2 * this.matchs)) }
+      ? {
+          perte: arrondi(this.perte / (2 * this.matchs)),
+          issue: arrondi(this.bons / this.matchs),
+          ecart: arrondi(this.ecart / (2 * this.matchs)),
+        }
       : { perte: null, issue: null, ecart: null };
   }
 }
@@ -684,7 +873,9 @@ function resumeScore(m: { n: number; modele: MesureEnCours; poisson: MesureEnCou
   const modele = m.modele.resume();
   const poisson = m.poisson.resume();
   return {
-    n: m.n, modele, poisson,
+    n: m.n,
+    modele,
+    poisson,
     retenu: m.n >= MIN_MATCHS_SCORE_COMPARES && modele.perte !== null && poisson.perte !== null && modele.perte <= poisson.perte,
   };
 }
@@ -707,7 +898,9 @@ const meilleur = (a: ResultatEssai, b: ResultatEssai) =>
 export async function entrainer(jeu: JeuDonnees, options: OptionsEntrainement = {}): Promise<ResultatEntrainement> {
   const debut = Date.now();
   if (jeu.etapes.length < 2) {
-    throw new DonneesInsuffisantes(`Il faut au moins deux semaines de matchs datees pour apprendre en predisant la suivante (${jeu.etapes.length} trouvee${jeu.etapes.length > 1 ? "s" : ""}).`);
+    throw new DonneesInsuffisantes(
+      `Il faut au moins deux semaines de matchs datees pour apprendre en predisant la suivante (${jeu.etapes.length} trouvee${jeu.etapes.length > 1 ? "s" : ""}).`,
+    );
   }
   const grille = options.grille?.length ? options.grille : [HYPER_PAR_DEFAUT];
   options.progression?.({ pourcentage: 2, message: `Preparation de ${jeu.resume.feuilles} feuilles sur ${jeu.etapes.length} semaines` });
@@ -731,7 +924,16 @@ export async function entrainer(jeu: JeuDonnees, options: OptionsEntrainement = 
     const legers: ResultatEssai[] = [];
     const finGrille = options.affiner ? 45 : 60;
     for (const [i, h] of grille.entries()) {
-      legers.push(await essayer(h, parFenetre.get(h.fenetre)!, { ...commun, essai: i, essais: grille.length, debut: 10, fin: finGrille, leger: true }));
+      legers.push(
+        await essayer(h, parFenetre.get(h.fenetre)!, {
+          ...commun,
+          essai: i,
+          essais: grille.length,
+          debut: 10,
+          fin: finGrille,
+          leger: true,
+        }),
+      );
     }
     legers.sort(meilleur);
     // Phase 1 bis : les reglages voisins du gagnant (une seule ronde), pour affiner sans essayer toutes les combinaisons.
@@ -743,17 +945,43 @@ export async function entrainer(jeu: JeuDonnees, options: OptionsEntrainement = 
           communs = c;
           parFenetre.set(h.fenetre, prepares);
         }
-        legers.push(await essayer(h, parFenetre.get(h.fenetre)!, { ...commun, essai: i, essais: aEssayer.length, debut: finGrille, fin: 60, leger: true }));
+        legers.push(
+          await essayer(h, parFenetre.get(h.fenetre)!, {
+            ...commun,
+            essai: i,
+            essais: aEssayer.length,
+            debut: finGrille,
+            fin: 60,
+            leger: true,
+          }),
+        );
       }
       legers.sort(meilleur);
     }
     // Phase 2 : le gagnant, entierement : les numeros et le dispositif apprennent aussi, toutes les mesures sont faites.
-    gagnant = await essayer(legers[0].hyper, parFenetre.get(legers[0].hyper.fenetre)!, { ...commun, essai: 0, essais: 1, debut: 60, fin: 100, leger: false });
+    gagnant = await essayer(legers[0].hyper, parFenetre.get(legers[0].hyper.fenetre)!, {
+      ...commun,
+      essai: 0,
+      essais: 1,
+      debut: 60,
+      fin: 100,
+      leger: false,
+    });
     essais = legers.map((r, i) => ({
-      hyper: r.hyper, perte: r.perte, onze: r.global.modele.onze, postes: i === 0 ? gagnant.global.modele.postes : null,
+      hyper: r.hyper,
+      perte: r.perte,
+      onze: r.global.modele.onze,
+      postes: i === 0 ? gagnant.global.modele.postes : null,
     }));
   } else {
-    gagnant = await essayer(grille[0], parFenetre.get(grille[0].fenetre)!, { ...commun, essai: 0, essais: 1, debut: 10, fin: 100, leger: false });
+    gagnant = await essayer(grille[0], parFenetre.get(grille[0].fenetre)!, {
+      ...commun,
+      essai: 0,
+      essais: 1,
+      debut: 10,
+      fin: 100,
+      leger: false,
+    });
     essais = [{ hyper: gagnant.hyper, perte: gagnant.perte, onze: gagnant.global.modele.onze, postes: gagnant.global.modele.postes }];
   }
   if (gagnant.global.modele.n === 0) {
@@ -791,10 +1019,17 @@ export function resumeDuResultat(r: ResultatEntrainement): ResumeModele {
   const refs = (["dernier", "moteur", "frequence"] as const).filter((m) => r.global[m].onze !== null);
   const meilleureRef = refs.sort((a, b) => (r.global[b].onze ?? 0) - (r.global[a].onze ?? 0))[0] ?? null;
   return {
-    hyper: r.hyper, feuilles: r.donnees.feuilles, semaines: r.donnees.etapes, predictions: r.global.modele.n,
-    onze: r.global.modele.onze, postes: r.global.modele.postes,
-    referenceOnze: meilleureRef ? r.global[meilleureRef].onze : null, reference: meilleureRef,
-    perte: r.perte, systemeAppris: r.poids.systeme !== null, systemeRetenu: r.poids.systemeRetenu === true,
+    hyper: r.hyper,
+    feuilles: r.donnees.feuilles,
+    semaines: r.donnees.etapes,
+    predictions: r.global.modele.n,
+    onze: r.global.modele.onze,
+    postes: r.global.modele.postes,
+    referenceOnze: meilleureRef ? r.global[meilleureRef].onze : null,
+    reference: meilleureRef,
+    perte: r.perte,
+    systemeAppris: r.poids.systeme !== null,
+    systemeRetenu: r.poids.systemeRetenu === true,
     derniereSemaine: r.donnees.derniereSemaine,
     scoreRetenu: r.poids.scoreRetenu === true,
   };

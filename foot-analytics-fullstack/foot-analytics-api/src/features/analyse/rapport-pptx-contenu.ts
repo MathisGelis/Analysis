@@ -17,8 +17,22 @@ import { ContenuAnalyse, contenuAnalyse } from "./rapport-pptx-analyse";
 
 /** Toutes les pages, dans l'ordre de la presentation. */
 export const PAGES_RAPPORT = [
-  "couverture", "match", "saison", "comparatif", "forme", "forces", "pistes", "dispositif", "systeme", "onze", "polyvalence", "joueurs",
-  "face", "observations", "ambiance", "cles",
+  "couverture",
+  "match",
+  "saison",
+  "comparatif",
+  "forme",
+  "forces",
+  "pistes",
+  "dispositif",
+  "systeme",
+  "onze",
+  "polyvalence",
+  "joueurs",
+  "face",
+  "observations",
+  "ambiance",
+  "cles",
 ] as const;
 export type PageRapport = (typeof PAGES_RAPPORT)[number];
 
@@ -40,12 +54,33 @@ export const DESCRIPTION_PAGES: Readonly<Record<PageRapport, { titre: string; co
   forces: { titre: "Forces & faiblesses", contenu: "Leurs forces, leurs faiblesses et ce qu'il faut exploiter", groupe: "modele" },
   pistes: { titre: "Pistes pour le match", contenu: "Toutes les pistes chiffrees, atouts, vigilances et contexte", groupe: "analyse" },
   dispositif: { titre: "Dispositif attendu", contenu: "Systeme probable, onze sur le terrain, joueurs a surveiller", groupe: "modele" },
-  systeme: { titre: "Pourquoi ce systeme ?", contenu: "Confiance, source, alternatives et indices tires des numeros de maillot", groupe: "analyse" },
-  onze: { titre: "Onze probable par poste", contenu: "Un joueur par numero (1 a 11), titularisations et autres candidats", groupe: "analyse" },
-  polyvalence: { titre: "Changements de numero", contenu: "Joueurs qui changent de numero (donc de poste) et numeros portes", groupe: "analyse" },
-  joueurs: { titre: "Joueurs cles & discipline", contenu: "Danger, stabilite, fatigue, joueurs cles, buteurs et cartons", groupe: "analyse" },
+  systeme: {
+    titre: "Pourquoi ce systeme ?",
+    contenu: "Confiance, source, alternatives et indices tires des numeros de maillot",
+    groupe: "analyse",
+  },
+  onze: {
+    titre: "Onze probable par poste",
+    contenu: "Un joueur par numero (1 a 11), titularisations et autres candidats",
+    groupe: "analyse",
+  },
+  polyvalence: {
+    titre: "Changements de numero",
+    contenu: "Joueurs qui changent de numero (donc de poste) et numeros portes",
+    groupe: "analyse",
+  },
+  joueurs: {
+    titre: "Joueurs cles & discipline",
+    contenu: "Danger, stabilite, fatigue, joueurs cles, buteurs et cartons",
+    groupe: "analyse",
+  },
   face: { titre: "Face-a-face & arbitre", contenu: "Toutes les rencontres passees et le profil de l'arbitre", groupe: "analyse" },
-  observations: { titre: "Ce qu'on a observe", contenu: "Nos observations de cet adversaire apres nos matchs contre lui : dispositif, points forts, pressing, coups de pied arretes...", groupe: "analyse" },
+  observations: {
+    titre: "Ce qu'on a observe",
+    contenu:
+      "Nos observations de cet adversaire apres nos matchs contre lui : dispositif, points forts, pressing, coups de pied arretes...",
+    groupe: "analyse",
+  },
   ambiance: { titre: "Ambiance & infos", contenu: "Public, dernieres confrontations, arbitrage, infos pratiques", groupe: "modele" },
   cles: { titre: "Nos 3 cles du match", contenu: "Trois consignes et le message du coach", groupe: "modele" },
 };
@@ -69,17 +104,35 @@ export interface ContenuRapport extends ContenuAnalyse {
   /** Pied de page : "CLUB EQUIPE". */
   libelleEquipe: string;
   couverture: { entete: string; club: string; affiche: string; date: string; lieu: string; classement: string };
-  match: { jour: string; convocation: string; adresse: string; enjeu: string; surface: string; dimensions: string; etat: string; aSavoir: string };
+  match: {
+    jour: string;
+    convocation: string;
+    adresse: string;
+    enjeu: string;
+    surface: string;
+    dimensions: string;
+    etat: string;
+    aSavoir: string;
+  };
   saison: {
-    classement: string; points: string; vnd: string; bp: string; bc: string;
+    classement: string;
+    points: string;
+    vnd: string;
+    bp: string;
+    bc: string;
     derniers: { issue: "V" | "N" | "D"; libelle: string; score: string }[];
-    domicile: [string, string, string]; exterieur: [string, string, string];
-    jaunes: string; rouges: string; buteur: string;
+    domicile: [string, string, string];
+    exterieur: [string, string, string];
+    jaunes: string;
+    rouges: string;
+    buteur: string;
   };
   /** `taille` : police des puces en centiemes de point (plus il y a de puces, plus elle est petite pour tenir dans la carte). */
   forces: { forces: string[]; faiblesses: string[]; exploiter: string; taille: number; espaceAvant: number };
   dispositif: {
-    systeme: string | null; titre: string; source: string;
+    systeme: string | null;
+    titre: string;
+    source: string;
     /** Nom a ecrire sous chaque numero du terrain (vide : numero sans joueur probable). */
     noms: Record<number, string>;
     surveiller: { numero: string; titre: string; detail: string }[];
@@ -129,10 +182,21 @@ export function couper(texte: string, max: number): string {
 
 /** Nom de famille tel que la feuille l'ecrit (en majuscules) ; a defaut le nom entier. */
 function nomDeFamille(nom: string): string {
-  return nom.split(" ").filter((m) => m.length > 1 && m === m.toUpperCase()).join(" ") || nom;
+  return (
+    nom
+      .split(" ")
+      .filter((m) => m.length > 1 && m === m.toUpperCase())
+      .join(" ") || nom
+  );
 }
 
-const cle = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const cle = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
 /**
  * Les puces d'une carte de la page "Forces & faiblesses" (hauteur utile 125 pt, largeur 257 pt) : la plus grande police
@@ -144,7 +208,13 @@ export function ajusterPuces(colonnes: string[][]): { colonnes: string[][]; tail
     const lignes = textes.reduce((s, t) => s + Math.max(1, Math.ceil(t.length / caracteresParLigne)), 0);
     return lignes * (taille / 100) * 1.2 + Math.max(0, textes.length - 1) * (espace / 100);
   };
-  for (const [taille, espace] of [[1300, 1000], [1200, 800], [1100, 600], [1000, 500], [900, 400]] as const) {
+  for (const [taille, espace] of [
+    [1300, 1000],
+    [1200, 800],
+    [1100, 600],
+    [1000, 500],
+    [900, 400],
+  ] as const) {
     if (colonnes.every((c) => hauteur(c, taille, espace) <= 125)) return { colonnes, taille, espaceAvant: espace };
   }
   // Rien ne tient : on coupe, la page "Pistes pour le match" porte le texte entier.
@@ -158,12 +228,16 @@ function tailleCles(textes: string[]): number {
 }
 
 export function contenuRapport(r: RapportPrematch): ContenuRapport {
-  const moi = r.monEquipe, adv = r.adversaire, m = r.match;
+  const moi = r.monEquipe,
+    adv = r.adversaire,
+    m = r.match;
   const lieu = m ? (m.domicile ? "Domicile" : "Extérieur") : "";
   const journee = (m?.journee ?? "").trim();
   const journeeCourte = /^\d+$/.test(journee) ? `J${journee}` : journee;
 
-  const parties = [journeeCourte, r.championnat.competition ?? "", r.championnat.poule ? `Poule ${r.championnat.poule}` : ""].filter((x) => x !== "");
+  const parties = [journeeCourte, r.championnat.competition ?? "", r.championnat.poule ? `Poule ${r.championnat.poule}` : ""].filter(
+    (x) => x !== "",
+  );
   const classementAdv = adv.bilan.rang !== null ? `${rang(adv.bilan.rang)}${adv.bilan.pts !== null ? ` · ${adv.bilan.pts} pts` : ""}` : "";
 
   const heureCourte = heure(m?.heure, true);
@@ -198,22 +272,30 @@ export function contenuRapport(r: RapportPrematch): ContenuRapport {
       : probable.source === "numeros"
         ? `Déduit des numéros, ${pluriel(probable.matchsNumeros, "feuille")} (${probable.confiance} %) : à confirmer`
         : `Dispositifs saisis + numéros (${probable.confiance} %)`
-    : Object.keys(noms).length > 0 ? "Système inconnu : onze lu dans les numéros de maillot" : "";
+    : Object.keys(noms).length > 0
+      ? "Système inconnu : onze lu dans les numéros de maillot"
+      : "";
 
   const joueurs = a ? joueursASurveiller(r) : [];
 
   // --- ambiance et infos
   const f = r.faceAFace;
-  const confrontations = f.bilan.joues > 0
-    ? [
-      `Bilan : ${f.bilan.v} V, ${f.bilan.n} N, ${f.bilan.d} D en ${pluriel(f.bilan.joues, "match")}`,
-      ...f.rencontres.slice(0, 2).map((x) => `${x.date ?? ""}${x.date ? " : " : ""}${x.bp}-${x.bc} ${x.domicile ? "chez nous" : "chez eux"}`.trim()),
-    ]
-    : [""];
+  const confrontations =
+    f.bilan.joues > 0
+      ? [
+          `Bilan : ${f.bilan.v} V, ${f.bilan.n} N, ${f.bilan.d} D en ${pluriel(f.bilan.joues, "match")}`,
+          ...f.rencontres
+            .slice(0, 2)
+            .map((x) => `${x.date ?? ""}${x.date ? " : " : ""}${x.bp}-${x.bc} ${x.domicile ? "chez nous" : "chez eux"}`.trim()),
+        ]
+      : [""];
   const arbitre = r.arbitre
     ? `${r.arbitre.nom}${r.arbitre.profil ? ` (${r.arbitre.profil.toLowerCase()})` : ""} : ${String(r.arbitre.cartonsParMatch).replace(".", ",")} cartons par match sur ${pluriel(r.arbitre.matchsPrincipal, "match")}`
-    : m?.arbitre ? `${m.arbitre} : pas encore d'historique` : "";
-  const avertis = (a?.avertis ?? []).slice(0, 5)
+    : m?.arbitre
+      ? `${m.arbitre} : pas encore d'historique`
+      : "";
+  const avertis = (a?.avertis ?? [])
+    .slice(0, 5)
     .map((x) => `${nomDeFamille(x.nom)} (${x.jaunes} J${x.rouges > 0 ? `, ${x.rouges} R` : ""})`);
 
   // --- les 3 cles : d'abord ce qu'on peut exploiter, puis ce dont il faut se mefier
@@ -234,26 +316,48 @@ export function contenuRapport(r: RapportPrematch): ContenuRapport {
       convocation: "",
       adresse: m?.terrain?.trim() ?? "",
       enjeu,
-      surface: "", dimensions: "", etat: "", aSavoir: "",
+      surface: "",
+      dimensions: "",
+      etat: "",
+      aSavoir: "",
     },
     saison: {
-      classement: rang(b.rang), points: b.pts !== null ? String(b.pts) : "",
-      vnd: connu ? `${b.v}-${b.n}-${b.d}` : "", bp: connu ? String(b.bp) : "", bc: connu ? String(b.bc) : "",
+      classement: rang(b.rang),
+      points: b.pts !== null ? String(b.pts) : "",
+      vnd: connu ? `${b.v}-${b.n}-${b.d}` : "",
+      bp: connu ? String(b.bp) : "",
+      bc: connu ? String(b.bc) : "",
       derniers: adv.derniersMatchs.slice(0, 3).map((x) => ({
         issue: x.issue,
         libelle: `${/^\d+$/.test(x.journee ?? "") ? `J${x.journee}` : x.journee || jourMois(x.date)}  ${x.adversaire}`.trim(),
         score: `${x.bp} - ${x.bc} · ${x.domicile ? "Dom" : "Ext"}`,
       })),
-      domicile: lignesLieu(adv.lieux.domicile), exterieur: lignesLieu(adv.lieux.exterieur),
-      jaunes: a ? pluriel(a.discipline.jaunes, "jaune") : "", rouges: a ? pluriel(a.discipline.rouges, "rouge") : "",
+      domicile: lignesLieu(adv.lieux.domicile),
+      exterieur: lignesLieu(adv.lieux.exterieur),
+      jaunes: a ? pluriel(a.discipline.jaunes, "jaune") : "",
+      rouges: a ? pluriel(a.discipline.rouges, "rouge") : "",
       buteur: buteur ? `${buteur.nom} — ${pluriel(buteur.buts, "but")}` : "",
     },
-    forces: { forces: puces.colonnes[0], faiblesses: puces.colonnes[1], exploiter: atouts[0] ? couper(atouts[0].detail, 220) : "", taille: puces.taille, espaceAvant: puces.espaceAvant },
-    dispositif: {
-      systeme: probable?.systeme ?? null, titre: probable ? `Dispositif attendu : ${probable.systeme}` : "Dispositif attendu : ",
-      source, noms, surveiller: joueurs,
+    forces: {
+      forces: puces.colonnes[0],
+      faiblesses: puces.colonnes[1],
+      exploiter: atouts[0] ? couper(atouts[0].detail, 220) : "",
+      taille: puces.taille,
+      espaceAvant: puces.espaceAvant,
     },
-    ambiance: { publicAmbiance: "", confrontations, arbitrage: arbitre, infos: avertis.length ? `Les plus avertis : ${avertis.join(", ")}` : "" },
+    dispositif: {
+      systeme: probable?.systeme ?? null,
+      titre: probable ? `Dispositif attendu : ${probable.systeme}` : "Dispositif attendu : ",
+      source,
+      noms,
+      surveiller: joueurs,
+    },
+    ambiance: {
+      publicAmbiance: "",
+      confrontations,
+      arbitrage: arbitre,
+      infos: avertis.length ? `Les plus avertis : ${avertis.join(", ")}` : "",
+    },
     cles: { cles: [cles[0] ?? "", cles[1] ?? "", cles[2] ?? ""], message: "", taille: tailleCles(cles) },
     ...contenuAnalyse(r),
   };
@@ -281,7 +385,16 @@ function joueursASurveiller(r: RapportPrematch): ContenuRapport["dispositif"]["s
     const profil = profils.find((p) => cle(p.nom) === c.cle);
     const numero = place?.numero ?? profil?.numeros[0]?.numero ?? null;
     const ligneNum = ligneDuNumero(numero);
-    const poste = ligneNum === "GB" ? "Gardien" : ligneNum === "DEF" ? "Défenseur" : ligneNum === "MIL" ? "Milieu" : ligneNum === "ATT" ? "Attaquant" : "";
+    const poste =
+      ligneNum === "GB"
+        ? "Gardien"
+        : ligneNum === "DEF"
+          ? "Défenseur"
+          : ligneNum === "MIL"
+            ? "Milieu"
+            : ligneNum === "ATT"
+              ? "Attaquant"
+              : "";
     return {
       numero: numero !== null && posteDuNumero(numero) ? String(numero) : "",
       titre: `${nomDeFamille(c.nom)}${poste ? ` — ${poste}` : ""}`,

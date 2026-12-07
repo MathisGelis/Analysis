@@ -19,9 +19,14 @@ export function ordreDeCopie(metadatas: EntityMetadata[]): EntityMetadata[] {
   const ordre: EntityMetadata[] = [];
   while (restantes.size) {
     const pretes = [...restantes].filter((m) =>
-      m.foreignKeys.every((fk) => fk.referencedEntityMetadata === m || faites.has(fk.referencedEntityMetadata)));
+      m.foreignKeys.every((fk) => fk.referencedEntityMetadata === m || faites.has(fk.referencedEntityMetadata)),
+    );
     if (pretes.length === 0) throw new Error(`Cycle de cles etrangeres entre : ${[...restantes].map((m) => m.tableName).join(", ")}`);
-    for (const m of pretes) { restantes.delete(m); faites.add(m); ordre.push(m); }
+    for (const m of pretes) {
+      restantes.delete(m);
+      faites.add(m);
+      ordre.push(m);
+    }
   }
   return ordre;
 }
@@ -45,7 +50,11 @@ export interface OptionsCopie {
   journal?: (ligne: string) => void;
 }
 
-export interface BilanTable { table: string; source: number; cible: number }
+export interface BilanTable {
+  table: string;
+  source: number;
+  cible: number;
+}
 
 export async function copierBase(source: DataSource, cible: DataSource, options: OptionsCopie = {}): Promise<BilanTable[]> {
   const log = options.journal ?? (() => {});
@@ -78,10 +87,15 @@ export async function copierBase(source: DataSource, cible: DataSource, options:
       for (let debut = 0; debut < lignes.length; debut += lot) {
         const morceau = lignes.slice(debut, debut + lot);
         const valeurs: unknown[] = [];
-        const groupes = morceau.map((ligne) => `(${colonnes.map((c) => {
-          valeurs.push(convertirValeur(c, ligne[c.databaseName]));
-          return `$${valeurs.length}`;
-        }).join(", ")})`);
+        const groupes = morceau.map(
+          (ligne) =>
+            `(${colonnes
+              .map((c) => {
+                valeurs.push(convertirValeur(c, ligne[c.databaseName]));
+                return `$${valeurs.length}`;
+              })
+              .join(", ")})`,
+        );
         await tx.query(`INSERT INTO ${t(m)} (${colonnes.map((c) => q(c.databaseName)).join(", ")}) VALUES ${groupes.join(", ")}`, valeurs);
       }
       const [{ n }] = await tx.query(`SELECT COUNT(*)::int AS n FROM ${t(m)}`);
@@ -91,6 +105,7 @@ export async function copierBase(source: DataSource, cible: DataSource, options:
   });
 
   const ecarts = bilan.filter((b) => b.source !== b.cible);
-  if (ecarts.length) throw new Error(`Comptes differents apres copie : ${ecarts.map((b) => `${b.table} ${b.source} -> ${b.cible}`).join(", ")}`);
+  if (ecarts.length)
+    throw new Error(`Comptes differents apres copie : ${ecarts.map((b) => `${b.table} ${b.source} -> ${b.cible}`).join(", ")}`);
   return bilan;
 }

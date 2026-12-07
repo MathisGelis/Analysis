@@ -62,7 +62,11 @@ function lignesDepliees(texte: string): string[] {
   return lignes.filter((l) => l.length > 0);
 }
 
-interface Propriete { nom: string; params: Record<string, string>; valeur: string }
+interface Propriete {
+  nom: string;
+  params: Record<string, string>;
+  valeur: string;
+}
 
 function lirePropriete(ligne: string): Propriete | null {
   // NOM;PARAM=valeur;PARAM2="va:leur":valeur : le premier ":" hors guillemets separe les parametres de la valeur.
@@ -71,7 +75,10 @@ function lirePropriete(ligne: string): Propriete | null {
   for (let i = 0; i < ligne.length; i++) {
     const c = ligne[i];
     if (c === '"') entreGuillemets = !entreGuillemets;
-    else if (c === ":" && !entreGuillemets) { coupe = i; break; }
+    else if (c === ":" && !entreGuillemets) {
+      coupe = i;
+      break;
+    }
   }
   if (coupe < 0) return null;
   const [nom, ...params] = ligne.slice(0, coupe).split(";");
@@ -97,7 +104,13 @@ export function dateHeureParis(v: string): { date: string; heure: string | null 
   if (!z) return { date: `${a}-${mo}-${j}`, heure: `${h}:${mi}` };
   const instant = new Date(Date.UTC(+a, +mo - 1, +j, +h, +mi));
   const p = new Intl.DateTimeFormat("fr-FR", {
-    timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false,
+    timeZone: "Europe/Paris",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
   }).formatToParts(instant);
   const get = (t: string) => p.find((x) => x.type === t)?.value ?? "00";
   return { date: `${get("year")}-${get("month")}-${get("day")}`, heure: `${DEUX(+get("hour") % 24)}:${get("minute")}` };
@@ -119,7 +132,10 @@ const norme = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerC
 function clubsDuTitre(titre: string): { journee: string | null; dom: string; ext: string } | null {
   const mJ = titre.match(/^J\s*(\d+)\s+-\s+(.*)$/i);
   const reste = mJ ? mJ[2] : titre;
-  const parties = reste.split(/\s+-\s+/).map((p) => p.trim()).filter(Boolean);
+  const parties = reste
+    .split(/\s+-\s+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
   if (parties.length !== 2) return null;
   return { journee: mJ ? mJ[1] : null, dom: parties[0], ext: parties[1] };
 }
@@ -144,7 +160,10 @@ function nosMots(fiches: string[][]): string[] | null {
   for (let taille = premiere.length - 1; taille >= 1 && !meilleure; taille--) {
     for (const debut of [0, premiere.length - taille]) {
       const suite = premiere.slice(debut, debut + taille);
-      if (pleines.every((f) => f.length > taille && (auDebut(f, suite) || alaFin(f, suite)))) { meilleure = suite; break; }
+      if (pleines.every((f) => f.length > taille && (auDebut(f, suite) || alaFin(f, suite)))) {
+        meilleure = suite;
+        break;
+      }
     }
   }
   return meilleure;
@@ -171,7 +190,16 @@ export function nomLisible(mots: string[]): string {
     if (m.length === 1 && !PETITS_MOTS.has(m)) {
       let j = i;
       while (j < mots.length && mots[j].length === 1 && !PETITS_MOTS.has(mots[j])) j++;
-      if (j - i >= 2) { sortie.push(`${mots.slice(i, j).map((x) => x.toUpperCase()).join(".")}.`); i = j - 1; continue; }
+      if (j - i >= 2) {
+        sortie.push(
+          `${mots
+            .slice(i, j)
+            .map((x) => x.toUpperCase())
+            .join(".")}.`,
+        );
+        i = j - 1;
+        continue;
+      }
     }
     sortie.push(PETITS_MOTS.has(m) && sortie.length ? m : m.charAt(0).toUpperCase() + m.slice(1));
   }
@@ -182,13 +210,15 @@ export function nomLisible(mots: string[]): string {
 //  Analyse d'un fichier
 // ---------------------------------------------------------------------------
 
-interface Evenement { props: Propriete[] }
+interface Evenement {
+  props: Propriete[];
+}
 
 function evenementsDe(lignes: string[]): { entete: Propriete[]; evenements: Evenement[] } {
   const entete: Propriete[] = [];
   const evenements: Evenement[] = [];
   let courant: Evenement | null = null;
-  let profondeur = 0;                       // VALARM, VTIMEZONE... : on ne lit que les proprietes de niveau VEVENT
+  let profondeur = 0; // VALARM, VTIMEZONE... : on ne lit que les proprietes de niveau VEVENT
   for (const l of lignes) {
     const p = lirePropriete(l);
     if (!p) continue;
@@ -198,8 +228,10 @@ function evenementsDe(lignes: string[]): { entete: Propriete[]; evenements: Even
       continue;
     }
     if (p.nom === "END") {
-      if (p.valeur === "VEVENT" && courant) { evenements.push(courant); courant = null; }
-      else if (p.valeur !== "VCALENDAR") profondeur = Math.max(0, profondeur - 1);
+      if (p.valeur === "VEVENT" && courant) {
+        evenements.push(courant);
+        courant = null;
+      } else if (p.valeur !== "VCALENDAR") profondeur = Math.max(0, profondeur - 1);
       continue;
     }
     if (profondeur > 0) continue;
@@ -217,8 +249,17 @@ export function analyserCalendrier(texte: string): CalendrierAnalyse {
 
   const ignores: string[] = [];
   interface Brut {
-    idFff: string; journee: string | null; dom: string; ext: string; date: string; heure: string | null;
-    competition: string | null; lieu: string | null; modifieLe: string | null; fiche: string | null; mots: string[];
+    idFff: string;
+    journee: string | null;
+    dom: string;
+    ext: string;
+    date: string;
+    heure: string | null;
+    competition: string | null;
+    lieu: string | null;
+    modifieLe: string | null;
+    fiche: string | null;
+    mots: string[];
   }
   const bruts: Brut[] = [];
   for (const e of evenements) {
@@ -227,39 +268,67 @@ export function analyserCalendrier(texte: string): CalendrierAnalyse {
     const debut = val(e.props, "DTSTART");
     const dh = debut ? dateHeureParis(debut.valeur.trim()) : null;
     const clubs = clubsDuTitre(titre);
-    if (!uid || !dh || !clubs) { ignores.push(titre || uid || "evenement sans titre"); continue; }
+    if (!uid || !dh || !clubs) {
+      ignores.push(titre || uid || "evenement sans titre");
+      continue;
+    }
     const description = texteDe(val(e.props, "DESCRIPTION")?.valeur ?? "");
     const fiche = description.match(/https?:\/\/\S+/)?.[0] ?? null;
     const competition = description.split("\n")[0].trim() || null;
     bruts.push({
-      idFff: uid.replace(/@.*$/, ""), journee: clubs.journee, dom: clubs.dom, ext: clubs.ext, date: dh.date, heure: dh.heure,
+      idFff: uid.replace(/@.*$/, ""),
+      journee: clubs.journee,
+      dom: clubs.dom,
+      ext: clubs.ext,
+      date: dh.date,
+      heure: dh.heure,
       competition: competition && !/^https?:/.test(competition) && !/^Voir /i.test(competition) ? competition : null,
-      lieu: texteDe(val(e.props, "LOCATION")?.valeur ?? "").replace(/\s+/g, " ").trim() || null,
-      modifieLe: stampIso(val(e.props, "DTSTAMP")?.valeur.trim()), fiche, mots: motsDeLaFiche(fiche),
+      lieu:
+        texteDe(val(e.props, "LOCATION")?.valeur ?? "")
+          .replace(/\s+/g, " ")
+          .trim() || null,
+      modifieLe: stampIso(val(e.props, "DTSTAMP")?.valeur.trim()),
+      fiche,
+      mots: motsDeLaFiche(fiche),
     });
   }
 
   // Notre nom : celui qui revient dans (presque) tous les matchs. Il en faut au moins 2 et un net vainqueur.
   const compte = new Map<string, { nom: string; n: number }>();
-  for (const b of bruts) for (const n of [b.dom, b.ext]) {
-    const c = compte.get(norme(n)) ?? { nom: n, n: 0 };
-    c.n++;
-    compte.set(norme(n), c);
-  }
+  for (const b of bruts)
+    for (const n of [b.dom, b.ext]) {
+      const c = compte.get(norme(n)) ?? { nom: n, n: 0 };
+      c.n++;
+      compte.set(norme(n), c);
+    }
   const classes = [...compte.values()].sort((x, y) => y.n - x.n);
   const notre = classes.length && classes[0].n >= 2 && (classes.length === 1 || classes[0].n > classes[1].n) ? classes[0].nom : null;
   const nous = nosMots(bruts.map((b) => b.mots));
 
   const matchs: MatchCalendrier[] = [];
   for (const b of bruts) {
-    if (!notre) { ignores.push(`${b.dom} - ${b.ext} (equipe du calendrier non identifiee)`); continue; }
+    if (!notre) {
+      ignores.push(`${b.dom} - ${b.ext} (equipe du calendrier non identifiee)`);
+      continue;
+    }
     const domicile = norme(b.dom) === norme(notre);
-    if (!domicile && norme(b.ext) !== norme(notre)) { ignores.push(`${b.dom} - ${b.ext} (ne concerne pas ${notre})`); continue; }
+    if (!domicile && norme(b.ext) !== norme(notre)) {
+      ignores.push(`${b.dom} - ${b.ext} (ne concerne pas ${notre})`);
+      continue;
+    }
     const mots = adversaireDeLaFiche(b.mots, nous, domicile);
     matchs.push({
-      idFff: b.idFff, journee: b.journee, date: b.date, heure: b.heure, competition: b.competition, lieu: b.lieu,
-      domicile, adversaire: domicile ? b.ext : b.dom, adversaireComplet: mots ? nomLisible(mots) : null,
-      modifieLe: b.modifieLe, fiche: b.fiche,
+      idFff: b.idFff,
+      journee: b.journee,
+      date: b.date,
+      heure: b.heure,
+      competition: b.competition,
+      lieu: b.lieu,
+      domicile,
+      adversaire: domicile ? b.ext : b.dom,
+      adversaireComplet: mots ? nomLisible(mots) : null,
+      modifieLe: b.modifieLe,
+      fiche: b.fiche,
     });
   }
   matchs.sort((x, y) => `${x.date} ${x.heure ?? ""}`.localeCompare(`${y.date} ${y.heure ?? ""}`));

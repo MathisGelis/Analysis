@@ -18,10 +18,17 @@ describe("analyserNumeros : postes", () => {
     expect(a.matchs).toBe(3);
     expect(a.fiabilite).toMatchObject({ exploitable: true, part: 1 });
     expect(a.onze.map((p) => [p.numero, p.poste, p.nom, p.fois, p.origine])).toEqual([
-      [1, "GB", "Joueur 1", 3, "numero"], [2, "DD", "Joueur 2", 3, "numero"], [3, "DG", "Joueur 3", 3, "numero"],
-      [4, "DCD", "Joueur 4", 3, "numero"], [5, "DCG", "Joueur 5", 3, "numero"], [6, "MDC", "Joueur 6", 3, "numero"],
-      [7, "AG", "Joueur 7", 3, "numero"], [8, "MC", "Joueur 8", 3, "numero"], [9, "BU", "Joueur 9", 3, "numero"],
-      [10, "MO", "Joueur 10", 3, "numero"], [11, "AD", "Joueur 11", 3, "numero"],
+      [1, "GB", "Joueur 1", 3, "numero"],
+      [2, "DD", "Joueur 2", 3, "numero"],
+      [3, "DG", "Joueur 3", 3, "numero"],
+      [4, "DCD", "Joueur 4", 3, "numero"],
+      [5, "DCG", "Joueur 5", 3, "numero"],
+      [6, "MDC", "Joueur 6", 3, "numero"],
+      [7, "AG", "Joueur 7", 3, "numero"],
+      [8, "MC", "Joueur 8", 3, "numero"],
+      [9, "BU", "Joueur 9", 3, "numero"],
+      [10, "MO", "Joueur 10", 3, "numero"],
+      [11, "AD", "Joueur 11", 3, "numero"],
     ]);
     expect(a.systeme).toBeNull();
     expect(a.indices).toEqual([]);
@@ -34,7 +41,7 @@ describe("analyserNumeros : postes", () => {
     const gb = a.onze[0];
     expect([gb.numero, gb.poste, gb.nom, gb.fois, gb.origine]).toEqual([1, "GB", "Joueur 1", 3, "numero"]);
     expect(a.onze.every((p) => p.joueur !== null)).toBe(true);
-    expect(a.profils.find((p) => p.nom === "Joueur 1")!.polyvalent).toBe(false);   // 16 et 1 : meme poste, pas un changement de poste
+    expect(a.profils.find((p) => p.nom === "Joueur 1")!.polyvalent).toBe(false); // 16 et 1 : meme poste, pas un changement de poste
     expect(a.systeme).toBeNull();
   });
 
@@ -64,12 +71,20 @@ describe("analyserNumeros : postes", () => {
 
   it("un joueur qui change de numero n'occupe qu'un poste : le plus recent et frequent, l'autre poste revient a un autre", () => {
     // p3 (DG) joue 3 aux deux premiers matchs puis 4 aux trois derniers ; p4 (DCD) ne joue que les deux premiers.
-    const a = analyserNumeros([
-      ...feuille("m1", "01/09/2025"), ...feuille("m2", "08/09/2025"),
-      ...feuille("m3", "15/09/2025", { p3: 4 }), ...feuille("m4", "22/09/2025", { p3: 4 }), ...feuille("m5", "29/09/2025", { p3: 4 }),
-    ].filter((l) => !(l.joueur === "p4" && ["m3", "m4", "m5"].includes(l.matchId))));
+    const a = analyserNumeros(
+      [
+        ...feuille("m1", "01/09/2025"),
+        ...feuille("m2", "08/09/2025"),
+        ...feuille("m3", "15/09/2025", { p3: 4 }),
+        ...feuille("m4", "22/09/2025", { p3: 4 }),
+        ...feuille("m5", "29/09/2025", { p3: 4 }),
+      ].filter((l) => !(l.joueur === "p4" && ["m3", "m4", "m5"].includes(l.matchId))),
+    );
     const p3 = a.profils.find((p) => p.joueur === "p3")!;
-    expect(p3.numeros).toEqual([{ numero: 4, poste: "DCD", fois: 3 }, { numero: 3, poste: "DG", fois: 2 }]);
+    expect(p3.numeros).toEqual([
+      { numero: 4, poste: "DCD", fois: 3 },
+      { numero: 3, poste: "DG", fois: 2 },
+    ]);
     expect(p3.principal).toBe("DCD");
     expect(p3.polyvalent).toBe(true);
     expect(a.onze.find((p) => p.numero === 4)).toMatchObject({ joueur: "p3", fois: 3, origine: "numero" });
@@ -79,9 +94,7 @@ describe("analyserNumeros : postes", () => {
   });
 
   it("poste sans joueur possible : vide, jamais invente", () => {
-    const a = analyserNumeros([
-      ...saison({}, {}).filter((l) => l.joueur !== "p9"),
-    ]);
+    const a = analyserNumeros([...saison({}, {}).filter((l) => l.joueur !== "p9")]);
     expect(a.onze.find((p) => p.numero === 9)).toMatchObject({ joueur: null, nom: null, origine: null, fois: 0 });
   });
 
@@ -122,10 +135,12 @@ describe("analyserNumeros : systeme d'apres les changements de numero", () => {
     const a = analyserNumeros(saison({ p2: 4, p4: 2 }, {}, { p2: 4, p4: 2 }, {}, {}));
     const indice = a.indices.find((i) => i.regle === "lateral-axe");
     expect(indice).toBeDefined();
-    expect(indice!.texte).toMatch(/Joueur 2 porte le 2 \(3 fois\) et le 4 \(2 fois\) : un lateral qui passe dans l'axe \(DD\/DG vers DC\) : defense a 4/);
+    expect(indice!.texte).toMatch(
+      /Joueur 2 porte le 2 \(3 fois\) et le 4 \(2 fois\) : un lateral qui passe dans l'axe \(DD\/DG vers DC\) : defense a 4/,
+    );
     expect(a.structure.defense).toEqual({ lignes: 4, part: 100 });
-    expect(a.structure.attaque).toBeNull();                       // trois systemes a 4 derriere, 1, 2 ou 3 devant : rien d'affirme
-    expect(a.systeme).toBeNull();                                  // ... donc pas de systeme : 4-4-2, 4-3-3 et 4-2-3-1 sont a egalite
+    expect(a.structure.attaque).toBeNull(); // trois systemes a 4 derriere, 1, 2 ou 3 devant : rien d'affirme
+    expect(a.systeme).toBeNull(); // ... donc pas de systeme : 4-4-2, 4-3-3 et 4-2-3-1 sont a egalite
     expect(a.notes.join(" ")).toMatch(/ne tranchent pas/);
   });
 
@@ -133,7 +148,7 @@ describe("analyserNumeros : systeme d'apres les changements de numero", () => {
     const a = analyserNumeros(saison(...echanges(6, "attaque")));
     expect(a.indices.some((i) => i.regle === "deux-attaquants")).toBe(true);
     expect(a.structure.attaque).toEqual({ attaquants: 2, part: 100 });
-    expect(a.structure.defense).toBeNull();                        // 4-4-2, 3-5-2 et 5-3-2 : la defense n'est pas lue
+    expect(a.structure.defense).toBeNull(); // 4-4-2, 3-5-2 et 5-3-2 : la defense n'est pas lue
     expect(a.systeme).toBeNull();
   });
 
@@ -147,7 +162,7 @@ describe("analyserNumeros : systeme d'apres les changements de numero", () => {
     const a = analyserNumeros(saison({ p2: 7, p7: 2 }, {}, { p2: 7, p7: 2 }, {}));
     expect(a.indices.some((i) => i.regle === "lateral-piston")).toBe(true);
     expect(a.systeme).toBeNull();
-    expect(a.structure.defense).toBeNull();                        // 3 ou 5 : aucune valeur ne domine
+    expect(a.structure.defense).toBeNull(); // 3 ou 5 : aucune valeur ne domine
   });
 
   it("les indices se cumulent : lateral dans l'axe + deux attaquants -> 4-4-2, seul systeme soutenu par les deux", () => {
@@ -160,16 +175,16 @@ describe("analyserNumeros : systeme d'apres les changements de numero", () => {
   });
 
   it("des indices contradictoires ne donnent aucun systeme : une defense a 4 ET des pistons autant l'un que l'autre", () => {
-    const a = analyserNumeros(saison(
-      ...Array.from({ length: 6 }, (_, i): Record<string, number> => (i % 2 ? {} : { p2: 4, p4: 2, p3: 7, p7: 3 })),
-    ));
+    const a = analyserNumeros(
+      saison(...Array.from({ length: 6 }, (_, i): Record<string, number> => (i % 2 ? {} : { p2: 4, p4: 2, p3: 7, p7: 3 }))),
+    );
     expect(a.indices.map((i) => i.regle)).toEqual(expect.arrayContaining(["lateral-axe", "lateral-piston"]));
     expect(a.systeme).toBeNull();
     expect(a.notes.join(" ")).toMatch(/ne tranchent pas/);
   });
 
   it("la confiance reste plafonnee et d'autant plus basse que les preuves sont minces : un changement isole ne dit rien", () => {
-    const isole = analyserNumeros(saison({}, {}, {}, {}, { p9: 10, p10: 9 }));         // un seul changement, tout recent
+    const isole = analyserNumeros(saison({}, {}, {}, {}, { p9: 10, p10: 9 })); // un seul changement, tout recent
     expect(isole.systeme).toBeNull();
     expect(isole.structure).toEqual({ defense: null, attaque: null });
     expect(isole.notes.join(" ")).toMatch(/Peu de changements de numero/);
@@ -203,7 +218,9 @@ describe("analyserNumeros : systeme d'apres les changements de numero", () => {
   });
 
   it("la force totale d'une regle est plafonnee, tous joueurs confondus", () => {
-    const changements: Record<string, number>[] = Array.from({ length: 6 }, (_, i): Record<string, number> => (i % 2 ? {} : { p2: 4, p3: 5, p4: 2, p5: 3, p9: 10, p10: 9 }));
+    const changements: Record<string, number>[] = Array.from({ length: 6 }, (_, i): Record<string, number> =>
+      i % 2 ? {} : { p2: 4, p3: 5, p4: 2, p5: 3, p9: 10, p10: 9 },
+    );
     const a = analyserNumeros(saison(...changements));
     const total = a.indices.filter((i) => i.regle === "lateral-axe").reduce((s, i) => s + i.force, 0);
     expect(total).toBeLessThanOrEqual(3);
@@ -216,11 +233,28 @@ describe("structureDe", () => {
   });
 
   it("lit les lignes dans une distribution quelconque (dispositifs saisis compris)", () => {
-    expect(structureDe({ distribution: [{ systeme: "4-4-2", poids: 50 }, { systeme: "4-4-1-1", poids: 30 }, { systeme: "3-5-2", poids: 20 }] }))
-      .toEqual({ defense: { lignes: 4, part: 80 }, attaque: { attaquants: 2, part: 70 } });
+    expect(
+      structureDe({
+        distribution: [
+          { systeme: "4-4-2", poids: 50 },
+          { systeme: "4-4-1-1", poids: 30 },
+          { systeme: "3-5-2", poids: 20 },
+        ],
+      }),
+    ).toEqual({ defense: { lignes: 4, part: 80 }, attaque: { attaquants: 2, part: 70 } });
     // Aucune valeur ne domine (40 / 30 / 30) : rien n'est affirme.
-    expect(structureDe({ distribution: [{ systeme: "4-4-2", poids: 40 }, { systeme: "4-3-3", poids: 30 }, { systeme: "4-2-3-1", poids: 30 }] }).attaque).toBeNull();
-    expect(structureDe({ distribution: [{ systeme: "4-3-3", poids: 100 }] }))
-      .toEqual({ defense: { lignes: 4, part: 100 }, attaque: { attaquants: 3, part: 100 } });
+    expect(
+      structureDe({
+        distribution: [
+          { systeme: "4-4-2", poids: 40 },
+          { systeme: "4-3-3", poids: 30 },
+          { systeme: "4-2-3-1", poids: 30 },
+        ],
+      }).attaque,
+    ).toBeNull();
+    expect(structureDe({ distribution: [{ systeme: "4-3-3", poids: 100 }] })).toEqual({
+      defense: { lignes: 4, part: 100 },
+      attaque: { attaquants: 3, part: 100 },
+    });
   });
 });

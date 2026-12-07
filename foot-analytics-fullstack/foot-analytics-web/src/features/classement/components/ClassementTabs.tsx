@@ -8,9 +8,10 @@
 
 import { useEffect, useMemo, useState, useRef } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Scale } from "lucide-react";
 
 import { TabBar } from "@/shared/ui/TabBar";
+import { FairPlayPanneau } from "./FairPlayPanneau";
 import { Select } from "@/shared/ui/Select";
 import { ClassementPredit } from "./ClassementPredit";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
@@ -43,9 +44,18 @@ export function ClassementTabs({
   classement, clubs, matchs, joueurs, ownClubId, equipeId = null,
 }: Props) {
   const [tab, setTab] = useState<Tab>("table");
+  const [fairPlayOuvert, setFairPlayOuvert] = useState(false);
   return (
     <div className="space-y-5">
-      <TabBar onglets={TABS} actif={tab} onChange={setTab} label="Vues du classement" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <TabBar onglets={TABS} actif={tab} onChange={setTab} label="Vues du classement" />
+        {equipeId && (
+          <button type="button" className="btn gap-2 text-muted hover:text-ink" onClick={() => setFairPlayOuvert(true)} data-testid="fair-play-ouvrir">
+            <Scale size={14} aria-hidden /> Fair-play
+          </button>
+        )}
+      </div>
+      {fairPlayOuvert && equipeId && <FairPlayPanneau equipeId={equipeId} onClose={() => setFairPlayOuvert(false)} />}
 
       {tab === "table" && (
         <TableClassement classement={classement} clubs={clubs} ownClubId={ownClubId}/>
@@ -548,9 +558,13 @@ function useSortable<T>(
     const get = (r: T): any => ex ? ex(r) : (r as any)[sortKey];
     return [...rows].sort((a, b) => {
       const av = get(a); const bv = get(b);
+      // Valeur absente (ex. fatigue masquee) : toujours en fin de liste, jamais lue comme 0.
+      if (av == null && bv == null) return 0;
+      if (av == null) return 1;
+      if (bv == null) return -1;
       const cmp = typeof av === "string"
         ? av.localeCompare(typeof bv === "string" ? bv : "")
-        : (av ?? 0) - (bv ?? 0);
+        : av - bv;
       return sortDir === "asc" ? cmp : -cmp;
     });
   }, [rows, sortKey, sortDir]);

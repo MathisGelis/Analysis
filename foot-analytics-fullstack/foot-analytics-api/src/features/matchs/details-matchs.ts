@@ -16,9 +16,7 @@ import { Match } from "./match.entity";
 const TAILLE_LOT = 500;
 
 /** Renseigne `compositions` et `evenements` de chaque match (tableaux vides si aucun) et renvoie la meme liste. */
-export async function chargerDetailsMatchs(
-  matchs: Match[], manager: EntityManager, tailleLot = TAILLE_LOT,
-): Promise<Match[]> {
+export async function chargerDetailsMatchs(matchs: Match[], manager: EntityManager, tailleLot = TAILLE_LOT): Promise<Match[]> {
   const compositions = new Map<string, Composition[]>();
   const evenements = new Map<string, EvenementMatch[]>();
   for (let i = 0; i < matchs.length; i += tailleLot) {

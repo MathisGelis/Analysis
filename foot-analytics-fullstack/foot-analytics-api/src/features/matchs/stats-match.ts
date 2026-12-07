@@ -28,7 +28,10 @@ export interface StatsMatch {
 }
 
 export const STATS_MATCH_VIDES: Readonly<StatsMatch> = Object.freeze({
-  buts: 0, passesDecisives: 0, cartonsJaunes: 0, cartonsRouges: 0,
+  buts: 0,
+  passesDecisives: 0,
+  cartonsJaunes: 0,
+  cartonsRouges: 0,
 });
 
 export function statsDuMatch(compo: Compo, evenementsDuMatch: Evt[]): StatsMatch {

@@ -25,13 +25,16 @@ describe("calendrier FFF : routes", () => {
     m = await creerMonde(t);
     // Le reseau de la FFF est simule ; tout le reste (l'API de test elle-meme) passe par le vrai fetch.
     jest.spyOn(globalThis, "fetch").mockImplementation(async (input: any, init?: any) => {
-      const url = typeof input === "string" ? input : input.url ?? String(input);
+      const url = typeof input === "string" ? input : (input.url ?? String(input));
       if (!url.startsWith("https://media.fff.fr")) return reel(input, init);
       appelsFff.push(url);
       return reponseFff(url);
     });
   });
-  afterAll(async () => { jest.restoreAllMocks(); await t.fermer(); });
+  afterAll(async () => {
+    jest.restoreAllMocks();
+    await t.fermer();
+  });
   beforeEach(() => {
     appelsFff = [];
     reponseFff = () => new Response(construireIcs(saisonFictive(demain())), { status: 200 });
@@ -43,7 +46,11 @@ describe("calendrier FFF : routes", () => {
   async function deposer(jeton: string, equipeId: string, contenu: string, nom = "1234_SEM_1.ics") {
     const fd = new FormData();
     fd.append("file", new Blob([contenu], { type: "text/calendar" }), nom);
-    const res = await reel(`${(await t.app.getUrl()).replace("[::1]", "localhost")}/api${url(equipeId, "importer")}`, { method: "POST", headers: { Authorization: `Bearer ${jeton}` }, body: fd });
+    const res = await reel(`${(await t.app.getUrl()).replace("[::1]", "localhost")}/api${url(equipeId, "importer")}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${jeton}` },
+      body: fd,
+    });
     return { statut: res.status, corps: await res.json().catch(() => null) };
   }
 
@@ -53,11 +60,15 @@ describe("calendrier FFF : routes", () => {
     const ok = await appeler("PUT", url(m.sen26.id, "adresse"), { url: "webcal://media.fff.fr/calendars/2026/eq/1234_SEM_1.ics" });
     expect(ok).toMatchObject({ statut: 200, corps: { calendrierUrl: ADRESSE, calendrierSynchroLe: null } });
     expect((await t.ds.getRepository(Equipe).findOneByOrFail({ id: m.sen26.id })).calendrierUrl).toBe(ADRESSE);
-    for (const mauvaise of ["https://evil.example/calendars/2026/eq/a.ics", "http://media.fff.fr/calendars/2026/eq/a.ics", "n'importe quoi"]) {
+    for (const mauvaise of [
+      "https://evil.example/calendars/2026/eq/a.ics",
+      "http://media.fff.fr/calendars/2026/eq/a.ics",
+      "n'importe quoi",
+    ]) {
       expect((await appeler("PUT", url(m.sen26.id, "adresse"), { url: mauvaise })).statut).toBe(400);
     }
     expect((await appeler("PUT", url(m.sen26.id, "adresse"), { url: "" })).corps.calendrierUrl).toBeNull();
-    expect((await appeler("POST", url(m.sen26.id, "synchroniser"))).statut).toBe(400);      // plus d'adresse
+    expect((await appeler("POST", url(m.sen26.id, "synchroniser"))).statut).toBe(400); // plus d'adresse
   });
 
   it("synchronise depuis l'adresse : un seul appel, a media.fff.fr ; rapport des matchs crees ; erreurs de la FFF expliquees", async () => {
@@ -75,7 +86,9 @@ describe("calendrier FFF : routes", () => {
     expect((await appeler("POST", url(m.sen26.id, "synchroniser"))).corps.message).toMatch(/introuvable \(404\)/);
     reponseFff = () => new Response("<html>page de maintenance</html>", { status: 200 });
     expect((await appeler("POST", url(m.sen26.id, "synchroniser"))).corps.message).toMatch(/n'est pas un calendrier/);
-    reponseFff = () => { throw new TypeError("fetch failed"); };
+    reponseFff = () => {
+      throw new TypeError("fetch failed");
+    };
     expect((await appeler("POST", url(m.sen26.id, "synchroniser"))).corps.message).toMatch(/injoignable/);
   });
 
@@ -89,7 +102,10 @@ describe("calendrier FFF : routes", () => {
 
     expect((await deposer(ref.jeton, m.sen26.id, "pas un calendrier")).statut).toBe(400);
     expect((await deposer(ref.jeton, m.sen26.id, "x".repeat(1_100_000))).statut).toBe(413);
-    const sansFichier = await reel(`${(await t.app.getUrl()).replace("[::1]", "localhost")}/api${url(m.sen26.id, "importer")}`, { method: "POST", headers: { Authorization: `Bearer ${ref.jeton}` } });
+    const sansFichier = await reel(`${(await t.app.getUrl()).replace("[::1]", "localhost")}/api${url(m.sen26.id, "importer")}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${ref.jeton}` },
+    });
     expect(sansFichier.status).toBe(400);
   });
 
@@ -102,7 +118,7 @@ describe("calendrier FFF : routes", () => {
     expect((await deposer(autreClub.jeton, m.sen26.id, contenu)).statut).toBe(403);
 
     const educU20 = await t.compte({ login: "EOLFF", role: "user", clubId: m.ol.id, equipeIds: [m.u20.id] });
-    expect((await deposer(educU20.jeton, m.sen26.id, contenu)).statut).toBe(403);          // pas son equipe
+    expect((await deposer(educU20.jeton, m.sen26.id, contenu)).statut).toBe(403); // pas son equipe
     expect((await t.appel(educU20)("PUT", url(m.u20.id, "adresse"), { url: ADRESSE_U20 })).statut).toBe(200);
 
     expect((await t.appel(await referent())("POST", url("equipe-inconnue", "synchroniser"))).statut).toBe(404);
@@ -112,8 +128,9 @@ describe("calendrier FFF : routes", () => {
     const equipes = t.ds.getRepository(Equipe);
     await equipes.update(m.sen26.id, { calendrierUrl: ADRESSE });
     await equipes.update(m.u20.id, { calendrierUrl: ADRESSE_U20 });
-    await equipes.update(m.sen25.id, { calendrierUrl: "https://media.fff.fr/calendars/2025/eq/1_SEM_1.ics" });   // saison terminee : ignoree
-    reponseFff = (u) => (u === ADRESSE_U20 ? new Response("", { status: 404 }) : new Response(construireIcs(saisonFictive(demain())), { status: 200 }));
+    await equipes.update(m.sen25.id, { calendrierUrl: "https://media.fff.fr/calendars/2025/eq/1_SEM_1.ics" }); // saison terminee : ignoree
+    reponseFff = (u) =>
+      u === ADRESSE_U20 ? new Response("", { status: 404 }) : new Response(construireIcs(saisonFictive(demain())), { status: 200 });
 
     const r = await t.app.get(CalendrierFffPlanificateur).toutSynchroniser();
     expect(r).toEqual({ reussies: 1, echecs: 1 });
