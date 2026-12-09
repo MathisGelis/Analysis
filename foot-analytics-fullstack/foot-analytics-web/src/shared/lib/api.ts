@@ -263,10 +263,17 @@ async function session<T>(chemin: string, corps?: unknown): Promise<T> {
   return json as T;
 }
 
-/** Upload multipart : erreur detaillee (statut + corps) si le backend refuse. */
-async function uploadApi<T>(r: Route, fd: FormData, libelle: string): Promise<T> {
+/**
+ * L'erreur d'un refus de l'API a partir du texte brut de son corps : un ApiError dont le message est la RAISON donnee par
+ * l'API (jamais le JSON brut, ni le statut), le corps decode restant disponible (`corps.code`, `corps.conflits`...).
+ */
+export const erreurApi = (statut: number, chemin: string, texteErreur: string): ApiError =>
+  new ApiError(statut, chemin, jsonOuNull(texteErreur));
+
+/** Upload multipart : le refus du backend devient un ApiError (raison lisible, statut et corps conserves). */
+async function uploadApi<T>(r: Route, fd: FormData): Promise<T> {
   const { response: res, texteErreur } = await appelBrut(r, fd);
-  if (!res.ok) throw new Error(`${libelle} echoue (${res.status}). ${texteErreur}`);
+  if (!res.ok) throw erreurApi(res.status, r.chemin, texteErreur);
   return res.json() as Promise<T>;
 }
 
@@ -413,7 +420,7 @@ export const api = {
   importFmi: (file: File, recompute = true) => {
     const fd = new FormData();
     fd.append("file", file);
-    return uploadApi<any>(route("post", "/fmi/import", { query: recompute ? {} : { recompute: "false" } }), fd, "Import FMI");
+    return uploadApi<any>(route("post", "/fmi/import", { query: recompute ? {} : { recompute: "false" } }), fd);
   },
 
   // Calendrier FFF d'une equipe : adresse du fichier .ics (myFFF), synchronisation, ou fichier depose a la main.

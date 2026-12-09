@@ -227,8 +227,10 @@ export function createImportStore(deps: ImportStoreDeps): ImportStore {
         } catch (err) {
           if (gen !== generation) return;
           echecs++;
-          const e = err as { message?: string; code?: string };
-          maj(id, { status: "error", error: e?.message ?? "Erreur d'import", code: e?.code, finishedAt: now() });
+          // ApiError : `message` est la raison donnee par l'API, son corps peut porter un `code` (voir LIBELLE_ECHEC).
+          const e = err as { message?: string; code?: string; corps?: { code?: unknown } | null };
+          const code = e?.code ?? (typeof e?.corps?.code === "string" ? e.corps.code : undefined);
+          maj(id, { status: "error", error: e?.message ?? "Erreur d'import", code, finishedAt: now() });
         }
         fait++;
       }
