@@ -48,6 +48,20 @@ describe("calculerClassement : cumuls", () => {
     expect(l.find((x) => x.clubId === "A")).toMatchObject({ joues: 1, bp: 1 });
   });
 
+  it("un match amical, un challenge ou un tournoi non plus (meme joue par une equipe de la poule)", () => {
+    const l = calculerClassement(
+      [
+        match("A", "B", 1, 0),
+        match("A", "B", 4, 0, { competition: "Amical" }),
+        match("A", "C", 3, 0, { competition: "Challenge de l'Est" }),
+        match("B", "C", 2, 0, { competition: "Tournoi de Noel" }),
+      ],
+      EQUIPES,
+    );
+    expect(l.find((x) => x.clubId === "A")).toMatchObject({ joues: 1, bp: 1, pts: 3 });
+    expect(l.find((x) => x.clubId === "C")).toBeUndefined();
+  });
+
   it("un championnat par (saison, competition, poule) : les categories d'un meme club ne se melangent pas", () => {
     const eq = [
       ...EQUIPES,

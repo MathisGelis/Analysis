@@ -6,6 +6,7 @@
 // physique (ex. "Seniors D2 poule C") existe en plusieurs versions, une
 // par saison, pour garder l'historique des classements.
 
+import { estCompetitionHorsChampionnat } from "@/common/competition";
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
@@ -94,6 +95,9 @@ export class EquipesService {
     let creees = 0;
     let existaient = 0;
     for (const src of sources) {
+      // Une coupe (ou des amicaux) ne se reconduit pas : le tour, l'adversaire et le libelle changent chaque saison, le clone
+      // resterait une equipe fantome a cote de la vraie poule.
+      if (estCompetitionHorsChampionnat(src.competitionLibelle) || estCompetitionHorsChampionnat(src.nom)) continue;
       const cle = `${src.competitionLibelle ?? ""}|${src.poule ?? ""}|${src.categorie ?? ""}`;
       if (existanteParCle.has(cle)) {
         existaient++;
@@ -220,7 +224,9 @@ export class EquipesService {
     // Une "equipe orpheline" = equipe cote BDD sans aucun match encore
     // (auto-clone recente, jamais associee a une FMI).
     // Cela permet de corriger une equipe D2 clonee qui doit devenir D1.
-    if (categorie && args.saisonId) {
+    // Jamais pour une competition hors championnat (coupe, amical...) : elle n'a ni division ni poule, elle prendrait pour
+    // "meme equipe" la seule equipe orpheline de la categorie, la poule du club, et la transformerait en equipe de coupe.
+    if (categorie && args.saisonId && !estCompetitionHorsChampionnat(competitionLibelle)) {
       // Jointure sur l'entite Match avec les NOMS DE PROPRIETES : les colonnes
       // reelles sont equipe_dom / equipe_ext (et non equipe_dom_id).
       const memeCategorie = await this.repo
@@ -232,7 +238,11 @@ export class EquipesService {
         // GROUP BY + HAVING pour ne garder que les orphelines (0 matchs)
         .groupBy("e.id")
         .having("COUNT(m.id) = 0")
-        .getMany();
+        .getMany()
+        // Une equipe de coupe orpheline (reliquat d'un ancien clonage) n'est pas la poule du club.
+        .then((liste) =>
+          liste.filter((e) => !estCompetitionHorsChampionnat(e.competitionLibelle) && !estCompetitionHorsChampionnat(e.nom)),
+        );
 
       // 2a. Meme NIVEAU (categorie + division) : la poule a change d'une
       //     saison a l'autre (Seniors D2 poule C -> poule A) mais c'est la meme
