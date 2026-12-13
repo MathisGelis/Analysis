@@ -25,6 +25,15 @@ describe("equipeDepuisCookie", () => {
   it("cookie sur une autre saison : l'equivalent sur la saison choisie", () => {
     expect(equipeDepuisCookie(equipes, "a25", "s26")?.id).toBe("a26");
   });
+  it("une coupe de la meme categorie n'est jamais l'equivalent de la poule", () => {
+    const avecCoupe = [
+      eq("c26", { saisonId: "s26", competitionLibelle: "Coupe de France Seniors", poule: null }),
+      eq("a25"),
+      eq("a26", { saisonId: "s26" }),
+    ];
+    expect(equipeDepuisCookie(avecCoupe, "a25", "s26")?.id).toBe("a26");
+    expect(equipeDepuisCookie([avecCoupe[0], avecCoupe[1]], "a25", "s26")).toBeNull();
+  });
   it("pas d'equivalent, cookie inconnu ou absent : null", () => {
     expect(equipeDepuisCookie(equipes, "u20-25", "s26")).toBeNull();
     expect(equipeDepuisCookie(equipes, "fantome", "s25")).toBeNull();
