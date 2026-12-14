@@ -650,12 +650,24 @@ export class FmiService {
 
   /**
    * Les ecritures d'import passent l'une apres l'autre : deux imports simultanes creaient le meme club (violation d'unicite du
-   * numero FFF) ou reecrivaient les liens arbitre-match de l'autre, ce qui donnait des 500 sur Postgres. Une seule instance d'API :
-   * une file en memoire suffit. Le parsing, lui, reste parallele (borne par FMI_MAX_CONCURRENT_PARSES).
+   * numero FFF) ou reecrivaient les liens arbitre-match de l'autre, ce qui donnait des 500 sur Postgres. Le parsing, lui, reste
+   * parallele (borne par FMI_MAX_CONCURRENT_PARSES).
+   *
+   * Limites connues : la file est en memoire, donc elle suppose UNE SEULE instance d'API (comme le limiteur de debit) ; avec
+   * plusieurs processus il faudrait un verrou en base (pg_advisory_xact_lock). Elle n'est pas reentrante : un travail ne doit jamais
+   * rappeler importPdf / importMany (interblocage). Sa longueur est bornee (FMI_MAX_ECRITURES, 10 par defaut) pour qu'un compte ne
+   * puisse pas empiler des imports (et leurs PDF en memoire) sans fin.
    */
   private fileEcritures: Promise<unknown> = Promise.resolve();
+  private ecrituresEnAttente = 0;
   private enFile<T>(travail: () => Promise<T>): Promise<T> {
-    const execution = this.fileEcritures.then(travail, travail);
+    if (this.ecrituresEnAttente >= this.entierConfig("FMI_MAX_ECRITURES", 10)) {
+      throw new ServiceUnavailableException("Trop d'imports en cours, reessayez dans un instant.");
+    }
+    this.ecrituresEnAttente++;
+    const execution = this.fileEcritures.then(travail, travail).finally(() => {
+      this.ecrituresEnAttente--;
+    });
     this.fileEcritures = execution.catch(() => undefined);
     return execution;
   }
