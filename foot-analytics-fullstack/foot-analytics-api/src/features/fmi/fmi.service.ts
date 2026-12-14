@@ -648,13 +648,28 @@ export class FmiService {
     };
   }
 
+  /**
+   * Les ecritures d'import passent l'une apres l'autre : deux imports simultanes creaient le meme club (violation d'unicite du
+   * numero FFF) ou reecrivaient les liens arbitre-match de l'autre, ce qui donnait des 500 sur Postgres. Une seule instance d'API :
+   * une file en memoire suffit. Le parsing, lui, reste parallele (borne par FMI_MAX_CONCURRENT_PARSES).
+   */
+  private fileEcritures: Promise<unknown> = Promise.resolve();
+  private enFile<T>(travail: () => Promise<T>): Promise<T> {
+    const execution = this.fileEcritures.then(travail, travail);
+    this.fileEcritures = execution.catch(() => undefined);
+    return execution;
+  }
+
   /** Import d'une seule feuille. recompute=true -> derive effectifs+classement. */
   async importPdf(buffer: Buffer, filename: string, recompute = true, acteur?: ActeurAudit | null) {
     const parsed = await this.parseBuffer(buffer, filename);
     const rapport = { avertissements: [] as string[] };
-    const match = await this.importParsed(parsed, undefined, rapport);
-    await this.noterProvenance(match, (match as any).__reimport === true, acteur);
-    if (recompute) await this.derivation.rebuildAll();
+    const match = await this.enFile(async () => {
+      const m = await this.importParsed(parsed, undefined, rapport);
+      await this.noterProvenance(m, (m as any).__reimport === true, acteur);
+      if (recompute) await this.derivation.rebuildAll();
+      return m;
+    });
     return {
       ok: true,
       reimport: (match as any).__reimport === true,
@@ -681,68 +696,71 @@ export class FmiService {
     // fichiers -> on economise N * 230ms de startup pdfplumber.
     const parsedResults = await this.parseBuffersBatch(files);
 
-    // Phase 2 : pre-charge le cache des clubs (evite N findAll en base).
-    const cache = await this.buildClubCache();
+    const { results, derive } = await this.enFile(async () => {
+      // Phase 2 : pre-charge le cache des clubs (evite N findAll en base).
+      const cache = await this.buildClubCache();
 
-    // Phase 3 : insertion sequentielle en base avec cache partage.
-    const results: RapportFichierFmi[] = [];
-    const vusDansLeLot = new Map<string, string>(); // numero FMI -> 1er fichier
-    for (const pr of parsedResults) {
-      if (!pr.parsed) {
-        results.push({
-          fichier: pr.originalname,
-          ok: false,
-          statut: "echec",
-          code: "parse_impossible",
-          erreur: pr.error ?? "Fichier illisible",
-          avertissements: [],
-        });
-        continue;
+      // Phase 3 : insertion sequentielle en base avec cache partage.
+      const results: RapportFichierFmi[] = [];
+      const vusDansLeLot = new Map<string, string>(); // numero FMI -> 1er fichier
+      for (const pr of parsedResults) {
+        if (!pr.parsed) {
+          results.push({
+            fichier: pr.originalname,
+            ok: false,
+            statut: "echec",
+            code: "parse_impossible",
+            erreur: pr.error ?? "Fichier illisible",
+            avertissements: [],
+          });
+          continue;
+        }
+        const rapport = { avertissements: [] as string[] };
+        const numero: string | undefined = pr.parsed.numero_match;
+        if (numero && vusDansLeLot.has(numero)) {
+          rapport.avertissements.push(
+            `meme numero FMI (${numero}) que ${vusDansLeLot.get(numero)} : doublon dans le lot, le match est mis a jour`,
+          );
+        } else if (numero) {
+          vusDansLeLot.set(numero, pr.originalname);
+        }
+        try {
+          const match = await this.importParsed(pr.parsed, cache, rapport);
+          const reimport = (match as any).__reimport === true;
+          await this.noterProvenance(match, reimport, acteur);
+          results.push({
+            fichier: pr.originalname,
+            ok: true,
+            statut: reimport ? "mis_a_jour" : "importe",
+            reimport,
+            matchId: match.id,
+            numeroFmi: match.numeroFmi,
+            resume: this.resume(match),
+            avertissements: rapport.avertissements,
+          });
+        } catch (e: any) {
+          results.push({
+            fichier: pr.originalname,
+            ok: false,
+            statut: "echec",
+            code: e instanceof BadRequestException ? "fmi_invalide" : "erreur_interne",
+            erreur: e.message,
+            avertissements: rapport.avertissements,
+          });
+        }
       }
-      const rapport = { avertissements: [] as string[] };
-      const numero: string | undefined = pr.parsed.numero_match;
-      if (numero && vusDansLeLot.has(numero)) {
-        rapport.avertissements.push(
-          `meme numero FMI (${numero}) que ${vusDansLeLot.get(numero)} : doublon dans le lot, le match est mis a jour`,
-        );
-      } else if (numero) {
-        vusDansLeLot.set(numero, pr.originalname);
-      }
+
+      // Phase 4 : une seule reconstruction a la fin. Son echec ne doit pas
+      // masquer le rapport : les matchs sont deja en base.
+      let derive: { joueurs?: number; classement?: number; erreur?: string };
       try {
-        const match = await this.importParsed(pr.parsed, cache, rapport);
-        const reimport = (match as any).__reimport === true;
-        await this.noterProvenance(match, reimport, acteur);
-        results.push({
-          fichier: pr.originalname,
-          ok: true,
-          statut: reimport ? "mis_a_jour" : "importe",
-          reimport,
-          matchId: match.id,
-          numeroFmi: match.numeroFmi,
-          resume: this.resume(match),
-          avertissements: rapport.avertissements,
-        });
+        derive = await this.derivation.rebuildAll();
       } catch (e: any) {
-        results.push({
-          fichier: pr.originalname,
-          ok: false,
-          statut: "echec",
-          code: e instanceof BadRequestException ? "fmi_invalide" : "erreur_interne",
-          erreur: e.message,
-          avertissements: rapport.avertissements,
-        });
+        this.log.error(`Reconstruction effectifs/classement echouee apres import : ${e.message}`);
+        derive = { erreur: e.message };
       }
-    }
-
-    // Phase 4 : une seule reconstruction a la fin. Son echec ne doit pas
-    // masquer le rapport : les matchs sont deja en base.
-    let derive: { joueurs?: number; classement?: number; erreur?: string };
-    try {
-      derive = await this.derivation.rebuildAll();
-    } catch (e: any) {
-      this.log.error(`Reconstruction effectifs/classement echouee apres import : ${e.message}`);
-      derive = { erreur: e.message };
-    }
+      return { results, derive };
+    });
 
     const importes = results.filter((r) => r.statut === "importe").length;
     const misAJour = results.filter((r) => r.statut === "mis_a_jour").length;
