@@ -140,7 +140,11 @@ html, body {
   transition: background-color 250ms ease, color 250ms ease;
 }
 
-* { border-color: rgb(var(--line)); }
+/* Couleur de bordure par defaut. Dans la couche `base` : une regle SANS couche l'emporte sur toutes les couches, donc sur les
+   utilitaires Tailwind (`border-accent`, `border-danger`...) et sur `@layer components`, qui restaient sans effet. */
+@layer base {
+  * { border-color: rgb(var(--line)); }
+}
 
 ::selection { background: rgb(var(--accent) / .3); color: rgb(var(--ink)); }
 
