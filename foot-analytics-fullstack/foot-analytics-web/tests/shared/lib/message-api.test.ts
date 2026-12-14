@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ApiError, messageApi } from "@/shared/lib/api";
+import { ApiError, erreurApi, messageApi } from "@/shared/lib/api";
 
 describe("messageApi", () => {
   it("renvoie la raison donnée par l'API", () => {
@@ -25,5 +25,23 @@ describe("messageApi", () => {
     expect(new ApiError(403, "/matchs/abc", { statusCode: 403 }).message).toBe("API 403 sur /matchs/abc");
     expect(messageApi(new Error("reseau coupe"))).toBe("reseau coupe");
     expect(messageApi(undefined, "Erreur inconnue")).toBe("Erreur inconnue");
+  });
+});
+
+describe("erreurApi (refus d'un envoi de fichier)", () => {
+  const corps = '{"message":"FMI invalide ou illisible : score manquant. Aucun match n\'a ete cree.","error":"Bad Request","statusCode":400}'.replace("\\'", "'");
+
+  it("le message est la raison de l'API, jamais le JSON brut ni « echoue (400) »", () => {
+    const e = erreurApi(400, "/fmi/import?recompute=false", corps);
+    expect(e).toBeInstanceOf(ApiError);
+    expect(e.message).toBe("FMI invalide ou illisible : score manquant. Aucun match n'a ete cree.");
+    expect(e.message).not.toMatch(/echoue|statusCode|\{/);
+    expect([e.statut, e.chemin]).toEqual([400, "/fmi/import?recompute=false"]);
+  });
+
+  it("un corps qui n'est pas du JSON (page d'erreur d'un relais) : message technique, pas le HTML", () => {
+    const e = erreurApi(502, "/fmi/import", "<html>Bad gateway</html>");
+    expect(e.message).toBe("API 502 sur /fmi/import");
+    expect(e.corps).toBeNull();
   });
 });

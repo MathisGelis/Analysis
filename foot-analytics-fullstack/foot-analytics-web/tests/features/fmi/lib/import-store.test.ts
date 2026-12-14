@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ApiError } from "@/shared/lib/api";
 import {
   createImportStore, RETENTION_MS, STORAGE_KEY,
   type ImportResult, type ImportStoreDeps, type StorageLike,
@@ -395,5 +396,18 @@ describe("travail ajoute pendant une reconstruction (file unique)", () => {
     expect(s.progression).toBeNull();
     expect(s.items.filter((e) => e.status === "queued" || e.status === "parsing")).toEqual([]);
     expect(s.items).toHaveLength(2);
+  });
+
+  it("un refus de l'API s'affiche par sa raison, pas par le JSON brut, et garde son code", async () => {
+    const { store } = fabrique({
+      importer: vi.fn(async () => {
+        throw new ApiError(400, "/fmi/import", { message: "FMI invalide ou illisible : score manquant. Aucun match n'a ete cree.", code: "fmi_invalide", statusCode: 400 });
+      }),
+    });
+    await store.enqueue([pdf("a.pdf")]);
+    const it1 = store.getState().items[0];
+    expect(it1.status).toBe("error");
+    expect(it1.error).toBe("FMI invalide ou illisible : score manquant. Aucun match n'a ete cree.");
+    expect(it1.code).toBe("fmi_invalide");
   });
 });

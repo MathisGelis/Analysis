@@ -4,7 +4,7 @@
 // dans le DerivationService et le ClassementService).
 //
 // - 3 points la victoire, 1 le nul, 0 la defaite. Seuls les matchs JOUES comptent (jamais un match programme, annule ou
-//   reporte) et ceux d'un championnat : une coupe n'a pas de classement et ne doit pas gonfler celui d'une equipe.
+//   reporte) et ceux d'un championnat : une coupe ou un match amical n'ont pas de classement et ne doivent pas gonfler celui d'une equipe.
 // - Un classement par (saison, competition, poule) : les equipes d'un meme club (Seniors, U20...) ne se melangent pas.
 // - Egalite de points : le DEPARTAGE FFF (reglement des championnats), dans l'ordre :
 //     1. points dans les matchs joues entre les equipes a egalite (confrontations directes) ;
@@ -15,6 +15,7 @@
 // - "Forme" : les 5 derniers resultats dans l'ordre des DATES (a defaut de date, de la journee), pas de la journee : un match
 //   en retard est joue apres des matchs de journees suivantes.
 
+import { estCompetitionHorsChampionnat } from "@/common/competition";
 import { estMatchJoue } from "@/features/matchs/match-joue";
 
 export interface MatchClassable {
@@ -53,8 +54,8 @@ export interface LigneCalculee {
   forme: string[];
 }
 
-/** Une coupe n'a pas de classement. */
-const estCompetitionSansClassement = (competition: string | null | undefined): boolean => /\bcoupe\b/i.test(competition ?? "");
+/** Une coupe, un challenge, un tournoi ou un match amical n'ont pas de classement : ils ne comptent jamais dans celui d'une poule. */
+const estCompetitionSansClassement = estCompetitionHorsChampionnat;
 
 /** "30/05/2026" ou "2026-05-30" (heure ignoree) -> jour en ms UTC ; null si illisible. */
 export function jourDuMatch(date: string | null | undefined): number | null {

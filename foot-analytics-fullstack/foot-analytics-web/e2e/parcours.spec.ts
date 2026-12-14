@@ -1999,6 +1999,21 @@ test("data hub de mon club : résultats, attaque, cartes des tirs filtrables ave
     }
   }
 
+  // Classement : au survol des V, la liste des matchs gagnes, chaque ligne menant a la feuille du match ; un 0 n'ouvre rien.
+  await page.goto("/classement");
+  const ligne = page.locator("tr", { has: page.locator(`a[href="/club/${fixtures.clubId}"]`) });
+  const victoires = ligne.getByTestId("resultats-v");
+  await expect(victoires).toHaveText("1");
+  await victoires.hover();
+  const bulle = page.getByTestId("resultats-bulle");
+  await expect(bulle).toBeVisible();
+  await expect(bulle).toContainText("Club Data Hub");
+  await expect(bulle).toContainText("1 – 0");
+  await expect(bulle.getByRole("link", { name: /Club Data Hub/ })).toHaveAttribute("href", `/matchs/${match.id}`);
+  await expect(ligne.getByTestId("resultats-d")).toHaveCount(0); // 0 defaite : un simple 0, pas de bulle
+  await page.keyboard.press("Escape");
+  await expect(bulle).toBeHidden();
+
   await contexte.addCookies(avant.map((c) => ({ name: c.name, value: c.value, url: base })));         // la selection d'avant, pour les tests suivants
 });
 

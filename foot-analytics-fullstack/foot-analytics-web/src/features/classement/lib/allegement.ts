@@ -17,7 +17,7 @@ export function garder<T extends object, K extends keyof T>(liste: readonly T[],
 }
 
 /** Ce que les onglets du classement lisent d'un match (stats d'equipes). */
-export const CHAMPS_MATCH_CLASSEMENT = ["id", "clubDom", "clubExt", "scoreDom", "scoreExt", "statut"] as const satisfies readonly (keyof Match)[];
+export const CHAMPS_MATCH_CLASSEMENT = ["id", "clubDom", "clubExt", "scoreDom", "scoreExt", "statut", "date"] as const satisfies readonly (keyof Match)[];
 export type MatchClassement = Pick<Match, (typeof CHAMPS_MATCH_CLASSEMENT)[number]>;
 
 /** Ce que l'onglet "Stats joueurs" lit d'un joueur. */

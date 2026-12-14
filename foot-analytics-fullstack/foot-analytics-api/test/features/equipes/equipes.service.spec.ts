@@ -52,6 +52,21 @@ describe("EquipesService", () => {
       expect((j as any).equipesAttachees ?? []).toEqual([]);
     });
 
+    it("ne reconduit pas une coupe ni des amicaux : une equipe fantome de plus a chaque saison", async () => {
+      const club = await f.club("OL Sud");
+      const s25 = await f.saison("2025-2026", 2025);
+      const s26 = await f.saison("2026-2027", 2026);
+      const poule = { clubId: club.id, categorie: "Seniors", saisonId: s25.id };
+      await f.equipe({ ...poule, nom: "Seniors D2 Poule C", division: "D2", poule: "C", competitionLibelle: "Seniors D2 / Phase Unique" });
+      await f.equipe({ ...poule, nom: "Seniors Coupe", competitionLibelle: "Coupe de France Seniors Phase 2" });
+      await f.equipe({ ...poule, nom: "Seniors Amical", competitionLibelle: "Matchs amicaux" });
+
+      const r = await svc.cloneSaison({ clubId: club.id, fromSaisonId: s25.id, toSaisonId: s26.id });
+
+      expect(r).toEqual({ creees: 1, existaient: 0 });
+      expect((await svc.findAll({ clubId: club.id, saisonId: s26.id })).map((e) => e.nom)).toEqual(["Seniors D2 Poule C"]);
+    });
+
     it("est idempotent : un second appel ne cree rien", async () => {
       const club = await f.club("OL Sud");
       const s25 = await f.saison("2025-2026", 2025);
@@ -114,6 +129,63 @@ describe("EquipesService", () => {
 
       expect(eq.id).toBe(existante.id);
       expect(await svc.findAll({ clubId: club.id })).toHaveLength(1);
+    });
+
+    it("une coupe n'adapte JAMAIS la seule equipe orpheline de la categorie : la poule du club reste une poule", async () => {
+      const club = await f.club("OL Sud");
+      const s = await f.saison("2026-2027", 2026);
+      // L'equipe clonee de la saison precedente (aucun match encore) : la poule du club.
+      const clone = await f.equipe({
+        clubId: club.id,
+        nom: "Seniors D2 Poule C",
+        categorie: "Seniors",
+        division: "D2",
+        ...base,
+        saisonId: s.id,
+      });
+
+      const coupe = await svc.upsertForFmi({
+        clubId: club.id,
+        competitionLibelle: "Coupe de France Seniors Phase 2",
+        poule: null,
+        saisonId: s.id,
+      });
+
+      expect(coupe.id).not.toBe(clone.id);
+      expect(coupe.competitionLibelle).toBe("Coupe de France Seniors Phase 2");
+      const intacte = (await svc.findAll({ clubId: club.id, saisonId: s.id })).find((e) => e.id === clone.id)!;
+      expect(intacte).toMatchObject({ competitionLibelle: "Seniors D2 / Phase Unique", division: "D2", poule: "C" });
+      // Et la poule, quand sa premiere feuille arrive, retrouve bien son equipe (poule changee d'une saison a l'autre).
+      const poule = await svc.upsertForFmi({
+        clubId: club.id,
+        competitionLibelle: "Seniors D2 / Phase Unique",
+        poule: "A",
+        saisonId: s.id,
+      });
+      expect(poule.id).toBe(clone.id);
+      expect(poule.poule).toBe("A");
+    });
+
+    it("une coupe orpheline (reliquat d'un ancien clonage) n'est jamais prise pour la poule", async () => {
+      const club = await f.club("OL Sud");
+      const s = await f.saison("2026-2027", 2026);
+      const coupeClone = await f.equipe({
+        clubId: club.id,
+        nom: "Seniors Coupe",
+        categorie: "Seniors",
+        competitionLibelle: "Coupe de France Seniors Phase 2",
+        saisonId: s.id,
+      });
+
+      const poule = await svc.upsertForFmi({
+        clubId: club.id,
+        competitionLibelle: "Seniors D2 / Phase Unique",
+        poule: "A",
+        saisonId: s.id,
+      });
+
+      expect(poule.id).not.toBe(coupeClone.id);
+      expect(poule).toMatchObject({ division: "D2", poule: "A" });
     });
 
     it("etape 3 : cree l'equipe et deduit categorie / division du libelle", async () => {

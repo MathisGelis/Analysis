@@ -12,6 +12,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Scale } from "lucide-react";
 
 import { TabBar } from "@/shared/ui/TabBar";
 import { FairPlayPanneau } from "./FairPlayPanneau";
+import { ResultatsBulle } from "./ResultatsBulle";
 import { Select } from "@/shared/ui/Select";
 import { ClassementPredit } from "./ClassementPredit";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
@@ -58,7 +59,7 @@ export function ClassementTabs({
       {fairPlayOuvert && equipeId && <FairPlayPanneau equipeId={equipeId} onClose={() => setFairPlayOuvert(false)} />}
 
       {tab === "table" && (
-        <TableClassement classement={classement} clubs={clubs} ownClubId={ownClubId}/>
+        <TableClassement classement={classement} clubs={clubs} matchs={matchs} ownClubId={ownClubId}/>
       )}
       {tab === "predit" && <ClassementPredit equipeId={equipeId} ownClubId={ownClubId}/>}
       {tab === "teams" && (
@@ -88,8 +89,8 @@ const CLASSEMENT_COLS: { key: ClassementKey; label: string; align?: string; seco
   { key: "pts",     label: "Pts", align: "text-right" },
 ];
 
-function TableClassement({ classement, clubs, ownClubId }:
-  { classement: LigneClassement[]; clubs: Club[]; ownClubId: string }) {
+function TableClassement({ classement, clubs, matchs, ownClubId }:
+  { classement: LigneClassement[]; clubs: Club[]; matchs: MatchClassement[]; ownClubId: string }) {
   const clubNom = (id: string) => clubs.find((c) => c.id === id)?.nom ?? id;
 
   const enriched = classement.map((l) => ({
@@ -141,9 +142,11 @@ function TableClassement({ classement, clubs, ownClubId }:
                 </Link>
               </td>
               <td className="text-center tabular-nums">{l.joues}</td>
-              <td className="text-center tabular-nums text-win">{l.v}</td>
-              <td className="text-center tabular-nums text-draw">{l.n}</td>
-              <td className="text-center tabular-nums text-loss">{l.d}</td>
+              {(["v", "n", "d"] as const).map((t) => (
+                <td key={t} className="text-center tabular-nums">
+                  <ResultatsBulle clubId={l.clubId} clubNom={l.clubNom} type={t} valeur={l[t]} matchs={matchs} nomClub={clubNom}/>
+                </td>
+              ))}
               <td className="text-center tabular-nums max-sm:hidden">{l.bp}</td>
               <td className="text-center tabular-nums max-sm:hidden">{l.bc}</td>
               <td className={`text-right tabular-nums ${l.diff>=0?"text-win":"text-loss"}`}>

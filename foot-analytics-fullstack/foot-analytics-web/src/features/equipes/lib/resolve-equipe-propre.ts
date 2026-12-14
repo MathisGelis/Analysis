@@ -20,7 +20,7 @@ import type { Equipe, Match, Saison } from "@/shared/lib/types";
 
 import { getOwnClubIdServer } from "./own-club";
 import { getOwnEquipeIdServer, getOwnSaisonIdServer } from "./own-equipe";
-import { equipeEquivalente, memeChampionnat } from "./empreinte-equipe";
+import { meilleurEquivalent, memeChampionnat } from "./empreinte-equipe";
 
 export interface Championnat {
   saisonId: string | null;
@@ -54,9 +54,7 @@ export function equipeDepuisCookie(
   const eq = cookieEquipeId ? equipes.find((e) => e.id === cookieEquipeId) ?? null : null;
   if (!eq) return null;
   if (!cookieSaisonId || eq.saisonId === cookieSaisonId) return eq;
-  return equipes.find((e) =>
-    e.saisonId === cookieSaisonId && equipeEquivalente(e, eq),
-  ) ?? null;
+  return meilleurEquivalent(equipes.filter((e) => e.saisonId === cookieSaisonId), eq);
 }
 
 /** Saison visee : cookie > saison de l'equipe > saison active > premiere. */
