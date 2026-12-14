@@ -101,22 +101,17 @@ export function SettingsDrawer({
           {/* Section : Design (l'habillage ; le mode sombre / clair se choisit juste dessous) */}
           <section>
             <div className="h-section mb-3">Design</div>
-            <p className="text-xs text-muted mb-4 leading-relaxed">
-              L&apos;habillage de toute l&apos;application. Le mode sombre ou clair se règle juste dessous, pour les deux.
-            </p>
             <div className="grid grid-cols-2 gap-2" role="group" aria-label="Design de l'application">
               <DesignChoice
                 active={design === "soiree"}
                 onClick={() => setDesign("soiree")}
                 label="Soirée de match"
-                hint="Actuel"
                 apercu={["#0E1320", "#A497FF", "#141B2C"]}
               />
               <DesignChoice
                 active={design === "unslop"}
                 onClick={() => setDesign("unslop")}
-                label="Unslop"
-                hint="Sobre"
+                label="Sobre"
                 apercu={["#18181B", "#F0824C", "#1F1F23"]}
               />
             </div>
@@ -125,40 +120,27 @@ export function SettingsDrawer({
           {/* Section : Apparence */}
           <section>
             <div className="h-section mb-3">Apparence</div>
-            <p className="text-xs text-muted mb-4 leading-relaxed">
-              Choisis le mode qui te va le mieux selon le moment.
-              Sombre pour les longues sessions le soir, clair au bureau.
-            </p>
-
             <div className="grid grid-cols-3 gap-2">
               <ThemeChoice
                 active={theme === "dark"}
                 onClick={handlePickDark}
                 icon={<Moon size={18}/>}
                 label="Sombre"
-                hint="Défaut"
               />
               <ThemeChoice
                 active={theme === "light"}
                 onClick={handlePickLight}
                 icon={<Sun size={18}/>}
                 label="Clair"
-                hint="Bureau"
               />
               <ThemeChoice
                 active={false}
                 onClick={handlePickSystem}
                 icon={<Monitor size={18}/>}
                 label="Système"
-                hint="Auto"
               />
             </div>
 
-            {/* Indicateur courant pour confirmer visuellement le clic */}
-            <div className="mt-4 panel-inset px-3 py-2 text-[11px] text-muted flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent pulse-live"/>
-              Mode actuel : <span className="text-ink font-semibold">{theme === "dark" ? "Sombre" : "Clair"}</span>
-            </div>
           </section>
 
           {/* Section : compte et securite */}
@@ -182,15 +164,6 @@ export function SettingsDrawer({
             </div>
           </section>
 
-          {/* Section : a propos */}
-          <section>
-            <div className="h-section mb-3">À propos</div>
-            <div className="panel-inset p-4 text-xs text-muted leading-relaxed">
-              <p className="font-display font-bold text-ink mb-1">Foot Analytics</p>
-              <p>Console d'analyse et de suivi pour staff de football amateur.</p>
-              <p className="mt-2 text-faint">Version dev · 2025-2026</p>
-            </div>
-          </section>
         </div>
       </aside>
     </>
@@ -198,13 +171,12 @@ export function SettingsDrawer({
 }
 
 function ThemeChoice({
-  active, onClick, icon, label, hint,
+  active, onClick, icon, label,
 }: {
   active: boolean;
   onClick: () => void;
   icon: React.ReactNode;
   label: string;
-  hint: string;
 }) {
   return (
     <button
@@ -221,19 +193,17 @@ function ThemeChoice({
       <span className={`text-xs font-semibold ${active ? "text-ink" : "text-muted"}`}>
         {label}
       </span>
-      <span className="text-[10px] text-faint uppercase tracking-wider">{hint}</span>
     </button>
   );
 }
 
-/** Un design a choisir : trois pastilles de ses couleurs (fond, accent, surface), son nom et une etiquette. */
+/** Un design a choisir : trois pastilles de ses couleurs (fond, accent, surface), son nom. */
 function DesignChoice({
-  active, onClick, label, hint, apercu,
+  active, onClick, label, apercu,
 }: {
   active: boolean;
   onClick: () => void;
   label: string;
-  hint: string;
   apercu: [string, string, string];
 }) {
   return (
@@ -250,7 +220,6 @@ function DesignChoice({
         ))}
       </span>
       <span className={`text-xs font-semibold ${active ? "text-ink" : "text-muted"}`}>{label}</span>
-      <span className="text-[10px] text-faint">{hint}</span>
     </button>
   );
 }

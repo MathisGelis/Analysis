@@ -71,25 +71,16 @@ export function StatsDirectJoueur({ joueurId, saisonId, nomSaison, poste, numero
   }, [joueurId, saisonId]);
 
   if (erreur) return <p role="alert" className="panel-inset border-l-2 border-danger p-3 text-sm text-ink">{erreur}</p>;
-  if (!r) return <div className="flex justify-center p-6" role="status" aria-label="Chargement des stats du direct"><Spinner taille={18} /></div>;
+  // Rien a montrer tant que ca charge, ni pour un joueur que le direct ne concerne pas (aucune action qui lui soit attribuee).
+  if (!r || r.stats.matchs === 0) return null;
   const s = r.stats;
   // Un joueur attribue comme gardien pendant la saisie est gardien, quel que soit le poste de sa fiche.
   const famille: FamillePoste = s.gardien && s.gardien.matchs >= 1 && s.tirs === 0 ? "gardien" : famillePoste(poste, numero);
 
   return (
     <section aria-labelledby="titre-stats-direct" className="panel space-y-5 p-5" data-testid="stats-direct-joueur" data-famille={famille}>
-      <div>
-        <h2 id="titre-stats-direct" className="h-section">Stats du direct · {nomSaison ?? "saison"} · {LIBELLE_FAMILLE[famille]}</h2>
-        <p className="mt-1 text-xs text-muted">Les stats pertinentes à son poste, d&apos;après les matchs saisis en direct. xG : estimation d&apos;après la zone et le contexte du tir.</p>
-      </div>
-      {s.matchs === 0 ? (
-        <p className="text-sm text-muted">
-          Rien n&apos;est attribué à ce joueur dans les {r.matchsSaisis} match{r.matchsSaisis > 1 ? "s" : ""} saisi{r.matchsSaisis > 1 ? "s" : ""} en direct cette saison.
-          Désigne-le (tireur, passeur, gardien, fautif…) pendant la saisie pour que ses actions apparaissent ici.
-        </p>
-      ) : (
-        <Contenu r={r} s={s} famille={famille} />
-      )}
+      <h2 id="titre-stats-direct" className="h-section">Stats du direct · {nomSaison ?? "saison"} · {LIBELLE_FAMILLE[famille]}</h2>
+      <Contenu r={r} s={s} famille={famille} />
     </section>
   );
 }

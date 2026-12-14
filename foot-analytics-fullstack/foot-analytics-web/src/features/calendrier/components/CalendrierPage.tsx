@@ -339,11 +339,11 @@ function CalendrierContent() {
                 style={i === 0 ? ({ "--debut": debutColonne } as React.CSSProperties) : undefined}
                 className={`md:min-h-[110px] panel-inset p-2 relative group ${i === 0 ? "md:[grid-column-start:var(--debut)]" : ""} ${
                   videMobile ? "hidden md:block" : ""
-                } ${isToday ? "border-2 border-accent" : ""}`}>
+                } ${isToday ? "bg-accent/[0.08] ring-2 ring-inset ring-accent" : ""}`} aria-current={isToday ? "date" : undefined}>
                 <div className="flex items-center justify-between">
                   {/* Le jour de la semaine (mobile seulement) est un contenu CSS, pas un element de plus par case. */}
                   <div data-jour={JOURS_FR[dow]} className={`text-[11px] font-mono max-md:before:content-[attr(data-jour)] max-md:before:uppercase max-md:before:tracking-wider max-md:before:mr-1 ${
-                    isToday ? "text-accent font-bold" : "text-muted"
+                    isToday ? "text-[13px] text-accent font-bold" : "text-muted"
                   }`}>
                     {slot.date.getDate()}
                   </div>
@@ -527,7 +527,6 @@ function PlanningModal({
         icon={<CalIcon size={18} className="text-accent"/>}
         iconBg="bg-accent/15"
         title="Jours d'entraînement prévus"
-        subtitle="Apparaissent en placeholder sur le calendrier, tant qu'aucune séance réelle n'est créée. Enregistrés pour l'équipe : les mêmes sur tous les appareils."
         onClose={onClose}
       />
 

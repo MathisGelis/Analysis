@@ -113,10 +113,6 @@ export default async function Rapports() {
 
       {/* Les dossiers : un par club */}
       <section className="panel p-5" aria-label="Dossiers des clubs" data-testid="dossiers-clubs">
-        <p className="mb-4 max-w-3xl text-xs text-muted">
-          Un dossier par club : <strong className="text-ink">Pré-match</strong> (projection du résultat, système et onze probables, pistes),
-          <strong className="text-ink"> Analyse d'équipe</strong> (tendances, joueurs clés, discipline) et <strong className="text-ink">Scouting</strong> (vos notes d'observation).
-        </p>
         {monClub && (
           <ul className="mb-5">
             <LigneClub club={monClub} moi onglets={ongletsDuDossier(monClub.id, { monClub: true, prematchOuvert })} dynamique={dynamiqueDe.get(monClub.id)} scouting={null} />
