@@ -11,6 +11,7 @@
 // Le statut est derive automatiquement : si date de retour < aujourd'hui
 // -> "Retabli", sinon "Indisponible".
 
+import { aujourdhuiIso } from "@/shared/lib/selecteur-date";
 import { useState, useEffect, useMemo } from "react";
 import { Save, X } from "lucide-react";
 
@@ -80,7 +81,7 @@ interface Props {
 
 export function BlessureModal({ open, onClose, onSaved, blessure, joueurs, joueurId: lockedJoueurId }: Props) {
   const isEdit = !!blessure?.id;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = aujourdhuiIso();
   const optionsJoueurs = useMemo<OptionSelect[]>(() => [
     { valeur: "", libelle: "— Sélectionne —" },
     ...joueurs
