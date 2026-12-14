@@ -133,30 +133,40 @@ function CalendrierContent() {
   }, [equipeId]);
 
   // Charge les donnees au montage et a chaque changement d'equipe.
+  const [erreurDonnees, setErreurDonnees] = useState<string | null>(null);
   useEffect(() => {
     if (!equipeId) return;
+    // `actif` : si l'equipe change avant la fin du chargement, la reponse de l'equipe precedente est ignoree.
+    let actif = true;
     (async () => {
-      const [s, m, c, e, eff, saisons] = await Promise.all([
-        api.entrainements(equipeId),
-        api.matchs(),
-        api.clubs(),
-        api.equipes(),
-        api.effectifEquipe(equipeId),
-        api.saisons(),
-      ]);
-      // Ouvre le calendrier sur un mois de la SAISON choisie (et non sur
-      // "aujourd'hui" d'office : une saison archivee y serait vide).
-      const saison = saisons.find((x: any) => x.id === saisonId) ?? null;
-      setCursor(moisInitial(saison, m
-        .filter((mm: any) => mm.equipeDomId === equipeId || mm.equipeExtId === equipeId)
-        .map((mm: any) => mm.date)));
-      setSeances(s);
-      setEquipes(e);
-      setClubs(c);
-      setEffectif(eff);
-      setMatchs(m.filter((mm: any) =>
-        mm.equipeDomId === equipeId || mm.equipeExtId === equipeId));
+      try {
+        const [s, m, c, e, eff, saisons] = await Promise.all([
+          api.entrainements(equipeId),
+          api.matchs(),
+          api.clubs(),
+          api.equipes(),
+          api.effectifEquipe(equipeId),
+          api.saisons(),
+        ]);
+        if (!actif) return;
+        // Ouvre le calendrier sur un mois de la SAISON choisie (et non sur
+        // "aujourd'hui" d'office : une saison archivee y serait vide).
+        const saison = saisons.find((x: any) => x.id === saisonId) ?? null;
+        setCursor(moisInitial(saison, m
+          .filter((mm: any) => mm.equipeDomId === equipeId || mm.equipeExtId === equipeId)
+          .map((mm: any) => mm.date)));
+        setSeances(s);
+        setEquipes(e);
+        setClubs(c);
+        setEffectif(eff);
+        setMatchs(m.filter((mm: any) =>
+          mm.equipeDomId === equipeId || mm.equipeExtId === equipeId));
+        setErreurDonnees(null);
+      } catch (e) {
+        if (actif) setErreurDonnees(messageApi(e, "Impossible de charger le calendrier."));
+      }
     })();
+    return () => { actif = false; };
   }, [equipeId, saisonId]);
 
   const reload = async () => {
@@ -287,6 +297,9 @@ function CalendrierContent() {
         </div>
       </header>
 
+      {erreurDonnees && (
+        <p role="alert" className="panel-inset border-l-2 border-danger p-3 text-sm text-ink">{erreurDonnees}</p>
+      )}
       {erreurPlanning && (
         <p role="alert" className="panel-inset border-l-2 border-danger p-3 text-sm text-ink">{erreurPlanning}</p>
       )}

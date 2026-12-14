@@ -40,8 +40,12 @@ interface Resultat {
 
 type JoueurTrouve = Joueur & { derniereSaison?: DerniereSaison | null; derniereEquipe?: { categorie?: string | null } | null };
 
-// Clubs et arbitres, gardes entre deux recherches (une seule charge par session de page).
-let cache: { clubs: Club[]; arbitres: any[]; equipes: Equipe[] } | null = null;
+// Clubs et arbitres, gardes entre deux recherches puis relus apres DUREE_LISTES_MS (un club ou un arbitre importe entre-temps doit
+// apparaitre sans recharger la page). Un chargement en echec n'est jamais garde : il serait vide jusqu'au rechargement.
+type Listes = { clubs: Club[]; arbitres: any[]; equipes: Equipe[] };
+const DUREE_LISTES_MS = 60_000;
+let cache: (Listes & { au: number }) | null = null;
+const cacheFrais = () => (cache && Date.now() - cache.au < DUREE_LISTES_MS ? cache : null);
 const LIMITE_PAR_GROUPE = 5;
 /** Pause de frappe avant d'interroger le serveur : la recherche du serveur est rapide, inutile d'attendre davantage. */
 const PAUSE_FRAPPE_MS = 60;
@@ -67,7 +71,7 @@ export function RechercheGlobale() {
   const [ouvert, setOuvert] = useState(false);
   const [mobile, setMobile] = useState(false);            // petit ecran : le champ prend toute la barre
   const [actif, setActif] = useState(0);
-  const [donnees, setDonnees] = useState(cache);
+  const [donnees, setDonnees] = useState<Listes | null>(cache);
   const [joueurs, setJoueurs] = useState<JoueurTrouve[]>([]);
   const [coachs, setCoachs] = useState<any[]>([]);
   const conteneur = useRef<HTMLDivElement>(null);
@@ -95,10 +99,12 @@ export function RechercheGlobale() {
 
   // Clubs et arbitres : charges au premier usage.
   useEffect(() => {
-    if (!ouvert || cache) return;
-    Promise.all([api.clubs().catch(() => []), api.arbitres().catch(() => []), api.equipes().catch(() => [])]).then(([clubs, arbitres, equipes]) => {
-      cache = { clubs, arbitres, equipes };
-      setDonnees(cache);
+    if (!ouvert || cacheFrais()) return;
+    let echec = false;
+    const ou = <T,>(lecture: Promise<T[]>): Promise<T[]> => lecture.catch(() => { echec = true; return []; });
+    Promise.all([ou(api.clubs()), ou(api.arbitres()), ou(api.equipes())]).then(([clubs, arbitres, equipes]) => {
+      if (!echec) cache = { clubs, arbitres, equipes, au: Date.now() };
+      setDonnees({ clubs, arbitres, equipes });
     });
   }, [ouvert]);
 

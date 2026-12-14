@@ -30,7 +30,7 @@ import { SessionProvider } from "@/features/auth/lib/session-context";
 import { AccesProvider } from "@/features/shell/lib/acces-context";
 import { ImportProvider } from "@/features/fmi/lib/import-context";
 import { ClubsProvider } from "@/features/clubs/lib/clubs-context";
-import { api } from "@/shared/lib/api";
+import { api, estSignalNext } from "@/shared/lib/api";
 
 export const metadata: Metadata = {
   title: "Foot Analytics — Console d'entraîneur",
@@ -74,7 +74,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const utilisateur = await getCurrentUserServer();
   const connecte = utilisateur !== null && !utilisateur.doitChanger;
   // Clubs pour les ecussons (ClubBadge n'a que l'id du club) ; saisons pour la navigation (pages fermees sur une saison passee).
-  const [clubs, saisons] = connecte ? await Promise.all([api.clubs(), api.saisons()]) : [[], []];
+  // Une panne de l'API ne doit pas faire tomber la coquille (barre laterale, menus) : sans ecussons ni saisons, la page elle-meme
+  // affiche son erreur avec « Reessayer ».
+  const tolerer = <T,>(lecture: Promise<T>, vide: T): Promise<T> =>
+    lecture.catch((e) => { if (estSignalNext(e)) throw e; return vide; });
+  const [clubs, saisons] = connecte
+    ? await Promise.all([tolerer(api.clubs(), []), tolerer(api.saisons(), [])])
+    : [[], []];
   // Profil pour les Client Components (nom, role...), lu avec le jeton du cookie HttpOnly.
   const profil: User | null = utilisateur ? await api.authMe().catch(() => null) : null;
   // Lecture cookies serveur -> injectee dans les providers.
