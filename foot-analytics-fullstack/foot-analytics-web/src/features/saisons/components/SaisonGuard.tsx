@@ -39,7 +39,10 @@ export function SaisonGuard({
   const [saisons, setSaisons] = useState<Saison[]>([]);
 
   useEffect(() => {
-    (async () => { setSaisons(await api.saisons()); })();
+    let actif = true;
+    // En cas d'echec, le bandeau de saison passee n'apparait pas : l'ecran reste utilisable (la page, elle, signale l'erreur).
+    api.saisons().then((x) => { if (actif) setSaisons(x); }).catch(() => {});
+    return () => { actif = false; };
   }, []);
 
   const saisonActive = saisons.find((x) => x.actif) ?? null;

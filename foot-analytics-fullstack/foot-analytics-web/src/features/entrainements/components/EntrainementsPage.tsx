@@ -11,7 +11,7 @@ import {
   Pencil, Plus, Trash2, Users,
 } from "lucide-react";
 
-import { api } from "@/shared/lib/api";
+import { api, messageApi } from "@/shared/lib/api";
 import { useOwnEquipe } from "@/features/equipes/lib/own-equipe-context";
 import { useOwnClubId } from "@/features/equipes/lib/own-club-context";
 import { Sparkline } from "@/shared/ui/Charts";
@@ -30,6 +30,7 @@ export default function Entrainements() {
   const [equipe, setEquipe] = useState<any | null>(null);
   const [effectif, setEffectif] = useState<JoueurLite[]>([]);
   const [loading, setLoading] = useState(true);
+  const [erreur, setErreur] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Seance | null>(null);
   const [page, setPage] = useState(1);
@@ -39,26 +40,37 @@ export default function Entrainements() {
   // - Sinon : etat vide. On ne fallback PAS sur equipes[0] (qui pourrait
   //   etre une equipe d'une autre saison — mixerait les donnees).
   useEffect(() => {
+    // `actif` : un changement d'equipe pendant le chargement ne doit pas laisser la reponse de l'equipe precedente s'afficher.
+    let actif = true;
     (async () => {
       setLoading(true);
-      const equipes = await api.equipes(ownClubId);
-      let eq: any = null;
-      if (ownEquipeId) eq = equipes.find((e: any) => e.id === ownEquipeId) ?? null;
-      setEquipe(eq);
-      if (eq) {
-        const [eff, seancesData] = await Promise.all([
-          api.effectifEquipe(eq.id),
-          api.entrainements(eq.id),
-        ]);
-        // Une presence s'enregistre par identifiant de fiche : un joueur sans fiche ne peut pas etre
-        // coche (et, sans identifiant, il partagerait sa case avec tous les autres joueurs sans fiche).
-        setEffectif(eff.filter((j: any) => !!j.id));
-        setSeances(seancesData);
-      } else {
-        setEffectif([]); setSeances([]);
+      setErreur(null);
+      try {
+        const equipes = await api.equipes(ownClubId);
+        let eq: any = null;
+        if (ownEquipeId) eq = equipes.find((e: any) => e.id === ownEquipeId) ?? null;
+        if (!actif) return;
+        setEquipe(eq);
+        if (eq) {
+          const [eff, seancesData] = await Promise.all([
+            api.effectifEquipe(eq.id),
+            api.entrainements(eq.id),
+          ]);
+          // Une presence s'enregistre par identifiant de fiche : un joueur sans fiche ne peut pas etre
+          // coche (et, sans identifiant, il partagerait sa case avec tous les autres joueurs sans fiche).
+          if (!actif) return;
+          setEffectif(eff.filter((j: any) => !!j.id));
+          setSeances(seancesData);
+        } else {
+          setEffectif([]); setSeances([]);
+        }
+      } catch (e) {
+        if (actif) setErreur(messageApi(e, "Impossible de charger les entraînements."));
+      } finally {
+        if (actif) setLoading(false);
       }
-      setLoading(false);
     })();
+    return () => { actif = false; };
   }, [ownClubId, ownEquipeId]);
 
   async function reload() {
@@ -105,7 +117,11 @@ export default function Entrainements() {
         </button>
       </header>
 
-      {!loading && !equipe && (
+      {erreur && (
+        <p role="alert" className="panel-inset border-l-2 border-danger p-3 text-sm text-ink">{erreur}</p>
+      )}
+
+      {!loading && !erreur && !equipe && (
         <section className="panel p-6 border-l-2 border-amber text-sm text-muted">
           Aucune équipe sélectionnée. Choisis ton équipe dans le sélecteur
           en bas de la sidebar.

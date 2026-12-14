@@ -21,11 +21,12 @@ export function BoutonSaisonEnCours({ className = "btn btn-ghost text-xs", prima
   const [equipes, setEquipes] = useState<Equipe[]>([]);
 
   useEffect(() => {
-    (async () => {
-      const [s, e] = await Promise.all([api.saisons(), api.equipes(ownClubId)]);
-      setSaisons(s);
-      setEquipes(e);
-    })();
+    let actif = true;
+    // En cas d'echec, le bouton reste masque (comme sans saison en cours) au lieu de lever une erreur non interceptee.
+    Promise.all([api.saisons(), api.equipes(ownClubId)])
+      .then(([s, e]) => { if (actif) { setSaisons(s); setEquipes(e); } })
+      .catch(() => {});
+    return () => { actif = false; };
   }, [ownClubId]);
 
   const saisonActive = saisons.find((x) => x.actif) ?? null;
