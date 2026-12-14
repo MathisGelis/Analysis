@@ -270,6 +270,8 @@ describe("FMI : limites de depot (valeurs configurees)", () => {
   const pythonPret = spawnSync("python3", ["-c", "import pdfplumber"]).status === 0;
   (pythonPret ? it : it.skip)("la feuille anonymisee de reference est toujours importee (201) avec le vrai parser", async () => {
     mockParser.comportement = "reel";
+    // Le vrai parser met environ 700 ms : le delai de 200 ms des autres tests le tuerait (504).
+    process.env.FMI_PARSE_TIMEOUT_MS = "30000";
     const r = await deposer(t, jeton, "import", [{ nom: "FMI_reference_anonyme.pdf", contenu: PDF_ANONYME }]);
     expect(r.statut).toBe(201);
     expect(r.corps.ok).not.toBe(false);
