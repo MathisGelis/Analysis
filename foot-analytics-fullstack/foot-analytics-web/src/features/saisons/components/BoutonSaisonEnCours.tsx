@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 
-import { equipeEquivalente } from "@/features/equipes/lib/empreinte-equipe";
+import { equipeParDefautDe, meilleurEquivalent } from "@/features/equipes/lib/empreinte-equipe";
 import { useOwnClubId } from "@/features/equipes/lib/own-club-context";
 import { useOwnEquipe } from "@/features/equipes/lib/own-equipe-context";
 import { api } from "@/shared/lib/api";
@@ -34,7 +34,7 @@ export function BoutonSaisonEnCours({ className = "btn btn-ghost text-xs", prima
   async function revenir() {
     const courante = equipes.find((eq) => eq.id === equipeId) ?? null;
     const candidates = equipes.filter((eq) => eq.saisonId === saisonActive!.id);
-    const cible = (courante && candidates.find((eq) => equipeEquivalente(eq, courante))) ?? candidates[0] ?? null;
+    const cible = (courante && meilleurEquivalent(candidates, courante)) ?? equipeParDefautDe(candidates);
     setEquipe(cible?.id ?? null, saisonActive!.id);
     await fetch("/api/own-equipe", {
       method: "POST",

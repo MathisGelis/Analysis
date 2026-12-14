@@ -32,7 +32,8 @@ export function TopBar({ onOuvrirMenu }: Props) {
   // verrouille sur son club par ses droits.
   const isAdmin = useUtilisateur()?.role === "admin";
 
-  useEffect(() => { api.clubs().then(setClubs).catch(() => {}); }, []);
+  // Les clubs adverses sont crees par les imports de feuilles pendant la session : on relit la liste a chaque ouverture du menu.
+  useEffect(() => { api.clubs().then(setClubs).catch(() => {}); }, [menuOpen]);
 
   const ownClub = clubs.find((c) => c.id === ownClubId);
 

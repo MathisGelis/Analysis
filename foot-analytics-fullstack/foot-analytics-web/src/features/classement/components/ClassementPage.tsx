@@ -8,6 +8,7 @@
 import { api } from "@/shared/lib/api";
 import { getOwnClubIdServer } from "@/features/equipes/lib/own-club";
 import { resolveEquipePropre } from "@/features/equipes/lib/resolve-equipe-propre";
+import { estEquipeDeCoupe } from "@/features/equipes/lib/empreinte-equipe";
 import { matchsDuChampionnat } from "@/features/classement/lib/classement";
 import { CHAMPS_JOUEUR_CLASSEMENT, CHAMPS_MATCH_CLASSEMENT, garder } from "@/features/classement/lib/allegement";
 
@@ -31,11 +32,12 @@ export default async function Classement() {
 
   // Filtre strict : meme saison + meme competitionLibelle + meme poule
   // que l'equipe propre.
-  let classement = classementBrut;
+  // Sans equipe resolue, rien a montrer : le classement brut melange toutes les saisons et tous les championnats.
+  let classement: typeof classementBrut = [];
   // Matchs et joueurs filtres pour les sous-onglets (stats equipes / joueurs).
   // Sans ce filtre, les sous-onglets melangent toutes les saisons et
   // les joueurs des autres clubs.
-  let matchsChampionnat = matchs;
+  let matchsChampionnat: typeof matchs = [];
   // Stats joueurs : calculees par le backend sur les seuls matchs de CE
   // championnat. Les compteurs de api.joueurs() sont des cumuls de
   // carriere, ils fausseraient l'onglet.
@@ -58,12 +60,18 @@ export default async function Classement() {
       <header>
         <div className="h-section">{headerLibelle}</div>
         <h1 className="font-display text-2xl font-bold text-ink">Classement</h1>
-        {equipePropre && classement.length === 0 && (
+        {equipePropre && classement.length === 0 && estEquipeDeCoupe(equipePropre) && (
+          <p className="text-xs text-faint mt-2">
+            Cette équipe joue une coupe : une coupe n'a pas de classement. Choisis une équipe de championnat dans
+            le sélecteur en bas à gauche pour voir son classement.
+          </p>
+        )}
+        {equipePropre && classement.length === 0 && !estEquipeDeCoupe(equipePropre) && (
           <p className="text-xs text-faint mt-2">
             Aucune ligne de classement pour cette compétition.
             Vérifie que les matchs ont bien été importés et lance un
             rebuild si nécessaire ({" "}
-            <code className="text-accent">POST /api/derivation/rebuild-all</code>
+            <code className="text-accent">POST /api/derivation/rebuild</code>
             ).
           </p>
         )}

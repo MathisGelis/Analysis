@@ -17,6 +17,7 @@ import { api } from "@/shared/lib/api";
 import { useOwnClubId } from "@/features/equipes/lib/own-club-context";
 import { useOwnEquipe } from "@/features/equipes/lib/own-equipe-context";
 import { debug } from "@/shared/lib/debug";
+import { equipeParDefautDe, trierEquipes } from "@/features/equipes/lib/empreinte-equipe";
 import { selectionValide } from "@/features/equipes/lib/selection-equipe";
 
 export function OwnEquipeSwitcher() {
@@ -56,17 +57,26 @@ export function OwnEquipeSwitcher() {
   // automatique ici : au demarrage, c'est le middleware qui pose les
   // cookies ownEquipeId / ownSaisonId ; le switcher se contente d'afficher
   // l'etat et de reagir aux choix de l'utilisateur.
+  const charger = async () => {
+    const [s, e] = await Promise.all([api.saisons(), api.equipes(ownClubId)]);
+    // L'API ne renvoie que les saisons et les equipes ouvertes au compte : la liste affichee est celle qu'elle donne.
+    setSaisons(s);
+    setEquipes(e);
+    debug("[switcher] charge", { equipeIdCookie: equipeId, saisonIdCookie: saisonId, nbEquipes: e.length });
+    setBooted(true);
+  };
   useEffect(() => {
-    (async () => {
-      const [s, e] = await Promise.all([api.saisons(), api.equipes(ownClubId)]);
-      // L'API ne renvoie que les saisons et les equipes ouvertes au compte : la liste affichee est celle qu'elle donne.
-      setSaisons(s);
-      setEquipes(e);
-      debug("[switcher] charge", { equipeIdCookie: equipeId, saisonIdCookie: saisonId, nbEquipes: e.length });
-      setBooted(true);
-    })();
+    void charger().catch(() => setBooted(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ownClubId]);
+
+  // La barre laterale reste montee pendant toute la session : un import de feuilles cree des saisons et des equipes que la
+  // liste chargee au demarrage ne connait pas (une saison "sans equipe" declenchait alors, a tort, le clonage de la saison
+  // precedente). On relit donc la liste a chaque ouverture du menu.
+  useEffect(() => {
+    if (open) void charger().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   const persist = async (eid: string | null, sid: string | null) => {
     await fetch("/api/own-equipe", {
@@ -145,7 +155,7 @@ export function OwnEquipeSwitcher() {
         return;
       }
 
-      const first = candidates[0];
+      const first = equipeParDefautDe(candidates)!;
       setEquipe(first.id, sid);
       await persist(first.id, sid);
       // Force un router.refresh pour que TOUTES les pages Server
@@ -181,9 +191,10 @@ export function OwnEquipeSwitcher() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selection?.corrigee, selection?.equipe?.id, selection?.saisonId]);
 
-  const equipesPourSaison = saisonChoisie
+  // Les equipes de championnat d'abord, les coupes en dernier.
+  const equipesPourSaison = trierEquipes(saisonChoisie
     ? equipes.filter((e) => e.saisonId === saisonChoisie.id)
-    : equipes;
+    : equipes);
 
   return (
     <div className="relative" ref={rootRef}>

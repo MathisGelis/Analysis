@@ -64,3 +64,30 @@ describe("selectionValide", () => {
       .toEqual({ equipe: null, saisonId: "s25", corrigee: true });
   });
 });
+
+describe("selectionValide : equipes de coupe parmi les equipes du club", () => {
+  const coupe = (id: string, saisonId: string): Equipe =>
+    ({ id, clubId: "c", nom: "Seniors Coupe", saisonId, categorie: "Seniors", division: null, poule: null, competitionLibelle: "Coupe de France Seniors" });
+  const poule = (id: string, saisonId: string, p: string): Equipe =>
+    ({ id, clubId: "c", nom: "Seniors D2", saisonId, categorie: "Seniors", division: "D2", poule: p, competitionLibelle: "Seniors D2 / Phase Unique" });
+  // La coupe est listee AVANT la poule (ordre alphabetique de l'API : "Seniors Coupe" < "Seniors D2").
+  const club = [coupe("c24", "s24"), poule("d24", "s24", "C"), coupe("c25", "s25"), poule("d25", "s25", "A"), coupe("c26", "s26"), poule("d26", "s26", "C")];
+
+  it("changer de saison depuis la poule retombe sur la poule, pas sur la coupe de la meme categorie", () => {
+    expect(selectionValide({ equipes: club, saisons, equipeId: "d26", saisonId: "s25" }).equipe?.id).toBe("d25");
+    expect(selectionValide({ equipes: club, saisons, equipeId: "d25", saisonId: "s24" }).equipe?.id).toBe("d24");
+    expect(selectionValide({ equipes: club, saisons, equipeId: "d24", saisonId: "s26" }).equipe?.id).toBe("d26");
+  });
+
+  it("depuis une coupe on reste sur la coupe de la saison choisie", () => {
+    expect(selectionValide({ equipes: club, saisons, equipeId: "c26", saisonId: "s25" }).equipe?.id).toBe("c25");
+  });
+
+  it("sans equivalent (ou sans cookie d'equipe), l'equipe par defaut est une poule, jamais la coupe", () => {
+    expect(selectionValide({ equipes: club, saisons, equipeId: null, saisonId: "s25" }).equipe?.id).toBe("d25");
+    expect(selectionValide({ equipes: club, saisons, equipeId: null, saisonId: null }).equipe?.id).toBe("d26"); // saison active
+    const sansPouleEn24 = [coupe("c24", "s24"), ...club.slice(2)];
+    expect(selectionValide({ equipes: sansPouleEn24, saisons, equipeId: "d25", saisonId: "s24" }).equipe?.id).toBe("c24");
+  });
+});
+

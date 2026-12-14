@@ -11,7 +11,7 @@
 
 import type { Equipe, Saison } from "@/shared/lib/types";
 
-import { equipeEquivalente } from "./empreinte-equipe";
+import { equipeParDefautDe, meilleurEquivalent } from "./empreinte-equipe";
 
 export interface SelectionEquipe {
   /** null uniquement si le club n'a aucune equipe (autorisee). */
@@ -57,7 +57,7 @@ export function selectionValide(args: {
   if (saisonCookie) {
     const candidates = dansSaison(saisonCookie.id);
     if (candidates.length > 0) {
-      const choisie = (eqCookie ? candidates.find((e) => equipeEquivalente(e, eqCookie)) : null) ?? candidates[0];
+      const choisie = (eqCookie ? meilleurEquivalent(candidates, eqCookie) : null) ?? equipeParDefautDe(candidates)!;
       return finaliser(choisie, saisonCookie.id);
     }
     if (eqCookie) return finaliser(eqCookie, eqCookie.saisonId ?? null);
@@ -68,7 +68,8 @@ export function selectionValide(args: {
   for (const s of [active, ...parRecence]) {
     if (!s) continue;
     const candidates = dansSaison(s.id);
-    if (candidates.length > 0) return finaliser(candidates[0], s.id);
+    if (candidates.length > 0) return finaliser(equipeParDefautDe(candidates)!, s.id);
   }
-  return finaliser(equipes[0], equipes[0].saisonId ?? null);
+  const premiere = equipeParDefautDe(equipes)!;
+  return finaliser(premiere, premiere.saisonId ?? null);
 }
