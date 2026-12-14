@@ -7,7 +7,6 @@ import type { ReactNode } from "react";
 
 import type { Joueur } from "@/shared/lib/types";
 import { classeBadgeMutation } from "@/features/tactique/lib/mutations";
-import { postesCompacts } from "@/features/joueurs/lib/postes";
 import { ligneDuPoste } from "@/features/tactique/lib/composition";
 import type { CleTri } from "@/features/joueurs/lib/tri-effectif";
 import { ageAu, parMatch } from "@/features/joueurs/lib/vues-effectif";
@@ -60,11 +59,6 @@ export const COLONNES: Record<string, Colonne> = {
   blessures: { label: "Bless.", titre: "Blessures passées", cle: "blessures", align: "text-center", classe: "tabular-nums", cell: (j) => j.blessuresAnt || "" },
   statut: { label: "Statut", cle: "statut", masque: "hidden min-[1440px]:table-cell",
     cell: (j) => <span className={`badge ${classeBadgeMutation(j.statutMutation)}`}>{j.statutMutation}</span> },
-  postes: { label: "Postes joués", masque: "hidden whitespace-nowrap font-mono text-[11px] text-muted 2xl:table-cell", classe: "whitespace-nowrap font-mono text-[11px] text-muted",
-    cell: (j) => {
-      const { visibles, restants } = postesCompacts(j.postes);
-      return visibles.length === 0 ? vide : <>{visibles.join(" · ")}{restants > 0 && <span className="ml-1 text-faint">+{restants}</span>}</>;
-    } },
   age: { label: "Âge", cle: "age", align: "text-center", classe: "tabular-nums", cell: (j) => nombre(ageAu(j.dateNaissance, new Date())) },
   taille: { label: "Taille", cle: "taille", align: "text-right", classe: "tabular-nums", cell: (j) => (j.tailleCm ? `${j.tailleCm} cm` : vide) },
   poids: { label: "Poids", cle: "poids", align: "text-right", classe: "tabular-nums", cell: (j) => (j.poidsKg ? `${j.poidsKg} kg` : vide) },

@@ -121,10 +121,6 @@ function Recherche() {
       <header>
         <div className="h-section flex items-center gap-2"><UserSearch size={11} className="text-accent" />Scouting · recrutement</div>
         <h1 className="font-display text-2xl font-bold text-ink">Recherche de joueurs</h1>
-        <p className="mt-1 max-w-2xl text-xs text-muted">
-          Par poste, niveau joué une saison et situation une autre saison : par exemple un attaquant qui a joué en U16 R2
-          la saison dernière et qui n'a pas de club connu cette saison.
-        </p>
       </header>
 
       <form

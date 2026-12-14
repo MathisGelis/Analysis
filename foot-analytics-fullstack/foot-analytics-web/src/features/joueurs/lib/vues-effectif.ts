@@ -16,11 +16,11 @@ export const VUES_EFFECTIF: { id: VueEffectif; libelle: string }[] = [
 
 /** Colonnes de chaque vue (le joueur est toujours en premier, les actions toujours en dernier). */
 export const COLONNES_VUE: Record<VueEffectif, string[]> = {
-  general: ["poste", "matchs", "titularisations", "minutes", "note", "fatigue", "buts", "passes", "jaunes", "rouges", "statut", "postes"],
+  general: ["poste", "matchs", "titularisations", "minutes", "note", "fatigue", "buts", "passes", "jaunes", "rouges", "statut"],
   stats: ["poste", "matchs", "titularisations", "minutes", "minParMatch", "note", "buts", "passes", "butsParMatch", "contributions"],
   medical: ["poste", "fatigue", "acwr", "charge7", "charge28", "blessures", "matchs", "minutes", "statut"],
   discipline: ["poste", "matchs", "jaunes", "rouges", "jaunesParMatch", "scoreDiscipline", "profilDiscipline"],
-  profil: ["poste", "age", "taille", "poids", "pied", "postes", "numero", "statut"],
+  profil: ["poste", "age", "taille", "poids", "pied", "numero", "statut"],
 };
 
 export const VUE_PAR_DEFAUT: VueEffectif = "general";

@@ -322,7 +322,6 @@ test("tactique : composition sur l'effectif reel, règle des mutés imposee, pla
   await expect(page.getByRole("heading", { name: "11 de départ" })).toBeVisible();
   // Aucun dispositif identifie pour cette equipe (aucun match joue) : le dispositif par defaut, sans pretendre le contraire.
   await expect(page.getByRole("combobox", { name: "Dispositif" })).toContainText("4-2-3-1");
-  await expect(page.getByTestId("dispositif-identifie")).toHaveCount(0);
 
   // Le onze suggere ne depasse jamais 6 mutes dont 2 hors delai (titulaires + remplacants).
   await page.getByRole("button", { name: /Onze suggéré/ }).click();
@@ -953,10 +952,8 @@ test("tactique : sans composition enregistrée, le dispositif de départ est cel
   await expect(selecteur(page)).toContainText("2025-2026");
   await page.goto("/tactique");
   await expect(page.getByRole("heading", { name: "11 de départ" })).toBeVisible();
-  // Pas de composition enregistree : le dispositif de depart est celui que le logiciel a identifie, et la page dit d'ou il vient.
+  // Pas de composition enregistree : le dispositif de depart est celui que le logiciel a identifie.
   await expect(page.getByRole("combobox", { name: "Dispositif" })).toContainText("4-3-3");
-  await expect(page.getByTestId("dispositif-identifie")).toContainText("4-3-3");
-  await expect(page.getByTestId("dispositif-identifie")).toContainText("2 matchs renseignés");
   await expect(page.getByText(/Composition · 4-3-3/).first()).toBeVisible();
 
   // Une composition enregistree prime : elle garde son dispositif, meme si le logiciel en identifie un autre.
@@ -965,7 +962,6 @@ test("tactique : sans composition enregistrée, le dispositif de départ est cel
   await expect(page.getByText(/Composition enregistrée/).first()).toBeVisible();
   await page.reload();
   await expect(page.getByRole("combobox", { name: "Dispositif" })).toContainText("4-4-2");
-  await expect(page.getByTestId("dispositif-identifie")).toHaveCount(0);
 
   // Menage : la suite des parcours repart sans ces matchs.
   for (const id of matchs) await appeler(`/matchs/${id}`, { method: "DELETE" });
@@ -991,7 +987,7 @@ test("accessibilite : aucune violation axe sur les pages principales, en thème 
     await page.goto(chemin);
     await page.waitForLoadState("networkidle");
     await page.evaluate(axe);
-    // Les deux designs (Soiree de match, Unslop), chacun en nuit et en jour.
+    // Les deux designs (Soiree de match, Sobre), chacun en nuit et en jour.
     for (const design of ["soiree", "unslop"]) for (const theme of ["dark", "light"]) {
       // Le theme et le design ne changent que les variables CSS : poser les attributs suffit a auditer les contrastes.
       await page.evaluate(([d, t]) => { document.documentElement.setAttribute("data-design", d); document.documentElement.setAttribute("data-theme", t); }, [design, theme]);
@@ -1008,16 +1004,16 @@ test("accessibilite : aucune violation axe sur les pages principales, en thème 
   expect(violations, "violations d'accessibilite (axe-core)").toEqual([]);
 });
 
-test("apparence : le design Unslop se choisit dans les préférences, persiste au rechargement, et l'actuel reste disponible", async () => {
+test("apparence : le design Sobre se choisit dans les préférences, persiste au rechargement, et l'actuel reste disponible", async () => {
   await page.goto("/");
   const html = page.locator("html");
   await expect(html).toHaveAttribute("data-design", "soiree");               // sans choix : le design d'origine
   await page.getByRole("button", { name: "Réglages" }).click();
   const groupe = page.getByRole("group", { name: "Design de l'application" });
   await expect(groupe.getByRole("button", { name: /Soirée de match/ })).toHaveAttribute("aria-pressed", "true");
-  await groupe.getByRole("button", { name: /Unslop/ }).click();
+  await groupe.getByRole("button", { name: /Sobre/ }).click();
   await expect(html).toHaveAttribute("data-design", "unslop");
-  await expect(groupe.getByRole("button", { name: /Unslop/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(groupe.getByRole("button", { name: /Sobre/ })).toHaveAttribute("aria-pressed", "true");
   // Le choix est un cookie : le serveur pose le bon design des le premier rendu, sans flash.
   await page.reload();
   await expect(html).toHaveAttribute("data-design", "unslop");

@@ -342,7 +342,7 @@ function EffectifPanel({ joueurs, isMine }: { joueurs: Joueur[]; isMine: boolean
             <th className="text-center"><Abr k="B" /></th>
             <th className="text-center max-sm:hidden"><Abr k="PD" /></th>
             <th className="text-center"><Abr k="CJ" /></th><th className="text-center"><Abr k="CR" /></th>
-            <th className="max-sm:hidden">Statut</th><th className="max-sm:hidden">Postes joués</th>
+            <th className="max-sm:hidden">Statut</th>
           </tr>
         </thead>
         <tbody>
@@ -375,7 +375,6 @@ function EffectifPanel({ joueurs, isMine }: { joueurs: Joueur[]; isMine: boolean
                   <span className={`badge ${classeBadgeMutation(j.statutMutation)}`}>{j.statutMutation}</span>
                 )}
               </td>
-              <td className="text-[10px] text-faint font-mono max-sm:hidden">{j.postes}</td>
             </tr>
           ))}
         </tbody>

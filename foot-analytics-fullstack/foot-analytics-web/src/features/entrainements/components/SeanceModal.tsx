@@ -188,10 +188,6 @@ export function SeanceModal({
           </div>
         </Field>
       </div>
-      <p className="text-[10px] text-faint mt-1">
-        Charge calculée live : durée x RPE x facteur_type ({(FACTEURS_TYPE[form.type] ?? 0.85).toFixed(2)})
-        x facteur_espace ({(ESPACES.find((e) => e.id === form.espace)?.facteur ?? 1.00).toFixed(2)}).
-      </p>
 
       {/* selection joueurs presents */}
       <div className="mt-5 panel-inset p-3">

@@ -127,7 +127,6 @@ export function CalendrierFffPanneau({ equipe, onClose, onSynchronise }: Props) 
 
         <section className="space-y-2 border-t border-line pt-5">
           <div className="text-[10px] uppercase tracking-[0.18em] text-faint font-semibold">Ou déposer le fichier .ics</div>
-          <p className="text-xs text-muted">Même traitement, sans que le serveur aille chercher quoi que ce soit : utile si l'adresse ne marche pas.</p>
           <label className={`btn cursor-pointer ${occupe ? "opacity-60 pointer-events-none" : ""}`}>
             <FileUp size={14} /> {occupe === "fichier" ? "Lecture..." : "Choisir un fichier"}
             <input ref={fichier} type="file" accept=".ics,text/calendar" className="hidden" disabled={!!occupe} data-testid="cal-fff-fichier"

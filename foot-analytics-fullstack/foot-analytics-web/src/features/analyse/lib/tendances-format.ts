@@ -18,7 +18,7 @@ const SERIES: Record<TypeSerie, (n: number) => string> = {
   sans_victoire: (n) => `${n} matchs sans victoire`,
   sans_encaisser: (n) => `${n} matchs sans encaisser`,
   sans_marquer: (n) => `${n} matchs sans marquer`,
-  marque: (n) => `but marque sur ${n} matchs de suite`,
+  marque: (n) => `But marqué sur ${n} matchs de suite`,
 };
 
 export const libelleSerie = (type: TypeSerie, longueur: number): string => SERIES[type](longueur);
