@@ -234,13 +234,26 @@ async function req<T>(
   // notFound() et affiche sa page « introuvable », au lieu de l'ecran d'erreur generique.
   const { fallback, introuvable, body } = opts;
   const chemin = r.chemin;
+  const lecture = r.methode === "get";
   try {
-    const { response: res, texteErreur } = await appelBrut(r, body);
-    if (!res.ok) throw new ApiError(res.status, chemin, jsonOuNull(texteErreur));
-    return await parseJson<T>(res, fallback !== undefined ? fallback : null);
+    // Une lecture qui echoue pour une raison passagere (API qui se reveille, redemarrage, coupure reseau, limite de debit)
+    // est retentee quelques fois avant d'abandonner : un seul raté ne doit ni vider la page ni afficher l'ecran d'erreur.
+    // Les reprises contournent la memoisation de la requete de page (sinon elles reliraient la meme reponse en echec).
+    // Jamais pour une ecriture : la rejouer pourrait l'appliquer deux fois.
+    for (let essai = 0; ; essai++) {
+      try {
+        const { response: res, texteErreur } = await appelBrut(r, body, essai > 0);
+        if (!res.ok) throw new ApiError(res.status, chemin, jsonOuNull(texteErreur));
+        return await parseJson<T>(res, fallback !== undefined ? fallback : null);
+      } catch (e) {
+        if (estSignalNext(e)) throw e;
+        if (!lecture || !estPassager(e) || essai >= PAUSES_REPRISE_MS.length) throw e;
+        await new Promise((fin) => setTimeout(fin, PAUSES_REPRISE_MS[essai]));
+      }
+    }
   } catch (e) {
     if (estSignalNext(e)) throw e;
-    if (fallback !== undefined) {
+    if (fallback !== undefined && repliAutorise(e)) {
       if (typeof console !== "undefined") {
         console.warn(`[api] repli demo pour ${r.gabarit} :`, (e as Error).message);
       }
@@ -249,6 +262,28 @@ async function req<T>(
     if (introuvable && e instanceof ApiError && e.statut === 404) return undefined as T;
     throw e;
   }
+}
+
+/** Pauses (ms) avant chaque reprise d'une lecture en echec passager : 3 reprises, environ 3 s au total. */
+const PAUSES_REPRISE_MS = [300, 900, 1800];
+
+/**
+ * Echec passager : coupure reseau, corps tronque, ou statut qui dit « reessaie » (408, 429, 502, 503, 504). Pas les refus
+ * deterministes (400, 401, 403, 404, 409, 500 : les rejouer donne la meme reponse).
+ */
+function estPassager(e: unknown): boolean {
+  if (e instanceof ApiError) return [408, 429, 502, 503, 504].includes(e.statut);
+  return e instanceof Error;
+}
+
+/**
+ * Le repli sur les donnees de demo / vides sert a developper sans backend. En production, il masquait les pannes passageres
+ * en « aucune donnee » alors qu'elles existent : un echec passager ou une session perdue leve donc l'erreur (ecran d'erreur
+ * avec « Reessayer ») ; seuls les refus deterministes (403, 404...) gardent leur repli.
+ */
+function repliAutorise(e: unknown): boolean {
+  if (process.env.NODE_ENV !== "production") return true;
+  return e instanceof ApiError && e.statut !== 401 && !estPassager(e) && e.statut < 500;
 }
 
 /** Appel d'une route de session du serveur Next (/api/session/...) : erreur detaillee comme pour l'API. */

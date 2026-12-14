@@ -6,7 +6,8 @@
 // d'un ecran d'erreur Next brut.
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { startTransition, useEffect } from "react";
 import { AlertTriangle, Home, RefreshCw } from "lucide-react";
 
 import { debug } from "@/shared/lib/debug";
@@ -17,7 +18,11 @@ export default function Erreur({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const router = useRouter();
   useEffect(() => { debug("[error.tsx]", error); }, [error]);
+
+  // `reset` seul rejoue le rendu avec les memes donnees deja en erreur : on rafraichit d'abord les donnees du serveur.
+  const reessayer = () => startTransition(() => { router.refresh(); reset(); });
 
   // Les pages appellent l'API : le cas le plus courant est un backend arrete.
   const apiInjoignable = /API \d+|fetch failed|ECONNREFUSED/i.test(error.message ?? "");
@@ -34,13 +39,13 @@ export default function Erreur({
       <p className="text-sm text-muted mt-3 leading-relaxed">
         {apiInjoignable
           ? "Le serveur de données ne répond pas correctement. Vérifie que l'API tourne (par défaut sur le port 4000), puis reessaie."
-          : "Un problème inattendu est survenu pendant le chargement. Réessayer suffit souvent."}
+          : "Le chargement a échoué, souvent parce que le serveur ne répond pas encore. Réessayer suffit souvent."}
       </p>
       {error.digest && (
         <p className="text-[11px] text-faint font-mono mt-2">Référence : {error.digest}</p>
       )}
       <div className="flex items-center justify-center gap-2 mt-6">
-        <button onClick={reset} className="btn btn-accent">
+        <button onClick={reessayer} className="btn btn-accent">
           <RefreshCw size={14} /> Réessayer
         </button>
         <Link href="/" className="btn btn-ghost">
