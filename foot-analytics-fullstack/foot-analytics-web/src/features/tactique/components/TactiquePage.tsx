@@ -318,10 +318,7 @@ function TactiqueContent() {
       <p className="-mt-3 text-[11px] text-faint" role="status">
         {modifieLe && !modifie
           ? `Enregistré le ${new Date(modifieLe).toLocaleDateString("fr-FR")} à ${new Date(modifieLe).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}.`
-          : modifie ? (enregistre === null ? "Suggestion non enregistrée : ajuste-la puis enregistre." : "Modifications non enregistrées.") : ""}
-        {enregistre === null && depart && (
-          <span data-testid="dispositif-identifie"> Dispositif de départ propose par le logiciel : {depart.systeme} ({depart.detail}).</span>
-        )}
+          : modifie && enregistre !== null ? "Modifications non enregistrées." : ""}
         {sansFiche > 0 && ` ${sansFiche} joueur${sansFiche > 1 ? "s" : ""} sans fiche ne ${sansFiche > 1 ? "sont" : "est"} pas proposable${sansFiche > 1 ? "s" : ""}.`}
       </p>
 

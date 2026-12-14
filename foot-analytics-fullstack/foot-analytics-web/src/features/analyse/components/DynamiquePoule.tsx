@@ -99,9 +99,6 @@ export function DynamiquePoule({ poule, equipeId }: { poule: DonneesPoule; equip
           </tbody>
         </table>
       </div>
-      <p className="text-[11px] text-faint">
-        Tendance : points par match sur les derniers matchs contre le reste de la saison. Attaque et défense comparent les buts marqués et encaissés.
-      </p>
     </div>
   );
 }

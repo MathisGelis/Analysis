@@ -14,10 +14,10 @@ import { libelleFormation } from "@/shared/lib/formation";
 const LIBELLE_FIABILITE: Record<Fiabilite, string> = { faible: "Indicatif (peu de matchs)", moyenne: "Fiabilité moyenne", bonne: "Fiabilité bonne" };
 const POINTS: Record<Fiabilite, string> = { faible: "●○○", moyenne: "●●○", bonne: "●●●" };
 
-function Bloc({ titre, aide, children, testid }: { titre: string; aide?: string; children: React.ReactNode; testid?: string }) {
+function Bloc({ titre, aide, children, testid, titreVisible = true }: { titre: string; aide?: string; children: React.ReactNode; testid?: string; titreVisible?: boolean }) {
   return (
     <section aria-label={titre} className="panel space-y-3 p-5" data-testid={testid}>
-      <div><h3 className="h-section">{titre}</h3>{aide && <p className="mt-1 text-xs text-muted">{aide}</p>}</div>
+      <div><h3 className={titreVisible ? "h-section" : "sr-only"}>{titre}</h3>{aide && <p className="mt-1 text-xs text-muted">{aide}</p>}</div>
       {children}
     </section>
   );
@@ -71,7 +71,7 @@ function Occasions({ o, cote, noms }: { o: OccasionsHub; cote: "creation" | "con
   const totalXg = o.couloirs.reduce((s, c) => s + c.xg, 0);
   return (
     <div className="grid gap-4 lg:grid-cols-2">
-      <Bloc titre={creation ? "D'où vient le danger qu'on crée" : "D'où vient le danger qu'on concède"} aide="xG estimé par zone, vu de notre équipe : notre but à défendre est en bas, celui qu'on attaque en haut.">
+      <Bloc titre={creation ? "D'où vient le danger qu'on crée" : "D'où vient le danger qu'on concède"}>
         <CarteValeurs valeurs={xgZones} nom={creation ? "xG créé par zone" : "xG concédé par zone"} />
         {o.zones.sansZone > 0 && <p className="text-[11px] text-faint">{o.zones.sansZone} tir{o.zones.sansZone > 1 ? "s" : ""} sans zone saisie.</p>}
         <BarresH titre="Par couloir" lignes={o.couloirs.map((c, i) => ({ libelle: c.nom === "axe" ? "Axe" : `Couloir ${c.nom}`, valeur: c.xg, texte: `${nb(c.xg, 2)} xG · ${totalXg > 0 ? Math.round((c.xg / totalXg) * 100) : 0} %`, couleur: couleurDe(i === 1 ? 0 : 1) }))} />
@@ -87,7 +87,7 @@ function Occasions({ o, cote, noms }: { o: OccasionsHub; cote: "creation" | "con
           <Tuile libelle="Grosses occasions" valeur={o.grosses.total} detail={`${o.grosses.marquees} marquée${o.grosses.marquees > 1 ? "s" : ""}`} />
         </div>
       </Bloc>
-      <Bloc titre="Qualité des occasions" aide="Nombre de tirs par niveau de danger (xG) : beaucoup de tirs « très faibles » = beaucoup de volume, peu de menace.">
+      <Bloc titre="Qualité des occasions">
         <BarresH titre="Tirs par niveau de xG" lignes={o.qualite.map((q, i) => ({ libelle: q.nom, valeur: q.tirs, texte: `${q.tirs}`, couleur: couleurDe(i < 2 ? 5 : i === 2 ? 3 : 2) }))} />
       </Bloc>
       {creation && (
@@ -157,12 +157,12 @@ export function SectionAdversaires({ a }: { a: AnalysesHub }) {
             <Bloc titre="Les dispositifs qu'on affronte">
               <Camembert titre="Matchs par dispositif adverse" unite=" matchs" parts={d.repartition.map((r) => ({ libelle: libelleFormation(r.formation), valeur: r.matchs }))} />
             </Bloc>
-            <Bloc titre="Nos points contre chacun" aide="Points par match (3 pour une victoire, 1 pour un nul). Le nombre de matchs est indiqué : un seul match ne prouve rien.">
+            <Bloc titre="Nos points contre chacun">
               <BarresH titre="Points par match selon le dispositif adverse" max={3}
                 lignes={d.lignes.map((l, i) => ({ libelle: `${libelleFormation(l.formation)} · ${+l.matchs.toFixed(1)} match${l.matchs > 1 ? "s" : ""}`, valeur: l.ptsParMatch, texte: `${nb(l.ptsParMatch, 2)} pts · ${l.v}V ${l.n}N ${l.d}D`, couleur: l.ptsParMatch >= 2 ? "rgb(var(--win))" : l.ptsParMatch >= 1 ? "rgb(var(--amber))" : "rgb(var(--danger))", detail: `${LIBELLE_FIABILITE[l.fiabilite]}${i === 0 ? "" : ""}` }))} />
             </Bloc>
           </div>
-          <Bloc titre="Leur efficacité contre nous" aide="Sur les matchs saisis en direct : ce que chaque dispositif nous crée et ce qu'on lui crée (xG), sa conversion, et s'il marque plus (ou moins) que ses occasions ne le disaient.">
+          <Bloc titre="Leur efficacité contre nous">
             <div className="overflow-x-auto">
               <table className="table-fm">
                 <thead><tr><th>Dispositif adverse</th><th className="text-center">Matchs</th><th className="text-right">xG créé / match</th><th className="text-right">xG concédé / match</th><th className="text-right max-sm:hidden">Écart xG</th><th className="text-right max-sm:hidden">Sa conversion</th><th className="text-right max-sm:hidden">Ses buts − xG</th></tr></thead>
@@ -183,7 +183,7 @@ export function SectionAdversaires({ a }: { a: AnalysesHub }) {
             </div>
           </Bloc>
           {d.reponses.length > 0 && (
-            <Bloc titre="Notre meilleure réponse" aide="Contre un dispositif affronté au moins deux fois : notre dispositif qui a rapporté le plus de points. Petit échantillon : une piste, pas une règle.">
+            <Bloc titre="Notre meilleure réponse">
               <ul className="space-y-1.5">
                 {d.reponses.map((r) => <li key={r.adverse} className="flex items-center justify-between gap-2 text-sm"><span>Contre un <strong className="text-ink">{libelleFormation(r.adverse)}</strong> : notre <strong className="text-accent">{libelleFormation(r.nous)}</strong></span><span className="tabular-nums text-muted">{nb(r.ptsParMatch, 2)} pts · {r.matchs} match{r.matchs > 1 ? "s" : ""}</span></li>)}
               </ul>
@@ -199,7 +199,7 @@ export function SectionAdversaires({ a }: { a: AnalysesHub }) {
 /** Nos propres dispositifs : ce que chaque systeme nous a donne, un match a plusieurs systemes comptant pour chacun au prorata de ses minutes. */
 export function NosDispositifs({ n }: { n: NonNullable<AnalysesHub["nosDispositifs"]> }) {
   return (
-    <Bloc titre="Nos dispositifs" aide="Un match où l'on change de système compte pour chacun, au prorata des minutes jouées sous lui. Tirs et xG sont rapportés à 90 minutes sous le dispositif, sur les matchs saisis en direct.">
+    <Bloc titre="Nos dispositifs">
       <div className="space-y-3" data-testid="hub-nos-dispositifs">
         <div className="overflow-x-auto">
           <table className="table-fm">
@@ -240,7 +240,7 @@ export function SectionRythme({ a }: { a: AnalysesHub }) {
     <div className="space-y-4" data-testid="hub-rythme">
       <Lectures constats={a.constats.filter((c) => c.domaine === "score" || c.domaine === "rythme")} vide="Rien de saillant sur le rythme ni sur la réaction au score pour l'instant." />
       <div className="grid gap-4 lg:grid-cols-2">
-        <Bloc titre="Selon le score du match" aide={`xG par 90 minutes selon que l'on est mené, à égalité ou qu'on mène. Reconstitué des buts datés de ${a.score.matchs} match${a.score.matchs > 1 ? "s" : ""} (les matchs dont les buts saisis ne donnent pas le score sont écartés).`}>
+        <Bloc titre="Selon le score du match">
           {a.score.matchs === 0 ? <p className="text-sm text-muted">Aucun match dont les buts saisis donnent le score officiel.</p> : (
             <>
               <BarresTranches titre="xG par 90 minutes selon le score" noms={etats.map((e) => LIBELLE_ETAT[e.etat])} pour={etats.map((e) => e.xgPour90 ?? 0)} contre={etats.map((e) => e.xgContre90 ?? 0)} format={(x) => nb(x, 2)} legende={["Créé", "Concédé"]} />
@@ -248,13 +248,13 @@ export function SectionRythme({ a }: { a: AnalysesHub }) {
             </>
           )}
         </Bloc>
-        <Bloc titre="Danger par tranche de 15 minutes" aide="xG créé et concédé : quand l'équipe est dangereuse, quand elle est exposée.">
+        <Bloc titre="Danger par tranche de 15 minutes">
           <BarresTranches titre="xG par tranche de 15 minutes" noms={NOMS_TRANCHES} pour={r.xgPour} contre={r.xgContre} format={(x) => nb(x, 1)} legende={["Créé", "Concédé"]} />
         </Bloc>
         <Bloc titre="Tirs par tranche de 15 minutes">
           <BarresTranches titre="Tirs par tranche de 15 minutes" noms={NOMS_TRANCHES} pour={r.tirsPour} contre={r.tirsContre} legende={["Nos tirs", "Tirs adverses"]} />
         </Bloc>
-        <Bloc titre="Fautes et cartons par tranche" aide="Nos fautes et nos cartons : à quel moment l'équipe perd son calme ou sa lucidité.">
+        <Bloc titre="Fautes et cartons par tranche">
           <BarresTranches titre="Fautes et cartons par tranche de 15 minutes" noms={NOMS_TRANCHES} pour={r.fautes} contre={r.cartons.pour} legende={["Fautes", "Cartons"]} />
         </Bloc>
       </div>
@@ -271,12 +271,12 @@ export function SectionProfil({ a, noms }: { a: AnalysesHub; noms: Record<string
     <div className="space-y-4" data-testid="hub-profil">
       <Lectures constats={a.constats.filter((c) => c.domaine === "profil")} vide="Pas de tendance ni de dépendance marquée pour l'instant." />
       <div className="grid gap-4 lg:grid-cols-2">
-        <Bloc titre="Profil de l'équipe : saison et 5 derniers matchs" aide="Chaque axe est ramené à 100 pour la saison ; au-delà de 100, les derniers matchs sont meilleurs (pour la défense et la discipline, moins de buts ou de cartons est « meilleur »).">
+        <Bloc titre="Profil de l'équipe : saison et 5 derniers matchs">
           {exploitable ? (
             <Radar titre="Profil des derniers matchs" axes={p.radar.map((r) => r.axe)} base={p.radar.map(() => 100)} recent={p.radar.map((r) => r.recent)} legende={["Saison", `${p.recents} derniers matchs`]} />
           ) : <p className="text-sm text-muted">Il faut au moins 3 matchs joués pour comparer avec la saison.</p>}
         </Bloc>
-        <Bloc titre="Tendance, indicateur par indicateur">
+        <Bloc titre="Tendance, indicateur par indicateur" titreVisible={false}>
           <div className="overflow-x-auto">
             <table className="table-fm">
               <thead><tr><th>Indicateur</th><th className="text-right">Saison</th><th className="text-right">{p.recents} derniers</th><th className="text-center"><span className="sr-only">Évolution</span></th></tr></thead>
@@ -296,7 +296,7 @@ export function SectionProfil({ a, noms }: { a: AnalysesHub; noms: Record<string
             </table>
           </div>
         </Bloc>
-        <Bloc titre="Dépendances" aide="À qui et à quoi tient notre production offensive (au moins 5 buts saisis).">
+        <Bloc titre="Dépendances">
           {!dep ? <p className="text-sm text-muted">Pas assez de buts saisis pour parler de dépendance.</p> : (
             <BarresH titre="Origine des buts" max={100} lignes={[
               ...(dep.buteur ? [{ libelle: `Meilleur buteur : ${noms[dep.buteur.joueurId] ?? "Joueur"}`, valeur: dep.buteur.part, texte: `${dep.buteur.part} % (${dep.buteur.buts}/${dep.buts})` }] : []),
