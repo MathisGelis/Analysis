@@ -905,61 +905,57 @@ export async function entrainer(jeu: JeuDonnees, options: OptionsEntrainement = 
   const grille = options.grille?.length ? options.grille : [HYPER_PAR_DEFAUT];
   options.progression?.({ pourcentage: 2, message: `Preparation de ${jeu.resume.feuilles} feuilles sur ${jeu.etapes.length} semaines` });
 
+  // Une seule preparation en memoire a la fois : chaque fenetre d'historique a la sienne (les candidats de chaque feuille),
+  // lourde. On les enchaine fenetre par fenetre et on lache la precedente, au lieu de garder toutes les fenetres de la grille
+  // ensemble (le pic de memoire du serveur etait la somme des fenetres). `communs` ne depend pas de la fenetre : calcule une fois.
   let communs: Commun[] | null = null;
-  const parFenetre = new Map<number, FeuillePreparee[]>();
-  for (const h of grille) {
-    if (parFenetre.has(h.fenetre)) continue;
-    const { prepares, communs: c } = preparer(jeu, h.fenetre, communs, options.reference);
+  const preparerFenetre = async (fenetre: number): Promise<FeuillePreparee[]> => {
+    const { prepares, communs: c } = preparer(jeu, fenetre, communs, options.reference);
     communs = c;
-    parFenetre.set(h.fenetre, prepares);
     if (options.cooperer) await options.cooperer();
-  }
-  options.progression?.({ pourcentage: 10, message: "Preparation terminee" });
+    return prepares;
+  };
+  // Les essais legers d'une liste de reglages, regroupes par fenetre ; rendus dans l'ordre de la liste (departage des egalites inchange).
+  const essaisLegers = async (reglages: readonly Hyper[], debut: number, fin: number): Promise<ResultatEssai[]> => {
+    const parFenetre = new Map<number, number[]>();
+    reglages.forEach((h, rang) => parFenetre.set(h.fenetre, [...(parFenetre.get(h.fenetre) ?? []), rang]));
+    const resultats: ResultatEssai[] = new Array(reglages.length);
+    let faits = 0;
+    for (const [fenetre, rangs] of parFenetre) {
+      let prepares: FeuillePreparee[] | null = await preparerFenetre(fenetre);
+      for (const rang of rangs) {
+        resultats[rang] = await essayer(reglages[rang], prepares, {
+          ...commun,
+          essai: faits++,
+          essais: reglages.length,
+          debut,
+          fin,
+          leger: true,
+        });
+      }
+      prepares = null; // la fenetre suivante repart d'une memoire libre
+    }
+    return resultats;
+  };
 
   const commun = { jeu, options };
   let gagnant: ResultatEssai;
   let essais: ResultatEntrainement["essais"];
   if (grille.length > 1) {
     // Phase 1 : tous les jeux d'hyperparametres, en essai leger ; on garde celui de perte la plus basse.
-    const legers: ResultatEssai[] = [];
     const finGrille = options.affiner ? 45 : 60;
-    for (const [i, h] of grille.entries()) {
-      legers.push(
-        await essayer(h, parFenetre.get(h.fenetre)!, {
-          ...commun,
-          essai: i,
-          essais: grille.length,
-          debut: 10,
-          fin: finGrille,
-          leger: true,
-        }),
-      );
-    }
+    options.progression?.({ pourcentage: 10, message: "Essais des reglages" });
+    const legers: ResultatEssai[] = await essaisLegers(grille, 10, finGrille);
     legers.sort(meilleur);
     // Phase 1 bis : les reglages voisins du gagnant (une seule ronde), pour affiner sans essayer toutes les combinaisons.
     if (options.affiner) {
       const aEssayer = voisins(legers[0].hyper).filter((h) => !legers.some((l) => memeReglage(l.hyper, h)));
-      for (const [i, h] of aEssayer.entries()) {
-        if (!parFenetre.has(h.fenetre)) {
-          const { prepares, communs: c } = preparer(jeu, h.fenetre, communs, options.reference);
-          communs = c;
-          parFenetre.set(h.fenetre, prepares);
-        }
-        legers.push(
-          await essayer(h, parFenetre.get(h.fenetre)!, {
-            ...commun,
-            essai: i,
-            essais: aEssayer.length,
-            debut: finGrille,
-            fin: 60,
-            leger: true,
-          }),
-        );
-      }
+      legers.push(...(await essaisLegers(aEssayer, finGrille, 60)));
       legers.sort(meilleur);
     }
     // Phase 2 : le gagnant, entierement : les numeros et le dispositif apprennent aussi, toutes les mesures sont faites.
-    gagnant = await essayer(legers[0].hyper, parFenetre.get(legers[0].hyper.fenetre)!, {
+    const preparesGagnant = await preparerFenetre(legers[0].hyper.fenetre);
+    gagnant = await essayer(legers[0].hyper, preparesGagnant, {
       ...commun,
       essai: 0,
       essais: 1,
@@ -974,7 +970,9 @@ export async function entrainer(jeu: JeuDonnees, options: OptionsEntrainement = 
       postes: i === 0 ? gagnant.global.modele.postes : null,
     }));
   } else {
-    gagnant = await essayer(grille[0], parFenetre.get(grille[0].fenetre)!, {
+    const prepares = await preparerFenetre(grille[0].fenetre);
+    options.progression?.({ pourcentage: 10, message: "Preparation terminee" });
+    gagnant = await essayer(grille[0], prepares, {
       ...commun,
       essai: 0,
       essais: 1,
