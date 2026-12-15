@@ -101,11 +101,11 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
 
   return (
     <div className="space-y-6 fade-up">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/matchs" className="text-xs text-muted hover:text-ink flex items-center gap-1">
           <ArrowLeft size={12}/> Retour aux matchs
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Un seul point d'entree : « Direct ». Il mene a l'avant-match tant que le onze n'est pas fait, puis au direct, puis a l'apres-match. */}
           {peutNoter && match.droits?.modifier !== false && statut !== "reporte" && statut !== "annule" && (
             <Link href={`/matchs/${match.id}/direct`} className="btn btn-primary text-xs" data-testid="ouvrir-direct">

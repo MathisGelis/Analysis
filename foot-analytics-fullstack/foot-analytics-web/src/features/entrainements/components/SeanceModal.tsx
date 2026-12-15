@@ -215,7 +215,7 @@ export function SeanceModal({
             Aucun joueur dans l'effectif de cette équipe. Importe une FMI.
           </p>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-1 max-h-[280px] overflow-auto">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 gap-1 max-h-[280px] overflow-auto">
             {sortedEffectif.map((j) => {
               const checked = presents.has(j.id);
               return (

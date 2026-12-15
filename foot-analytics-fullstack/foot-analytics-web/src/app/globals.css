@@ -379,6 +379,10 @@ body::before {
   }
   .btn:active { transform: translateY(0) scale(.985); }
   .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+  /* Ecran tactile : cibles d'au moins 40 px (le doigt est moins precis que la souris). */
+  @media (pointer: coarse) {
+    .btn { min-height: 40px; min-width: 40px; }
+  }
 
   .btn-accent, .btn-primary {
     color: #fff;
