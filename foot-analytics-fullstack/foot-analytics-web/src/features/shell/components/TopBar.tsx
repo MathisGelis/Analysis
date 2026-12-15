@@ -75,12 +75,13 @@ export function TopBar({ onOuvrirMenu }: Props) {
           {/* Recherche de fiches (joueurs, entraineurs, clubs, arbitres) ; la navigation est dans la barre laterale. */}
           <RechercheGlobale />
 
-          <button type="button" onClick={toggle} className="btn btn-ghost !p-2.5"
+          {/* Sur mobile, le theme se change dans les reglages : un seul bouton, plus de place pour le titre. */}
+          <button type="button" onClick={toggle} className="btn btn-ghost !p-2.5 max-sm:hidden"
             title={theme === "dark" ? "Passer en mode jour" : "Passer en mode nuit"}
             aria-label={theme === "dark" ? "Passer en mode jour" : "Passer en mode nuit"}>
             {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
           </button>
-          <button type="button" onClick={() => setSettingsOpen(true)} className="btn btn-ghost !p-2.5 max-sm:hidden"
+          <button type="button" onClick={() => setSettingsOpen(true)} className="btn btn-ghost !p-2.5"
             title="Réglages" aria-label="Réglages">
             <Settings size={17} />
           </button>
@@ -108,7 +109,7 @@ export function TopBar({ onOuvrirMenu }: Props) {
             </button>
 
             {isAdmin && menuOpen && (
-              <div role="menu" className="pop-in glass panel-pop absolute right-0 top-[calc(100%+8px)] z-40 max-h-[420px] min-w-[290px] overflow-auto py-2">
+              <div role="menu" className="pop-in panel-pop absolute right-0 top-[calc(100%+8px)] z-40 max-h-[420px] min-w-[290px] overflow-auto py-2">
                 <div className="h-section px-4 py-2">Changer de club entraîné</div>
                 {clubs.length === 0 && (
                   <div className="px-4 py-2 text-xs text-muted">

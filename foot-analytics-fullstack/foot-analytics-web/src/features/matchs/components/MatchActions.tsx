@@ -79,7 +79,7 @@ export function MatchActions({ match }: { match: Match }) {
 
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <button className="btn" onClick={() => setOpen(true)}>
           <Pencil size={13}/> Modifier
         </button>
