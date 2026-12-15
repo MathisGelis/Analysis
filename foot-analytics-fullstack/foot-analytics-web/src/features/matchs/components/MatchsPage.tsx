@@ -60,7 +60,7 @@ export default async function MatchsPage() {
 
   return (
     <div className="space-y-6 fade-up">
-      <header className="flex items-center justify-between">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="h-section">{headerLibelle}</div>
           <h1 className="font-display text-2xl font-bold text-ink">Matchs de la saison</h1>

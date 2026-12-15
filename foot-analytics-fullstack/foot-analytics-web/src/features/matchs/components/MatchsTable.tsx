@@ -174,7 +174,42 @@ export function MatchsTable({ matchs, clubs, saisons = [], equipes = [] }: Props
           Aucun match ne correspond à ces filtres.
         </p>
       ) : (
-        <table className="table-fm">
+        <>
+        {/* Mobile : une carte par match (quatre colonnes ne tiennent pas, les noms de club seraient tronques). */}
+        <ul className="divide-y divide-line sm:hidden" aria-label="Matchs">
+          {filtres.map((m) => {
+            const dom = clubs.find((c) => c.id === m.clubDom);
+            const ext = clubs.find((c) => c.id === m.clubExt);
+            return (
+              <li key={m.id} className="py-3">
+                <div className="flex items-center justify-between gap-2 text-xs text-faint">
+                  <span className="font-mono">
+                    {m.journee && m.journee !== "—" ? `J${m.journee}` : "—"}{m.date ? ` · ${m.date}` : ""}
+                  </span>
+                  {m.numeroFmi && <span className="badge badge-accent">FMI</span>}
+                </div>
+                <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+                  <Link href={`/club/${m.clubDom}`} className="flex min-w-0 items-center gap-2 font-semibold hover:text-accent">
+                    <ClubBadge clubId={m.clubDom} size={22} />
+                    <span className="truncate">{dom?.nom ?? "—"}</span>
+                  </Link>
+                  <span className="text-center font-mono font-bold tabular-nums">
+                    {estMatchJoue(m) ? <>{m.scoreDom}–{m.scoreExt}</> : <span className="text-xs font-sans font-semibold text-muted">À venir</span>}
+                  </span>
+                  <Link href={`/club/${m.clubExt}`} className="flex min-w-0 items-center justify-end gap-2 text-right font-semibold hover:text-accent">
+                    <span className="truncate">{ext?.nom ?? "—"}</span>
+                    <ClubBadge clubId={m.clubExt} size={22} />
+                  </Link>
+                </div>
+                <div className="mt-2 flex items-center justify-end gap-1">
+                  <Link href={`/matchs/${m.id}`} className="btn text-xs">Détail</Link>
+                  {m.modifiable !== false && <DeleteMatchButton matchId={m.id} label={`J${m.journee} ${m.scoreDom}-${m.scoreExt}`}/>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <table className="table-fm max-sm:hidden">
           <thead>
             <tr>
               <th>J</th>
@@ -227,6 +262,7 @@ export function MatchsTable({ matchs, clubs, saisons = [], equipes = [] }: Props
             })}
           </tbody>
         </table>
+        </>
       )}
     </section>
   );

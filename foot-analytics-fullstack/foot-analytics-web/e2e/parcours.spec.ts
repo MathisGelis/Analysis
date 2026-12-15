@@ -2353,6 +2353,36 @@ test("invitation : un saisisseur sans compte saisit le direct d'un seul match, l
   expect((await (await appeler(`/direct/matchs/${match.id}`)).json()).evenements).toHaveLength(1);
 });
 
+test("mobile : aucune page ne déborde à 390 px de large, les réglages restent accessibles", async () => {
+  const taille = page.viewportSize() ?? { width: 1280, height: 720 };
+  await page.setViewportSize({ width: 390, height: 844 });
+  const largeurPage = () => page.evaluate(() => document.documentElement.scrollWidth);
+  try {
+    for (const chemin of ["/", "/classement", "/calendrier", "/effectif", "/entrainements", "/medical", "/matchs", "/tactique", "/arbitres", "/rapports", "/recherche", "/import", "/saisons"]) {
+      await page.goto(chemin);
+      await page.waitForLoadState("networkidle");
+      expect(await largeurPage(), `${chemin} déborde sur mobile`).toBeLessThanOrEqual(390);
+    }
+
+    // La fiche d'un match (boutons d'action, terrains) : depuis la liste, en cartes sur mobile.
+    await page.goto("/matchs");
+    const detail = page.getByRole("link", { name: "Détail" }).first();
+    if (await detail.count()) {
+      await detail.click();
+      await page.waitForURL(/\/matchs\/[^/]+$/);
+      await page.waitForLoadState("networkidle");
+      expect(await largeurPage(), "fiche match : déborde sur mobile").toBeLessThanOrEqual(390);
+    }
+
+    // Les réglages (design, thème, mot de passe, déconnexion) s'ouvrent aussi sur mobile.
+    await page.goto("/");
+    await page.getByRole("button", { name: "Réglages" }).click();
+    await expect(page.getByRole("heading", { name: "Préférences" })).toBeVisible();
+  } finally {
+    await page.setViewportSize(taille);
+  }
+});
+
 function pdfplumberDisponible(): boolean {
   try {
     execFileSync(process.env.PYTHON_BIN ?? "python3", ["-c", "import pdfplumber"], { stdio: "ignore" });
