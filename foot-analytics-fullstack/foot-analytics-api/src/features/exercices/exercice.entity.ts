@@ -13,8 +13,9 @@ import type { ElementSchema } from "./schema-exercice";
 export class Exercice {
   @PrimaryColumn({ type: "varchar" }) id: string;
   @Index() @Column({ name: "club_id", type: "varchar", nullable: true }) clubId: string | null;
+  /** Personal data (a coach's account id). No foreign key on purpose: the exercise outlives the account. */
   @Column({ name: "auteur_id", type: "varchar", nullable: true }) auteurId: string | null;
-  /** Display name of the author at creation ("Julien M."), so the library never joins on accounts. */
+  /** Personal data: display name of the author at creation ("Julien M.": first name and initial), so the library never joins on accounts. */
   @Column({ name: "auteur_nom", type: "varchar", nullable: true }) auteurNom: string | null;
   @Column({ type: "varchar" }) nom: string;
   @Column({ type: "simple-json" }) themes: string[];
