@@ -2376,8 +2376,7 @@ test("bibliothèque d'exercices : exemples fournis, filtres multiples, création
   await expect(compte).toHaveText(`${total} exercices sur ${total}`);
 
   // Un exemple fourni se lit sans se modifier, et se duplique dans le club.
-  await page.getByTestId("carte-exercice").first().click();
-  await page.waitForURL(/\/bibliotheque\/[^/]+$/);
+  await cliquerJusquaNavigation(page.getByTestId("carte-exercice").first(), /\/bibliotheque\/[^/]+$/);
   await expect(page.getByText(/Exemple fourni avec l'app : il ne se modifie pas/)).toBeVisible();
   await expect(page.getByRole("button", { name: /Enregistrer dans la bibliothèque/ })).toHaveCount(0);
 
@@ -2448,8 +2447,7 @@ test("bibliothèque d'exercices : exemples fournis, filtres multiples, création
   await expect(compte).toHaveText(`1 exercice sur ${total + 1}`);
   const carte = page.getByTestId("carte-exercice");
   await expect(carte).toContainText("1 but, 1 ballon, 4 plots");
-  await carte.click();
-  await page.waitForURL(/\/bibliotheque\/[^/]+$/);
+  await cliquerJusquaNavigation(carte, /\/bibliotheque\/[^/]+$/);
   await expect(page.locator("#ex-nom")).toHaveValue("Atelier e2e : finition sous pression");
   await expect(page.getByText(/ne se modifie pas/)).toHaveCount(0);
   await page.getByRole("button", { name: "Dupliquer dans mon club" }).click();
@@ -2458,7 +2456,7 @@ test("bibliothèque d'exercices : exemples fournis, filtres multiples, création
     await page.getByRole("button", { name: /Supprimer/ }).first().click();
     await page.getByRole("dialog").getByRole("button", { name: /Supprimer/ }).click();
     await page.waitForURL(/\/entrainements\/bibliotheque$/);
-    if (i === 0) { await page.getByRole("searchbox").fill("finition sous pression"); await page.getByTestId("carte-exercice").first().click(); await page.waitForURL(/\/bibliotheque\/[^/]+$/); }
+    if (i === 0) { await page.getByRole("searchbox").fill("finition sous pression"); await cliquerJusquaNavigation(page.getByTestId("carte-exercice").first(), /\/bibliotheque\/[^/]+$/); }
   }
   await expect(page.getByTestId("compte-exercices")).toHaveText(`${total} exercices sur ${total}`);
 });
