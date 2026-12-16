@@ -2461,12 +2461,61 @@ test("bibliothèque d'exercices : exemples fournis, filtres multiples, création
   await expect(page.getByTestId("compte-exercices")).toHaveText(`${total} exercices sur ${total}`);
 });
 
+test("planning de semaine : séance planifiée avec exercices, matériel calculé, ordre, persistance, navigation de semaine, suppression", async () => {
+  test.setTimeout(180_000);
+  await page.goto("/entrainements");
+  await cliquerJusquaNavigation(page.getByRole("link", { name: "Semaine", exact: true }), /\/entrainements\/semaine$/);
+  await expect(page.getByTestId("semaine-libelle")).toHaveText(/^Semaine du \d+/);
+  await expect(page.getByTestId("jour-semaine")).toHaveCount(7);
+  const libelle = await page.getByTestId("semaine-libelle").innerText();
+
+  // Planifier un jour, y ajouter deux exercices de la bibliothèque, fixer le thème.
+  await page.getByTestId("jour-semaine").nth(1).getByRole("button", { name: /Planifier une séance/ }).click();
+  const seance = page.getByTestId("seance-planifiee").first();
+  await expect(seance).toBeVisible();
+  for (const recherche of ["rondo", "jeu réduit"]) {
+    await page.getByRole("button", { name: "Ajouter un exercice" }).click();
+    const dialogue = page.getByRole("dialog");
+    await dialogue.getByRole("searchbox").fill(recherche);
+    await dialogue.getByRole("button", { name: "Ajouter" }).first().click();
+  }
+  const theme = page.getByPlaceholder("Thème de la séance");
+  await theme.fill("Conserver le ballon sous pression");
+  await theme.blur();
+  await expect(page.getByTestId("materiel-seance")).toContainText(/ballon/i);
+
+  // L'ordre se change et les boutons de déplacement suivent.
+  const monter = seance.getByRole("button", { name: /^Descendre / }).first();
+  await monter.click();
+  await expect(seance.getByRole("button", { name: /^Monter / }).first()).toBeDisabled();
+
+  // Tout survit au rechargement : séance repliée avec son résumé.
+  await page.reload();
+  await expect(page.getByTestId("seance-planifiee")).toHaveCount(1);
+  await expect(page.getByTestId("seance-planifiee").first()).toContainText("Conserver le ballon sous pression");
+  await expect(page.getByTestId("seance-planifiee").first()).toContainText("2 exercices");
+
+  // Navigation : la semaine suivante est vide, « Cette semaine » ramène à la séance.
+  await page.getByRole("link", { name: "Semaine suivante" }).click();
+  await page.waitForURL(/semaine=/);
+  await expect(page.getByTestId("semaine-libelle")).not.toHaveText(libelle);
+  await expect(page.getByTestId("seance-planifiee")).toHaveCount(0);
+  await page.getByRole("link", { name: "Cette semaine" }).click();
+  await expect(page.getByTestId("semaine-libelle")).toHaveText(libelle);
+
+  // Suppression avec confirmation dans une modale.
+  await page.getByTestId("seance-planifiee").first().getByRole("button").first().click();
+  await page.getByRole("button", { name: "Supprimer la séance" }).click();
+  await page.getByRole("button", { name: "Supprimer", exact: true }).click();
+  await expect(page.getByTestId("seance-planifiee")).toHaveCount(0);
+});
+
 test("mobile : aucune page ne déborde à 390 px de large, les réglages restent accessibles", async () => {
   const taille = page.viewportSize() ?? { width: 1280, height: 720 };
   await page.setViewportSize({ width: 390, height: 844 });
   const largeurPage = () => page.evaluate(() => document.documentElement.scrollWidth);
   try {
-    for (const chemin of ["/", "/classement", "/calendrier", "/effectif", "/entrainements", "/medical", "/matchs", "/tactique", "/arbitres", "/rapports", "/recherche", "/import", "/saisons", "/entrainements/bibliotheque"]) {
+    for (const chemin of ["/", "/classement", "/calendrier", "/effectif", "/entrainements", "/medical", "/matchs", "/tactique", "/arbitres", "/rapports", "/recherche", "/import", "/saisons", "/entrainements/bibliotheque", "/entrainements/semaine"]) {
       await page.goto(chemin);
       await page.waitForLoadState("networkidle");
       expect(await largeurPage(), `${chemin} déborde sur mobile`).toBeLessThanOrEqual(390);

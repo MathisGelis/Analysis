@@ -18,6 +18,7 @@ import { DataSource, DeepPartial } from "typeorm";
 
 import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
 import { ExercicesModule } from "@/features/exercices/exercices.module";
+import { PlanningSeancesModule } from "@/features/planning-seances/planning-seances.module";
 import { AccesGuard } from "@/features/acces/acces.guard";
 import { VisibiliteInterceptor } from "@/features/acces/visibilite.interceptor";
 import { AccesModule } from "@/features/acces/acces.module";
@@ -94,6 +95,7 @@ export async function creerAppTest(): Promise<AppTest> {
       AnalyseJeuModule,
       FairPlayModule,
       ExercicesModule,
+      PlanningSeancesModule,
       JoueursModule,
       MatchsModule,
       EntrainementsModule,

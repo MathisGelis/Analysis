@@ -232,6 +232,18 @@
         ],
         "type": "object"
       },
+      "BlocSeanceDto": {
+        "properties": {
+          "exerciceId": {
+            "maxLength": 64,
+            "type": "string"
+          }
+        },
+        "required": [
+          "exerciceId"
+        ],
+        "type": "object"
+      },
       "CguDto": {
         "properties": {
           "version": {
@@ -1366,6 +1378,48 @@
         },
         "required": [
           "lignes"
+        ],
+        "type": "object"
+      },
+      "EnregistrerSeancePlanifieeDto": {
+        "properties": {
+          "blocs": {
+            "items": {
+              "$ref": "#/components/schemas/BlocSeanceDto"
+            },
+            "type": "array"
+          },
+          "date": {
+            "description": "YYYY-MM-DD",
+            "type": "string"
+          },
+          "dureePrevueMin": {
+            "maximum": 300,
+            "minimum": 15,
+            "type": "number"
+          },
+          "equipeId": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "heure": {
+            "description": "HH:MM",
+            "type": "string"
+          },
+          "objectif": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "simultane": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "equipeId",
+          "date",
+          "heure",
+          "dureePrevueMin",
+          "blocs"
         ],
         "type": "object"
       },
@@ -2795,6 +2849,33 @@
         ],
         "type": "object"
       },
+      "ModifierSeancePlanifieeDto": {
+        "properties": {
+          "blocs": {
+            "items": {
+              "$ref": "#/components/schemas/BlocSeanceDto"
+            },
+            "type": "array"
+          },
+          "dureePrevueMin": {
+            "maximum": 300,
+            "minimum": 15,
+            "type": "number"
+          },
+          "heure": {
+            "description": "HH:MM",
+            "type": "string"
+          },
+          "objectif": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "simultane": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "NoteJoueurDto": {
         "properties": {
           "commentaire": {
@@ -3194,6 +3275,49 @@
           "actif",
           "statut",
           "createdAt"
+        ],
+        "type": "object"
+      },
+      "SeancePlanifieeDto": {
+        "properties": {
+          "blocs": {
+            "items": {
+              "$ref": "#/components/schemas/BlocSeanceDto"
+            },
+            "type": "array"
+          },
+          "date": {
+            "type": "string"
+          },
+          "dureePrevueMin": {
+            "type": "number"
+          },
+          "equipeId": {
+            "type": "string"
+          },
+          "heure": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "objectif": {
+            "nullable": true,
+            "type": "string"
+          },
+          "simultane": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "equipeId",
+          "date",
+          "heure",
+          "dureePrevueMin",
+          "objectif",
+          "blocs",
+          "simultane"
         ],
         "type": "object"
       },
@@ -9347,6 +9471,172 @@
         ],
         "tags": [
           "PlanningEquipe"
+        ]
+      }
+    },
+    "/planning-seances": {
+      "get": {
+        "operationId": "PlanningSeances_lister",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "du",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "au",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SeancePlanifieeDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PlanningSeances"
+        ]
+      },
+      "post": {
+        "operationId": "PlanningSeances_creer",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnregistrerSeancePlanifieeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeancePlanifieeDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PlanningSeances"
+        ]
+      }
+    },
+    "/planning-seances/{id}": {
+      "delete": {
+        "operationId": "PlanningSeances_supprimer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PlanningSeances"
+        ]
+      },
+      "patch": {
+        "operationId": "PlanningSeances_modifier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModifierSeancePlanifieeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeancePlanifieeDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PlanningSeances"
         ]
       }
     },
