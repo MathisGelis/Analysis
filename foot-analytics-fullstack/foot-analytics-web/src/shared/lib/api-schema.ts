@@ -1716,6 +1716,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/planning-seances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PlanningSeances_lister"];
+        put?: never;
+        post: operations["PlanningSeances_creer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/planning-seances/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["PlanningSeances_supprimer"];
+        options?: never;
+        head?: never;
+        patch: operations["PlanningSeances_modifier"];
+        trace?: never;
+    };
     "/saisie/chrono": {
         parameters: {
             query?: never;
@@ -2066,6 +2098,9 @@ export interface components {
             retourEstime: string;
             statut: string;
         };
+        BlocSeanceDto: {
+            exerciceId: string;
+        };
         CguDto: {
             version: string;
         };
@@ -2332,6 +2367,17 @@ export interface components {
         };
         EnregistrerFairPlayDto: {
             lignes: components["schemas"]["LigneFairPlayDto"][];
+        };
+        EnregistrerSeancePlanifieeDto: {
+            blocs: components["schemas"]["BlocSeanceDto"][];
+            /** @description YYYY-MM-DD */
+            date: string;
+            dureePrevueMin: number;
+            equipeId: string;
+            /** @description HH:MM */
+            heure: string;
+            objectif?: string;
+            simultane?: boolean;
         };
         EnregistrerTactiqueDto: {
             capitaineId?: string | null;
@@ -2669,6 +2715,14 @@ export interface components {
             statut: string;
             terrain: string;
         };
+        ModifierSeancePlanifieeDto: {
+            blocs?: components["schemas"]["BlocSeanceDto"][];
+            dureePrevueMin?: number;
+            /** @description HH:MM */
+            heure?: string;
+            objectif?: string;
+            simultane?: boolean;
+        };
         NoteJoueurDto: {
             commentaire?: string | null;
             note?: number | null;
@@ -2761,6 +2815,16 @@ export interface components {
             id: string;
             nom: string;
             statut: string;
+        };
+        SeancePlanifieeDto: {
+            blocs: components["schemas"]["BlocSeanceDto"][];
+            date: string;
+            dureePrevueMin: number;
+            equipeId: string;
+            heure: string;
+            id: string;
+            objectif: string | null;
+            simultane: boolean;
         };
         SessionOuverteDto: {
             /** @description Duree de validite du jeton d'acces, en secondes. */
@@ -6127,6 +6191,98 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    PlanningSeances_lister: {
+        parameters: {
+            query?: {
+                equipeId?: string;
+                du?: string;
+                au?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeancePlanifieeDto"][];
+                };
+            };
+        };
+    };
+    PlanningSeances_creer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnregistrerSeancePlanifieeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeancePlanifieeDto"];
+                };
+            };
+        };
+    };
+    PlanningSeances_supprimer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuppressionDto"];
+                };
+            };
+        };
+    };
+    PlanningSeances_modifier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModifierSeancePlanifieeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeancePlanifieeDto"];
                 };
             };
         };
