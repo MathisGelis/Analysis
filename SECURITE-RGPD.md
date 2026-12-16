@@ -25,8 +25,8 @@ clone existant du dépôt doit être supprimé et recloné (les anciens commits 
   passe (`403 MOT_DE_PASSE_A_CHANGER` partout ailleurs). L'ancien mot de passe commun est refusé à la connexion.
   Compte admin d'une base vide : `ADMIN_INITIAL_PASSWORD`, sinon tiré au hasard et affiché une fois.
 - Jetons dans des cookies **HttpOnly / Secure / SameSite=Lax** posés par le **serveur Next** (BFF) : l'API est sur un
-  autre site (Render) et un cookie posé par elle serait un cookie tiers, bloqué par les navigateurs. Plus rien dans le
-  `localStorage` (les anciennes clés sont effacées au chargement).
+  autre site (Render) et un cookie posé par elle serait un cookie tiers, bloqué par les navigateurs. Plus aucun jeton de compte
+  dans le `localStorage` (les anciennes clés sont effacées au chargement).
 - Jeton d'accès 15 min + jeton de rafraîchissement opaque (30 jours glissants), **rotation** à chaque usage, empreintes
   seulement en base (table `sessions`), **rejeu détecté** (toute la famille révoquée).
 - **Révocation** : version de jeton par compte (déconnexion de tous les appareils, mot de passe changé, compte désactivé).

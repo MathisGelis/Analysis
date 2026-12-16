@@ -1,5 +1,5 @@
 // Les comptes face a l'API REELLE : jetons signes, gardes globaux, base de test. Chaque describe pose un aspect de la
-// politique d'acces (features/acces/contexte-acces.ts) et verifie ce que renvoie l'API, pas ce que le front voudrait afficher.
+// politique d'acces et verifie ce que renvoie l'API, pas ce que le front voudrait afficher.
 
 import { Arbitre } from "@/features/arbitres/arbitre.entity";
 import { ArbitreMatch } from "@/features/arbitres/arbitre-match.entity";

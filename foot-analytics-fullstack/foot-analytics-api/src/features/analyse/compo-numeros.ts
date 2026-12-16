@@ -1,21 +1,6 @@
-// src/features/analyse/compo-numeros.ts
-//
-// COMPO ET SYSTEME D'UNE EQUIPE LUS DANS LES NUMEROS DE MAILLOT de ses feuilles de match.
-//
-// La FMI ne dit rien du dispositif, mais les numeros portent une information : 1 = Gardien, 2 = DD, 3 = DG, 4 = DCD,
-// 5 = DCG, 6 = MDC, 7 = AG, 8 = MC, 9 = BU, 10 = MO, 11 = AD (features/matchs/numeros-postes.ts). Deux lectures :
-//
-//  - les POSTES : qui porte quel numero, donc qui occupe quel poste (onze probable par poste) ;
-//  - le SYSTEME : un numero fixe (1 a 11 dans 96 % des feuilles) ne distingue pas un 4-4-2 d'un 4-3-3, mais un joueur
-//    qui CHANGE de numero le fait. Un 2 qui devient 4 (DD -> DC) dit une defense a 4 ; un attaquant tantot 9 tantot 10
-//    dit deux attaquants ; un 9 qui alterne avec un 7 ou un 11 dit trois attaquants, etc. (table `REGLES`).
-//
-// Rien n'est invente : sans changement de numero, pas de systeme (seulement les postes) ; si les numeros ne sont pas
-// ceux de la convention (numeros de saison, plus de 25 % des titulaires hors 1-11), on ne deduit rien. Des indices qui se
-// contredisent (sur les feuilles reelles, les numeros bougent beaucoup : remplacements d'urgence, numeros donnes sans
-// logique de poste) ne donnent pas de systeme : seulement ce qui ressort nettement (une defense a 4, deux attaquants...).
-// Chaque estimation cite ses indices et sa confiance, plafonnee : un numero n'est pas un dispositif saisi par le staff.
-// Fonctions pures.
+// Poste et systeme d'une equipe lus dans les numeros de maillot : le poste d'apres le numero porte, le systeme d'apres
+// les joueurs qui changent de numero (table `REGLES`). Rien n'est invente : numeros hors convention (plus de 25 % des
+// titulaires hors 1-11) ou indices contradictoires, pas de systeme ; confiance plafonnee. Fonctions pures.
 
 import { createHash } from "node:crypto";
 

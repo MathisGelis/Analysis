@@ -1,5 +1,3 @@
-// src/features/prematch/components/JoueursAMenager.tsx
-//
 // Les joueurs de NOTRE effectif les plus fatigues avant le match (a menager ou a surveiller). La fatigue est une mesure du
 // moment, calculee sur les 28 derniers jours : elle n'existe que sur la saison en cours.
 

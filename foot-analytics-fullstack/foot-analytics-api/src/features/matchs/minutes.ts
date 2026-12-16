@@ -1,14 +1,6 @@
-// src/features/matchs/minutes.ts
-//
-// Minutes jouees par un joueur dans un match. Fonction pure, partagee par
-// effectif(), championnat() et historique() qui en avaient chacun (ou pas du
-// tout : historique() lisait la colonne, toujours 0 apres un import FMI) leur
-// version.
-//
-// Regle : la valeur stockee sur la composition prime si elle est positive.
-// Sinon on la deduit des remplacements du match :
-//  - titulaire : 90, ou la minute de sa sortie ;
-//  - remplacant : 90 - minute d'entree, 0 s'il n'est pas entre.
+// Minutes jouees par un joueur dans un match. La valeur stockee sur la composition prime si elle est positive ;
+// sinon deduite des remplacements : titulaire = 90 ou minute de sa sortie ; remplacant = 90 - minute d'entree (0 s'il n'est pas entre).
+// Fonction pure.
 
 import type { Composition } from "./composition.entity";
 import type { EvenementMatch } from "./evenement-match.entity";

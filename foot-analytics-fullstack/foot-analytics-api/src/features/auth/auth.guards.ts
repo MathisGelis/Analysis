@@ -1,5 +1,3 @@
-// src/features/auth/auth.guards.ts
-
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 

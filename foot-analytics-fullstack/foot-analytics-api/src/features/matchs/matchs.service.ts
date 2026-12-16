@@ -1,5 +1,3 @@
-// src/features/matchs/matchs.service.ts
-
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { IsNull, Repository } from "typeorm";
@@ -31,7 +29,7 @@ function dispositifsSaisis(dto: { formationDom?: string; formationExt?: string }
   return res;
 }
 
-/** Les "4-4-2 / 4-2-3-1" ecrits en dur par l'ancien import ne sont pas des dispositifs : rendus vides (voir features/matchs/systeme.ts). */
+/** Les "4-4-2 / 4-2-3-1" ecrits en dur par l'ancien import ne sont pas des dispositifs : rendus vides. */
 function sansFormationInventee<
   T extends { formationDom?: string | null; formationExt?: string | null; dispositifsSaisis?: boolean | null },
 >(m: T): T {

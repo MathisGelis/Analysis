@@ -1,5 +1,3 @@
-// src/features/matchs/matchs.controller.ts
-
 import { ApiOkResponse } from "@nestjs/swagger";
 import { MatchDetailDto, MatchListeDto, SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Patch, Post, Query } from "@nestjs/common";

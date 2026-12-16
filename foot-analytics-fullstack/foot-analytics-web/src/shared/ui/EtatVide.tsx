@@ -1,5 +1,3 @@
-// src/shared/ui/EtatVide.tsx
-//
 // État vide d'une liste : dit pourquoi il n'y a rien, et propose le geste qui y remédie (un bouton ou un lien), au lieu d'un
 // tableau réduit à ses en-têtes.
 

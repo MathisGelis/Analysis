@@ -1,6 +1,4 @@
-// src/features/analyse-jeu/lib/data-hub-types.ts
-//
-// Ce que renvoient le Data Hub de mon equipe et les stats d'un joueur (voir foot-analytics-api/src/features/analyse-jeu/data-hub.ts).
+// Ce que renvoient le Data Hub de mon equipe et les stats d'un joueur.
 
 import type { Lieu, PourContre, TirCarte } from "./jeu-types";
 
@@ -71,7 +69,7 @@ export interface RangEffectif { cle: "buts" | "passes" | "passesCles" | "tirs" |
 
 export interface ReponseStatsJoueur { saisonId: string | null; matchsDeLaSaison: number; matchsSaisis: number; stats: StatsJoueurDirect; rangs?: RangEffectif[] }
 
-/* ---- Les analyses du Data Hub (analyse-jeu/analyses-hub.ts) ---- */
+/* ---- Les analyses du Data Hub ---- */
 export type Fiabilite = "faible" | "moyenne" | "bonne";
 
 export interface ConstatHub {

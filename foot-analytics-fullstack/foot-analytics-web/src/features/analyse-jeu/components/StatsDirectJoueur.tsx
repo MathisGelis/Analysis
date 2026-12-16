@@ -1,9 +1,7 @@
 "use client";
-// src/features/analyse-jeu/components/StatsDirectJoueur.tsx
-//
-// Les stats d'un joueur de mon club tirees du jeu saisi en direct (onglet « Stats » de sa fiche), selon son poste : un gardien voit ses arrets,
-// ses buts encaisses et ses buts evites, jamais de buts ni de tirs ; un joueur de champ voit sa finition et sa creation, jamais d'arrets (les
-// passes cles restent pour tous). Rapportees a 90 minutes quand on connait ses minutes, comparees a l'effectif et a sa forme recente.
+// Stats d'un joueur de mon club tirees du jeu saisi en direct, selon son poste : un gardien voit arrets et buts
+// encaisses, jamais buts ni tirs ; un joueur de champ voit finition et creation, jamais d'arrets (les passes cles
+// restent pour tous). Rapportees a 90 minutes quand on connait ses minutes.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";

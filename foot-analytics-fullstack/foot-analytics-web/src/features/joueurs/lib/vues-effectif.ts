@@ -1,5 +1,3 @@
-// src/features/joueurs/lib/vues-effectif.ts
-//
 // Les « vues » de l'effectif, a la maniere de Football Manager : meme liste de joueurs, mais chaque vue
 // n'affiche que les colonnes d'un theme (general, stats, medical, discipline, profil). Fonctions pures :
 // la vue est un simple identifiant, les colonnes viennent du tableau ci-dessous.

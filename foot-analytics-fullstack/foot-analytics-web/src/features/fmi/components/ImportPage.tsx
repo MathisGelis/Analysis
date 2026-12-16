@@ -1,11 +1,8 @@
-// src/features/fmi/components/ImportPage.tsx
 "use client";
 
-// Import des feuilles de match FFF (FMI).
-// Deux facons de choisir : des fichiers (glisse-depose ou selection) ou un dossier entier. Dans les deux cas les feuilles
-// partent UNE PAR UNE (POST /api/fmi/import?recompute=false, le backend execute le parseur Python parse_fmi.py), puis
-// effectifs et classement sont reconstruits une fois, en tache de fond suivie jusqu'a la fin. Un seul envoi de tout le
-// dossier, ou une reconstruction attendue d'une traite, depasserait les 2 minutes du relais Vercel -> API (502).
+// Import des feuilles de match FFF (FMI), par fichiers ou dossier entier. Les feuilles partent UNE PAR UNE (POST
+// /api/fmi/import?recompute=false), puis effectifs et classement sont reconstruits une fois, en tache de fond suivie
+// jusqu'a la fin : tout en un seul appel depasserait les 2 minutes du relais Vercel -> API (502).
 
 import { useRef } from "react";
 import Link from "next/link";

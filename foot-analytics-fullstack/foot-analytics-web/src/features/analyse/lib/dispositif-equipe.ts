@@ -1,11 +1,6 @@
-// src/features/analyse/lib/dispositif-equipe.ts
-//
-// Ce qu'on sait du dispositif d'une equipe, pour la fiche club. Rien n'est suppose : le dispositif de la base
-// (Equipe.formationDef, "4-2-3-1" par defaut) n'est pas une information et n'est jamais affiche. On montre, dans cet ordre :
-//   1. le dispositif OBSERVE : celui que le staff a renseigne sur les derniers matchs (les plus recents pesent plus) ;
-//   2. pour MON equipe seulement, le dispositif PREVU : celui de la derniere composition enregistree (onglet Tactique) ;
-//   3. sinon rien : la fiche invite a le renseigner sur le dernier match.
-// Fonctions pures.
+// Ce qu'on sait du dispositif d'une equipe, pour la fiche club. Rien n'est suppose : Equipe.formationDef ("4-2-3-1" par defaut)
+// n'est pas une information et n'est jamais affiche. Ordre : dispositif OBSERVE (renseigne par le staff, matchs recents d'abord) ;
+// pour MON equipe seulement, dispositif PREVU (derniere composition enregistree) ; sinon rien.
 
 import { estNumeroGardien, ligneDuPoste, type Ligne } from "@/features/tactique/lib/composition";
 

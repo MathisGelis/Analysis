@@ -1,18 +1,10 @@
-// src/features/shell/lib/theme-server.ts
-//
-// Helpers theme cote SERVEUR. Pas de "use client" ici — ce fichier est
-// importe par layout.tsx (Server Component) et ne doit pas etre bundle
-// pour le navigateur.
-//
-// Le fichier theme-context.tsx (Client Component) reste pour le
-// Provider et le hook useTheme(). Cette separation est obligatoire en
-// Next App Router : on ne peut pas exporter une fonction utilisable
-// cote serveur depuis un fichier marque "use client".
+// Helpers theme cote SERVEUR, importes par layout.tsx (Server Component). Pas de "use client" : en App Router, une fonction
+// d'un fichier "use client" n'est pas utilisable cote serveur ; le Provider et useTheme() restent cote client.
 
 import { cookies } from "next/headers";
 
 export type Theme = "dark" | "light";
-/** Le design de l'app : « soiree » (Soiree de match, d'origine, par defaut) ou « unslop » (voir app/design-unslop.css). */
+/** Le design de l'app : « soiree » (Soiree de match, d'origine, par defaut) ou « unslop ». */
 export type Design = "soiree" | "unslop";
 
 const COOKIE_NAME = "fa_theme";
@@ -21,11 +13,8 @@ const COOKIE_DESIGN = "fa_design";
 const STORAGE_DESIGN = "fa.design";
 
 /**
- * Lit le theme depuis le cookie pose par le client.
- * Retourne "dark" par defaut si aucun cookie (premier visit ou nettoyage).
- *
- * Utilise par layout.tsx pour poser data-theme="..." des le rendu SSR,
- * eliminant tout flash entre serveur et hydratation client.
+ * Lit le theme depuis le cookie pose par le client ; "dark" par defaut sans cookie. Sert a poser data-theme des le rendu
+ * SSR, sans flash a l'hydratation.
  */
 export async function getServerTheme(): Promise<Theme> {
   try {
@@ -46,12 +35,8 @@ export async function getServerDesign(): Promise<Design> {
 }
 
 /**
- * Script inline a placer dans <head> AVANT React. Lit localStorage ou
- * prefers-color-scheme et pose data-theme sur <html>. Anti-flash robuste.
- *
- * IMPORTANT : doit etre une chaine simple, executable telle quelle,
- * sans dependance. Pas de template literal avec variables qui font
- * reference a du runtime.
+ * Script inline a placer dans <head> AVANT React : lit localStorage ou prefers-color-scheme et pose data-theme sur <html>.
+ * Doit etre une chaine simple, executable telle quelle : pas de template literal reference a du runtime.
  */
 export const themeBootstrapScript = `
 (function () {

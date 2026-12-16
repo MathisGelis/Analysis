@@ -1,12 +1,6 @@
-// src/features/ia/ia-score.ts
-//
-// LE SCORE : buts attendus de chaque equipe, appris sur les resultats passes (regression de Poisson, lien log).
-//
-// Le modele a regles (analyse/projection.ts) croise les moyennes de buts de la saison. Celui-ci part du MEME principe
-// (ce que l'equipe marque, ce que l'autre encaisse, le terrain) mais en apprend les poids sur tous les matchs deja joues,
-// avec des moyennes lissees vers la moyenne de la ligue (peu de matchs : on ne se fie pas a un 4-0), et la forme recente.
-// Il remplace le modele a regles seulement s'il a fait mieux que lui, sur les memes matchs, pendant l'entrainement.
-// Fonctions pures.
+// Buts attendus de chaque equipe, appris sur les resultats passes (regression de Poisson, lien log) : meme principe que le modele a
+// regles, mais poids appris, moyennes lissees vers celle de la ligue (on ne se fie pas a un 4-0) et forme recente. Il ne remplace le
+// modele a regles que s'il a fait mieux sur les memes matchs pendant l'entrainement. Fonctions pures.
 
 import type { Caracteristique, Poids } from "./ia-modele";
 

@@ -1,12 +1,6 @@
-// src/features/derivation/motifs.ts
-//
-// Motifs de cartons lus dans les feuilles FMI : nettoyage, regroupement et decompte.
-// Fonctions pures.
-//
-// Pourquoi : le meme motif arrive sous plusieurs ecritures ("Desapprobation en paroles ou en
-// actes" / espaces doubles / lettre parasite finale), et une partie des cartons n'a AUCUN motif
-// (arbitre qui ne l'a pas saisi). Si on ne compte que les motifs lus, "4 cartons" s'affiche avec
-// "2 raisons" : le decompte doit toujours retomber sur le total, cartons sans motif compris.
+// Motifs de cartons des feuilles FMI : nettoyage, regroupement, decompte. Fonctions pures. Un meme motif arrive sous
+// plusieurs ecritures et une partie des cartons n'en a AUCUN : le decompte doit retomber sur le total, cartons sans motif
+// compris ("4 cartons" ne doit pas s'afficher avec "2 raisons").
 
 export interface CompteMotif {
   motif: string;

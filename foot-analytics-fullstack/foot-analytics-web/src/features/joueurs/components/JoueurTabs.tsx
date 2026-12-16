@@ -1,14 +1,5 @@
 "use client";
-// src/features/joueurs/components/JoueurTabs.tsx
-//
-// Selecteur d'onglets horizontal pour la fiche joueur. Quatre vues :
-//   - Informations  : morpho, pied fort, statut, etc.
-//   - Stats         : KPI matchs + terrain + courbes
-//   - Medical       : score forme, silhouette + historique blessures
-//   - Historique    : parcours par saison
-//
-// La topbar (header) reste affichee au-dessus, ce composant ne gere
-// que la zone qui change selon l'onglet.
+// Onglets de la fiche joueur (infos, stats, medical, historique) : ne gere que la zone qui change selon l'onglet.
 
 import { useState } from "react";
 import { User, BarChart3, HeartPulse, Calendar } from "lucide-react";

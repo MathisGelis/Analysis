@@ -1,12 +1,6 @@
-// src/features/joueurs/index-recherche.ts
-//
-// Index en memoire des noms de joueurs pour la barre de recherche. Avant, chaque frappe relisait TOUTE la table des joueurs et
-// renormalisait chaque nom (accents, casse) : plusieurs secondes sur une base de plusieurs dizaines de milliers de joueurs. Ici :
-//  - les mots normalises de chaque joueur sont calcules une fois et gardes (un dictionnaire de mots distincts, chaque joueur pointe vers ses mots) ;
-//  - une recherche note chaque mot DISTINCT une seule fois (un nom de famille partage par cent joueurs n'est compare qu'une fois),
-//    puis chaque joueur ne fait que retrouver la note de ses mots.
-// L'index se reconstruit quand il est invalide (creation, modification, suppression) ou apres `DUREE_MAX_MS` (import, derivation).
-// Les scores sont exactement ceux de `scoreRecherche` (common/fuzzy.ts).
+// Index en memoire des noms de joueurs pour la recherche : mots normalises (accents, casse) calcules une fois, chaque mot
+// DISTINCT note une seule fois par recherche. Reconstruit a l'invalidation (creation, modification, suppression) ou apres
+// `DUREE_MAX_MS` (import, derivation). Scores identiques a `scoreRecherche`.
 
 import { motsNormalises, scoreMot } from "@/common/fuzzy";
 

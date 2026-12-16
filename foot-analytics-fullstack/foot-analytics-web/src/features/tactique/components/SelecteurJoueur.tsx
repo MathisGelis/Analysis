@@ -1,5 +1,3 @@
-// src/features/tactique/components/SelecteurJoueur.tsx
-//
 // Liste deroulante de joueurs pour un poste ou le banc : ceux de la ligne du poste d'abord, les autres
 // ensuite. Un joueur indisponible, ou dont le choix ferait depasser la regle des mutes, est grise avec
 // sa raison : on ne peut pas composer une feuille non conforme par erreur.

@@ -1,5 +1,3 @@
-// src/features/shell/lib/garde-page.ts
-//
 // Cote serveur : la page demandee est-elle fermee a ce compte, sur cette saison ? La meme regle que la navigation
 // (acces-pages.ts), appliquee a l'URL elle-meme : masquer un lien ne suffit pas, on peut taper l'adresse.
 

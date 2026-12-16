@@ -1,8 +1,4 @@
-// src/database/copie-sqlite-vers-postgres.ts
-//
-// Mise en ligne des donnees : copie un fichier SQLite vers la base Postgres (Supabase) de DATABASE_URL, apres
-// avoir applique les migrations. Le fichier SQLite n'est JAMAIS modifie : il est lu en memoire.
-//
+// Copie un fichier SQLite vers la base Postgres (Supabase) de DATABASE_URL, apres migrations ; le fichier n'est JAMAIS modifie.
 //   npm run db:copier -- --sqlite foot-analytics.sqlite              (cible vide uniquement)
 //   npm run db:copier -- --sqlite foot-analytics.sqlite --ecraser    (vide la cible d'abord)
 

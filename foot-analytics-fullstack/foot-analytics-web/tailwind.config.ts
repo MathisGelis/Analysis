@@ -1,12 +1,8 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Theme Foot Analytics — "Soiree de match" : bleu nuit + accent violet, deux modes.
- *
- * Toutes les couleurs sont liees a des CSS variables definies dans
- * globals.css. Le switch dark/light est gere par l'attribut
- * `data-theme` sur <html>, qui repointe les variables — pas besoin
- * du `darkMode` de Tailwind ici (on n'utilise pas les classes `dark:`).
+ * Theme "Soiree de match" : bleu nuit + accent violet, deux modes. Toutes les couleurs sont des CSS variables de globals.css ;
+ * le switch dark/light repointe ces variables via `data-theme` sur <html> (pas de `darkMode` Tailwind, pas de classes `dark:`).
  */
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],

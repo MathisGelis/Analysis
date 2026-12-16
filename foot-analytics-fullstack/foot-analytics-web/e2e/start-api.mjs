@@ -1,7 +1,6 @@
-// Demarre l'API de test : base vierge, sans seed de demo, port dedie.
-// Par defaut une base SQLite jetable ; avec E2E_DATABASE_URL (une URL Postgres), le meme parcours tourne sur
-// Postgres : le schema "public" de cette base est entierement recree, donc elle doit etre dediee aux tests.
-// Portable (pas de rm / && shell) pour fonctionner aussi sous Windows.
+// Demarre l'API de test : base vierge, sans seed de demo, port dedie. Par defaut SQLite jetable ; avec E2E_DATABASE_URL
+// (Postgres), le schema "public" est entierement recree : base dediee aux tests. Portable (pas de rm / && shell), y
+// compris sous Windows.
 
 import { execSync, spawn } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";

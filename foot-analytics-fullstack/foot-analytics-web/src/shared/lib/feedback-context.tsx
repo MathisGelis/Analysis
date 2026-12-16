@@ -1,13 +1,7 @@
 "use client";
-// src/shared/lib/feedback-context.tsx
-//
-// Retours a l'utilisateur sans bloquer la page : notifications (toasts) et
-// confirmations. Remplace alert() et confirm() du navigateur, qui figent tout
-// l'ecran, ne suivent pas le theme et sont illisibles sur mobile.
-//
-//   const { notifier, confirmer } = useFeedback();
-//   notifier.erreur("Suppression impossible");
-//   if (!(await confirmer({ titre: "Supprimer ?", danger: true }))) return;
+// Retours a l'utilisateur sans bloquer la page : notifications (toasts) et confirmations, en remplacement de alert() et
+// confirm(), qui figent l'ecran, ne suivent pas le theme et sont illisibles sur mobile.
+// Usage : `const { notifier, confirmer } = useFeedback();`
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, Check, Info, X } from "lucide-react";

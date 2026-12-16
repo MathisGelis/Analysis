@@ -1,5 +1,3 @@
-// src/features/fmi/lib/reconstruire-si-admin.ts
-//
 // POST /derivation/rebuild/tache est reserve aux administrateurs (403 sinon) : les autres comptes n'envoient aucune requete.
 
 import { api } from "@/shared/lib/api";

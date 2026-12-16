@@ -1,5 +1,3 @@
-// src/features/entrainements/entrainements.dto.ts
-
 import { IsArray, IsInt, IsOptional, IsString, Min } from "class-validator";
 
 export class CreateEntrainementDto {

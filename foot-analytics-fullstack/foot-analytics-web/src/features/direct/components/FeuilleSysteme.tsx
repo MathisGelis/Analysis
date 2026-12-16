@@ -1,10 +1,8 @@
 "use client";
 
-// src/features/direct/components/FeuilleSysteme.tsx
-//
-// Changer de systeme en cours de match : on choisit le nouveau dispositif, les joueurs sont replaces automatiquement (sans l'expulse), on peut
-// echanger deux joueurs en les touchant l'un apres l'autre. Le changement est date a la minute : chaque tir, but et occasion est ensuite
-// rattache au systeme en vigueur (voir le Data Hub : les dispositifs se repartissent au prorata des minutes).
+// Changer de systeme en cours de match : les joueurs sont replaces automatiquement (sans l'expulse), on peut echanger deux
+// joueurs en les touchant. Le changement est date a la minute : chaque tir, but et occasion est rattache au systeme en
+// vigueur, et les dispositifs se repartissent au prorata des minutes.
 
 import { useMemo, useState } from "react";
 import { Trash2 } from "lucide-react";

@@ -1,7 +1,6 @@
-// Les champs de sante derives des blessures (scoreFatigue, fatigueDetail, fatigueEntree, blessuresAnt, finDerniereBlessure)
-// suivent le meme perimetre que les blessures (#50) : un compte non administrateur ne les voit que pour les joueurs
-// rattaches a une equipe qu'il gere. Hors perimetre : le joueur reste dans la reponse, les cinq champs valent null.
-// Test face a l'API REELLE (jetons signes, gardes globaux). Donnees generees uniquement.
+// Les champs de sante derives des blessures (scoreFatigue, fatigueDetail, fatigueEntree, blessuresAnt, finDerniereBlessure) suivent
+// le perimetre des blessures : un non-administrateur ne les voit que pour les joueurs d'une equipe qu'il gere ; sinon le joueur
+// reste dans la reponse et les cinq champs valent null. Face a l'API REELLE (jetons signes, gardes globaux), donnees generees.
 
 import { Joueur } from "@/features/joueurs/joueur.entity";
 import { AppTest, creerAppTest } from "@test/support/app-test";

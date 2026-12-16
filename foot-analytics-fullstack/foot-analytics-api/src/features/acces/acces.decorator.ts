@@ -1,5 +1,3 @@
-// src/features/acces/acces.decorator.ts
-
 import { createParamDecorator, ExecutionContext } from "@nestjs/common";
 
 import { ContexteAcces } from "./contexte-acces";

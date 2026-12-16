@@ -1,14 +1,6 @@
-// src/features/audit/journal-audit.service.ts
-//
-// Journal d'audit (voir journal-audit.entity.ts) : connexions, gestion des comptes, lectures et ecritures de donnees
-// medicales, exports, consultations de fiches de joueurs d'autres clubs, imports de feuilles de match.
-//
-//   - `noter` n'echoue jamais (une trace manquee ne doit pas casser l'operation) et ne fait qu'ajouter des lignes ;
-//   - `lister` sert la page d'administration ;
-//   - `purger` supprime les traces de plus de AUDIT_RETENTION_MOIS mois (entretien quotidien). Sur Postgres, par la
-//     fonction purger_journal_audit (SECURITY DEFINER) : un role applicatif restreint n'a pas le droit DELETE sur la
-//     table (voir sql/role-application.sql) ;
-//   - apres chaque trace surveillee, les regles d'alerte (alertes.ts) sont evaluees.
+// Journal d'audit : connexions, gestion des comptes, donnees medicales, exports, fiches de joueurs d'autres clubs, imports de feuilles de match.
+// `noter` n'echoue jamais (une trace manquee ne doit pas casser l'operation). `purger` supprime les traces de plus de AUDIT_RETENTION_MOIS mois ;
+// sur Postgres via purger_journal_audit (SECURITY DEFINER), car le role applicatif restreint n'a pas le droit DELETE sur la table.
 
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

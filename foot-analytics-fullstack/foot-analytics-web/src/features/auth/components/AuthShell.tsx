@@ -1,5 +1,3 @@
-// src/features/auth/components/AuthShell.tsx
-//
 // Cadre des pages hors connexion (login, changement de mot de passe) : a gauche
 // la promesse du produit sur fond degrade, a droite le formulaire. Sur mobile
 // seul le formulaire reste, sous la marque.

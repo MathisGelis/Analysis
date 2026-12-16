@@ -1,16 +1,6 @@
-// src/features/auth/lib/session-serveur.ts
-//
-// Session cote serveur Next (BFF) : le navigateur ne voit jamais les jetons. Ils vivent dans deux cookies poses par le
-// serveur Next, sur son propre domaine :
-//   - fa_access  : jeton d'acces (JWT, 15 min), HttpOnly, Secure (production), SameSite=Lax ;
-//   - fa_refresh : jeton de rafraichissement (opaque, 30 jours glissants, rotation a chaque usage), memes attributs.
-// HttpOnly : aucun script de la page (ni une injection) ne peut les lire. L'API est sur un autre site (Render), d'ou ce
-// relais : un cookie pose par l'API elle-meme serait un cookie tiers, bloque par les navigateurs.
-//
-// Les appels du navigateur passent par /api/backend/* : le middleware y ajoute le jeton d'acces (rafraichi au besoin)
-// et relaie vers l'API. Connexion, deconnexion et changement de mot de passe : /api/session/*.
-//
-// Compatible runtime edge (middleware) et Node (route handlers) : uniquement fetch et les cookies de next/server.
+// Session cote serveur Next (BFF) : le navigateur ne voit jamais les jetons, poses par Next dans deux cookies HttpOnly,
+// Secure (production), SameSite=Lax : fa_access (JWT, 15 min) et fa_refresh (opaque, 30 jours glissants, rotation a chaque
+// usage). Un cookie pose par l'API (autre site) serait tiers, donc bloque. Compatible edge et Node : fetch et next/server seuls.
 
 import type { NextRequest } from "next/server";
 

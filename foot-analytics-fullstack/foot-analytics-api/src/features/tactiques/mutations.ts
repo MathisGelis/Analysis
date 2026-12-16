@@ -1,8 +1,5 @@
-// src/features/tactiques/mutations.ts
-//
-// Regle des joueurs MUTES sur une feuille de match : au plus 6 mutes, dont au plus 2 hors delai.
-// Miroir cote serveur de foot-analytics-web/src/lib/mutations.ts (l'interface applique la meme regle
-// pour guider la saisie ; ici elle est imposee a l'enregistrement). Fonctions pures.
+// Regle des joueurs MUTES sur une feuille de match : au plus 6 mutes, dont au plus 2 hors delai. L'interface applique la meme regle pour guider la saisie ;
+// ici elle est imposee a l'enregistrement. Fonctions pures.
 
 export const MAX_MUTES = 6;
 export const MAX_HORS_DELAI = 2;

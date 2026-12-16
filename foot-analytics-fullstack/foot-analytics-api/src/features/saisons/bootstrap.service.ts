@@ -1,11 +1,4 @@
-// src/features/saisons/bootstrap.service.ts
-//
-// Bootstrap automatique des donnees minimales au demarrage :
-//  - Saison "2026-2027" creee si absente (devient active si aucune
-//    saison n'est marquee active)
-//
-// Appele depuis main.ts apres l'init Nest. Idempotent : peut etre
-// execute a chaque demarrage sans creer de doublon.
+// Bootstrap au demarrage : cree la saison "2026-2027" si absente (active si aucune saison ne l'est). Idempotent : sans doublon a chaque demarrage.
 
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -20,10 +13,7 @@ export class BootstrapService {
   constructor(@InjectRepository(Saison) private saisons: Repository<Saison>) {}
 
   /**
-   * Cree la saison 2026-2027 si elle n'existe pas. Si aucune saison
-   * n'est encore marquee active, la nouvelle saison devient active
-   * (cas frequent : 1er demarrage en juin 2026 avant le debut des
-   * championnats 2026-2027).
+   * Cree la saison 2026-2027 si absente ; elle devient active si aucune saison ne l'est.
    */
   async bootstrapSaisonsParDefaut(): Promise<void> {
     const NOM = "2026-2027";

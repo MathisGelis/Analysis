@@ -1,5 +1,3 @@
-// src/features/auth/avant-changement.decorator.ts
-
 import { SetMetadata } from "@nestjs/common";
 
 /**

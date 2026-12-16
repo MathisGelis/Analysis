@@ -1,8 +1,5 @@
 "use client";
-// src/features/ia/components/ErreursIa.tsx
-//
-// Les erreurs notees pendant l'entrainement : les compositions les plus ratees (qui n'etait pas prevu, qui l'etait a tort)
-// et les joueurs que l'IA n'arrive pas a lire (titulaires surprises, titulaires annonces qui ne jouent pas).
+// Compositions les plus ratees et joueurs que l'IA n'arrive pas a lire (titulaires surprises, annonces qui ne jouent pas).
 
 import { pct, texteFauxPositifs, texteManques } from "@/features/ia/lib/ia-format";
 import type { ErreurFeuille, JoueurDifficile } from "@/features/ia/lib/ia-types";

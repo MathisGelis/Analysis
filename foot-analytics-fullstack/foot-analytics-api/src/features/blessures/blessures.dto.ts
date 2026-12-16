@@ -1,5 +1,3 @@
-// src/features/blessures/blessures.dto.ts
-
 import { IsBoolean, IsInt, IsOptional, IsString, MaxLength } from "class-validator";
 
 export class UpsertBlessureDto {

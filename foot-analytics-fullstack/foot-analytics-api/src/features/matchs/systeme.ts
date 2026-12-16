@@ -1,14 +1,6 @@
-// src/features/matchs/systeme.ts
-//
-// SYSTEME DE JEU (dispositif : 4-4-2, 4-3-3...) d'une equipe et prediction de celui du prochain adversaire.
-//
-// Ce que la feuille de match ne dit PAS : la FMI ne contient aucun dispositif, et la numerotation des onze
-// (1 a 11 dans 96 % des feuilles) n'en dit rien non plus. Le systeme est donc une SAISIE du staff (sur la fiche du
-// match). Jusqu'ici l'import ecrivait a la place un couple en dur, "4-4-2" / "4-2-3-1", sur CHAQUE match : une
-// donnee inventee, qui ne doit jamais alimenter une prediction. La prediction ne s'appuie que sur les systemes
-// reellement renseignes et dit sur combien de matchs elle repose.
-//
-// Fonctions pures.
+// Systeme de jeu (dispositif : 4-4-2, 4-3-3...) d'une equipe et prediction de celui du prochain adversaire.
+// La FMI ne contient aucun dispositif et la numerotation n'en dit rien : c'est une SAISIE du staff. Un couple en dur 4-4-2 / 4-2-3-1
+// serait une donnee inventee qui ne doit jamais alimenter une prediction, qui ne s'appuie que sur les systemes renseignes. Fonctions pures.
 
 import { parseDateFlexible } from "@/common/dates";
 
@@ -38,10 +30,8 @@ export interface SegmentSysteme {
 }
 
 /**
- * Les dispositifs d'une equipe au fil d'un match : celui du coup d'envoi, puis chaque changement saisi en direct (a sa minute).
- * Le poids d'un segment est la part du match jouee sous ce dispositif (les poids somment a 1) : les stats se repartissent au prorata.
- * Le dernier segment va jusqu'a la fin (fin = Infinity), pour que les evenements du temps additionnel lui reviennent.
- * Un dispositif inconnu ou illisible n'est pas compte : on ne repartit que sur ce qui a ete renseigne.
+ * Les dispositifs d'une equipe au fil d'un match : coup d'envoi puis chaque changement saisi (a sa minute), pondere par la part du
+ * match jouee (poids sommant a 1). Le dernier segment va jusqu'a Infinity (temps additionnel). Dispositif inconnu ou illisible : ignore.
  */
 export function segmentsDeSysteme(
   initial: string | null | undefined,
@@ -112,11 +102,8 @@ export function systemesRenseignes(m: AvecFormations): { dom: string | null; ext
 }
 
 /**
- * Qui peut saisir un dispositif. Les dispositifs sont des observations de championnat (on les releve aussi sur les matchs
- * des adversaires, c'est ce qui alimente la prediction de leur systeme) : tout compte peut RENSEIGNER un dispositif
- * encore vide, sur n'importe quel match d'une saison qui lui est ouverte. Corriger ou effacer un dispositif deja saisi
- * est reserve a ceux qui gerent le match (un des deux clubs, l'equipe attribuee) et a l'administrateur : `libre`.
- * Renvoie la raison du refus, ou null si la saisie est permise.
+ * Tout compte peut RENSEIGNER un dispositif encore vide (observation de championnat, y compris chez les adversaires) sur un match
+ * d'une saison ouverte ; corriger ou effacer est reserve aux gestionnaires du match et a l'administrateur (`libre`). Renvoie le refus, ou null.
  */
 export function refusSaisieDispositifs(actuels: AvecFormations, demande: AvecFormations, libre: boolean): string | null {
   if (libre) return null;

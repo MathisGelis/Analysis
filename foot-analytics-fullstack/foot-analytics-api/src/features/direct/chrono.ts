@@ -1,13 +1,6 @@
-// src/features/direct/chrono.ts
-//
-// Le chrono d'un match en direct : fonctions pures, sans horloge cachee (l'instant est toujours passe en argument).
-//
-// L'etat se resume a quatre valeurs : le statut, la periode (1 ou 2), le temps deja joue dans la periode (accumule) et
-// l'instant ou la periode a redemarre pour la derniere fois (nul si le chrono est arrete). Tout appareil qui lit cet etat
-// et l'heure du serveur calcule la meme minute : c'est ce qui permettra, plus tard, de saisir a plusieurs.
-//
-// Convention de minute : minute = minutes ecoulees depuis le debut de la periode, plus celles des periodes precedentes
-// (34:12 de jeu = minute 34). Apres 45:00 en premiere periode, la minute continue (47) : l'affichage en fait « 45+2 ».
+// Chrono d'un match en direct : fonctions pures, sans horloge cachee (l'instant est toujours passe en argument). Etat : statut, periode (1 ou 2), temps deja joue
+// dans la periode, instant du dernier redemarrage (nul si arrete) : tout appareil qui lit cet etat et l'heure du serveur calcule la meme minute.
+// Minute = minutes ecoulees depuis le debut de la periode plus celles des periodes precedentes (34:12 = minute 34) ; apres 45:00 en 1re periode elle continue (47), l'affichage en fait « 45+2 ».
 
 export type StatutDirect = "avant" | "en_cours" | "pause" | "mi_temps" | "termine";
 

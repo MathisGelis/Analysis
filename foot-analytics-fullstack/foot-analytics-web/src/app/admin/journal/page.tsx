@@ -1,6 +1,4 @@
-// src/app/admin/journal/page.tsx
-//
-// Route /admin/journal : journal d'audit, reserve a l'administrateur (voir features/shell/lib/acces-pages.ts).
+// Route /admin/journal : journal d'audit, reserve a l'administrateur.
 
 import JournalPage from "@/features/audit/components/JournalPage";
 import { GardePage } from "@/features/shell/components/GardePage";

@@ -1,5 +1,3 @@
-// src/features/direct/stats-direct.ts
-//
 // Ce que l'on calcule des evenements saisis en direct : le score et un petit compteur par equipe. Fonctions pures.
 // (Les analyses de la saison : minutes des buts, cartes de tirs, vivront dans leur propre module.)
 

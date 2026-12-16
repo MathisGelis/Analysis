@@ -1,5 +1,3 @@
-// src/features/direct/lib/actions.ts
-//
 // Les actions de la grille, leurs etapes de saisie, et les libelles : tout ce qui decrit « comment on note un tir » en un seul endroit.
 
 import { libelleFormation } from "@/shared/lib/formation";

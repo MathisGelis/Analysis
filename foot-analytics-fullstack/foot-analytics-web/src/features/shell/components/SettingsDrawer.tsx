@@ -1,8 +1,6 @@
 "use client";
-// src/features/shell/components/SettingsDrawer.tsx
-//
-// Drawer (panneau coulissant droit) pour les preferences utilisateur : theme, et securite du compte (changer de mot
-// de passe, se deconnecter de tous les appareils).
+// Drawer (panneau coulissant droit) des preferences utilisateur : theme, et securite du compte (changer de mot de passe,
+// se deconnecter de tous les appareils).
 
 import Link from "next/link";
 import { useEffect, useState } from "react";

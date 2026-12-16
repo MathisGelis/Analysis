@@ -1,10 +1,5 @@
-// src/features/medical/components/MedicalPage.tsx
-//
-// MEDICAL : deux lectures selon la position de la saison choisie par rapport a la saison en cours.
-//  - saison en cours (ou a venir) : le suivi de l'effectif, avec la FATIGUE (toujours affichee sur la saison en cours) et les
-//    blessures (SuiviEffectif) ;
-//  - saison precedente : le RESUME des blessures de la saison (ResumeSaison) ; la fatigue, instantane du moment, n'a plus de sens.
-// SAISON-SENSITIVE : une blessure appartient a la saison ou elle commence (aout -> juillet).
+// Saison en cours ou a venir : suivi de l'effectif (fatigue et blessures). Saison precedente : resume des blessures ;
+// la fatigue, instantane du moment, n'a plus de sens. Une blessure appartient a la saison ou elle commence (aout -> juillet).
 
 import { HeartPulse } from "lucide-react";
 

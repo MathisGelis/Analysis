@@ -1,9 +1,6 @@
-// src/features/direct/lib/compo-direct.ts
-//
-// L'EFFECTIF EN DIRECT : qui est sur le terrain, et a quel poste, a cet instant du match. On part du onze du coup d'envoi (l'avant-match),
-// puis on rejoue les evenements de notre equipe : un remplacement met l'entrant au poste du sortant, un carton rouge laisse le joueur a son
-// poste (grise, plus selectionnable), un changement de systeme replace les joueurs dans le nouveau dispositif. Tout se deduit des evenements :
-// annuler ou corriger une saisie recalcule la compo. Fonctions pures.
+// L'effectif en direct : qui est sur le terrain, et a quel poste. On part du onze du coup d'envoi, puis on rejoue les
+// evenements de notre equipe (remplacement : l'entrant prend le poste du sortant ; rouge : le joueur reste, grise ; changement
+// de systeme : replacement). Tout se deduit des evenements : annuler ou corriger recalcule la compo. Fonctions pures.
 
 import type { Cote, EvenementDirect, JoueurDirect } from "./direct-types";
 

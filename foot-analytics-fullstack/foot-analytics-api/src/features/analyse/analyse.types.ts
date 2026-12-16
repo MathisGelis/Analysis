@@ -1,5 +1,3 @@
-// src/features/analyse/analyse.types.ts
-
 import type { SystemeDuModele } from "@/features/ia/ia-live";
 
 import { AnalyseNumeros } from "./compo-numeros";
@@ -37,10 +35,9 @@ export interface RapportEquipe {
   };
   // Faiblesses identifiees
   faiblesses: Faiblesse[];
-  // Compo probable : un joueur par numero de maillot (poste : voir features/matchs/numeros-postes.ts) quand les numeros
-  // sont exploitables, sinon les 11 titulaires les plus utilises. `compoProbableSur` : le nombre de matchs sur lequel
-  // portent les titularisations (les feuilles recentes pour les numeros, tous les matchs analyses sinon).
-  // `proba` : la chance de titularisation que lui donne le modele de l'IA, present seulement quand un modele est actif.
+  // Compo probable : un joueur par numero de maillot quand les numeros sont exploitables, sinon les 11 titulaires les plus
+  // utilises. `compoProbableSur` : nombre de matchs des titularisations. `proba` : chance de titularisation donnee par le
+  // modele de l'IA, presente seulement quand un modele est actif.
   compoProbable: { poste: string; numero?: number; nom: string; matchsJoues: number; proba?: number }[];
   compoProbableSur: number;
   // Joueurs expulses (rouge, second jaune) au dernier match : suspendus au moins un match, absents de la compo probable.

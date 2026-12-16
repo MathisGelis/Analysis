@@ -1,4 +1,3 @@
-// src/features/equipes/lib/own-club-context.tsx
 "use client";
 
 // Contexte React fournissant l'id du club entraine aux Client Components.

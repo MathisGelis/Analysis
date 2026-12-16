@@ -1,7 +1,5 @@
-// src/features/joueurs/lib/fatigue.ts
-//
-// Fatigue d'un joueur (0 = frais, 100 = surcharge) : niveaux, couleurs et lecture du detail servi
-// par l'API (foot-analytics-api/src/common/fatigue.ts reste la source du calcul). Fonctions pures.
+// Fatigue d'un joueur (0 = frais, 100 = surcharge) : niveaux, couleurs et lecture du detail servi par l'API,
+// qui reste la source du calcul. Fonctions pures.
 
 export type NiveauFatigue = "frais" | "normal" | "charge" | "surcharge";
 type CleFacteur = "acwr" | "residuelle" | "congestion" | "vulnerabilite";

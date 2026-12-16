@@ -1,5 +1,3 @@
-// src/features/apres-match/apres-match.controller.ts
-
 import { ApiOkResponse } from "@nestjs/swagger";
 import { ResultatLibreDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Get, Param, Put } from "@nestjs/common";

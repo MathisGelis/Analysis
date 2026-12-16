@@ -1,5 +1,3 @@
-// src/features/audit/lib/journal.ts
-//
 // Journal d'audit (administration) : libelles des actions, categories de filtre et mise en forme (fonctions pures).
 
 export interface TraceAudit {

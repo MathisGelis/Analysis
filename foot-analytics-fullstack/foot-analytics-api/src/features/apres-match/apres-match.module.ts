@@ -1,5 +1,3 @@
-// src/features/apres-match/apres-match.module.ts
-
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 

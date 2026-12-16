@@ -1,13 +1,6 @@
-// src/features/derivation/derivation.service.ts
-//
-// Reconstruit des donnees "derivees" a partir des seuls matchs importes :
-//   - l'effectif (table joueurs) de TOUS les clubs, a partir des compositions
-//     de chaque feuille de match (cumul matchs / titularisations / minutes
-//     estimees / cartons, numero favori, postes joues) ;
-//   - le classement (table classement), calcule a partir de tous les scores.
-//
-// Ces routines sont appelees automatiquement apres chaque import FMI, et
-// disponibles manuellement via POST /api/derivation/rebuild.
+// Reconstruit les donnees derivees des seuls matchs importes : l'effectif (table joueurs) de TOUS les clubs, d'apres les
+// compositions (matchs, titularisations, minutes estimees, cartons, numero favori, postes), et le classement, d'apres tous
+// les scores. Lance apres chaque import FMI, et a la main par POST /api/derivation/rebuild.
 
 import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -183,7 +176,7 @@ export class DerivationService implements OnApplicationBootstrap {
 
   /** Reconstruit l'effectif de tous les clubs depuis les compositions. */
   async recomputeJoueurs() {
-    // Deux requetes a plat et non un JOIN : voir features/matchs/details-matchs.ts.
+    // Deux requetes a plat et non un JOIN.
     const matchs = await chargerDetailsMatchs(await this.matchs.find(), this.matchs.manager);
 
     type Agg = {
@@ -217,11 +210,8 @@ export class DerivationService implements OnApplicationBootstrap {
       const evts = m.evenements ?? [];
       const matchDate = parseDateAny(m.date);
 
-      // Pre-index : pour ce match, on construit deux index
-      // (cote -> liste de {comp, normSurname}) pour resoudre les events
-      // en O(1) au lieu de scanner toutes les compos par nameMatches.
-      // Cle = `${cote}|${surnameNorm}` ; valeur = la composition.
-      // On garde aussi un fallback liste pour les matches partiels.
+      // Pre-index par match : cle `${cote}|${surnameNorm}` -> composition, pour resoudre les evenements en O(1) au lieu de
+      // scanner les compos ; une liste de repli sert aux correspondances partielles.
       type CompIdx = { comp: Composition; surnameNorm: string };
       const compsByCote: Record<"dom" | "ext", CompIdx[]> = { dom: [], ext: [] };
       for (const c of comps) {
@@ -316,10 +306,8 @@ export class DerivationService implements OnApplicationBootstrap {
     // ---- Donnees additionnelles pour le calcul de la fatigue ----
     const [trainings, blessuresAll] = await Promise.all([this.entrainements.find(), this.blessures.find()]);
 
-    // "Own clubs" = clubs ayant au moins une seance d'entrainement avec des
-    // joueursPresents. On utilise ces ids pour appliquer la formule "mon
-    // effectif" (training presence + decroissance + blessures). Les autres
-    // clubs sont traites en "scouting" (titularisations + entrees en jeu).
+    // "Own clubs" : clubs avec au moins une seance d'entrainement a joueursPresents, traites avec la formule "mon effectif"
+    // (presence aux seances + decroissance + blessures). Les autres sont traites en "scouting" (titularisations + entrees).
     const playerIdsWithPresence = new Set<string>();
     for (const t of trainings) {
       for (const pid of t.joueursPresents ?? []) playerIdsWithPresence.add(pid);
@@ -337,12 +325,9 @@ export class DerivationService implements OnApplicationBootstrap {
     const idxLic = new Map(existing.filter((j) => j.licence).map((j) => [`lic:${j.licence}`, j]));
     const idxName = new Map(existing.map((j) => [nameKey(j.nom, j.prenom ?? "", j.clubId), j]));
 
-    // ---- Fatigue : charge d'entrainement + charge en match (voir features/joueurs/fatigue.ts) ----
-    // Chaque joueur recoit ses EFFORTS des 28 derniers jours : ses seances (charge UA-RPE calculee a la
-    // saisie de la seance, pour les seances ou il etait present) et ses matchs (minutes jouees x RPE de
-    // match). On stocke les entrees, pas seulement le score : la fatigue est recalculee a la lecture.
-    // Seances et blessures sont des donnees du club qui les a saisies : elles ne suivent pas un joueur qui change de
-    // club (cle "club|joueur"). Une seance appartient au club de son equipe ; une blessure, au club qui l'a saisie.
+    // ---- Fatigue : chaque joueur recoit ses EFFORTS des 28 derniers jours (seances : UA-RPE calculee a la saisie ; matchs :
+    // minutes x RPE de match). On stocke les entrees, pas le score : il est recalcule a la lecture. Seances et blessures
+    // appartiennent au club qui les a saisies et ne suivent pas un joueur qui change de club (cle "club|joueur").
     const now = new Date();
     const clubDeLEquipe = new Map((await this.equipesRepo.find()).map((e) => [e.id, e.clubId]));
     const seancesParJoueur = new Map<string, Effort[]>();
@@ -399,11 +384,8 @@ export class DerivationService implements OnApplicationBootstrap {
       });
     };
 
-    // -- Profil de discipline derive des motifs de cartons --
-    // On agrege les motifs par joueur en parcourant les evenements bruts.
-    // On garde aussi l'equipe principale de chaque joueur (= celle ou il
-    // a recu le plus de cartons) pour pouvoir comparer son profil a la
-    // moyenne de son championnat (saison + competition + poule).
+    // -- Profil de discipline derive des motifs de cartons, agreges par joueur sur les evenements bruts. On garde l'equipe
+    // principale du joueur (celle ou il a recu le plus de cartons) pour comparer son profil a la moyenne de son championnat.
     type Disc = {
       contest: number;
       faute: number;
@@ -522,13 +504,8 @@ export class DerivationService implements OnApplicationBootstrap {
     };
 
     /**
-     * Score de discipline 0-100 (100 = irréprochable, 0 = très indiscipliné).
-     * Ponderations :
-     *   - rouge = 3 jaunes (suspension)
-     *   - motif "brutal" = 2 points additionnels (geste violent)
-     *   - motif "antisport" = 1.5 (comportement)
-     *   - motif "contestation" = 1.2 (argumentation arbitre)
-     *   - motif "faute" technique = 1 (jeu, geste defensif)
+     * Score de discipline 0-100 (100 = irreprochable). Poids : rouge 3, motif "brutal" 2, "antisport" 1,5,
+     * "contestation" 1,2, "faute" technique 1.
      */
     const scoreDisciplineFor = (key: string): number | null => {
       const d = discParJoueur.get(key);
@@ -539,11 +516,8 @@ export class DerivationService implements OnApplicationBootstrap {
     };
 
     /**
-     * Etiquette derivee de la COMPARAISON a la moyenne du championnat.
-     * Si pour un motif, le joueur depasse 1.5x la moyenne du championnat
-     * (et au moins 2 occurrences en absolu pour eviter le bruit), il
-     * gagne l'etiquette correspondante. Le motif le plus au-dessus
-     * gagne.
+     * Etiquette derivee de la COMPARAISON a la moyenne du championnat : un motif depassant 1,5x la moyenne (et au moins 2
+     * occurrences, contre le bruit) donne son etiquette ; le motif le plus au-dessus l'emporte.
      */
     const typeDisciplineFor = (key: string): string | null => {
       const d = discParJoueur.get(key);
@@ -591,10 +565,9 @@ export class DerivationService implements OnApplicationBootstrap {
 
       const found = (a.licence && idxLic.get(`lic:${a.licence}`)) || idxName.get(nameKey(a.nom, a.prenom, a.clubId));
 
-      // Parcours : ses matchs, plus ses rattachements a une equipe (un joueur ajoute a l'effectif d'une saison y
-      // est present meme sans avoir encore joue). Son club est celui de sa presence la plus RECENTE : un joueur
-      // identifie par sa licence est UNE fiche, quel que soit le club, et l'ordre de lecture des matchs n'est pas
-      // chronologique (sans cela, un joueur arrive cette saison restait rattache a son ancien club).
+      // Parcours : ses matchs plus ses rattachements a une equipe (un joueur ajoute a un effectif y est present sans avoir joue).
+      // Son club est celui de sa presence la plus RECENTE : un joueur identifie par sa licence est UNE fiche quel que soit le
+      // club, et les matchs ne sont pas lus dans l'ordre chronologique.
       const rattaches = ((found as any)?.equipesAttachees ?? [])
         .map((id: string) => equipeById.get(id))
         .filter((e: Equipe | undefined): e is Equipe => !!e);
@@ -609,8 +582,8 @@ export class DerivationService implements OnApplicationBootstrap {
       const typeDiscipline = typeDisciplineFor(discKey);
       const scoreDiscipline = scoreDisciplineFor(discKey);
 
-      // Statut de mutation d'apres le parcours de clubs (voir features/joueurs/parcours-joueur.ts). Sans parcours exploitable,
-      // la valeur en place ; a defaut mon club passe en "Pas mutation" et les adversaires en "Non connu".
+      // Statut de mutation d'apres le parcours de clubs. Sans parcours exploitable : la valeur en place ; a defaut, mon club
+      // passe en "Pas mutation" et les adversaires en "Non connu".
       const statutMutation = statutMutationDeduit({
         actuel: (found as any)?.statutMutation,
         saisi: statutSaisi((found as any)?.statutMutation, (found as any)?.statutMutationSaisi),
@@ -653,7 +626,7 @@ export class DerivationService implements OnApplicationBootstrap {
     return { joueurs: toSave.length, ownClubs: ownClubIds.size, joueursModifies: aEcrire.length };
   }
 
-  /** Recalcule le classement a partir de tous les matchs joues (regles : features/classement/calcul-classement.ts). */
+  /** Recalcule le classement a partir de tous les matchs joues. */
   async rebuildClassement() {
     const [matchs, equipes] = await Promise.all([this.matchs.find(), this.equipesRepo.find()]);
     const rows = calculerClassement(matchs, equipes);
@@ -905,12 +878,8 @@ export class DerivationService implements OnApplicationBootstrap {
   }
 
   /**
-   * Recalcule les cumuls par coach (matchs presents, V/N/D, categorie,
-   * cartons recus, motifs frequents).
-   *
-   * Detecte aussi les **changements de coach principal** pour chaque
-   * club : ils sont remontes dans la structure retournee, pour
-   * affichage cote front (rapport d'equipe).
+   * Recalcule les cumuls par coach (matchs presents, V/N/D, categorie, cartons recus, motifs frequents) et detecte les
+   * changements de coach principal de chaque club, remontes dans la structure retournee pour le rapport d'equipe.
    */
   async recomputeCoachs() {
     const [matchs, staffMatchs, coachs] = await Promise.all([
@@ -1055,10 +1024,8 @@ export class DerivationService implements OnApplicationBootstrap {
     }
     if (toSave.length) await this.coachsRepo.save(toSave);
 
-    // Detection des changements de coach principal par club :
-    // pour chaque club, on liste ses matchs par ordre chronologique et on
-    // regarde le coach E majoritaire de chaque match. Si different du
-    // precedent, on signale un changement.
+    // Changements de coach principal par club : matchs par ordre chronologique, coach E majoritaire de chaque match ; s'il
+    // differe du precedent, on signale un changement.
     type Changement = { clubId: string; date: string; avant: string; apres: string };
     const changements: Changement[] = [];
     // Index staff par match.
@@ -1119,22 +1086,9 @@ export class DerivationService implements OnApplicationBootstrap {
   }
 
   /**
-   * Determine la journee de chaque match en fonction de sa date.
-   *
-   * Principe : la FMI ne contient pas la journee. On la deduit a partir
-   * du calendrier observe par poule+competition :
-   *
-   * 1. On groupe les matchs par (competition, poule).
-   * 2. Dans chaque groupe, on compte les equipes distinctes -> nbJournees
-   *    = (n-1) * 2 pour un championnat aller-retour classique.
-   * 3. On trie les dates uniques. Chaque "vague" temporelle = 1 journee.
-   *    On considere que deux matchs dans une fenetre de 7 jours
-   *    appartiennent a la meme journee (matchs reportes a la semaine
-   *    suivante restent rattaches a leur journee d'origine).
-   * 4. Si on a plus de "vagues" que de journees theoriques (a cause des
-   *    reports), on reaffecte les vagues isolees a la journee la plus
-   *    proche au-dessus en utilisant la moyenne des dates de chaque
-   *    journee comme reference.
+   * Journee de chaque match d'apres sa date (la FMI ne la contient pas), par (competition, poule) : nbJournees theorique =
+   * (equipes - 1) * 2 ; les dates uniques se regroupent en "vagues" (une journee chacune) ; s'il y a plus de vagues que de
+   * journees (reports), les vagues isolees sont reaffectees a la journee la plus proche, par moyenne des dates.
    */
   async recomputeJournees() {
     const matchs = await this.matchs.find();
@@ -1186,11 +1140,8 @@ export class DerivationService implements OnApplicationBootstrap {
         .sort((a, b) => a.ts - b.ts);
       if (datedMatchs.length === 0) continue;
 
-      // Regroupe les matchs en "vagues" : on demarre une nouvelle vague
-      // des qu'un ecart > 4 jours separe deux matchs consecutifs (la
-      // plupart des championnats amateur jouent en bloc le meme weekend).
-      // Cela tolere les reports d'un dimanche au suivant dans la meme
-      // journee.
+      // "Vagues" : une nouvelle vague demarre quand plus de 4 jours separent deux matchs consecutifs (les championnats amateur
+      // jouent en bloc le meme weekend) ; tolere les reports d'un dimanche au suivant.
       type Vague = { matchs: Match[]; debut: number; fin: number };
       const vagues: Vague[] = [];
       const ECART_VAGUE = 4 * 24 * 3600 * 1000;
@@ -1438,13 +1389,9 @@ export class DerivationService implements OnApplicationBootstrap {
   }
 
   /**
-   * Maintenance : les FMI importees AVANT la separation du tableau CARTON VERT (fair-play) ont range
-   * ces cartons verts parmi les cartons JAUNES, sans motif. Ils gonflaient les jaunes des joueurs et des
-   * arbitres, et donnaient "4 cartons annonces pour 2 motifs affiches". Toute sanction de la FMI porte un
-   * motif : un carton jaune SANS motif est donc un carton vert mal range.
-   *
-   * SIMULATION par defaut (appliquer = false) : ne modifie rien. Apres application, les statistiques
-   * (joueurs, arbitres, entraineurs) sont recalculees.
+   * Maintenance : les FMI importees AVANT la separation du tableau CARTON VERT (fair-play) rangeaient ces cartons parmi les
+   * JAUNES, sans motif ; or toute sanction FMI porte un motif. SIMULATION par defaut (appliquer = false) ; apres application,
+   * les statistiques (joueurs, arbitres, entraineurs) sont recalculees.
    */
   async reclasserCartonsVerts(appliquer = false) {
     const candidats = (await this.evenementsRepo.find({ where: { type: "carton" } })).filter(

@@ -1,5 +1,3 @@
-// src/features/joueurs/components/Stepper.tsx
-
 /* ---- Stepper compact (-) [N] (+) pour les stats editables en cellule. ---- */
 export function Stepper({
   value, onChange, min = 0, max = 99, color = "accent",

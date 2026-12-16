@@ -1,12 +1,6 @@
 "use client";
-// src/features/shell/lib/theme-context.tsx
-//
-// Provider de theme cote CLIENT. Le hook useTheme() est utilise par les
-// composants interactifs (SettingsDrawer, etc.).
-//
-// Note : les fonctions helper serveur (getServerTheme, themeBootstrapScript)
-// sont dans theme-server.ts pour ne pas etre bundle cote client. Ne pas
-// les re-exporter ici.
+// Provider de theme cote CLIENT ; le hook useTheme() sert aux composants interactifs. Les helpers serveur (getServerTheme,
+// themeBootstrapScript) restent dans theme-server.ts pour ne pas etre bundles cote client : ne pas les re-exporter ici.
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 

@@ -1,4 +1,3 @@
-// src/features/joueurs/components/JoueurPage.tsx
 // Fiche joueur 100% dynamique : donnees, fatigue (charge d'entrainement +
 // charge en match), charge des seances et historique de matchs viennent tous de l'API.
 

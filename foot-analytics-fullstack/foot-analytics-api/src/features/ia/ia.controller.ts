@@ -1,5 +1,3 @@
-// src/features/ia/ia.controller.ts
-//
 // Routes de l'IA : reservees a l'administrateur (entrainer, consulter, activer un modele).
 
 import { ApiCreatedResponse, ApiNoContentResponse, ApiOkResponse } from "@nestjs/swagger";

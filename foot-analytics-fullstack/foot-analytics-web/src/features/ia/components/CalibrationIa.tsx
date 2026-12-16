@@ -1,8 +1,6 @@
 "use client";
-// src/features/ia/components/CalibrationIa.tsx
-//
-// Les probabilites de l'IA sont-elles justes ? Pour chaque tranche de probabilite annoncee (de 0 a 10 %, de 10 a 20 %...),
-// la part des joueurs qui ont reellement commence le match. Un modele bien calibre a deux barres de meme hauteur.
+// Par tranche de probabilite annoncee (0-10 %, 10-20 %...), la part des joueurs qui ont reellement commence le match.
+// Un modele bien calibre a deux barres de meme hauteur.
 
 import { pct } from "@/features/ia/lib/ia-format";
 import type { BandeCalibration } from "@/features/ia/lib/ia-types";

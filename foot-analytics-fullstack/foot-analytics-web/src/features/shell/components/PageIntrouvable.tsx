@@ -1,8 +1,5 @@
-// src/features/shell/components/PageIntrouvable.tsx
-//
-// Page « introuvable » contextuelle d'une fiche (joueur, match, club...) : dit CE qui manque et ramene a la liste d'ou l'on vient,
-// au lieu du message générique de app/not-found.tsx. Utilisee par le not-found.tsx de chaque section (Next l'affiche quand la page
-// appelle notFound(), avec un vrai statut 404).
+// Page « introuvable » contextuelle d'une fiche (joueur, match, club...) : dit CE qui manque et ramene a la liste d'ou l'on
+// vient. Utilisee par le not-found.tsx de chaque section (Next l'affiche quand la page appelle notFound(), statut 404).
 
 import Link from "next/link";
 import { ArrowLeft, Compass, Home } from "lucide-react";

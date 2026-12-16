@@ -1,9 +1,6 @@
 "use client";
-// src/features/shell/lib/acces-context.tsx
-//
 // Ce que le shell sait pour decider quelles pages montrer : le role du compte et les saisons (lues cote serveur par le
-// layout racine). La saison CHOISIE vient du contexte d'equipe, donc la navigation se met a jour des que l'on change de
-// saison, sans recharger. La regle elle-meme est dans acces-pages.ts.
+// layout racine). La saison CHOISIE vient du contexte d'equipe : la navigation se met a jour sans recharger.
 
 import { createContext, useContext } from "react";
 

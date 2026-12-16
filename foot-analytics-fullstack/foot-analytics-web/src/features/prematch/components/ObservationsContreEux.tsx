@@ -1,5 +1,3 @@
-// src/features/prematch/components/ObservationsContreEux.tsx
-//
 // « Ce qu'on a observé » dans le rapport pre-match : ce que notre staff a note de cet adversaire dans l'apres-match de nos rencontres
 // precedentes. Une carte par sujet ; quand plusieurs matchs disent la meme chose, le nombre de matchs est indique (2 sur 3).
 

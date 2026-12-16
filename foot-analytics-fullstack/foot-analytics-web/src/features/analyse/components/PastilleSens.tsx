@@ -1,9 +1,6 @@
-// src/features/analyse/components/PastilleSens.tsx
-//
-// Petite pastille "fleche + libelle" pour un sens de tendance. `inverse` pour les
-// grandeurs brutes ou monter est mauvais (cartons, rotation) ; le sens de l'attaque et de
-// la defense, lui, est deja "vers le mieux" (moins de buts encaisses = hausse).
-// `fleche` force la direction de la fleche quand elle doit suivre un ecart chiffre.
+// Pastille "fleche + libelle" pour un sens de tendance. `inverse` pour les grandeurs brutes ou monter est mauvais
+// (cartons, rotation) ; le sens de l'attaque et de la defense est deja "vers le mieux" (moins de buts encaisses =
+// hausse). `fleche` force la direction de la fleche quand elle doit suivre un ecart chiffre.
 
 import { Minus, TrendingDown, TrendingUp } from "lucide-react";
 

@@ -1,5 +1,3 @@
-// src/features/joueurs/recherche-avancee.ts
-//
 // Recherche avancee de joueurs (scouting, recrutement), par criteres : « un attaquant qui a joue en U16 R2 la saison
 // derniere et qui n'a pas de club cette saison ». Fonctions PURES : le service charge les feuilles de match des saisons
 // concernees, les equipes et les fiches, puis appelle `rechercherJoueurs`.

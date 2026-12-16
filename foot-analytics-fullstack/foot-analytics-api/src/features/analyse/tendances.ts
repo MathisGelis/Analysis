@@ -1,12 +1,6 @@
-// src/features/analyse/tendances.ts
-//
-// Tendances d'une equipe sur une suite de matchs : dynamique recente contre le
-// reste de la saison, series en cours, domicile / exterieur, profil des scores,
-// discipline, rotation du onze, niveau des adversaires. Fonctions pures : aucune
-// base, aucune horloge ; le service les alimente et les teste sur des matchs fictifs.
-//
-// Regle d'or : on ne tire aucune conclusion d'un echantillon trop petit. Chaque
-// mesure declare son seuil (MIN_*) et retombe sur "insuffisant" en dessous.
+// Tendances d'une equipe sur une suite de matchs : dynamique recente, series, domicile/exterieur, scores, discipline,
+// rotation, niveau des adversaires. Fonctions pures (ni base ni horloge). Aucune conclusion d'un echantillon trop petit :
+// chaque mesure declare son seuil (MIN_*) et retombe sur "insuffisant" en dessous.
 
 import { trierChronologiquement } from "@/common/dates";
 

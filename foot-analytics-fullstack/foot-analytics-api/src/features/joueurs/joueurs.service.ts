@@ -1,5 +1,3 @@
-// src/features/joueurs/joueurs.service.ts
-
 import { randomUUID } from "node:crypto";
 import { BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { estMatchJoue } from "@/features/matchs/match-joue";
@@ -82,27 +80,15 @@ export class JoueursService {
   }
 
   /**
-   * Effectif d'une equipe specifique (ex. Seniors D2 saison 2025-2026).
-   *
-   * Selectionne les joueurs ayant **au moins une composition** dans les
-   * matchs de cette equipe. Les stats `matchs`, `buts`, `cartonsJaunes`...
-   * affichees sont calculees UNIQUEMENT sur les matchs de cette equipe
-   * (donc Marcon avec 1 match en U20 et 3 en Seniors apparait dans les
-   * deux effectifs avec respectivement 1 et 3 matchs).
-   *
-   * Le `scoreFatigue` reste celui calcule globalement (toutes equipes
-   * confondues) car la fatigue se mesure sur la charge physique recente
-   * du joueur (entrainements + matchs), peu importe la categorie.
+   * Effectif d'une equipe : joueurs ayant au moins une composition dans ses matchs, stats calculees UNIQUEMENT sur ces matchs.
+   * Le `scoreFatigue` reste global (toutes equipes) : la fatigue mesure la charge recente du joueur, peu importe la categorie.
    */
   async effectif(equipeId: string): Promise<any[]> {
     const equipe = await this.equipesRepo.findOne({ where: { id: equipeId } });
     if (!equipe) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
 
-    // Determine si l'equipe appartient a la saison active.
-    // - Si OUI : on affiche la fatigue globale du joueur (elle evolue en
-    //   temps reel des qu'il joue ou s'entraine ailleurs).
-    // - Si NON (saison passee ou future) : on n'affiche PAS la fatigue,
-    //   car elle est par definition une mesure du moment present.
+    // Equipe de la saison active : fatigue globale du joueur affichee. Saison passee ou future : PAS de fatigue, c'est une
+    // mesure du moment present.
     const saisonActive = await this.saisonsRepo.findOne({ where: { actif: true } });
     const equipeDansSaisonActive = !!saisonActive && equipe.saisonId === saisonActive.id;
 
@@ -113,10 +99,8 @@ export class JoueursService {
     const matchIds = matchs.map((m) => m.id);
     const matchById = new Map(matchs.map((m) => [m.id, m]));
 
-    // Compos relatives a cette equipe : il faut filtrer par cote dom/ext
-    // selon le club de l'equipe pour chaque match. Si pas de match,
-    // on saute cette partie (les joueurs attaches manuellement seront
-    // ajoutes plus bas).
+    // Compos de cette equipe : filtrer par cote dom/ext selon le club de l'equipe. Sans match, on saute (les joueurs
+    // attaches a la main sont ajoutes plus bas).
     const compos =
       matchIds.length > 0 ? await this.compos.createQueryBuilder("c").where("c.match_id IN (:...ids)", { ids: matchIds }).getMany() : [];
     const composPourEquipe = compos.filter((c) => {
@@ -124,10 +108,8 @@ export class JoueursService {
       return !!m && isEquipeSurCote(m, equipe, c.cote);
     });
 
-    // Fiches joueur (referentiel pour recuperer poste, fatigue, statut...) : celles du club, PLUS toute
-    // fiche portant la licence d'un joueur de la feuille. Une fiche suit le joueur : s'il vient de
-    // changer de club, elle peut encore porter l'ancien et ne serait pas retrouvee par le club seul
-    // (id nul : le joueur ne pouvait plus etre selectionne dans les seances).
+    // Fiches joueur : celles du club, PLUS toute fiche portant la licence d'un joueur de la feuille. Une fiche suit le joueur :
+    // apres un changement de club elle peut porter l'ancien et ne serait pas trouvee par le club seul (id nul).
     const licences = [...new Set(composPourEquipe.map((c) => c.licence).filter((l): l is string => !!l))];
     const [joueursClub, joueursParLicence] = await Promise.all([
       this.repo.find({ where: { clubId: equipe.clubId } }),
@@ -251,11 +233,8 @@ export class JoueursService {
       })
       .sort((a, b) => b.matchs - a.matchs);
 
-    // -- Joueurs attaches manuellement (en plus de ceux ayant joue) --
-    // Permet de constituer l'effectif d'une saison future quand aucun
-    // match n'a encore ete joue (cas du switch saison 2026-2027).
-    // Ces joueurs ont des stats a 0 (rien joue), mais sont visibles
-    // dans la liste.
+    // -- Joueurs attaches a la main (en plus de ceux ayant joue) : permet de constituer l'effectif d'une saison future sans
+    // match. Stats a 0, visibles dans la liste.
     const rowJoueurIds = new Set(rows.map((r) => r.id).filter(Boolean));
     const attaches = await this.repo
       .createQueryBuilder("j")
@@ -306,14 +285,8 @@ export class JoueursService {
   }
 
   /**
-   * Retourne les joueurs ayant joue au moins 1 match du championnat
-   * (= meme saison + meme competitionLibelle + meme poule que
-   * l'equipe donnee), avec leurs stats agrégées sur ces matchs UNIQUEMENT.
-   *
-   * Sert au sous-onglet "Stats joueurs" du classement : seuls les
-   * joueurs effectivement engages dans la poule apparaissent, et leurs
-   * stats refletent leur saison dans CETTE competition (pas un total
-   * toutes equipes / toutes saisons confondu).
+   * Joueurs ayant joue au moins un match du championnat (meme saison, competitionLibelle et poule que l'equipe donnee),
+   * stats agregees sur ces matchs UNIQUEMENT : sous-onglet "Stats joueurs" du classement.
    */
   async championnat(equipeId: string): Promise<any[]> {
     const equipe = await this.equipesRepo.findOne({ where: { id: equipeId } });
@@ -520,12 +493,8 @@ export class JoueursService {
   }
 
   /**
-   * Recherche floue par nom/prenom (accents, casse, ordre, fautes de frappe)
-   * ou par debut de licence. Classement par pertinence puis par nom. Utilisee
-   * par JoueurAddModal (mode "joueur existant").
-   *
-   * Le scoring se fait en memoire : quelques milliers de joueurs au plus, et
-   * un pre-filtre SQL LIKE ferait justement disparaitre les fautes de frappe.
+   * Recherche floue par nom/prenom (accents, casse, ordre, fautes de frappe) ou par debut de licence, classee par pertinence
+   * puis par nom. Scoring en memoire : un pre-filtre SQL LIKE ferait disparaitre les fautes de frappe.
    */
   /**
    * `licencesDuClub` : la recherche par numero de licence ne porte que sur les joueurs de ce club (la licence d'un
@@ -667,10 +636,8 @@ export class JoueursService {
   }
 
   /**
-   * Ajoute a chaque joueur son club LE PLUS RECENT et sa derniere saison connue, lus sur ses feuilles
-   * de match (et ses rattachements a une equipe). La fiche ne porte qu'un club, parfois l'ancien :
-   * pour un joueur arrive cette saison, c'est le club actuel qu'on veut voir, pas celui d'avant.
-   * `derniereSaison.enCours` : c'est la saison en cours (l'active, sinon la plus recente de la base).
+   * Ajoute a chaque joueur son club LE PLUS RECENT et sa derniere saison connue, lus sur ses feuilles et rattachements : la
+   * fiche ne porte qu'un club, parfois l'ancien. `derniereSaison.enCours` : la saison active, sinon la plus recente.
    */
   private async avecParcours(joueurs: Joueur[]): Promise<JoueurRecherche[]> {
     if (joueurs.length === 0) return [];
@@ -772,8 +739,8 @@ export class JoueursService {
   }
 
   /**
-   * Recalcule le statut de mutation d'un joueur d'apres son parcours de clubs (voir features/joueurs/parcours-joueur.ts).
-   * Appele quand son effectif change : ajoute a l'effectif d'une saison, il y est present meme sans match.
+   * Recalcule le statut de mutation d'un joueur d'apres son parcours de clubs. Appele quand son effectif change : ajoute a
+   * l'effectif d'une saison, il y est present meme sans match.
    */
   private async recalculerStatutMutation(j: Joueur): Promise<Joueur> {
     const { saisons, apps } = await this.parcoursDe([j]);
@@ -816,12 +783,7 @@ export class JoueursService {
     return this.recalculerStatutMutation(await this.repo.save(j));
   }
 
-  /**
-   * Cree un nouveau joueur ET l'attache directement a l'equipe donnee.
-   * Tous les champs sauf le nom sont optionnels. Pas de stats (matchs,
-   * buts, etc.) -> elles se constitueront automatiquement quand des
-   * FMI seront importees.
-   */
+  /** Cree un joueur ET l'attache a l'equipe donnee. Tous les champs sauf le nom sont optionnels ; pas de stats avant les FMI. */
   async createDansEquipe(equipeId: string, data: CreateJoueurDansEquipeDto): Promise<Joueur> {
     const eq = await this.equipesRepo.findOne({ where: { id: equipeId } });
     if (!eq) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
@@ -873,17 +835,12 @@ export class JoueursService {
   }
 
   /**
-   * Frequence d'utilisation des numeros de maillot par un joueur, sur
-   * l'ensemble de ses matchs (toutes equipes / saisons confondues).
-   * Le matching se fait par licence si dispo, sinon par nom+prenom du
-   * joueur en base. Retourne `{ "6": 3, "8": 5, "10": 1 }` par exemple.
+   * Frequence d'utilisation des numeros de maillot par un joueur, sur tous ses matchs (equipes et saisons confondues), par
+   * licence si dispo, sinon par nom+prenom. Ex. `{ "6": 3, "8": 5, "10": 1 }`.
    */
   async numerosFreq(joueurId: string): Promise<Record<number, number>> {
     const j = await this.findOne(joueurId);
-    // Filtrage SQL : on selectionne UNIQUEMENT les compositions de ce
-    // joueur, soit par licence (clef forte), soit par nom+prenom. Au
-    // lieu de charger toutes les compositions de la base (potentiellement
-    // des milliers) puis filtrer en memoire.
+    // Filtrage SQL des seules compositions de ce joueur (licence, sinon nom+prenom), pas de chargement de toute la base.
     const qb = this.compos.createQueryBuilder("c").select(["c.numero"]);
     if (j.licence) {
       qb.where("c.licence = :lic", { lic: j.licence });
@@ -915,11 +872,8 @@ export class JoueursService {
   }
 
   /**
-   * Derniers matchs joues par le joueur, du plus recent au plus ancien,
-   * restreints a une saison quand `saisonId` est donne. Chaque ligne porte
-   * l'adversaire, le score de SON point de vue et sa feuille personnelle
-   * (titulaire, minutes, buts, passes, cartons) : la fiche joueur n'a plus a
-   * charger chaque match un par un.
+   * Derniers matchs joues, du plus recent au plus ancien, restreints a une saison si `saisonId`. Chaque ligne porte
+   * l'adversaire, le score de SON point de vue et sa feuille personnelle (titulaire, minutes, buts, passes, cartons).
    */
   async matchsJoues(joueurId: string, saisonId?: string, limite = 8) {
     const j = await this.findOne(joueurId);
@@ -974,14 +928,8 @@ export class JoueursService {
   }
 
   /**
-   * Historique club/equipe du joueur, groupe par saison. Pour chaque
-   * saison ou il a au moins un match, on remonte :
-   *  - le nom de la saison ("2024-2025")
-   *  - la liste des equipes ou il a evolue (peut etre plusieurs si
-   *    monte/descend entre categories au cours de la saison)
-   *  - le nombre de matchs joues dans chacune
-   *
-   * Utile pour afficher un "parcours" du joueur saison par saison.
+   * Historique club/equipe groupe par saison : pour chaque saison avec au moins un match, son nom, les equipes jouees
+   * (plusieurs si monte/descend en cours de saison) et le nombre de matchs dans chacune.
    */
   async historique(joueurId: string): Promise<any[]> {
     const j = await this.findOne(joueurId);
@@ -1073,11 +1021,7 @@ export class JoueursService {
       if (typeof c.numero === "number" && c.numero > 0) a.numeros[c.numero] = (a.numeros[c.numero] ?? 0) + 1;
     }
 
-    // 6a) AJOUT : equipes attachees manuellement sans matchs joues
-    // (typiquement joueur ajoute a un nouvel effectif de saison future).
-    // On les inclut dans l'historique avec stats a 0 pour matcher le
-    // comportement demande : "historique avec une nouvelle ligne si
-    // dans un effectif".
+    // Equipes attachees a la main sans match joue (joueur ajoute a un effectif de saison future) : ligne d'historique, stats a 0.
     if (attachedEqIds.length > 0) {
       // Fetch les equipes attachees qui ne sont pas deja dans equipeById
       const missingIds = attachedEqIds.filter((id) => !equipeById.has(id));

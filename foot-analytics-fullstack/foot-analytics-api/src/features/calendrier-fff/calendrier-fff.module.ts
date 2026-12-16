@@ -1,5 +1,3 @@
-// src/features/calendrier-fff/calendrier-fff.module.ts
-
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 

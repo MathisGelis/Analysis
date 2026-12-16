@@ -1,10 +1,5 @@
-// src/features/classement/doublons-equipes.ts
-//
-// LE MEME CLUB EN DEUX EXEMPLAIRES dans un championnat : « SCOL » (le nom abrege d'une feuille de match) et « SC Ouest Lyonnais » (le nom
-// du calendrier FFF) sont un seul club, mais l'ancien import a pu creer deux clubs, donc deux equipes, chacune avec une partie des matchs.
-// Le classement predit les montrait chacun a sa place. On les regroupe ici, avec les memes regles que l'import (nom-club.ts) :
-// meme nom une fois sans prefixe ni numero d'equipe, ou l'un est l'abrege de l'autre. Deux equipes qui se sont deja rencontrees ne sont
-// jamais regroupees : un club ne joue pas contre lui-meme. Fonctions pures.
+// Le MEME CLUB en deux exemplaires dans un championnat (« SCOL », nom abrege d'une feuille, et « SC Ouest Lyonnais », nom du calendrier FFF) : deux clubs, donc deux equipes,
+// chacune avec une partie des matchs. On les regroupe : meme nom sans prefixe ni numero d'equipe, ou l'un est l'abrege de l'autre. Deux equipes deja rencontrees ne sont jamais regroupees. Fonctions pures.
 
 import { cleNomClub, estAbregeDe } from "@/features/clubs/nom-club";
 

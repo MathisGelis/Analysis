@@ -1,9 +1,5 @@
-// src/features/medical/components/ResumeSaison.tsx
-//
-// MEDICAL SUR UNE SAISON PRECEDENTE : le resume des blessures de la saison (voir lib/resume-blessures.ts) : combien de blessures,
-// quels joueurs, quels endroits, quels mois, combien de jours manques. La fatigue est un instantane du moment (4 dernieres
-// semaines) : elle n'existe que sur la saison en cours, donc n'apparait pas ici. Le detail des blessures, avec leur saisie
-// (corriger un historique), reste en bas de page.
+// Resume des blessures d'une saison precedente, puis leur detail editable (pour corriger un historique).
+// Pas de fatigue : c'est un instantane des 4 dernieres semaines, propre a la saison en cours.
 
 import { HeartPulse } from "lucide-react";
 

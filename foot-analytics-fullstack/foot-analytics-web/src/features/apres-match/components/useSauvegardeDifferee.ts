@@ -1,9 +1,7 @@
 "use client";
 
-// src/features/apres-match/components/useSauvegardeDifferee.ts
-//
-// Enregistrer ce qu'on tape sans bouton : chaque cle (un joueur, un arbitre) attend 600 ms de calme, puis part. `enAttente` dit
-// s'il reste quelque chose a envoyer ; `vider` envoie tout de suite (bouton « Enregistrer »).
+// Enregistrer ce qu'on tape sans bouton : chaque cle (un joueur, un arbitre) attend 600 ms de calme, puis part.
+// `enAttente` dit s'il reste quelque chose a envoyer ; `vider` envoie tout de suite.
 
 import { useCallback, useEffect, useRef, useState } from "react";
 

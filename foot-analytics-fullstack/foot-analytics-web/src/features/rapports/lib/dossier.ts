@@ -1,12 +1,6 @@
-// src/features/rapports/lib/dossier.ts
-//
-// LE DOSSIER D'UN CLUB : tout ce que l'on prepare ou lit sur un club tient en trois documents, ouverts depuis le meme
-// endroit (la page Rapports) et relies entre eux par les memes onglets :
-//   - pre-match : le prochain match contre ce club (projection, systeme et onze probables, pistes) ; ferme sur une saison
-//                 passee (il n'y a pas de match a preparer) et absent pour mon propre club ;
-//   - analyse   : le rapport d'equipe (tendances, joueurs cles, discipline) ;
-//   - scouting  : les notes d'observation sur ce club.
-// Fonctions pures.
+// Dossier d'un club : trois documents ouverts depuis la page Rapports et relies par les memes onglets. Pre-match
+// (prochain match contre ce club) : ferme sur une saison passee et absent pour mon propre club ; analyse (rapport
+// d'equipe) ; scouting (notes d'observation). Fonctions pures.
 
 export type DocumentDossier = "prematch" | "equipe" | "scouting";
 

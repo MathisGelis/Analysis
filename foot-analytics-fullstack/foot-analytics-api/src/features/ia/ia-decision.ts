@@ -1,14 +1,6 @@
-// src/features/ia/ia-decision.ts
-//
-// LA REGLE DE SECURITE du reentrainement automatique : un nouveau modele ne remplace le modele actif que s'il fait AU
-// MOINS AUSSI BIEN que lui. Sinon il est garde dans l'historique des modeles (rien n'est perdu) et l'actif reste en place.
-//
-// La comparaison se fait sur des feuilles que ni l'un ni l'autre n'a apprises avant de les predire : les semaines qui
-// suivent la derniere vue par le modele actif (voir `reference` dans ia-entrainement.ts). Ce sont des matchs que l'actif
-// n'avait jamais vus, et que le nouveau a predits en marche avant : une comparaison honnete, sans fuite.
-//
-// Critere : la part des 11 titulaires predits (`onze`, ce que l'on attend d'une compo probable) ; a egalite, la perte
-// logarithmique (probabilites mieux calibrees). Fonctions pures.
+// REGLE DE SECURITE du reentrainement : un nouveau modele ne remplace l'actif que s'il fait AU MOINS AUSSI BIEN ; sinon il est garde
+// dans l'historique et l'actif reste. Comparaison sur les semaines suivant la derniere vue par l'actif (predites en marche avant : sans
+// fuite). Critere : part des 11 titulaires predits (`onze`), a egalite la perte logarithmique. Fonctions pures.
 
 import type { ComparaisonActif } from "./ia-entrainement";
 

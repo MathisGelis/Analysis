@@ -1,4 +1,3 @@
-// src/features/joueurs/components/JoueurEditButton.tsx
 "use client";
 
 // Edition complete d'un joueur depuis sa fiche : poste, numero, statut

@@ -22,7 +22,7 @@ Each path has exactly one owner. Agents edit only the paths they own.
 | front | Next.js 15 (App Router) + React + Tailwind, BFF | dev-front | `foot-analytics-fullstack/foot-analytics-web/src/**`, `foot-analytics-fullstack/foot-analytics-web/public/**` |
 | tests | Jest, Vitest, Playwright, pytest | tester | `foot-analytics-fullstack/foot-analytics-api/test/**`, `foot-analytics-fullstack/foot-analytics-web/tests/**`, `foot-analytics-fullstack/foot-analytics-web/e2e/**`, `foot-analytics-fullstack/foot-analytics-api/parser/tests/**` |
 
-Shared or root files (`package.json` at the root, CI, Docker, config): no agent edits them without the lead's explicit instruction in the brief.
+Shared or root files (CI, Docker, config): no agent edits them without the lead's explicit instruction in the brief.
 
 ## Commands
 

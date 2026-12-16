@@ -1,5 +1,3 @@
-// src/features/auth/auth.dto.ts
-
 import { IsString, MaxLength } from "class-validator";
 
 export class LoginDto {

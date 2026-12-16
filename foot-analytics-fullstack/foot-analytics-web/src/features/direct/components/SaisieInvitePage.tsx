@@ -1,9 +1,7 @@
 "use client";
 
-// src/features/direct/components/SaisieInvitePage.tsx
-//
-// La page d'un saisisseur invite : il ouvre son lien (une seule fois), sa session reste sur son appareil, puis il retrouve le direct
-// de SON match, et seulement lui. Pas de compte, pas de menu : rien d'autre de l'application n'est atteignable d'ici.
+// La page d'un saisisseur invite : il ouvre son lien (une seule fois), sa session reste sur son appareil, puis il retrouve le
+// direct de SON match, et seulement lui. Pas de compte, pas de menu : rien d'autre de l'application n'est atteignable.
 
 import { useEffect, useMemo, useState } from "react";
 

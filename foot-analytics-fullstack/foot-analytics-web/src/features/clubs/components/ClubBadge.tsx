@@ -1,10 +1,6 @@
 "use client";
-// src/features/clubs/components/ClubBadge.tsx
-//
-// Ecusson de club genere (SVG) : initiales du nom, teinte et motif determines
-// par l'identifiant du club, couleurs prises sur les variables du theme (suit
-// le mode clair / sombre). Un club qui a une vraie couleur en base (jeu de
-// demo) la garde. Un club inconnu du layout affiche un ecusson neutre "?".
+// Initiales, teinte et motif determines par l'identifiant du club ; couleurs prises sur les variables du theme.
+// Un club qui a une vraie couleur en base la garde. Un club inconnu du layout affiche un ecusson neutre "?".
 
 import { useId } from "react";
 

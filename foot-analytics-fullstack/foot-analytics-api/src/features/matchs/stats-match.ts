@@ -1,17 +1,6 @@
-// src/features/matchs/stats-match.ts
-//
-// Buts, passes decisives et cartons d'un joueur dans UN match, deduits des
-// evenements de la feuille. Fonction pure, partagee par effectif(),
-// championnat() et historique() : les trois avaient leur propre version
-// (matching par nom de famille seul, passes jamais comptees dans le classement
-// du championnat, double jaune tantot compte tantot ignore), donc la meme
-// ligne de joueur affichait des chiffres differents selon l'ecran.
-//
-// Regles :
-//  - un evenement ne compte que pour le cote (dom/ext) du joueur ;
-//  - but : evenement "but" dont `joueur` designe le joueur, hors contre son
-//    camp ; passe decisive : `joueur2` de ce meme evenement ;
-//  - carton jaune : sousType "jaune" ; rouge : "rouge" ou "double_jaune".
+// Buts, passes decisives et cartons d'un joueur dans UN match, deduits des evenements de la feuille. Fonction pure.
+// Un evenement ne compte que pour le cote du joueur ; but = evenement "but" hors contre son camp, passe = `joueur2` du meme
+// evenement ; jaune = sousType "jaune", rouge = "rouge" ou "double_jaune".
 
 import type { Composition } from "./composition.entity";
 import type { EvenementMatch } from "./evenement-match.entity";

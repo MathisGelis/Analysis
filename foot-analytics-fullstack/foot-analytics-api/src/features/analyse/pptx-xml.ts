@@ -1,11 +1,6 @@
-// src/features/analyse/pptx-xml.ts
-//
-// OUTILS BAS NIVEAU pour remplir un modele PowerPoint (.pptx = une archive zip de fichiers XML) : ouvrir / refermer
-// l'archive, retrouver une forme par son identifiant (`<p:cNvPr id="N">`), reecrire son texte en gardant la mise en
-// forme du modele, la deplacer, la recolorer, la supprimer ou la dupliquer, et retirer des diapositives avec tout ce
-// qui s'y rattache. Du texte et des expressions regulieres plutot qu'un parseur XML : le modele (export Google Slides)
-// est regulier, et un aller-retour par un parseur DOM reecrirait les prefixes d'espaces de noms.
-// Fonctions pures (hors lecture / ecriture de l'archive en memoire).
+// Outils bas niveau pour remplir un modele .pptx (zip de XML) : forme par identifiant, texte, deplacement, couleur,
+// diapositives. Du texte et des regex plutot qu'un parseur DOM, qui reecrirait les prefixes d'espaces de noms du modele
+// (export Google Slides). Fonctions pures hors lecture/ecriture de l'archive.
 
 import { strFromU8, strToU8, unzipSync, zipSync, Zippable } from "fflate";
 
@@ -159,10 +154,8 @@ function remplirParagraphe(modele: string, textes: string[], options: OptionsTex
 }
 
 /**
- * Reecrit le texte d'une forme. Chaque paragraphe reprend la mise en forme du paragraphe du modele de meme rang (le
- * dernier si le modele en a moins : une liste s'allonge en copiant sa derniere puce) ; chaque segment d'un paragraphe
- * reprend celle du segment du modele de meme rang (un libelle en gras suivi de sa valeur, par exemple). Sans paragraphe :
- * un paragraphe vide, qui garde la mise en forme pour la saisie.
+ * Reecrit le texte d'une forme. Paragraphes et segments reprennent la mise en forme de ceux du modele de meme rang
+ * (le dernier si le modele en a moins). Sans paragraphe : un paragraphe vide, qui garde la mise en forme.
  */
 export function definirTexte(bloc: string, paragraphes: ParagrapheTexte[], options: OptionsTexte = {}): string {
   const debut = bloc.indexOf("<a:p>");
@@ -176,7 +169,7 @@ export function definirTexte(bloc: string, paragraphes: ParagrapheTexte[], optio
   return bloc.slice(0, debut) + nouveaux.join("") + bloc.slice(fin);
 }
 
-/** Reecrit le texte de la forme `id` de la diapositive (voir `definirTexte` : un paragraphe par element de la liste). */
+/** Reecrit le texte de la forme `id` de la diapositive : un paragraphe par element de la liste. */
 export function ecrireTexte(xml: string, id: number, paragraphes: ParagrapheTexte[], options: OptionsTexte = {}): string {
   return modifierForme(xml, id, (b) => definirTexte(b, paragraphes, options));
 }

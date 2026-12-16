@@ -1,5 +1,3 @@
-// src/features/entrainements/lib/seances.ts
-//
 // Logique pure de la liste des seances : ordre, pagination, presence.
 
 export const SEANCES_PAR_PAGE = 6;

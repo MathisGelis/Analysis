@@ -1,4 +1,3 @@
-// src/database/database.module.ts
 import { Module, Global } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { TypeOrmModule } from "@nestjs/typeorm";
@@ -16,8 +15,7 @@ import { connexionPostgres } from "./postgres";
         const type = cfg.get<string>("DB_TYPE", "sqlite");
 
         if (type === "postgres") {
-          // Production : Supabase / Postgres. Le schema evolue par migrations (src/database/migrations), appliquees au
-          // demarrage ; jamais de synchronize ici. Voir database/postgres.ts pour la connexion et le SSL.
+          // Production : Supabase / Postgres. Le schema evolue par migrations, appliquees au demarrage ; jamais de synchronize ici.
           return connexionPostgres({
             DATABASE_URL: cfg.get<string>("DATABASE_URL"),
             DB_SSL: cfg.get<string>("DB_SSL"),

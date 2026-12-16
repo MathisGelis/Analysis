@@ -1,9 +1,5 @@
-// src/features/arbitres/components/ArbitresPage.tsx
-//
-// Liste filtrable des arbitres ayant officie dans le championnat de
-// mon equipe propre. Les stats affichees sont decomposees sur ce
-// championnat (et non un cumul global toutes saisons). Pour comparer
-// le profil d'un arbitre entre saisons, voir sa fiche detaillee.
+// Arbitres ayant officie dans le championnat de mon equipe propre ; stats decomposees sur ce championnat
+// (et non un cumul global toutes saisons).
 
 import { api } from "@/shared/lib/api";
 import { resolveEquipePropre } from "@/features/equipes/lib/resolve-equipe-propre";

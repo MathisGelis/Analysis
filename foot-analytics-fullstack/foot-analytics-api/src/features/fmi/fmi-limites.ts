@@ -1,5 +1,3 @@
-// src/features/fmi/fmi-limites.ts
-//
 // Lecture des limites d'import FMI et execution bornee du parseur Python.
 
 import { ChildProcess, execFile, ExecFileOptions } from "child_process";

@@ -1,10 +1,6 @@
 "use client";
-// src/features/shell/components/NavProgress.tsx
-//
-// Fine barre de progression en haut de l'ecran pendant une navigation. Le
-// serveur calcule chaque page (appels API) : sans retour visuel, un clic
-// semblait ne rien faire. La barre demarre au clic sur un lien interne et se
-// termine quand l'adresse change.
+// Fine barre de progression pendant une navigation : le serveur calcule chaque page (appels API), sans retour visuel un
+// clic semblait ne rien faire. Elle demarre au clic sur un lien interne et se termine quand l'adresse change.
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";

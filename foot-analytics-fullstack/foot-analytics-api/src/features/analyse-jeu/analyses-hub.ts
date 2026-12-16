@@ -1,9 +1,6 @@
-// src/features/analyse-jeu/analyses-hub.ts
-//
-// LES ANALYSES DU DATA HUB : ce que l'on peut dire du jeu de l'equipe avec le peu que l'on mesure (tirs, zones, contexte, buts dates, fautes,
-// cartons, dispositifs saisis, xG estime). Dispositifs affrontes et leur efficacite, comment on se cree des occasions, comment on en
-// concede, le jeu selon le score, le rythme par tranche de 15 minutes, le profil de l'equipe et sa tendance, les dependances. Chaque
-// lecture dit sur combien de matchs elle repose : rien n'est affirme sur un echantillon trop petit. Fonctions pures.
+// Analyses du jeu de l'equipe a partir du peu que l'on mesure (tirs, zones, contexte, buts dates, fautes, cartons, dispositifs saisis,
+// xG estime) : dispositifs affrontes, occasions creees et concedees, jeu selon le score, rythme par tranche de 15 minutes, profil,
+// tendance, dependances. Chaque lecture dit sur combien de matchs elle repose : rien d'affirme sur un echantillon trop petit. Fonctions pures.
 
 import { estBut } from "../direct/stats-direct";
 import { croiserSegments, libelleFormation, type SegmentSysteme } from "@/features/matchs/systeme";

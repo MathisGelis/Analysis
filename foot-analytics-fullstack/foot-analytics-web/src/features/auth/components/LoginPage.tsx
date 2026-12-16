@@ -1,9 +1,5 @@
 "use client";
-// src/features/auth/components/LoginPage.tsx
-//
-// Page de connexion. Champ "login" auto-uppercased. Apres login reussi :
-//  - Si mustChangePassword -> redirect /change-password?from=<from>
-//  - Sinon -> redirect <from> (defaut /)
+// Page de connexion (login auto-uppercased). Apres succes : /change-password?from=<from> si mustChangePassword, sinon <from>.
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -32,10 +28,8 @@ export default function LoginPage() {
       const dest = res.user.mustChangePassword
         ? `/change-password?from=${encodeURIComponent(from)}`
         : from;
-      // window.location.href (et non router.replace) pour forcer un
-      // full reload : les Server Components doivent re-rendre avec la
-      // nouvelle session, sinon les pages metier affichent encore
-      // l'etat "non connecte" jusqu'au prochain F5 manuel.
+      // window.location.href (et non router.replace) : un full reload, pour que les Server Components re-rendent avec la
+      // nouvelle session au lieu d'afficher l'etat non connecte.
       window.location.href = dest;
     } catch (e: any) {
       setError(e?.message ?? "Erreur de connexion");

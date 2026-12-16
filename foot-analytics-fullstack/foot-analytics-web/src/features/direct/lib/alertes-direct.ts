@@ -1,5 +1,3 @@
-// src/features/direct/lib/alertes-direct.ts
-//
 // LES ALERTES DU DIRECT : ce qu'un staff qui regarde le match, pas l'ecran, doit savoir tout de suite. Un joueur deja averti qui refait une
 // faute, trois fautes sans carton, une fatigue elevee sur le terrain, une serie de tirs adverses, un carton rouge (jouer a 10). Chaque alerte
 // a un identifiant qui change quand la situation s'aggrave : une alerte fermee ne revient que si elle empire. Fonctions pures.

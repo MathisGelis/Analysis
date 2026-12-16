@@ -1,8 +1,5 @@
 "use client";
-// src/features/analyse-jeu/components/DataHubPanel.tsx
-//
-// Le Data Hub de mon equipe (onglet de la fiche de mon club), a la maniere de celui de Football Manager : resultats, attaque,
-// defense et gardien, coups de pied arretes, discipline, cartes des tirs, buts par tranche, joueurs, tendance match par match.
+// Data Hub de mon equipe (onglet de la fiche de mon club), a la maniere de celui de Football Manager.
 // Tout vient du jeu saisi en direct et de la feuille de match ; ce que l'app ne mesure pas (passes, duels, distance...) n'y est pas.
 
 import Link from "next/link";

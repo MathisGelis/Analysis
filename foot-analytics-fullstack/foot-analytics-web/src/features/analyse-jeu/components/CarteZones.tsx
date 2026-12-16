@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/components/CarteZones.tsx
-//
 // Le terrain en 5 couloirs x 3 tiers, colore selon le nombre de tirs de chaque zone (l'attaque en haut). Sert au resume d'un match,
 // au rapport d'equipe et a l'analyse d'un adversaire.
 

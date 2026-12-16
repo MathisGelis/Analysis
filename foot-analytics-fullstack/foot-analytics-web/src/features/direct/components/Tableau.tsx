@@ -1,7 +1,5 @@
 "use client";
 
-// src/features/direct/components/Tableau.tsx
-//
 // Le tableau de marque : le score, le chrono (qu'on touche pour le recaler), et les boutons qui pilotent la rencontre.
 
 import { useState } from "react";

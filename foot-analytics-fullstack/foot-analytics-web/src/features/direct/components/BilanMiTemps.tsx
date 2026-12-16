@@ -1,8 +1,6 @@
 "use client";
 
-// src/features/direct/components/BilanMiTemps.tsx
-//
-// Le bilan de la premiere periode, affiche a la mi-temps : les chiffres a comparer, les joueurs a suivre, et des pistes pour la seconde
+// Le bilan de la premiere periode, affiche a la mi-temps : chiffres a comparer, joueurs a suivre, pistes pour la seconde
 // periode (chacune appuyee sur un chiffre). Reserve au staff : un saisisseur invite ne le voit pas.
 
 import { useEffect, useState } from "react";

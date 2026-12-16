@@ -1,4 +1,3 @@
-// src/features/matchs/components/MatchActions.tsx
 "use client";
 
 // Boutons Modifier / Supprimer affiches sur la fiche match.

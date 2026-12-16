@@ -1,16 +1,6 @@
-// src/features/auth/auth.service.ts
-//
-// Connexion, sessions et jetons.
-//
-//   - Jeton d'acces : JWT court (15 min), porte la version de jeton du compte (`v`). AccesGuard compare cette version a
-//     celle de la base a chaque requete : l'incrementer revoque d'un coup tous les jetons d'acces deja emis.
-//   - Jeton de rafraichissement : opaque (32 octets aleatoires), 30 jours glissants, stocke en base sous forme
-//     d'empreinte (table sessions). Rotation a chaque usage ; le rejeu d'un jeton deja remplace revoque toute la
-//     famille (vol presume). Une courte tolerance couvre les rafraichissements simultanes d'un meme navigateur.
-//   - Echecs de connexion : verrouillage temporaire du compte apres 5 echecs consecutifs (en plus de la limite de
-//     debit par adresse IP et par login, voir limites.ts).
-//
-// Le secret JWT est lu dans process.env.JWT_SECRET. La creation des comptes reste dans UtilisateursService.
+// Jeton d'acces : JWT de 15 min portant la version de jeton du compte (`v`) ; AccesGuard la compare a la base a chaque requete, l'incrementer
+// revoque tous les jetons deja emis. Rafraichissement : opaque, 30 jours glissants, stocke en empreinte, rotation a chaque usage ; le rejeu
+// d'un jeton remplace revoque la famille (vol presume), avec une courte tolerance pour les rafraichissements simultanes. Verrou apres 5 echecs.
 
 import {
   BadRequestException,
@@ -351,10 +341,8 @@ export class AuthService {
   }
 
   /**
-   * Base vide : cree le compte administrateur initial (login AADMIN), a mot de passe a usage unique. Le mot de passe
-   * vient de ADMIN_INITIAL_PASSWORD s'il est defini (jamais ecrit dans les journaux). En production il est obligatoire :
-   * sans lui, aucun compte n'est cree (erreur journalisee). Hors production, il est tire au hasard et affiche une
-   * seule fois, faute d'autre canal sur une installation neuve.
+   * Base vide : cree le compte AADMIN a mot de passe a usage unique, pris dans ADMIN_INITIAL_PASSWORD (jamais journalise), obligatoire en
+   * production (sans lui, aucun compte n'est cree). Hors production, tire au hasard et affiche une seule fois, faute d'autre canal.
    */
   async bootstrapAdmin(): Promise<void> {
     const count = await this.repo.count();

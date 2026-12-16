@@ -1,5 +1,3 @@
-// src/features/tactiques/tactiques.dto.ts
-
 import { IsArray, IsObject, IsOptional, IsString } from "class-validator";
 
 export class EnregistrerTactiqueDto {

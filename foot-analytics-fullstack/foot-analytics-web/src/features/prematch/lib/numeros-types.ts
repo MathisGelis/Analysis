@@ -1,7 +1,4 @@
-// src/features/prematch/lib/numeros-types.ts
-//
-// Ce que le serveur lit dans les numeros de maillot (foot-analytics-api/src/features/analyse/compo-numeros.ts et
-// systeme-probable.ts) : onze par poste, polyvalence, indices de systeme. Le serveur reste la source.
+// Ce que le serveur lit dans les numeros de maillot : onze par poste, polyvalence, indices de systeme. Le serveur reste la source.
 // Convention : 1 gardien, 2 DD, 3 DG, 4 DCD, 5 DCG, 6 MDC, 7 AG, 8 MC, 9 BU, 10 MO, 11 AD.
 
 type Fiabilite = "faible" | "moyenne" | "bonne";

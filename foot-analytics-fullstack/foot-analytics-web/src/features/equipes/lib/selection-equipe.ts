@@ -1,13 +1,6 @@
-// src/features/equipes/lib/selection-equipe.ts
-//
-// Selection "equipe + saison" TOUJOURS valide. Deux cookies (ownEquipeId,
-// ownSaisonId) designent ce que le coach consulte, mais ils survivent a la
-// base : equipe supprimee ou fusionnee avec la vraie poule, saison reconstruite,
-// changement de club, permissions restreintes. Un cookie perime donnait
-// "Aucune equipe" dans le selecteur et des pages vides apres un rafraichissement.
-// On ne laisse donc jamais la selection vide tant que le club a une equipe.
-//
-// Fonction pure, partagee par le middleware (edge), le selecteur et les tests.
+// Selection "equipe + saison" TOUJOURS valide, pure, partagee par le middleware (edge) et le selecteur.
+// Les cookies ownEquipeId / ownSaisonId survivent a la base (equipe supprimee ou fusionnee, changement de club,
+// permissions restreintes) : un cookie perime ne doit jamais donner une selection vide tant que le club a une equipe.
 
 import type { Equipe, Saison } from "@/shared/lib/types";
 
@@ -22,14 +15,8 @@ export interface SelectionEquipe {
 }
 
 /**
- * Ordre de decision :
- *  1. equipe du cookie, si elle existe et colle a la saison du cookie ;
- *  2. saison du cookie valide : son equivalent (meme categorie...) sur cette
- *     saison, sinon la premiere equipe de la saison ;
- *  3. equipe du cookie sans equipe sur la saison choisie : on la garde, avec SA saison
- *     (mieux qu'une selection vide) ;
- *  4. pas de cookie exploitable : premiere equipe de la saison active, sinon de la
- *     saison la plus recente qui en a, sinon n'importe laquelle.
+ * Ordre : equipe du cookie si elle colle a la saison du cookie ; sinon equivalent (ou premiere equipe) sur la saison
+ * du cookie ; sinon l'equipe du cookie avec SA saison ; sinon premiere equipe de la saison active, puis la plus recente.
  */
 export function selectionValide(args: {
   equipes: Equipe[];

@@ -1,5 +1,3 @@
-// src/features/recherche-joueurs/lib/recherche-joueurs.ts
-//
 // Recherche avancee de joueurs (page /recherche) : le formulaire, sa traduction en criteres pour l'API
 // (POST /joueurs/recherche-avancee), les listes proposees (categories et divisions de la saison choisie), le resume
 // lisible des criteres et l'etat dans l'URL (identifiants et codes seulement : jamais un nom). Fonctions pures.

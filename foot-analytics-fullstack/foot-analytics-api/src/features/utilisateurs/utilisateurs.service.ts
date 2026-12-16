@@ -1,13 +1,6 @@
-// src/features/utilisateurs/utilisateurs.service.ts
-//
-// Gestion des comptes. Deux profils de gestionnaires (voir features/utilisateurs/droits-comptes.ts) :
-//   - l'administrateur gere tous les comptes ;
-//   - le referent d'un club cree et gere les comptes de ses educateurs (role "user", rattaches a son club,
-//     equipes de son club uniquement), sans voir ni toucher aux autres clubs.
-// Le login est genere a partir du prenom + nom (1re lettre du prenom + nom, MAJUSCULES). Le mot de passe initial (et
-// celui d'une reinitialisation) est tire au hasard, renvoye UNE fois au gestionnaire qui le transmet hors bande, et ne
-// sert qu'a choisir un nouveau mot de passe (voir AccesGuard). Un compte desactive (inactivite, ou decision d'un
-// gestionnaire) ne peut plus se connecter tant qu'il n'est pas reactive.
+// Gestion des comptes : l'administrateur gere tous les comptes ; le referent cree et gere les comptes "user" de son club (equipes de son
+// club uniquement), sans voir les autres clubs. Le mot de passe initial (et de reinitialisation) est aleatoire, renvoye UNE fois au gestionnaire
+// qui le transmet hors bande, et ne sert qu'a en choisir un nouveau. Un compte desactive ne peut plus se connecter tant qu'il n'est pas reactive.
 
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

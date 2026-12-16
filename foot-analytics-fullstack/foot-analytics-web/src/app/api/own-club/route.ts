@@ -1,5 +1,3 @@
-// src/app/api/own-club/route.ts
-//
 // Pose le cookie "ownClubId" qui designe le club entraine. Appele par le
 // switcher de club dans le TopBar.
 

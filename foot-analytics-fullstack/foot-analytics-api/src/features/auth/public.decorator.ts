@@ -1,5 +1,3 @@
-// src/features/auth/public.decorator.ts
-
 import { applyDecorators, SetMetadata } from "@nestjs/common";
 import { ApiExtension } from "@nestjs/swagger";
 

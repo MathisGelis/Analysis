@@ -1,7 +1,5 @@
 "use client";
 
-// src/features/direct/components/GrilleActions.tsx
-//
 // Les gros boutons du direct : un appui choisit l'action, la feuille de saisie fait le reste.
 
 import { ACTIONS } from "../lib/actions";

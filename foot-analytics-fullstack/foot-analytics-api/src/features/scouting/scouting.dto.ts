@@ -1,5 +1,3 @@
-// src/features/scouting/scouting.dto.ts
-
 import { IsArray, IsInt, IsOptional, IsString } from "class-validator";
 
 export class UpsertRapportDto {

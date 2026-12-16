@@ -1,11 +1,6 @@
-// src/database/postgres.ts
-//
-// Connexion Postgres (Supabase ou autre), partagee par l'application et la ligne de commande des migrations.
-//
-// Variables : DATABASE_URL (obligatoire), DB_SSL (off | require | verify | require-insecure), DB_SSL_CA (certificat PEM ou
-// chemin, obligatoire pour verify, optionnel pour require), DB_POOL_MAX, DB_MIGRATIONS_RUN (false pour ne pas migrer au demarrage).
-// Chez Supabase, utiliser le pooler en mode "session" (port 5432) ou la connexion directe, pas le mode
-// "transaction" (6543) : les migrations et les transactions TypeORM supposent une session stable.
+// Variables : DATABASE_URL (obligatoire), DB_SSL (off | require | verify | require-insecure), DB_SSL_CA (PEM ou chemin : obligatoire
+// pour verify, optionnel pour require), DB_POOL_MAX, DB_MIGRATIONS_RUN (false : pas de migration au demarrage). Chez Supabase :
+// pooler en mode "session" (5432) ou connexion directe, pas "transaction" (6543) : migrations et transactions TypeORM veulent une session stable.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -29,11 +24,9 @@ export function hoteDe(url: string | undefined): string | null {
 }
 
 /**
- * off : base locale (aucun chiffrement). require : chiffre et verifie le certificat du serveur, avec DB_SSL_CA si
- * elle est definie, sinon avec les autorites de confiance du systeme. verify : comme require, mais DB_SSL_CA est
- * obligatoire. require-insecure : chiffre sans verifier le certificat (ancien comportement de require, expose a
- * l'interception) ; refuse en production par connexionPostgres.
- * Sans reglage explicite : off pour une base locale, require (donc verifie) pour toute autre.
+ * off : aucun chiffrement. require : chiffre et verifie le certificat (DB_SSL_CA si definie, sinon autorites du systeme). verify : idem,
+ * DB_SSL_CA obligatoire. require-insecure : chiffre sans verifier le certificat (expose a l'interception) ; refuse en production.
+ * Sans reglage explicite : off pour une base locale, require pour toute autre.
  */
 export function modeSsl(url: string | undefined, env: Record<string, string | undefined>): ModeSsl {
   const demande = (env.DB_SSL ?? "").trim().toLowerCase();

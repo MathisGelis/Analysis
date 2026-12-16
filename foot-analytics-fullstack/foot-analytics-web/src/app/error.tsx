@@ -1,9 +1,6 @@
 "use client";
-// src/app/error.tsx
-//
-// Erreur de rendu d'une page : la coquille (barre laterale, recherche) reste
-// affichee et l'utilisateur peut reessayer ou revenir au dashboard, au lieu
-// d'un ecran d'erreur Next brut.
+// Erreur de rendu d'une page : la coquille (barre laterale, recherche) reste affichee et l'utilisateur peut reessayer ou
+// revenir au dashboard, au lieu d'un ecran d'erreur Next brut.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";

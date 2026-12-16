@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/components/LieuMatch.tsx
-//
 // Domicile ou exterieur, en toutes lettres courtes (« Dom. » / « Ext. ») : plus lisible que « vs » et « @ » devant un nom d'adversaire.
 
 export function LieuMatch({ domicile }: { domicile: boolean }) {

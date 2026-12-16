@@ -1,13 +1,6 @@
 "use client";
-// src/features/joueurs/components/JoueurAddModal.tsx
-//
-// Modale d'ajout d'un joueur a un effectif. Deux modes :
-//   - "Existant" : recherche dans toute la base, autocomplete. Permet
-//     de re-attacher un joueur d'une saison precedente sans le ressaisir
-//     (utile au debut d'une nouvelle saison ou il rejoint l'equipe).
-//   - "Nouveau" : formulaire libre. Tous les champs sont OPTIONNELS
-//     sauf le nom. Pas de stats de match (matchs, buts, etc.) — elles
-//     se construiront automatiquement avec les FMI futures.
+// Modale d'ajout d'un joueur a un effectif : "Existant" (recherche dans toute la base, pour re-attacher un joueur
+// d'une saison precedente) ou "Nouveau" (tous les champs optionnels sauf le nom, sans stats de match).
 
 import { useEffect, useState } from "react";
 import {

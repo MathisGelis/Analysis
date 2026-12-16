@@ -1,5 +1,3 @@
-// src/features/prematch/components/PistesMatch.tsx
-//
 // "Pistes pour le match" : ce que le staff peut exploiter (atouts) et ce dont il doit se mefier
 // (vigilances). Chaque piste cite son chiffre ; le liseré de couleur donne le ton.
 

@@ -1,5 +1,3 @@
-// src/features/arbitres/arbitre.entity.ts
-
 import { Column, CreateDateColumn, Entity, OneToMany, PrimaryColumn } from "typeorm";
 
 import { ArbitreMatch } from "./arbitre-match.entity";
@@ -28,10 +26,8 @@ export class Arbitre {
   @Column({ nullable: true }) motifsTop: string;
   // Note moyenne donnee par MON club, sur les matchs ou il a officie chez nous.
   @Column({ type: "float", nullable: true }) noteMoyenne: number;
-  // Stats decomposees par championnat (saison + competition + poule).
-  // Stocke en JSON serialise pour eviter une table dediee.
-  // Permet le filtrage cote front sur le championnat de l'equipe propre
-  // ET la comparaison entre saisons consecutives.
+  // Stats par championnat (saison + competition + poule), en JSON serialise (pas de table dediee) : filtrage sur le championnat de l'equipe propre
+  // et comparaison entre saisons consecutives.
   @Column({ type: "text", nullable: true }) participations: string;
   @CreateDateColumn() createdAt: Date;
 

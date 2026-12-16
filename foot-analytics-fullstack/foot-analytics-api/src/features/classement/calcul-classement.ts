@@ -1,19 +1,6 @@
-// src/features/classement/calcul-classement.ts
-//
-// CALCUL DU CLASSEMENT d'un championnat, a partir des matchs joues. Fonctions pures (la lecture et l'ecriture en base sont
-// dans le DerivationService et le ClassementService).
-//
-// - 3 points la victoire, 1 le nul, 0 la defaite. Seuls les matchs JOUES comptent (jamais un match programme, annule ou
-//   reporte) et ceux d'un championnat : une coupe ou un match amical n'ont pas de classement et ne doivent pas gonfler celui d'une equipe.
-// - Un classement par (saison, competition, poule) : les equipes d'un meme club (Seniors, U20...) ne se melangent pas.
-// - Egalite de points : le DEPARTAGE FFF (reglement des championnats), dans l'ordre :
-//     1. points dans les matchs joues entre les equipes a egalite (confrontations directes) ;
-//     2. difference de buts dans ces confrontations ;
-//     3. difference de buts generale ;
-//     4. buts marques ; 5. buts marques a l'exterieur ; 6. buts encaisses a l'exterieur (le moins est le mieux).
-//   Au-dela, le tirage au sort de la commission : ici l'ordre alphabetique des identifiants, stable d'un calcul a l'autre.
-// - "Forme" : les 5 derniers resultats dans l'ordre des DATES (a defaut de date, de la journee), pas de la journee : un match
-//   en retard est joue apres des matchs de journees suivantes.
+// Classement d'un championnat, fonctions pures. 3 points la victoire, 1 le nul, 0 la defaite ; seuls les matchs JOUES d'un championnat comptent (ni programme, annule, reporte, coupe ou amical). Un classement par (saison, competition, poule).
+// Egalite de points : DEPARTAGE FFF dans l'ordre : points puis difference de buts des confrontations directes, difference de buts generale, buts marques, buts marques a l'exterieur, buts encaisses a l'exterieur (le moins est le mieux) ; au-dela, ordre alphabetique des identifiants (stable d'un calcul a l'autre, a la place du tirage au sort de la commission).
+// "Forme" : les 5 derniers resultats dans l'ordre des DATES (a defaut de date, de la journee), pas de la journee : un match en retard est joue apres des matchs de journees suivantes.
 
 import { estCompetitionHorsChampionnat } from "@/common/competition";
 import { estMatchJoue } from "@/features/matchs/match-joue";

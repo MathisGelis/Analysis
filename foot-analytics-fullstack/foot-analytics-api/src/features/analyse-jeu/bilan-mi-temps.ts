@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/bilan-mi-temps.ts
-//
 // LE BILAN DE MI-TEMPS : ce que la premiere periode, saisie en direct, dit en 30 secondes. Tirs, xG, ou on concede, comment l'adversaire
 // nous a fait mal, joueurs a surveiller (fautes, avertissements), et des pistes pour la seconde periode. Chaque piste s'appuie sur un chiffre
 // et n'est donnee que si l'echantillon la justifie. Fonctions pures.

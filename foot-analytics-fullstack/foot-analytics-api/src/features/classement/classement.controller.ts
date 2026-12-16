@@ -1,5 +1,3 @@
-// src/features/classement/classement.controller.ts
-
 import { Controller, ForbiddenException, Get, Param } from "@nestjs/common";
 
 import { Acces } from "@/features/acces/acces.decorator";

@@ -1,5 +1,3 @@
-// src/app/not-found.tsx
-//
 // Page introuvable (notFound() dans un Server Component, ou URL inconnue).
 
 import Link from "next/link";

@@ -1,5 +1,3 @@
-// src/app/matchs/[id]/apres/page.tsx
-//
 // Route /matchs/[id]/apres : l'apres-match (notes des joueurs, arbitre, blessures, bilan).
 
 import ApresMatchPage from "@/features/apres-match/components/ApresMatchPage";

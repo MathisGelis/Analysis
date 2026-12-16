@@ -1,5 +1,3 @@
-// src/features/fair-play/points-fair-play.entity.ts
-
 import { Column, Entity, Index, PrimaryColumn } from "typeorm";
 
 /**

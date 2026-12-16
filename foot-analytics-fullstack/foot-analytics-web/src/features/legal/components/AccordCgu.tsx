@@ -1,9 +1,7 @@
 "use client";
-// src/features/legal/components/AccordCgu.tsx
-//
-// Acceptation des conditions d'utilisation : tant que le compte n'a pas accepte la version courante (VERSION_CGU),
-// une fenetre bloquante la presente. L'acceptation (version + date) est enregistree par l'API (POST /auth/cgu) et
-// tracee dans le journal d'audit.
+// Acceptation des conditions d'utilisation : tant que le compte n'a pas accepte la version courante (VERSION_CGU), une
+// fenetre bloquante la presente. L'acceptation (version + date) est enregistree par l'API et tracee dans le journal
+// d'audit.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";

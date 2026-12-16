@@ -1,10 +1,8 @@
 "use client";
 
-// src/features/direct/components/TerrainCompo.tsx
-//
-// La compo visuelle du direct : les joueurs de notre equipe sur le terrain, a leur poste du moment (voir lib/compo-direct.ts). Sert partout
-// ou l'on designe un joueur (tireur, passeur, fautif, carton, corner, sortant) et d'ecran de lecture dans l'onglet Compo. Un joueur expulse
-// reste a son poste, grise, avec son carton rouge : il ne se choisit plus. Pas de banc ici : il n'apparait que pour choisir un entrant.
+// La compo visuelle du direct : les joueurs de notre equipe sur le terrain, a leur poste du moment ; sert a designer un joueur
+// (tireur, passeur, fautif, carton, corner, sortant). Un joueur expulse reste a son poste, grise, avec son carton rouge, et ne
+// se choisit plus. Pas de banc ici : il n'apparait que pour choisir un entrant.
 
 import { lignesDeFormation, type EtatCompo, type SlotCompo } from "../lib/compo-direct";
 

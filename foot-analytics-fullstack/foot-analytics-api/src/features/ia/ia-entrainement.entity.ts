@@ -1,5 +1,3 @@
-// src/features/ia/ia-entrainement.entity.ts
-
 import { Column, Entity, PrimaryColumn } from "typeorm";
 
 import type { Decision } from "./ia-decision";

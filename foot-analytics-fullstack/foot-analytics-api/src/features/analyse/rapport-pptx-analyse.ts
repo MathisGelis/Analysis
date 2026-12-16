@@ -1,9 +1,5 @@
-// src/features/analyse/rapport-pptx-analyse.ts
-//
-// CONTENU DES PAGES D'ANALYSE du rapport d'avant-match en PowerPoint : tout ce que le rapport pre-match sait et que les
-// sept pages du modele ne portent pas (comparatif et projection, forme, pistes completes, systeme et ses indices, onze par
-// poste, polyvalence, joueurs cles et discipline, face-a-face et arbitre). Aucune coupe : chaque page a la place pour
-// l'information entiere, et ce qui n'est pas connu est vide. Fonctions pures, sans XML.
+// Contenu des pages d'analyse du rapport d'avant-match en PowerPoint : ce que le rapport pre-match sait et que les sept
+// pages du modele ne portent pas. Rien n'est coupe, ce qui est inconnu est vide. Fonctions pures, sans XML.
 
 import { LIBELLE_POSTE, CodePoste } from "@/features/matchs/numeros-postes";
 

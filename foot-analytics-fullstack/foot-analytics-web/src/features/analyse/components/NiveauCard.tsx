@@ -1,5 +1,3 @@
-// src/features/analyse/components/NiveauCard.tsx
-//
 // Resultats contre le haut, le milieu et le bas du classement de la poule.
 
 import type { Tendances } from "@/features/analyse/lib/analyse-types";

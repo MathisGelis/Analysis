@@ -1,5 +1,3 @@
-// src/features/matchs/matchs.dto.ts
-
 import { IsArray, IsInt, IsOptional, IsString } from "class-validator";
 
 export class UpsertMatchDto {
@@ -51,7 +49,7 @@ export class UpdateMatchDto {
   @IsOptional() @IsArray() evenements?: any[];
 }
 
-/** Saisie des seuls dispositifs d'un match ("" pour effacer) : voir `refusSaisieDispositifs` pour qui peut quoi. */
+/** Saisie des seuls dispositifs d'un match ("" pour effacer). */
 export class DispositifsMatchDto {
   @IsOptional() @IsString() formationDom?: string;
   @IsOptional() @IsString() formationExt?: string;

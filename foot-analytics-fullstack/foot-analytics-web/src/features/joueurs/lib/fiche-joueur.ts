@@ -1,10 +1,5 @@
-// src/features/joueurs/lib/fiche-joueur.ts
-//
-// Choix de la saison affichee sur la fiche joueur et indicateurs derives des
-// stats DE CETTE SAISON. La fiche lisait auparavant les compteurs globaux du
-// joueur (toutes saisons confondues) et ne les remettait a zero que si le
-// joueur n'avait pas joue : un joueur en 2026-2027 affichait donc les buts et
-// cartons de 2025-2026.
+// Saison affichee sur la fiche joueur et indicateurs derives des stats DE CETTE SAISON : les compteurs globaux du
+// joueur couvrent toutes les saisons et afficheraient, en 2026-2027, les buts et cartons de 2025-2026.
 
 import type { HistoriqueSaison, LigneHistorique, Saison, TotauxSaison } from "@/shared/lib/types";
 

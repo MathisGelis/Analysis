@@ -1,4 +1,3 @@
-// src/features/entrainements/components/EntrainementsPage.tsx
 "use client";
 
 // Planning + presences. Effectif filtre sur l'EQUIPE PROPRE selectionnee
@@ -35,10 +34,8 @@ export default function Entrainements() {
   const [editing, setEditing] = useState<Seance | null>(null);
   const [page, setPage] = useState(1);
 
-  // Charge effectif filtre sur l'equipe propre.
-  // - Si equipe propre selectionnee : charge son effectif et ses seances
-  // - Sinon : etat vide. On ne fallback PAS sur equipes[0] (qui pourrait
-  //   etre une equipe d'une autre saison — mixerait les donnees).
+  // Charge l'effectif et les seances de l'equipe propre selectionnee ; sinon etat vide. Pas de repli sur equipes[0] (qui
+  // pourrait etre d'une autre saison et melangerait les donnees).
   useEffect(() => {
     // `actif` : un changement d'equipe pendant le chargement ne doit pas laisser la reponse de l'equipe precedente s'afficher.
     let actif = true;

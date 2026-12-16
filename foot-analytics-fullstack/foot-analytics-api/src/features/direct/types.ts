@@ -1,5 +1,3 @@
-// src/features/direct/types.ts
-//
 // Vocabulaire des evenements saisis en direct : types, resultats autorises par type, zones du terrain.
 
 export const TYPES_EVENEMENT = [

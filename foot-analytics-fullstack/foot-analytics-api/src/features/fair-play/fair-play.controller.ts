@@ -1,5 +1,3 @@
-// src/features/fair-play/fair-play.controller.ts
-
 import { Body, Controller, Get, Param, Put } from "@nestjs/common";
 import { ApiOkResponse } from "@nestjs/swagger";
 

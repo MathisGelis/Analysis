@@ -1,5 +1,3 @@
-// src/features/joueurs/joueurs.controller.ts
-
 import { ApiBadRequestResponse, ApiBody, ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
 import { ResultatLibreDto, StatEquipeReponseDto, SuppressionDto } from "@/openapi/reponses.dto";
 import { Joueur } from "@/features/joueurs/joueur.entity";
@@ -72,10 +70,8 @@ export class JoueursController {
     return await this.masquer(ctx, await this.svc.effectif(equipeId));
   }
 
-  // Stats joueurs du championnat (= meme saison + competition + poule
-  // que l'equipe donnee). Ne renvoie QUE les joueurs ayant joue au
-  // moins 1 match du championnat, avec leurs stats restreintes a ces
-  // matchs (vs stats globales toutes saisons confondues).
+  // Stats joueurs du championnat (meme saison, competition et poule que l'equipe donnee) : QUE les joueurs ayant joue au
+  // moins un match du championnat, avec leurs stats restreintes a ces matchs.
   @ApiOkResponse({ type: [ResultatLibreDto] })
   @Get("championnat")
   async championnat(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string) {

@@ -1,10 +1,6 @@
-// src/features/analyse/rapport-pptx-contenu.ts
-//
-// CONTENU DU RAPPORT D'AVANT-MATCH en presentation : pour chacune des 15 pages (les 7 du modele du staff et 8 pages
-// d'analyse ajoutees dans son style), les textes a ecrire a partir du rapport pre-match. Rien n'est invente : une
-// information inconnue (heure de convocation, surface du terrain, style de jeu, ambiance...) donne un champ VIDE, que le
-// staff complete dans PowerPoint. Les chiffres et les constats viennent tous du rapport ; rien n'est coupe quand la page
-// peut le contenir. Fonctions pures, sans XML : l'ecriture dans le modele est dans rapport-pptx.ts.
+// Contenu du rapport d'avant-match pour les 15 pages (7 du modele, 8 d'analyse) a partir du rapport pre-match. Rien n'est
+// invente : une information inconnue (heure de convocation, surface, ambiance...) donne un champ VIDE, complete dans
+// PowerPoint. Rien n'est coupe quand la page peut le contenir. Fonctions pures, sans XML.
 
 import { parseDateFlexible } from "@/common/dates";
 import { ligneDuNumero, posteDuNumero } from "@/features/matchs/numeros-postes";

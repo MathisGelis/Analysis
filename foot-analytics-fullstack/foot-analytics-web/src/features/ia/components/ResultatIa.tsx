@@ -1,9 +1,5 @@
 "use client";
-// src/features/ia/components/ResultatIa.tsx
-//
-// Le resultat d'un entrainement : ce que l'IA a reussi (precision des compos, comparee a trois methodes simples), comment
-// elle a progresse (courbe), ce qu'elle a appris (poids), si ses probabilites sont justes (calibration), ou elle se trompe,
-// et les reglages retenus. Tout est mesure sur des matchs que l'IA n'avait pas encore vus au moment de les predire.
+// Tout est mesure sur des matchs que l'IA n'avait pas encore vus au moment de les predire.
 
 import { useState } from "react";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";

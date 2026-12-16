@@ -1,5 +1,3 @@
-// test/support/monde.ts
-//
 // Un petit championnat pour les tests d'acces : deux clubs (le mien, "OL", et un adversaire, "Mions"), trois saisons
 // (2024-2025 et 2025-2026 passees, 2026-2027 actuelle), les equipes, un match par saison, des joueurs, des seances,
 // des blessures et un classement. Les saisons passees sont celles qu'un educateur restreint ne doit pas voir.

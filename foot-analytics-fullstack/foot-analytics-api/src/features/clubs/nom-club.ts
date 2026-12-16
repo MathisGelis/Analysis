@@ -1,5 +1,3 @@
-// src/features/clubs/nom-club.ts
-//
 // Identite d'un club d'apres son NOM, partagee par l'import des feuilles de match (FMI) et par le calendrier FFF : les deux
 // doivent designer le meme club, sinon le meme adversaire existe en deux exemplaires. Fonctions pures.
 
@@ -40,10 +38,9 @@ function motsDuClub(nom: string): string[] {
 }
 
 /**
- * « FCLCR » est-il l'abrege de « FC Lyon Croix Rousse » ? Les feuilles de match (FMI) abregent parfois le nom du club en sigle,
- * alors que le calendrier FFF donne le nom complet. Vrai si l'abrege se decoupe en prefixes successifs des mots du nom complet
- * (initiales : FCLCR ; ou debuts de mots : FCLYONCR) ; seuls les prefixes usuels (FC, AS...) et les particules peuvent manquer.
- * Prudent : au moins trois mots significatifs, trois lettres, et ce n'est pas le nom lui-meme ecrit tel quel.
+ * « FCLCR » est-il l'abrege de « FC Lyon Croix Rousse » ? Les feuilles FMI abregent le nom du club en sigle, le calendrier FFF donne le nom complet. Vrai si l'abrege se
+ * decoupe en prefixes successifs des mots du nom complet (initiales ou debuts de mots) ; seuls les prefixes usuels (FC, AS...) et les particules peuvent manquer. Prudent :
+ * abrege de 3 lettres au moins, nom complet d'au moins 3 mots (hors particules) dont 2 hors prefixes usuels, et pas le nom lui-meme ecrit tel quel.
  */
 export function estAbregeDe(abrege: string, complet: string): boolean {
   const a = motsDuClub(abrege).join("");

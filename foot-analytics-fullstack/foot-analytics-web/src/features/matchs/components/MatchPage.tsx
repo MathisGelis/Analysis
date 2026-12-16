@@ -1,5 +1,3 @@
-// src/features/matchs/components/MatchPage.tsx
-//
 // Page detail d'un match. Pour la FMI importee, on dispose des compositions
 // completes des 2 equipes + toute la timeline (cartons, remplacements, blessures).
 

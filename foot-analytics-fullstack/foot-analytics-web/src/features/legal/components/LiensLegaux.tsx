@@ -1,5 +1,3 @@
-// src/features/legal/components/LiensLegaux.tsx
-//
 // Liens vers les pages publiques : confidentialite, mentions legales, conditions d'utilisation. Presents en pied de
 // page des ecrans de connexion, dans la coquille de l'application et sur les fiches joueurs.
 

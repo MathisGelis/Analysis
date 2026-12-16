@@ -1,5 +1,3 @@
-// src/features/scouting/rapport-scouting.entity.ts
-
 import { Column, CreateDateColumn, Entity, Index, PrimaryColumn } from "typeorm";
 
 @Entity("rapports_scouting")

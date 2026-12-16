@@ -1,5 +1,3 @@
-// src/features/utilisateurs/utilisateurs.controller.ts
-
 import { ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
 import { CompteCreeDto, CompteDto, SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from "@nestjs/common";

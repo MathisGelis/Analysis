@@ -1,5 +1,3 @@
-// src/features/seed/garde-seed.ts
-//
 // Garde-fous du peuplement de demonstration : il ne doit jamais toucher une base Postgres (production) sans
 // que ce soit demande en toutes lettres. `reset()` vide toutes les tables.
 

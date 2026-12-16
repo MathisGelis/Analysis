@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/lib/affichage-jeu.ts
-//
 // Mise en forme du resume : parts de barres, intensite de la carte, phrase lue par les lecteurs d'ecran. Fonctions pures.
 
 import type { ResumeMatch } from "./jeu-types";

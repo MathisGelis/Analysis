@@ -1,5 +1,3 @@
-// src/features/analyse/prematch.ts
-//
 // Briques PURES du rapport pre-match : profil chiffre d'une equipe, face-a-face, et "pistes"
 // (ce qu'il faut retenir pour le match). Chaque piste est adossee a un chiffre et protegee par un
 // seuil d'echantillon : on ne conclut jamais sur 2 matchs. Fonctions pures : testables sans base.
@@ -176,7 +174,7 @@ export interface EntreePistes {
     d: number;
     derniere?: { bp: number; bc: number; domicile: boolean; issue: Issue } | null;
   };
-  /** Systeme de jeu probable de l'adversaire (voir features/analyse/systeme-probable.ts) ; null sans dispositif ni indice. */
+  /** Systeme de jeu probable de l'adversaire ; null sans dispositif ni indice. */
   systeme?: {
     systeme: string;
     confiance: number;

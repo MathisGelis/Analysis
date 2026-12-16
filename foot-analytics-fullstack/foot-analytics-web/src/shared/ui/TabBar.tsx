@@ -1,9 +1,6 @@
 "use client";
-// src/shared/ui/TabBar.tsx
-//
-// Barre d'onglets unique de l'application (fiche club, fiche joueur,
-// classement) : un curseur glisse d'un onglet a l'autre au lieu de sauter.
-// Accessible : role tablist / tab, fleches gauche-droite, Debut / Fin.
+// Barre d'onglets unique de l'application : un curseur glisse d'un onglet a l'autre. Accessible : role tablist / tab,
+// fleches gauche-droite, Debut / Fin.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";

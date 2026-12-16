@@ -1,13 +1,6 @@
-// src/features/clubs/lib/club-identite.ts
-//
-// Identite visuelle d'un club quand la base n'en fournit pas : initiales
-// deduites du nom FFF et teinte / motif d'ecusson choisis de facon
-// DETERMINISTE a partir de l'identifiant. Fonctions pures.
-//
-// Pourquoi : les clubs importes des FMI ont tous la couleur par defaut
-// (#b6f24a) et une abreviation prise sur les 3 premiers caracteres du nom
-// ("O. " pour O. Lyon Sud). Les teintes viennent des variables du theme, pas
-// de couleurs codees en dur : l'ecusson suit le mode clair / sombre.
+// Les clubs importes des FMI ont tous la couleur par defaut (#b6f24a) et une abreviation prise sur les 3 premiers
+// caracteres du nom ("O. " pour O. Lyon Sud) : initiales, teinte et motif sont donc deduits du nom et de l'identifiant.
+// Les teintes viennent des variables du theme (l'ecusson suit le mode clair / sombre). Fonctions pures.
 
 // Jamais "danger" (rouge d'alerte) : un ecusson ne doit pas se lire comme un etat.
 export type Teinte = "accent" | "sky" | "amber" | "crest-violet" | "crest-teal" | "crest-rose";

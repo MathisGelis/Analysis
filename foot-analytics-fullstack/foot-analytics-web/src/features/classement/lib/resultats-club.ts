@@ -1,5 +1,3 @@
-// src/features/classement/lib/resultats-club.ts
-//
 // Les matchs derriere un nombre du classement : au survol des V, N ou D d'un club, la liste de ses matchs joues qui ont fini
 // par une victoire, un nul ou une defaite, le plus recent d'abord. Fonctions pures, sur les matchs du championnat deja
 // charges par la page : aucun appel de plus.

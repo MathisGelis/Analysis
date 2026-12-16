@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/lib/format-hub.ts
-//
 // Mise en forme du Data Hub et des stats d'un joueur : nombres, pourcentages, tri des joueurs. Fonctions pures.
 
 import type { DataHubJoueur } from "./data-hub-types";

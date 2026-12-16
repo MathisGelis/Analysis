@@ -1,6 +1,4 @@
-// src/features/direct/lib/bilan-types.ts
-//
-// Le bilan de mi-temps que renvoie l'API (voir foot-analytics-api/src/features/analyse-jeu/bilan-mi-temps.ts).
+// Le bilan de mi-temps que renvoie l'API.
 
 export interface LigneBilan { cle: string; libelle: string; nous: number; eux: number }
 export interface JoueurABilan { nom: string; numero: number | null; buts: number; fautes: number; jaunes: number; rouges: number }

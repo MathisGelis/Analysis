@@ -1,5 +1,3 @@
-// src/features/medical/lib/resume-blessures.ts
-//
 // RESUME DES BLESSURES D'UNE SAISON : ce que l'onglet Medical montre d'un coup d'oeil (combien, qui, ou, combien de temps,
 // quand). Une saison va du 1er aout au 31 juillet ; une blessure appartient a la saison ou elle commence. Fonctions pures :
 // toutes les dates sont lues et comparees en UTC, jamais dans le fuseau du navigateur.

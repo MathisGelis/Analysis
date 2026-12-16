@@ -1,5 +1,3 @@
-// src/shared/data/demo.ts
-//
 // Donnees de demonstration FICTIVES (noms, prenoms et licences anonymises) : repli de shared/lib/api.ts quand le
 // backend est injoignable, et source des ecrans de demonstration (features/demo). Fichier de donnees : ne pas le retoucher
 // a la main.

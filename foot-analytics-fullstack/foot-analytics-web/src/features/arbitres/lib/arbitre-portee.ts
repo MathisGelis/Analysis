@@ -1,9 +1,4 @@
-// src/features/arbitres/lib/arbitre-portee.ts
-//
-// Portee de la fiche arbitre : "saison" (defaut, saison choisie dans le
-// switcher) ou "carriere" (tout l'historique). Fonctions pures : le filtrage
-// et les totaux se font a partir des participations par championnat
-// (Arbitre.participations) et des liens arbitre/match.
+// Portee de la fiche arbitre : "saison" (defaut) ou "carriere" (tout l'historique). Fonctions pures.
 
 export type Portee = "saison" | "carriere";
 
@@ -87,10 +82,8 @@ export function decompteMotifs(participations: ParticipationChamp[]): DecompteMo
 }
 
 /**
- * Totaux de l'arbitre sur un sous-ensemble de participations. Le profil et
- * les motifs viennent du championnat ou il a ete le plus souvent principal
- * (le profil n'a de sens que dans ce role). La note moyenne est celle des
- * liens notes.
+ * Le profil et les motifs viennent du championnat ou l'arbitre a ete le plus souvent principal (le profil n'a de sens
+ * que dans ce role). La note moyenne est celle des liens notes.
  */
 export function totauxDepuis(
   participations: ParticipationChamp[], liens: LienMatch[],

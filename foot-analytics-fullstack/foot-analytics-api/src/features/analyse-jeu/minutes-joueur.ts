@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/minutes-joueur.ts
-//
 // Les apparitions d'un joueur dans des matchs : sa ligne de feuille, ses minutes jouees (valeur stockee, sinon deduite des remplacements),
 // titulaire ou non. Sert aux stats « par 90 minutes » de sa fiche : on ne rapporte les actions du direct qu'aux minutes des matchs saisis.
 // Fonction pure.
@@ -79,10 +77,9 @@ export interface EvenementDirectMinutes {
 }
 
 /**
- * Les minutes d'un joueur DEDUITES DU DIRECT : plus precises que la feuille de match, parce qu'elles viennent de ce que le staff a saisi
- * (remplacements a la minute, carton rouge). Un titulaire joue de 0 a sa sortie (remplace ou expulse), un entrant de son entree a la fin.
- * La fin du match est la derniere minute saisie (au moins 90). Un joueur qui n'est ni dans le onze ni entre : aucune presence.
- * Ne porte que sur les matchs dont on connait le onze de depart et dont le direct a des evenements ; le reste reste a la feuille de match.
+ * Minutes deduites du direct, plus precises que la feuille (remplacements a la minute, carton rouge) : un titulaire joue de 0 a sa sortie,
+ * un entrant de son entree a la fin (derniere minute saisie, au moins 90) ; ni dans le onze ni entre : aucune presence. Seuls les matchs dont
+ * le direct a des evenements et au moins 7 titulaires connus sont couverts ; le reste reste a la feuille de match.
  */
 export function presencesDuDirect(
   joueurId: string,

@@ -1,5 +1,3 @@
-// src/features/direct/lib/identifiant.ts
-//
 // L'identifiant d'un evenement est fabrique sur l'appareil qui le saisit : c'est lui qui rend un envoi rejouable sans doublon.
 
 export function nouvelId(): string {

@@ -1,9 +1,7 @@
 "use client";
 
-// src/features/direct/components/FeuilleSaisie.tsx
-//
-// La feuille qui s'ouvre quand on touche une action : joueur, puis zone / resultat / contexte, puis « Enregistrer ». Le meme ecran
-// sert a corriger un evenement deja saisi (on part alors du recapitulatif : chaque ligne ramene a son etape).
+// La feuille qui s'ouvre quand on touche une action : joueur, puis zone / resultat / contexte, puis « Enregistrer ». Elle
+// sert aussi a corriger un evenement saisi (on part du recapitulatif : chaque ligne ramene a son etape).
 
 import { useState } from "react";
 import { ChevronLeft, Minus, Plus, Trash2 } from "lucide-react";

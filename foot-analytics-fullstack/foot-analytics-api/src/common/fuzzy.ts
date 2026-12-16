@@ -1,10 +1,5 @@
-// src/common/fuzzy.ts
-//
-// Recherche floue de noms (joueurs) : tolere accents, casse, ordre nom/prenom,
-// fautes de frappe et saisie partielle. Fonctions pures, sans dependance.
-//
-// Score dans [0, 1] : 1 = prefixe exact d'un mot, ~0.85 = sous-chaine,
-// en dessous = proximite d'edition (Levenshtein) mot a mot.
+// Recherche floue de noms : tolere accents, casse, ordre nom/prenom, fautes de frappe et saisie partielle.
+// Score dans [0, 1] : 1 = prefixe exact d'un mot, ~0.85 = sous-chaine, en dessous = proximite d'edition (Levenshtein) mot a mot.
 
 /** Minuscules, sans accents ni ponctuation, espaces compactes. */
 export function normaliser(s: string | null | undefined): string {

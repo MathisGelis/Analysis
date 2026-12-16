@@ -1,5 +1,3 @@
-// src/app/loading.tsx
-//
 // Squelette affiche pendant le chargement serveur d'une page (le calcul des
 // Server Components appelle l'API). Un reflet traverse les blocs ; il est
 // neutralise si l'utilisateur prefere moins d'animations.

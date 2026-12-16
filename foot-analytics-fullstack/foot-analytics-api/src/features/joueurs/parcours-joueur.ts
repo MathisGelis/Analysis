@@ -1,9 +1,5 @@
-// src/features/joueurs/parcours-joueur.ts
-//
-// Parcours d'un joueur deduit de ses apparitions sur les feuilles de match : club le plus recent,
-// club a la fin de chaque saison, derniere saison connue, changement de club d'une saison a l'autre.
-// Fonctions pures : la fiche `joueurs` porte UN club, celui ou la derivation l'a vu en premier ;
-// c'est ce parcours qui dit ou il joue reellement aujourd'hui.
+// Parcours d'un joueur deduit de ses feuilles de match : club le plus recent, club en fin de saison, derniere saison, changement
+// de club. Fonctions pures : la fiche `joueurs` porte UN club (le premier vu par la derivation), pas ou il joue aujourd'hui.
 
 import { parseDateFlexible } from "@/common/dates";
 
@@ -116,10 +112,8 @@ export function statutSaisi(actuel: string | null | undefined, drapeau: boolean 
 }
 
 /**
- * Statut de mutation par defaut d'un joueur d'apres son parcours de clubs :
- *  - meme club cette saison et la precedente : Pas mutation, toujours (sans changement de club il n'y a pas de mutation) ;
- *  - club different de la saison precedente : Mutation, sauf saisie du staff (par exemple Mutation hors delai) ;
- *  - parcours insuffisant : la valeur en place ; `parDefaut` remplace une valeur absente ou "Non connu".
+ * Statut de mutation par defaut d'apres le parcours de clubs : meme club cette saison et la precedente -> Pas mutation ;
+ * club different -> Mutation, sauf saisie du staff ; parcours insuffisant -> valeur en place (`parDefaut` si absente ou "Non connu").
  */
 export function statutMutationDeduit(p: {
   actuel: string | null | undefined;

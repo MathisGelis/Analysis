@@ -1,5 +1,3 @@
-// src/features/analyse/components/ComparatifForme.tsx
-//
 // Les N derniers matchs face au reste de la saison : points, buts marques et encaisses
 // par match, avec l'ecart. Complete la courbe glissante par des chiffres lisibles.
 

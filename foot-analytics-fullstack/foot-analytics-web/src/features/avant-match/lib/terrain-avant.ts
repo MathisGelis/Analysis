@@ -1,5 +1,3 @@
-// src/features/avant-match/lib/terrain-avant.ts
-//
 // La composition de depart sur le terrain : ou poser chacun des 11 postes d'un dispositif, affecter un joueur, composer le banc.
 // Fonctions pures (la regle des joueurs mutes reste verifiee par l'API a l'enregistrement).
 

@@ -19,6 +19,6 @@ paths:
 
 ## Project-specific
 
-- Next.js 15 App Router. The browser never calls the API directly: it goes through the BFF relay `/api/backend/*`; the API client is `src/shared/lib/api.ts` (hand-written for now).
-- Session tokens live in HttpOnly cookies set by the Next server. Nothing in `localStorage`. CSP uses a nonce set in `src/middleware.ts`: no inline scripts or external resources.
+- Next.js 15 App Router. The browser never calls the API directly: it goes through the BFF relay `/api/backend/*`; the API client is `src/shared/lib/api.ts`, built on `openapi-fetch` and the generated `src/shared/lib/api-schema.ts`.
+- Session tokens live in HttpOnly cookies set by the Next server. No account token in `localStorage`. CSP uses a nonce set in `src/middleware.ts`: no inline scripts or external resources.
 - Code is organised by feature in `src/features/<name>/`; architecture rules are tested in `tests/architecture/`.

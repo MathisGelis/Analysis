@@ -1,13 +1,5 @@
-// src/features/matchs/components/MatchsPage.tsx
-//
-// Liste des matchs — restreinte au CHAMPIONNAT PROPRE (meme saison,
-// meme competition, meme poule que l'equipe propre selectionnee).
-// Utilise le composant MatchsTable qui filtre par saison et permet
-// des filtres complementaires (Equipe, Journee).
-//
-// Sur une nouvelle saison sans matchs joues, le tableau est VIDE
-// (comportement voulu) et le filtre "Equipe" ne montre que les
-// equipes du championnat courant (Seniors D2 uniquement, pas U18 etc).
+// Restreinte au CHAMPIONNAT PROPRE (meme saison, competition et poule que l'equipe propre). Sur une nouvelle saison
+// sans matchs joues le tableau est VIDE (voulu) et le filtre "Equipe" ne montre que les equipes du championnat.
 
 import Link from "next/link";
 import { Upload } from "lucide-react";

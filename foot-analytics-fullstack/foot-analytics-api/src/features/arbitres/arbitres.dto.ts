@@ -1,5 +1,3 @@
-// src/features/arbitres/arbitres.dto.ts
-
 import { IsIn, IsNumber, IsOptional, IsString, Max, Min } from "class-validator";
 
 const ROLES = ["principal", "assistant1", "assistant2", "4e"] as const;

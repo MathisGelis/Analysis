@@ -1,5 +1,3 @@
-// src/features/planning-equipe/planning-equipe.controller.ts
-//
 // Le planning est prive a l'equipe : seul un compte qui gere cette equipe (de son club, saison ouverte) le lit ou le modifie.
 
 import { ApiOkResponse } from "@nestjs/swagger";

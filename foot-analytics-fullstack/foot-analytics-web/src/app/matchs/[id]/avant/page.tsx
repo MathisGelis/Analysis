@@ -1,5 +1,3 @@
-// src/app/matchs/[id]/avant/page.tsx
-//
 // Route /matchs/[id]/avant : l'avant-match (composition de depart, dispositif, groupe, banc).
 
 import AvantMatchPage from "@/features/avant-match/components/AvantMatchPage";

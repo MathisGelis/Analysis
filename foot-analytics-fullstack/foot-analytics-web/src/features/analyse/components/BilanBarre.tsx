@@ -1,5 +1,3 @@
-// src/features/analyse/components/BilanBarre.tsx
-//
 // Ligne de bilan : V-N-D, une barre de points par match (echelle 0 a 3) et les buts.
 // Sert aux cartes domicile/exterieur et niveau des adversaires.
 

@@ -1,7 +1,4 @@
-// src/features/coachs/lib/fiche-coach-types.ts
-//
-// Forme de la reponse de GET /coachs/:id/fiche. Miroir de FicheCoach
-// (foot-analytics-api/src/common/fiche-coach.ts) : le serveur reste la source.
+// Forme de la reponse de GET /coachs/:id/fiche (FicheCoach cote serveur) : le serveur reste la source.
 
 interface BilanCoach {
   matchs: number; v: number; n: number; d: number;

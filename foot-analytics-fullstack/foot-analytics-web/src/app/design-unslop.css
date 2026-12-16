@@ -1,17 +1,6 @@
-/* ============================================================
-   DESIGN « UNSLOP » — un second habillage de l'app, choisi dans Preferences > Apparence (attribut data-design="unslop" sur <html>).
-   Le design d'origine (« Soiree de match ») reste le defaut et n'est pas touche : tout ce qui suit est derriere ce selecteur.
-
-   Direction (methode unslop, https://github.com/heydamir/unslop, CC BY 4.0, voir .claude/skills/unslop) :
-   - Produit : la console d'un staff de football amateur, qui prepare, suit et analyse ses matchs.
-   - Caractere : pose, precis, un peu chaud. Pas de vitrine : un outil que l'on lit pendant des heures.
-   - Monde : le terrain, le vestiaire, la feuille de match. Surfaces graphite neutres ; l'accent est une terre battue (orange) la nuit, un bleu ardoise le jour.
-   - Moments : le terrain du direct, les graphiques du Data Hub, les chiffres du tableau d'affichage. Le reste est calme.
-   - Signature : les chiffres en police a chasse fixe (tabulaires), alignes a droite.
-
-   Regles appliquees : surfaces neutres, un seul accent, aucune lueur ni degrade de teinte, pas de majuscules espacees, graisses 400 a 600,
-   rayons imbriques (panneau 12, controle 10), mouvement reduit a ce qui explique. Contrastes WCAG AA verifies en nuit comme en jour.
-   ============================================================ */
+/* DESIGN « UNSLOP » : second habillage, choisi dans Preferences > Apparence (data-design="unslop" sur <html>) ; le design
+   d'origine (« Soiree de match ») reste le defaut, tout ce qui suit est derriere ce selecteur. Methode unslop
+   (https://github.com/heydamir/unslop, CC BY 4.0). Surfaces neutres, un seul accent, chiffres tabulaires, contrastes WCAG AA. */
 
 /* ----- Jetons : nuit --------------------------------------------------------------------------------------------- */
 html[data-design="unslop"][data-theme="dark"] {

@@ -1,5 +1,3 @@
-// src/features/coachs/staff-match.entity.ts
-
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, Relation } from "typeorm";
 
 import { Match } from "@/features/matchs/match.entity";

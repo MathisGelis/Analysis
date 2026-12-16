@@ -1,5 +1,3 @@
-// src/features/saisons/saison.entity.ts
-
 import { Column, CreateDateColumn, Entity, PrimaryColumn } from "typeorm";
 
 @Entity("saisons")

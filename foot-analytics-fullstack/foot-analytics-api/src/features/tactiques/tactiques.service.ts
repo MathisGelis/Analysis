@@ -1,10 +1,5 @@
-// src/features/tactiques/tactiques.service.ts
-//
-// Plan de jeu d'une equipe : dispositif, onze de depart, remplacants, capitaine. Un plan par
-// (equipe, match) ; sans match, c'est le plan courant de l'equipe.
-//
-// La REGLE DES MUTES est imposee ici, pas seulement dans l'interface : au plus 6 joueurs mutes sur la
-// liste (titulaires + remplacants), dont au plus 2 hors delai. Un plan qui la viole est refuse (422).
+// Plan de jeu d'une equipe : dispositif, onze de depart, remplacants, capitaine. Un plan par (equipe, match) ; sans match, plan courant de l'equipe.
+// REGLE DES MUTES imposee ici, pas seulement dans l'interface : au plus 6 joueurs mutes sur la liste (titulaires + remplacants), dont 2 hors delai ; sinon refus (422).
 
 import { BadRequestException, ConflictException, Injectable, NotFoundException, UnprocessableEntityException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

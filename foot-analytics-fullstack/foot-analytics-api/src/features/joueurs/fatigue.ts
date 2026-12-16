@@ -1,25 +1,6 @@
-// src/features/joueurs/fatigue.ts
-//
-// Score de FATIGUE d'un joueur, 0 (frais) a 100 (surcharge), a partir de sa charge d'entrainement
-// ET de sa charge en match. Fonctions pures : la date du jour est un parametre, jamais lue ici.
-//
-// Un seul score, decompose en quatre facteurs lisibles (chacun est une "pression" de 0 a 100) :
-//
-//   1. Charge relative (ACWR, 40 %)      charge des 7 derniers jours / charge hebdomadaire moyenne sur
-//                                         28 jours. Sweet spot 0,8-1,3 ; au-dela de 1,5 le risque de
-//                                         blessure grimpe (Gabbett 2016, Hulin 2016).
-//   2. Charge residuelle 72 h (30 %)     ce qui reste dans les jambes des derniers jours : chaque effort
-//                                         (seance ou match) decroit de moitie environ tous les 1,5 jour.
-//   3. Congestion de matchs (20 %)       minutes jouees sur 7 et 14 jours : deux matchs pleins en une
-//                                         semaine = pression maximale.
-//   4. Vulnerabilite (10 %)              blessures anterieures, retour de blessure recent, age.
-//
-// Charge d'une seance = UA-RPE deja calculee (duree x RPE modulee). Charge d'un match =
-// minutes jouees x RPE de match (7,5 : un match plein ~ 675 UA, comme une grosse seance).
-//
-// Le score n'invente rien : sans aucun effort connu sur 28 jours, ou joueur indisponible, il vaut
-// null et la raison est donnee. Sans seance connue (joueur d'un autre club), il est calcule sur les
-// matchs seuls et marque "estimation".
+// Score de FATIGUE d'un joueur, 0 (frais) a 100 (surcharge) : ACWR (40 %, sweet spot 0,8-1,3), charge residuelle (30 %,
+// decroissance exp(-age/1,5 jour)), congestion de matchs (20 %), vulnerabilite (10 %). Fonctions pures (date en parametre).
+// Sans effort connu sur 28 jours ou joueur indisponible : null avec la raison. Sans seance connue : matchs seuls, "estimation".
 
 export const RPE_MATCH = 7.5;
 const FENETRE_AIGUE = 7; // jours

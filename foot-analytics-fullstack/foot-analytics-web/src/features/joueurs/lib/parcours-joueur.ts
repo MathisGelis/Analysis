@@ -1,7 +1,4 @@
-// src/features/joueurs/lib/parcours-joueur.ts
-//
-// Derniere saison connue d'un joueur, telle que la recherche du serveur la renvoie
-// (foot-analytics-api/src/modules/joueurs/joueurs.module.ts : `avecParcours`).
+// Derniere saison connue d'un joueur, telle que la recherche du serveur la renvoie.
 
 export interface DerniereSaison {
   id: string;

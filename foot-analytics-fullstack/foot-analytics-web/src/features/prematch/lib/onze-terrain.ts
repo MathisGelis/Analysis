@@ -1,5 +1,3 @@
-// src/features/prematch/lib/onze-terrain.ts
-//
 // Le onze probable lu dans les numeros de maillot, range pour le composant Pitch : un joueur par poste, le gardien
 // d'abord puis chaque ligne du dispositif (l'ordre `disposition` que donne le serveur). Un poste sans joueur probable
 // reste vide (cercle en pointilles), jamais rempli au hasard. Fonctions pures.

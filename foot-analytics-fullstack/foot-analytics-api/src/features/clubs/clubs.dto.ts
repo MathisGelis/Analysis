@@ -1,5 +1,3 @@
-// src/features/clubs/clubs.dto.ts
-
 import { IsOptional, IsString } from "class-validator";
 
 export class UpsertClubDto {

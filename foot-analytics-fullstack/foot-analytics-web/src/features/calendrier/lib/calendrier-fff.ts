@@ -1,5 +1,3 @@
-// src/features/calendrier/lib/calendrier-fff.ts
-//
 // Calendrier FFF d'une equipe (fichier .ics de myFFF) : types du rapport de synchronisation rendu par l'API et sa mise en
 // phrases pour l'ecran. Fonctions pures.
 

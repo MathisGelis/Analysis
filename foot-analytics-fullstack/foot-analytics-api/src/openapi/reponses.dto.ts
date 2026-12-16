@@ -1,5 +1,3 @@
-// src/openapi/reponses.dto.ts
-//
 // Formes des reponses que les controleurs construisent a la main (objets litteraux) : sans classe, le plugin Swagger
 // ne peut pas les decrire. Ces classes ne servent qu'a la documentation OpenAPI : aucune n'est instanciee ni validee.
 
