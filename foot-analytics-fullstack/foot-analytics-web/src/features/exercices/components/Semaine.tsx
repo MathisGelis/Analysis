@@ -131,10 +131,6 @@ export function Semaine({ equipe, lundi, aujourdhui, seances: initiales, exercic
         </div>
       </div>
 
-      <p className="max-w-4xl text-xs text-faint">
-        Chaque séance a un horaire et une durée prévue. Les exercices se suivent avec leur heure de début ; la barre colorée montre le temps occupé par thème, les hachures le temps encore libre. L'intensité est la difficulté visée par l'exercice.
-      </p>
-
       <div className="space-y-3">
         {jours.map((date, i) => {
           const duJour = seances.filter((s) => s.date === date);

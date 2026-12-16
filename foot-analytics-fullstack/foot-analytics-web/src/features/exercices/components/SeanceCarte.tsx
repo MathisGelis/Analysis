@@ -38,7 +38,8 @@ export function SeanceCarte({ seance, jourIndex, exercices, familles, ouverte, o
   const [copie, setCopie] = useState(false);
   const depasse = r.reste < 0;
   const max = Math.max(seance.dureePrevueMin, r.dureeExercices);
-  const titre = `${JOURS_LONGS[jourIndex]} ${numeroDuJour(seance.date)} · Entraînement`;
+  const jour = `${JOURS_LONGS[jourIndex]} ${numeroDuJour(seance.date)}`;
+  const titre = `${jour} · ${seance.objectif || "Entraînement"}`;
 
   const deplacer = (i: number, vers: number) => {
     const blocs = [...seance.blocs];
@@ -61,9 +62,9 @@ export function SeanceCarte({ seance, jourIndex, exercices, familles, ouverte, o
     <article className="panel space-y-3 p-4" data-testid="seance-planifiee" aria-label={titre}>
       <button type="button" onClick={onBasculer} aria-expanded={ouverte} className="grid w-full gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-4">
         <span className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <span className="flex items-center gap-2">
+          <span className="flex min-w-0 items-center gap-2">
             <span className={`grid h-6 w-6 place-items-center rounded-md border border-line bg-panel2 text-muted transition ${ouverte ? "rotate-90" : ""}`} aria-hidden><ChevronRight size={13} /></span>
-            <span className="font-display text-base font-bold text-ink">{titre}</span>
+            <span className="min-w-0 truncate font-display text-base font-bold text-ink">{jour}<span className={`font-semibold ${seance.objectif ? "text-ink" : "text-faint"}`}> · {seance.objectif || "Objectif à définir"}</span></span>
           </span>
           <span className="font-mono text-sm tabular-nums text-muted">{seance.heure} – {r.fin} · {seance.dureePrevueMin} min prévues</span>
         </span>
@@ -74,7 +75,6 @@ export function SeanceCarte({ seance, jourIndex, exercices, familles, ouverte, o
               {seance.blocs.length === 0 && <span className="text-xs text-faint">Aucun exercice</span>}
             </span>
             <span className="grid min-w-0 gap-1">
-              <span className="truncate font-semibold text-ink">{seance.objectif || "Objectif à définir"}</span>
               <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                 <span><b className="text-ink">{seance.blocs.length}</b> exercice{seance.blocs.length > 1 ? "s" : ""}</span>
                 <span><b className="text-ink">{r.dureeExercices}</b> min</span>
@@ -168,10 +168,14 @@ export function SeanceCarte({ seance, jourIndex, exercices, familles, ouverte, o
             </div>
             <div data-testid="materiel-seance"><ListeMateriel compte={r.materiel} extras={r.extras} vide="Aucun matériel : la séance est vide." /></div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-muted">
-                <input type="checkbox" checked={seance.simultane} onChange={(e) => onChanger({ simultane: e.target.checked })} />
-                {seance.simultane ? "Ateliers montés en même temps : matériel additionné" : "Ateliers montés l'un après l'autre : on réutilise le même matériel"}
-              </label>
+              <Select
+                valeur={seance.simultane ? "simultane" : "successif"} ariaLabel="Montage des ateliers" className="select-fm"
+                onChange={(v) => onChanger({ simultane: v === "simultane" })}
+                options={[
+                  { valeur: "successif", libelle: "Ateliers montés l'un après l'autre : on réutilise le même matériel" },
+                  { valeur: "simultane", libelle: "Ateliers montés en même temps : matériel additionné" },
+                ]}
+              />
               <button type="button" className="btn !min-h-8 !px-3 text-xs" onClick={copier} disabled={Object.keys(r.materiel).length === 0 && r.extras.length === 0}><Copy size={12} /> {copie ? "Liste copiée" : "Copier la liste"}</button>
             </div>
           </div>
