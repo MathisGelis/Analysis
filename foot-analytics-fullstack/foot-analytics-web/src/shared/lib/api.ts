@@ -23,6 +23,8 @@ import type { PageJournal } from "@/features/audit/lib/journal";
 import { reconstruire, type EtatReconstruction } from "@/features/fmi/lib/reconstruction";
 import type { RapportFff } from "@/features/calendrier/lib/calendrier-fff";
 import type { TableauFairPlay } from "@/features/classement/lib/fair-play";
+import type { EnregistrerExercice, Exercice, ReferentielExercices } from "@/features/exercices/lib/exercice-types";
+import type { SeancePlanifiee } from "@/features/exercices/lib/semaine";
 import type { EtatApresMatch, BilanMatch, NoteJoueur } from "@/features/apres-match/lib/apres-types";
 import type { EtatObservations, ValeursSection } from "@/features/apres-match/lib/observations";
 import type { Lieu, ReponseAdversaire, ReponseCroisements, ReponseJeu, ResumeMatch } from "@/features/analyse-jeu/lib/jeu-types";
@@ -151,12 +153,7 @@ function route<P extends keyof paths & string, M extends Methode & keyof paths[P
 
 const client = createClient<paths>();
 
-/**
- * Lecture memoisee par requete de page. L'URL ET les en-tetes (donc le jeton du compte) sont des ARGUMENTS de la fonction memoisee :
- * ils font partie de sa cle et de son corps. Les lire dans une fermeture figerait ceux du premier appel du processus, et toutes les
- * pages suivantes interrogeraient l'API avec le jeton du premier compte connecte.
- */
-let lectureMemo: ((url: string, entetes: string) => Promise<{ statut: number; texte: string }>) | null = null;
+let lectureMemo: ((url: string) => Promise<{ statut: number; texte: string }>) | null = null;
 
 /** Reponse brute d'un appel (le corps n'est pas lu) + texte du corps d'erreur quand le statut n'est pas 2xx. */
 async function appelBrut(r: Route, body?: unknown, sansMemo = false): Promise<{ response: Response; texteErreur: string }> {
@@ -170,12 +167,12 @@ async function appelBrut(r: Route, body?: unknown, sansMemo = false): Promise<{ 
     if (!sansMemo && estServeur() && rq.method === "GET") {
       if (!lectureMemo) {
         const { cache } = await import("react");
-        lectureMemo = cache(async (url: string, entetes: string) => {
-          const rep = await fetch(url, { cache: "no-store", headers: JSON.parse(entetes) as Record<string, string> });
+        lectureMemo = cache(async (url: string) => {
+          const rep = await fetch(url, { cache: "no-store", headers: Object.fromEntries(rq.headers) });
           return { statut: rep.status, texte: await rep.text() };
         });
       }
-      const { statut, texte } = await lectureMemo(rq.url, JSON.stringify(Object.fromEntries(rq.headers)));
+      const { statut, texte } = await lectureMemo(rq.url);
       if (statut < 200 || statut > 299) texteErreur = texte;
       // Chaque appelant recoit sa propre Response.
       return new Response(statut === 204 || statut === 205 ? null : texte, { status: statut });
@@ -459,6 +456,24 @@ export const api = {
     req<TableauFairPlay>(route("get", "/fair-play/equipes/{equipeId}", { path: { equipeId } })),
   enregistrerFairPlay: (equipeId: string, lignes: { equipeId: string; sanctions: number[] }[]) =>
     req<TableauFairPlay>(route("put", "/fair-play/equipes/{equipeId}", { path: { equipeId } }), { body: { lignes } }),
+
+  // Bibliotheque d'exercices : exemples fournis + exercices partages par les coachs du club.
+  referentielExercices: () => req<ReferentielExercices>(route("get", "/exercices/referentiel")),
+  exercices: () => req<Exercice[]>(route("get", "/exercices")),
+  exercice: (id: string) => req<Exercice | undefined>(route("get", "/exercices/{id}", { path: { id } }), { introuvable: true }),
+  creerExercice: (body: EnregistrerExercice) => req<Exercice>(route("post", "/exercices"), { body }),
+  modifierExercice: (id: string, body: EnregistrerExercice) => req<Exercice>(route("patch", "/exercices/{id}", { path: { id } }), { body }),
+  supprimerExercice: (id: string) => req<{ ok: boolean }>(route("delete", "/exercices/{id}", { path: { id } })),
+  dupliquerExercice: (id: string) => req<Exercice>(route("post", "/exercices/{id}/dupliquer", { path: { id } })),
+
+  // Seances planifiees : des exercices de la bibliotheque poses sur un jour, prives a l'equipe.
+  seancesPlanifiees: (equipeId: string, du: string, au: string) =>
+    req<SeancePlanifiee[]>(route("get", "/planning-seances", { query: { equipeId, du, au } })),
+  planifierSeance: (body: { equipeId: string; date: string; heure: string; dureePrevueMin: number; objectif?: string; blocs: { exerciceId: string }[]; simultane?: boolean }) =>
+    req<SeancePlanifiee>(route("post", "/planning-seances"), { body }),
+  modifierSeancePlanifiee: (id: string, body: { heure?: string; dureePrevueMin?: number; objectif?: string; blocs?: { exerciceId: string }[]; simultane?: boolean }) =>
+    req<SeancePlanifiee>(route("patch", "/planning-seances/{id}", { path: { id } }), { body }),
+  supprimerSeancePlanifiee: (id: string) => req<{ ok: boolean }>(route("delete", "/planning-seances/{id}", { path: { id } })),
 
   // Reconstruit effectifs (tous clubs) + classement en tache de fond suivie jusqu'a la fin : une requete de plus de 2 minutes
   // serait coupee par le relais Vercel.

@@ -232,6 +232,18 @@
         ],
         "type": "object"
       },
+      "BlocSeanceDto": {
+        "properties": {
+          "exerciceId": {
+            "maxLength": 64,
+            "type": "string"
+          }
+        },
+        "required": [
+          "exerciceId"
+        ],
+        "type": "object"
+      },
       "CguDto": {
         "properties": {
           "version": {
@@ -1156,6 +1168,204 @@
         ],
         "type": "object"
       },
+      "ElementSchemaDto": {
+        "properties": {
+          "angle": {
+            "description": "Orientation in degrees: 0, 45, 90 or 135 (but, minibut, echelle)",
+            "type": "number"
+          },
+          "couleur": {
+            "description": "Player colour (joueur only)",
+            "type": "string"
+          },
+          "t": {
+            "description": "joueur, plot, jalon, cerceau, mannequin, ballon, but, minibut, echelle, passe or course",
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "x2": {
+            "description": "End point of an arrow (passe, course)",
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "y2": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "t",
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
+      "EnregistrerExerciceDto": {
+        "properties": {
+          "categories": {
+            "items": {
+              "enum": [
+                "U6-U7",
+                "U8-U9",
+                "U10-U11",
+                "U12-U13",
+                "U14-U15",
+                "U16-U17",
+                "U18-U19",
+                "Seniors",
+                "Vétérans"
+              ],
+              "type": "string"
+            },
+            "maxItems": 9,
+            "minItems": 1,
+            "type": "array"
+          },
+          "clubId": {
+            "description": "Administrators only: the club the exercise belongs to",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "consignes": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "dureeMin": {
+            "maximum": 240,
+            "minimum": 1,
+            "type": "number"
+          },
+          "materielManuel": {
+            "items": {
+              "maxLength": 60,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          },
+          "nbJoueurs": {
+            "maximum": 60,
+            "minimum": 1,
+            "type": "number"
+          },
+          "nom": {
+            "maxLength": 120,
+            "type": "string"
+          },
+          "objectif": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "pointsAttention": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "rpe": {
+            "maximum": 10,
+            "minimum": 1,
+            "type": "number"
+          },
+          "schema": {
+            "description": "Diagram elements, checked server-side (at most 120)",
+            "items": {
+              "$ref": "#/components/schemas/ElementSchemaDto"
+            },
+            "type": "array"
+          },
+          "terrain": {
+            "enum": [
+              "30 × 20 m",
+              "40 × 30 m",
+              "Demi-terrain",
+              "Terrain entier"
+            ],
+            "type": "string"
+          },
+          "themes": {
+            "items": {
+              "enum": [
+                "conduite",
+                "dribble",
+                "passes-courtes",
+                "passes-longues",
+                "controle",
+                "frappe",
+                "jeu-tete",
+                "jonglerie",
+                "coordination-ballon",
+                "sortie",
+                "possession",
+                "progression",
+                "largeur",
+                "centres",
+                "entre-lignes",
+                "combinaisons",
+                "1v1-off",
+                "superiorite",
+                "finition",
+                "pressing",
+                "bloc",
+                "repli",
+                "1v1-def",
+                "couverture",
+                "zone",
+                "inferiorite",
+                "duels-aeriens",
+                "tr-da",
+                "tr-ad",
+                "contre-attaque",
+                "contre-pressing",
+                "recuperation",
+                "corner-off",
+                "corner-def",
+                "cf-off",
+                "cf-def",
+                "touches",
+                "penalty",
+                "coup-envoi",
+                "endurance",
+                "vitesse",
+                "explosivite",
+                "force",
+                "prevention",
+                "mobilite",
+                "coordination",
+                "g-pied",
+                "g-arrets",
+                "g-aerien",
+                "g-1v1",
+                "g-relance",
+                "echauffement",
+                "retour-calme",
+                "jeux-reduits",
+                "match-theme",
+                "mental"
+              ],
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "type": "array"
+          },
+          "variantes": {
+            "maxLength": 2000,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nom",
+          "themes",
+          "categories",
+          "dureeMin",
+          "nbJoueurs",
+          "rpe",
+          "schema"
+        ],
+        "type": "object"
+      },
       "EnregistrerFairPlayDto": {
         "properties": {
           "lignes": {
@@ -1168,6 +1378,48 @@
         },
         "required": [
           "lignes"
+        ],
+        "type": "object"
+      },
+      "EnregistrerSeancePlanifieeDto": {
+        "properties": {
+          "blocs": {
+            "items": {
+              "$ref": "#/components/schemas/BlocSeanceDto"
+            },
+            "type": "array"
+          },
+          "date": {
+            "description": "YYYY-MM-DD",
+            "type": "string"
+          },
+          "dureePrevueMin": {
+            "maximum": 300,
+            "minimum": 15,
+            "type": "number"
+          },
+          "equipeId": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "heure": {
+            "description": "HH:MM",
+            "type": "string"
+          },
+          "objectif": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "simultane": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "equipeId",
+          "date",
+          "heure",
+          "dureePrevueMin",
+          "blocs"
         ],
         "type": "object"
       },
@@ -1663,6 +1915,119 @@
         ],
         "type": "object"
       },
+      "ExerciceDto": {
+        "properties": {
+          "auteurId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "auteurNom": {
+            "nullable": true,
+            "type": "string"
+          },
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "clubId": {
+            "description": "null = example shipped with the app",
+            "nullable": true,
+            "type": "string"
+          },
+          "consignes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "creeLe": {
+            "type": "string"
+          },
+          "dureeMin": {
+            "type": "number"
+          },
+          "exemple": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "materielManuel": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "modifiable": {
+            "description": "Can the current account edit or delete it?",
+            "type": "boolean"
+          },
+          "modifieLe": {
+            "type": "string"
+          },
+          "nbJoueurs": {
+            "type": "number"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "objectif": {
+            "nullable": true,
+            "type": "string"
+          },
+          "pointsAttention": {
+            "nullable": true,
+            "type": "string"
+          },
+          "rpe": {
+            "type": "number"
+          },
+          "schema": {
+            "items": {
+              "$ref": "#/components/schemas/ElementSchemaDto"
+            },
+            "type": "array"
+          },
+          "terrain": {
+            "nullable": true,
+            "type": "string"
+          },
+          "themes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "variantes": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "clubId",
+          "auteurId",
+          "auteurNom",
+          "exemple",
+          "modifiable",
+          "nom",
+          "themes",
+          "categories",
+          "dureeMin",
+          "nbJoueurs",
+          "rpe",
+          "terrain",
+          "objectif",
+          "consignes",
+          "variantes",
+          "pointsAttention",
+          "schema",
+          "materielManuel",
+          "creeLe",
+          "modifieLe"
+        ],
+        "type": "object"
+      },
       "FairPlayReponseDto": {
         "properties": {
           "durees": {
@@ -1688,6 +2053,28 @@
           "durees",
           "poids",
           "lignes"
+        ],
+        "type": "object"
+      },
+      "FamilleThemesDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "sousThemes": {
+            "items": {
+              "$ref": "#/components/schemas/SousThemeDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "sousThemes"
         ],
         "type": "object"
       },
@@ -2462,6 +2849,33 @@
         ],
         "type": "object"
       },
+      "ModifierSeancePlanifieeDto": {
+        "properties": {
+          "blocs": {
+            "items": {
+              "$ref": "#/components/schemas/BlocSeanceDto"
+            },
+            "type": "array"
+          },
+          "dureePrevueMin": {
+            "maximum": 300,
+            "minimum": 15,
+            "type": "number"
+          },
+          "heure": {
+            "description": "HH:MM",
+            "type": "string"
+          },
+          "objectif": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "simultane": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
       "NoteJoueurDto": {
         "properties": {
           "commentaire": {
@@ -2787,6 +3201,34 @@
         ],
         "type": "object"
       },
+      "ReferentielExercicesDto": {
+        "properties": {
+          "categories": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "familles": {
+            "items": {
+              "$ref": "#/components/schemas/FamilleThemesDto"
+            },
+            "type": "array"
+          },
+          "terrains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "categories",
+          "familles",
+          "terrains"
+        ],
+        "type": "object"
+      },
       "RefreshDto": {
         "properties": {
           "refreshToken": {
@@ -2836,6 +3278,49 @@
         ],
         "type": "object"
       },
+      "SeancePlanifieeDto": {
+        "properties": {
+          "blocs": {
+            "items": {
+              "$ref": "#/components/schemas/BlocSeanceDto"
+            },
+            "type": "array"
+          },
+          "date": {
+            "type": "string"
+          },
+          "dureePrevueMin": {
+            "type": "number"
+          },
+          "equipeId": {
+            "type": "string"
+          },
+          "heure": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "objectif": {
+            "nullable": true,
+            "type": "string"
+          },
+          "simultane": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "equipeId",
+          "date",
+          "heure",
+          "dureePrevueMin",
+          "objectif",
+          "blocs",
+          "simultane"
+        ],
+        "type": "object"
+      },
       "SessionOuverteDto": {
         "properties": {
           "expiresIn": {
@@ -2859,6 +3344,21 @@
           "refreshToken",
           "expiresIn",
           "user"
+        ],
+        "type": "object"
+      },
+      "SousThemeDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom"
         ],
         "type": "object"
       },
@@ -7089,6 +7589,241 @@
         ]
       }
     },
+    "/exercices": {
+      "get": {
+        "operationId": "Exercices_lister",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciceDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Exercices"
+        ]
+      },
+      "post": {
+        "operationId": "Exercices_creer",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnregistrerExerciceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciceDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Exercices"
+        ]
+      }
+    },
+    "/exercices/referentiel": {
+      "get": {
+        "operationId": "Exercices_referentiel",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferentielExercicesDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Exercices"
+        ]
+      }
+    },
+    "/exercices/{id}": {
+      "delete": {
+        "operationId": "Exercices_supprimer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Exercices"
+        ]
+      },
+      "get": {
+        "operationId": "Exercices_lire",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciceDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Exercices"
+        ]
+      },
+      "patch": {
+        "operationId": "Exercices_modifier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnregistrerExerciceDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciceDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Exercices"
+        ]
+      }
+    },
+    "/exercices/{id}/dupliquer": {
+      "post": {
+        "operationId": "Exercices_dupliquer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExerciceDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Exercices"
+        ]
+      }
+    },
     "/fair-play/equipes/{equipeId}": {
       "get": {
         "operationId": "FairPlay_lire",
@@ -8736,6 +9471,172 @@
         ],
         "tags": [
           "PlanningEquipe"
+        ]
+      }
+    },
+    "/planning-seances": {
+      "get": {
+        "operationId": "PlanningSeances_lister",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "equipeId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "du",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "au",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SeancePlanifieeDto"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PlanningSeances"
+        ]
+      },
+      "post": {
+        "operationId": "PlanningSeances_creer",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnregistrerSeancePlanifieeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeancePlanifieeDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PlanningSeances"
+        ]
+      }
+    },
+    "/planning-seances/{id}": {
+      "delete": {
+        "operationId": "PlanningSeances_supprimer",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuppressionDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PlanningSeances"
+        ]
+      },
+      "patch": {
+        "operationId": "PlanningSeances_modifier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModifierSeancePlanifieeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeancePlanifieeDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "PlanningSeances"
         ]
       }
     },

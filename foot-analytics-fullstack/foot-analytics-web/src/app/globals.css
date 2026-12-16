@@ -47,6 +47,9 @@
   --chart-1:      132 116 250;    /* #8474FA */
   --chart-2:      229 91 91;      /* #E55B5B */
   --chart-3:       34 166 230;    /* #22A6E6 */
+  /* Teintes des familles de themes de la bibliotheque d'exercices */
+  --ex-technique: 132 116 250; --ex-offensif: 231 168 38;  --ex-defensif: 77 166 234; --ex-transitions: 52 211 153;
+  --ex-arretes:   236 115 169; --ex-physique: 148 160 184; --ex-gardien: 45 212 224;  --ex-seance: 201 165 110;
 
   /* Issues de match */
   --win:           52 211 153;    /* #34D399 */
@@ -99,6 +102,8 @@
   --chart-1:        91 71 232;    /* #5B47E8 */
   --chart-2:       190 35 35;     /* #BE2323 */
   --chart-3:         2 110 175;   /* #026EAF */
+  --ex-technique: 109 91 232; --ex-offensif: 201 138 10;  --ex-defensif: 47 143 216; --ex-transitions: 31 163 122;
+  --ex-arretes:   212 82 143; --ex-physique: 122 134 158; --ex-gardien: 14 154 167;  --ex-seance: 138 111 78;
 
   --win:            3 105 73;     /* #036949 */
   --terrain:       191 227 204;   /* #BFE3CC : terrain du direct */
