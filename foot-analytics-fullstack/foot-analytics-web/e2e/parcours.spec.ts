@@ -2353,12 +2353,122 @@ test("invitation : un saisisseur sans compte saisit le direct d'un seul match, l
   expect((await (await appeler(`/direct/matchs/${match.id}`)).json()).evenements).toHaveLength(1);
 });
 
+test("bibliothèque d'exercices : exemples fournis, filtres multiples, création avec schéma et matériel calculé, duplication, suppression", async () => {
+  await page.goto("/entrainements");
+  await cliquerJusquaNavigation(page.getByRole("link", { name: "Bibliothèque", exact: true }), /\/entrainements\/bibliotheque$/);
+  const compte = page.getByTestId("compte-exercices");
+  await expect(compte).toHaveText(/^\d+ exercices sur \d+$/);
+  const total = Number((await compte.innerText()).match(/sur (\d+)/)![1]);
+  expect(total).toBeGreaterThanOrEqual(20);
+
+  // Filtres à choix multiples : deux catégories, puis un thème précis d'une famille.
+  const categories = page.getByRole("group", { name: "Filtrer par catégorie" });
+  await categories.getByRole("button", { name: "U6-U7" }).click();
+  await categories.getByRole("button", { name: "U8-U9" }).click();
+  const jeunes = Number((await compte.innerText()).match(/^(\d+)/)![1]);
+  expect(jeunes).toBeGreaterThan(0);
+  expect(jeunes).toBeLessThan(total);
+  await categories.getByRole("button", { name: "Toutes" }).click();
+  await page.getByRole("group", { name: "Familles de thèmes" }).getByRole("button", { name: /Phases arrêtées/ }).click();
+  await page.getByRole("group", { name: /Thèmes : Phases arrêtées/ }).getByRole("button", { name: "Corners défensifs" }).click();
+  await expect(compte).toHaveText(new RegExp(`^[1-9]\\d* exercices? sur ${total}$`));
+  await page.getByRole("button", { name: "Tout effacer" }).first().click();
+  await expect(compte).toHaveText(`${total} exercices sur ${total}`);
+
+  // Un exemple fourni se lit sans se modifier, et se duplique dans le club.
+  await page.getByTestId("carte-exercice").first().click();
+  await page.waitForURL(/\/bibliotheque\/[^/]+$/);
+  await expect(page.getByText(/Exemple fourni avec l'app : il ne se modifie pas/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /Enregistrer dans la bibliothèque/ })).toHaveCount(0);
+
+  // Création : joueurs de deux couleurs, plots, un but vertical, un ballon ; le matériel se calcule.
+  await page.goto("/entrainements/bibliotheque/nouveau");
+  const terrain = page.getByRole("img", { name: /Terrain de l'exercice/ });
+  const outils = page.getByRole("group", { name: "Outils de schéma" });
+  const sur = async (fx: number, fy: number, options: { button?: "left" | "right" } = {}) => {
+    await terrain.scrollIntoViewIfNeeded();
+    const b = (await terrain.boundingBox())!;
+    await page.mouse.click(b.x + b.width * fx, b.y + b.height * fy, options);
+  };
+  const materiel = page.getByTestId("materiel-calcule").first();
+  await outils.getByRole("button", { name: "Joueur" }).click();
+  await page.getByRole("group", { name: "Couleur du joueur" }).getByRole("button", { name: "Couleur rouge" }).click();
+  await sur(0.3, 0.4); await sur(0.4, 0.6);
+  await page.getByRole("group", { name: "Couleur du joueur" }).getByRole("button", { name: "Couleur jaune" }).click();
+  await sur(0.7, 0.5);
+  await outils.getByRole("button", { name: "Plot", exact: true }).click();
+  await sur(0.1, 0.1); await sur(0.9, 0.1); await sur(0.1, 0.9); await sur(0.9, 0.9);
+  await outils.getByRole("button", { name: "But", exact: true }).click();
+  await page.getByRole("group", { name: "Orientation" }).getByRole("button", { name: "Vertical" }).click();
+  await sur(0.5, 0.1);
+  await outils.getByRole("button", { name: "Ballon" }).click();
+  await sur(0.3, 0.45); // posé sur un joueur : un outil de pose pose, il ne saisit pas l'élément
+  await expect(materiel).toContainText("1 but");
+  await expect(materiel).toContainText("1 ballon");
+  await expect(materiel).toContainText("4 plots");
+  await expect(materiel).toContainText("2 chasubles rouges");
+  await expect(materiel).toContainText("1 chasuble jaune");
+
+  // Clic droit sur un joueur : sa couleur change ; la gomme retire un plot ; Annuler le remet.
+  await outils.getByRole("button", { name: "Déplacer" }).click();
+  await sur(0.4, 0.6, { button: "right" });
+  await page.getByRole("menuitemradio", { name: "Couleur vert" }).click();
+  await expect(materiel).toContainText("1 chasuble vert");
+  await expect(materiel).toContainText("1 chasuble rouge");
+  await outils.getByRole("button", { name: "Gomme" }).click();
+  await sur(0.9, 0.9);
+  await expect(materiel).toContainText("3 plots");
+  await outils.getByRole("button", { name: "Annuler", exact: true }).click();
+  await expect(materiel).toContainText("4 plots");
+
+  // Plein écran : le schéma garde ses éléments et le matériel reste à côté.
+  await page.getByRole("button", { name: /Plein écran/ }).click();
+  await expect(page.getByRole("button", { name: /Quitter le plein écran/ })).toBeVisible();
+  await expect(page.getByTestId("editeur-schema").getByRole("heading", { name: "Matériel nécessaire" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: /Quitter le plein écran/ })).toHaveCount(0);
+
+  // L'enregistrement exige un nom et un thème ; la charge estimée suit durée et intensité.
+  const enregistrer = page.getByRole("button", { name: "Enregistrer dans la bibliothèque" });
+  await expect(enregistrer).toBeDisabled();
+  await page.locator("#ex-nom").fill("Atelier e2e : finition sous pression");
+  await page.getByRole("group", { name: "Familles de thèmes" }).getByRole("button", { name: /Organisation offensive/ }).click();
+  await page.getByRole("group", { name: /Thèmes : Organisation offensive/ }).getByRole("button", { name: "Finition devant le but" }).click();
+  await page.locator("#ex-duree").fill("20");
+  await page.locator("#ex-rpe").fill("7");
+  await expect(page.getByTestId("charge-exercice")).toHaveText("140");
+  await page.getByLabel("Ajouter du matériel à la main").fill("Chronomètre");
+  await page.getByRole("button", { name: "Ajouter", exact: true }).click();
+  await expect(materiel).toContainText("Chronomètre");
+  await enregistrer.click();
+  await page.waitForURL(/\/entrainements\/bibliotheque$/);
+
+  // Retrouvé dans la liste (recherche), avec son matériel ; rouvert, il est modifiable ; puis supprimé.
+  await page.getByRole("searchbox").fill("finition sous pression");
+  await expect(compte).toHaveText(`1 exercice sur ${total + 1}`);
+  const carte = page.getByTestId("carte-exercice");
+  await expect(carte).toContainText("1 but, 1 ballon, 4 plots");
+  await carte.click();
+  await page.waitForURL(/\/bibliotheque\/[^/]+$/);
+  await expect(page.locator("#ex-nom")).toHaveValue("Atelier e2e : finition sous pression");
+  await expect(page.getByText(/ne se modifie pas/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Dupliquer dans mon club" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Atelier e2e : finition sous pression (copie)");
+  for (let i = 0; i < 2; i++) {
+    await page.getByRole("button", { name: /Supprimer/ }).first().click();
+    await page.getByRole("dialog").getByRole("button", { name: /Supprimer/ }).click();
+    await page.waitForURL(/\/entrainements\/bibliotheque$/);
+    if (i === 0) { await page.getByRole("searchbox").fill("finition sous pression"); await page.getByTestId("carte-exercice").first().click(); await page.waitForURL(/\/bibliotheque\/[^/]+$/); }
+  }
+  await expect(page.getByTestId("compte-exercices")).toHaveText(`${total} exercices sur ${total}`);
+});
+
 test("mobile : aucune page ne déborde à 390 px de large, les réglages restent accessibles", async () => {
   const taille = page.viewportSize() ?? { width: 1280, height: 720 };
   await page.setViewportSize({ width: 390, height: 844 });
   const largeurPage = () => page.evaluate(() => document.documentElement.scrollWidth);
   try {
-    for (const chemin of ["/", "/classement", "/calendrier", "/effectif", "/entrainements", "/medical", "/matchs", "/tactique", "/arbitres", "/rapports", "/recherche", "/import", "/saisons"]) {
+    for (const chemin of ["/", "/classement", "/calendrier", "/effectif", "/entrainements", "/medical", "/matchs", "/tactique", "/arbitres", "/rapports", "/recherche", "/import", "/saisons", "/entrainements/bibliotheque"]) {
       await page.goto(chemin);
       await page.waitForLoadState("networkidle");
       expect(await largeurPage(), `${chemin} déborde sur mobile`).toBeLessThanOrEqual(390);

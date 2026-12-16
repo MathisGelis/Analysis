@@ -31,6 +31,7 @@ import type { PageJournal } from "@/features/audit/lib/journal";
 import { reconstruire, type EtatReconstruction } from "@/features/fmi/lib/reconstruction";
 import type { RapportFff } from "@/features/calendrier/lib/calendrier-fff";
 import type { TableauFairPlay } from "@/features/classement/lib/fair-play";
+import type { EnregistrerExercice, Exercice, ReferentielExercices } from "@/features/exercices/lib/exercice-types";
 import type { EtatApresMatch, BilanMatch, NoteJoueur } from "@/features/apres-match/lib/apres-types";
 import type { EtatObservations, ValeursSection } from "@/features/apres-match/lib/observations";
 import type { Lieu, ReponseAdversaire, ReponseCroisements, ReponseJeu, ResumeMatch } from "@/features/analyse-jeu/lib/jeu-types";
@@ -475,6 +476,15 @@ export const api = {
     req<TableauFairPlay>(route("get", "/fair-play/equipes/{equipeId}", { path: { equipeId } })),
   enregistrerFairPlay: (equipeId: string, lignes: { equipeId: string; sanctions: number[] }[]) =>
     req<TableauFairPlay>(route("put", "/fair-play/equipes/{equipeId}", { path: { equipeId } }), { body: { lignes } }),
+
+  // Bibliotheque d'exercices : exemples fournis + exercices partages par les coachs du club.
+  referentielExercices: () => req<ReferentielExercices>(route("get", "/exercices/referentiel")),
+  exercices: () => req<Exercice[]>(route("get", "/exercices")),
+  exercice: (id: string) => req<Exercice | undefined>(route("get", "/exercices/{id}", { path: { id } }), { introuvable: true }),
+  creerExercice: (body: EnregistrerExercice) => req<Exercice>(route("post", "/exercices"), { body }),
+  modifierExercice: (id: string, body: EnregistrerExercice) => req<Exercice>(route("patch", "/exercices/{id}", { path: { id } }), { body }),
+  supprimerExercice: (id: string) => req<{ ok: boolean }>(route("delete", "/exercices/{id}", { path: { id } })),
+  dupliquerExercice: (id: string) => req<Exercice>(route("post", "/exercices/{id}/dupliquer", { path: { id } })),
 
   // Reconstruit effectifs (tous clubs) + classement, en tache de fond suivie jusqu'a la fin (voir
   // features/fmi/lib/reconstruction.ts : une requete de plus de 2 minutes serait coupee par le relais Vercel).
