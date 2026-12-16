@@ -17,6 +17,7 @@ import { useOwnClubId } from "@/features/equipes/lib/own-club-context";
 import { Sparkline } from "@/shared/ui/Charts";
 import { useFeedback } from "@/shared/lib/feedback-context";
 import { dateVersIso } from "@/features/calendrier/lib/calendrier";
+import { OngletsEntrainements } from "@/features/exercices/components/OngletsEntrainements";
 import {
   SeanceModal, type JoueurLite, type Seance,
 } from "./SeanceModal";
@@ -116,6 +117,8 @@ export default function Entrainements() {
           <Plus size={14}/> Nouvel entraînement
         </button>
       </header>
+
+      <OngletsEntrainements actif="seances" />
 
       {erreur && (
         <p role="alert" className="panel-inset border-l-2 border-danger p-3 text-sm text-ink">{erreur}</p>
