@@ -2361,8 +2361,13 @@ test("bibliothèque d'exercices : exemples fournis, filtres multiples, création
   const total = Number((await compte.innerText()).match(/sur (\d+)/)![1]);
   expect(total).toBeGreaterThanOrEqual(20);
 
-  // Filtres à choix multiples : deux catégories, puis un thème précis d'une famille.
+  // La bibliothèque s'ouvre filtrée sur la catégorie de l'équipe choisie (Seniors) ; « Toutes » enlève le filtre.
   const categories = page.getByRole("group", { name: "Filtrer par catégorie" });
+  await expect(categories.getByRole("button", { name: "Seniors", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await categories.getByRole("button", { name: "Toutes" }).click();
+  await expect(compte).toHaveText(`${total} exercices sur ${total}`);
+
+  // Filtres à choix multiples : deux catégories, puis un thème précis d'une famille.
   await categories.getByRole("button", { name: "U6-U7" }).click();
   await categories.getByRole("button", { name: "U8-U9" }).click();
   const jeunes = Number((await compte.innerText()).match(/^(\d+)/)![1]);
@@ -2431,6 +2436,7 @@ test("bibliothèque d'exercices : exemples fournis, filtres multiples, création
   const enregistrer = page.getByRole("button", { name: "Enregistrer dans la bibliothèque" });
   await expect(enregistrer).toBeDisabled();
   await page.locator("#ex-nom").fill("Atelier e2e : finition sous pression");
+  await page.getByLabel("Dimensions du terrain").fill("27 × 19 m, avec couloirs");
   await page.getByRole("group", { name: "Familles de thèmes" }).getByRole("button", { name: /Organisation offensive/ }).click();
   await page.getByRole("group", { name: /Thèmes : Organisation offensive/ }).getByRole("button", { name: "Finition devant le but" }).click();
   await page.locator("#ex-duree").fill("20");
@@ -2449,6 +2455,7 @@ test("bibliothèque d'exercices : exemples fournis, filtres multiples, création
   await expect(carte).toContainText("1 but, 1 ballon, 4 plots");
   await cliquerJusquaNavigation(carte, /\/bibliotheque\/[^/]+$/);
   await expect(page.locator("#ex-nom")).toHaveValue("Atelier e2e : finition sous pression");
+  await expect(page.getByLabel("Dimensions du terrain")).toHaveValue("27 × 19 m, avec couloirs");
   await expect(page.getByText(/ne se modifie pas/)).toHaveCount(0);
   await page.getByRole("button", { name: "Dupliquer dans mon club" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Atelier e2e : finition sous pression (copie)");
@@ -2458,6 +2465,7 @@ test("bibliothèque d'exercices : exemples fournis, filtres multiples, création
     await page.waitForURL(/\/entrainements\/bibliotheque$/);
     if (i === 0) { await page.getByRole("searchbox").fill("finition sous pression"); await cliquerJusquaNavigation(page.getByTestId("carte-exercice").first(), /\/bibliotheque\/[^/]+$/); }
   }
+  await page.getByRole("group", { name: "Filtrer par catégorie" }).getByRole("button", { name: "Toutes" }).click();
   await expect(page.getByTestId("compte-exercices")).toHaveText(`${total} exercices sur ${total}`);
 });
 

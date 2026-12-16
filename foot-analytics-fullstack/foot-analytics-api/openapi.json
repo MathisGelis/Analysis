@@ -1276,12 +1276,7 @@
             "type": "array"
           },
           "terrain": {
-            "enum": [
-              "30 × 20 m",
-              "40 × 30 m",
-              "Demi-terrain",
-              "Terrain entier"
-            ],
+            "maxLength": 40,
             "type": "string"
           },
           "themes": {

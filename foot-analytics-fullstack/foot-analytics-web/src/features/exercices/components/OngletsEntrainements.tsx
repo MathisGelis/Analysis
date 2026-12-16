@@ -13,12 +13,12 @@ const ONGLETS = [
 export function OngletsEntrainements({ actif }: { actif: (typeof ONGLETS)[number]["id"] }) {
   return (
     <nav aria-label="Vues des entraînements" className="max-w-full overflow-x-auto">
-      <ul className="inline-flex gap-1 rounded-2xl border border-line bg-panel2/70 p-1">
+      <ul className="inline-flex gap-1 rounded-2xl border border-ink/25 bg-panel2 p-1">
         {ONGLETS.map((o) => (
           <li key={o.id}>
             <Link
               href={o.href} aria-current={o.id === actif ? "page" : undefined}
-              className={`block whitespace-nowrap rounded-xl px-4 py-1.5 text-sm font-semibold transition ${o.id === actif ? "bg-panel text-ink shadow-panel" : "text-muted hover:text-ink"}`}
+              className={`block whitespace-nowrap rounded-xl px-4 py-1.5 text-sm font-semibold transition ${o.id === actif ? "bg-accentstrong text-white shadow-panel" : "text-ink/80 hover:bg-panel hover:text-ink"}`}
             >
               {o.libelle}
             </Link>
