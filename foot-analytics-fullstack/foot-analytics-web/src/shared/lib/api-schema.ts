@@ -2360,8 +2360,7 @@ export interface components {
             rpe: number;
             /** @description Diagram elements, checked server-side (at most 120) */
             schema: components["schemas"]["ElementSchemaDto"][];
-            /** @enum {string} */
-            terrain?: "30 × 20 m" | "40 × 30 m" | "Demi-terrain" | "Terrain entier";
+            terrain?: string;
             themes: ("conduite" | "dribble" | "passes-courtes" | "passes-longues" | "controle" | "frappe" | "jeu-tete" | "jonglerie" | "coordination-ballon" | "sortie" | "possession" | "progression" | "largeur" | "centres" | "entre-lignes" | "combinaisons" | "1v1-off" | "superiorite" | "finition" | "pressing" | "bloc" | "repli" | "1v1-def" | "couverture" | "zone" | "inferiorite" | "duels-aeriens" | "tr-da" | "tr-ad" | "contre-attaque" | "contre-pressing" | "recuperation" | "corner-off" | "corner-def" | "cf-off" | "cf-def" | "touches" | "penalty" | "coup-envoi" | "endurance" | "vitesse" | "explosivite" | "force" | "prevention" | "mobilite" | "coordination" | "g-pied" | "g-arrets" | "g-aerien" | "g-1v1" | "g-relance" | "echauffement" | "retour-calme" | "jeux-reduits" | "match-theme" | "mental")[];
             variantes?: string;
         };

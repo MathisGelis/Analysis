@@ -51,8 +51,8 @@ function Carte({ e, familleDe, noms }: { e: Exercice; familleDe: Map<string, Fam
   );
 }
 
-export function Bibliotheque({ exercices, referentiel }: { exercices: Exercice[]; referentiel: ReferentielExercices }) {
-  const [filtres, setFiltres] = useState<Filtres>(FILTRES_VIDES);
+export function Bibliotheque({ exercices, referentiel, categorieInitiale = null }: { exercices: Exercice[]; referentiel: ReferentielExercices; categorieInitiale?: string | null }) {
+  const [filtres, setFiltres] = useState<Filtres>(() => (categorieInitiale ? { ...FILTRES_VIDES, categories: new Set([categorieInitiale]) } : FILTRES_VIDES));
   const noms = useMemo(() => nomsDesThemes(referentiel.familles), [referentiel]);
   const familleDe = useMemo(() => new Map(referentiel.familles.flatMap((f) => f.sousThemes.map((s) => [s.id, f] as const))), [referentiel]);
   const visibles = useMemo(() => exercices.filter((e) => correspond(e, filtres, noms)), [exercices, filtres, noms]);
@@ -126,7 +126,6 @@ export function Bibliotheque({ exercices, referentiel }: { exercices: Exercice[]
         </ul>
       )}
 
-      <p className="max-w-3xl text-xs text-faint">La bibliothèque est commune à tous les coachs du club. Chacun modifie ses exercices et peut dupliquer ceux des autres ou les exemples fournis.</p>
     </div>
   );
 }
