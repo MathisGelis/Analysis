@@ -13,7 +13,6 @@ import { ArrowLeft, Copy, Save, Trash2 } from "lucide-react";
 import { api, messageApi } from "@/shared/lib/api";
 import { useOwnClubId } from "@/features/equipes/lib/own-club-context";
 import { useFeedback } from "@/shared/lib/feedback-context";
-import { Select } from "@/shared/ui/Select";
 
 import type { ElementSchema, EnregistrerExercice, Exercice, ReferentielExercices } from "../lib/exercice-types";
 import { basculer, basculerFamille } from "../lib/filtres";
@@ -42,7 +41,7 @@ export function ExerciceEditeur({ exercice, referentiel }: Props) {
   const [dureeMin, setDureeMin] = useState(exercice?.dureeMin ?? 15);
   const [nbJoueurs, setNbJoueurs] = useState(exercice?.nbJoueurs ?? 12);
   const [rpe, setRpe] = useState(exercice?.rpe ?? 6);
-  const [terrain, setTerrain] = useState(exercice?.terrain ?? referentiel.terrains[0] ?? "");
+  const [terrain, setTerrain] = useState(exercice?.terrain ?? "");
   const [objectif, setObjectif] = useState(exercice?.objectif ?? "");
   const [consignes, setConsignes] = useState(exercice?.consignes ?? "");
   const [variantes, setVariantes] = useState(exercice?.variantes ?? "");
@@ -133,7 +132,7 @@ export function ExerciceEditeur({ exercice, referentiel }: Props) {
 
       {lectureSeule && (
         <p role="status" className="panel-inset border-l-2 border-amber p-3 text-sm text-ink">
-          {exercice?.exemple ? "Exemple fourni avec l'app : il ne se modifie pas." : "Cet exercice est celui d'un collègue : seuls son auteur et un référent du club le modifient."} Duplique-le dans ton club pour l'adapter.
+          {exercice?.exemple ? "Exemple fourni avec l'app : il ne se modifie pas." : "Cet exercice est celui d'un collègue : seul son auteur le modifie."} Duplique-le dans ton club pour l'adapter.
         </p>
       )}
 
@@ -178,8 +177,15 @@ export function ExerciceEditeur({ exercice, referentiel }: Props) {
                 <input id="ex-joueurs" type="number" min={1} max={60} className="inp w-full" value={nbJoueurs} disabled={lectureSeule} onChange={(e) => setNbJoueurs(Number(e.target.value))} />
               </div>
               <div>
-                <span className={champ} id="ex-terrain-l">Terrain</span>
-                <Select valeur={terrain} onChange={setTerrain} disabled={lectureSeule} ariaLabel="Terrain" className="select-fm w-full" options={referentiel.terrains.map((t) => ({ valeur: t, libelle: t }))} />
+                <label htmlFor="ex-terrain" className={champ}>Dimensions du terrain</label>
+                <input id="ex-terrain" className="inp w-full" value={terrain} maxLength={40} disabled={lectureSeule} placeholder="ex. 30 × 20 m" onChange={(e) => setTerrain(e.target.value)} />
+                {!lectureSeule && (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Dimensions courantes">
+                    {referentiel.terrains.map((t) => (
+                      <button key={t} type="button" onClick={() => setTerrain(t)} className="rounded-full border border-line px-2.5 py-0.5 text-[11px] text-muted hover:text-ink">{t}</button>
+                    ))}
+                  </div>
+                )}
               </div>
               <div>
                 <label htmlFor="ex-rpe" className={champ}>Intensité visée : <span className="tabular-nums">{rpe}</span> / 10 · <span className={niveau.classe.replace(/px-2|rounded-full|bg-\S+/g, "").trim()}>{niveau.libelle}</span></label>

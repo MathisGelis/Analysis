@@ -44,11 +44,11 @@ export class ExercicesService implements OnApplicationBootstrap {
     return e.clubId === null || ctx.admin || (!!ctx.clubId && e.clubId === ctx.clubId);
   }
 
-  /** Editable: a club exercise, by its author, a club referent or an administrator. Examples are never editable. */
+  /** Editable: a club exercise, by its author only (an administrator keeps the right for moderation). Examples are never editable. */
   private modifiable(ctx: ContexteAcces, e: Exercice): boolean {
     if (e.clubId === null) return false;
     if (ctx.admin) return true;
-    return e.clubId === ctx.clubId && (ctx.referent || e.auteurId === ctx.compte.id);
+    return e.clubId === ctx.clubId && e.auteurId === ctx.compte.id;
   }
 
   private versDto(ctx: ContexteAcces, e: Exercice): ExerciceDto {
@@ -136,7 +136,7 @@ export class ExercicesService implements OnApplicationBootstrap {
   async modifier(ctx: ContexteAcces, id: string, dto: EnregistrerExerciceDto): Promise<ExerciceDto> {
     const e = await this.charger(ctx, id);
     if (e.clubId === null) throw new ForbiddenException("Exemple fourni : duplique-le pour le modifier.");
-    if (!this.modifiable(ctx, e)) throw new ForbiddenException("Seul l'auteur ou un référent du club peut modifier cet exercice.");
+    if (!this.modifiable(ctx, e)) throw new ForbiddenException("Seul l'auteur peut modifier cet exercice.");
     this.appliquer(e, dto);
     return this.versDto(ctx, await this.repo.save(e));
   }
@@ -144,7 +144,7 @@ export class ExercicesService implements OnApplicationBootstrap {
   async supprimer(ctx: ContexteAcces, id: string): Promise<{ ok: true; id: string }> {
     const e = await this.charger(ctx, id);
     if (e.clubId === null) throw new ForbiddenException("Exemple fourni : il ne peut pas être supprimé.");
-    if (!this.modifiable(ctx, e)) throw new ForbiddenException("Seul l'auteur ou un référent du club peut supprimer cet exercice.");
+    if (!this.modifiable(ctx, e)) throw new ForbiddenException("Seul l'auteur peut supprimer cet exercice.");
     await this.repo.remove(e);
     return { ok: true, id };
   }

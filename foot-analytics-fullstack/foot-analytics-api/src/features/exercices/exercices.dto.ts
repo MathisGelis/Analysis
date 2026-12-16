@@ -5,7 +5,6 @@ import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, IsString,
 
 import { CATEGORIES_EXERCICE, IDS_THEMES } from "./referentiel-exercices";
 
-const TERRAINS = ["30 × 20 m", "40 × 30 m", "Demi-terrain", "Terrain entier"];
 
 export class SousThemeDto {
   @ApiProperty() id: string;
@@ -45,7 +44,7 @@ export class EnregistrerExerciceDto {
   @ApiProperty() @IsInt() @Min(1) @Max(240) dureeMin: number;
   @ApiProperty() @IsInt() @Min(1) @Max(60) nbJoueurs: number;
   @ApiProperty() @IsInt() @Min(1) @Max(10) rpe: number;
-  @ApiPropertyOptional() @IsOptional() @IsIn(TERRAINS) terrain?: string;
+  @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(40) terrain?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(2000) objectif?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(2000) consignes?: string;
   @ApiPropertyOptional() @IsOptional() @IsString() @MaxLength(2000) variantes?: string;

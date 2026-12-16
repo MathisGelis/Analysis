@@ -91,7 +91,7 @@ describe("exercise library: routes", () => {
     expect((await t.appel(autreClub)("POST", `/exercices/${cree.corps.id}/dupliquer`)).statut).toBe(404);
   });
 
-  it("only the author, a club referent or an administrator edits or deletes a club exercise", async () => {
+  it("only the author edits or deletes a club exercise, not even a club referent", async () => {
     const auteur = await educateur();
     const id = (await t.appel(auteur)("POST", "/exercices", exercice({ nom: "À modifier" }))).corps.id;
 
@@ -99,16 +99,17 @@ describe("exercise library: routes", () => {
     expect((await t.appel(collegue)("PATCH", `/exercices/${id}`, exercice({ nom: "Piraté" }))).statut).toBe(403);
     expect((await t.appel(collegue)("DELETE", `/exercices/${id}`)).statut).toBe(403);
 
-    const ok = await t.appel(auteur)("PATCH", `/exercices/${id}`, exercice({ nom: "Modifié par l'auteur", rpe: 8, themes: ["pressing"] }));
+    const ok = await t.appel(auteur)("PATCH", `/exercices/${id}`, exercice({ nom: "Modifié par l'auteur", rpe: 8, themes: ["pressing"], terrain: "25 × 18 m, couloir" }));
     expect(ok.statut).toBe(200);
-    expect(ok.corps).toMatchObject({ nom: "Modifié par l'auteur", rpe: 8, themes: ["pressing"] });
+    expect(ok.corps).toMatchObject({ nom: "Modifié par l'auteur", rpe: 8, themes: ["pressing"], terrain: "25 × 18 m, couloir" });
 
     const ref = await referent();
-    expect((await t.appel(ref)("PATCH", `/exercices/${id}`, exercice({ nom: "Revu par le référent" }))).statut).toBe(200);
+    expect((await t.appel(ref)("PATCH", `/exercices/${id}`, exercice({ nom: "Revu par le référent" }))).statut).toBe(403);
+    expect((await t.appel(ref)("DELETE", `/exercices/${id}`)).statut).toBe(403);
     // A referent of ANOTHER club does not reach it.
     expect((await t.appel(await referent(m.mions.id))("PATCH", `/exercices/${id}`, exercice())).statut).toBe(404);
 
-    expect((await t.appel(ref)("DELETE", `/exercices/${id}`)).corps).toEqual({ ok: true, id });
+    expect((await t.appel(auteur)("DELETE", `/exercices/${id}`)).corps).toEqual({ ok: true, id });
     expect((await t.appel(auteur)("GET", `/exercices/${id}`)).statut).toBe(404);
   });
 
@@ -173,7 +174,7 @@ describe("exercise library: routes", () => {
     await refuse({ dureeMin: 0 });
     await refuse({ dureeMin: 500 });
     await refuse({ nbJoueurs: 100 });
-    await refuse({ terrain: "Parking" });
+    await refuse({ terrain: "x".repeat(41) });
     await refuse({ objectif: "x".repeat(2001) });
     await refuse({ schema: [{ t: "tank", x: 1, y: 1 }] });
     await refuse({ schema: [{ t: "plot", x: 999, y: 1 }] });
