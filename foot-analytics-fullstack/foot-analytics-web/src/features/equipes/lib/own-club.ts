@@ -1,16 +1,6 @@
-// src/features/equipes/lib/own-club.ts
-//
-// Identifiant du club "proprietaire" (celui que le coach entraine), cote serveur.
-//
-// Priorite :
-//  1. Si l'utilisateur connecte n'est pas admin ET a un clubId dans son jeton, on force ce clubId (impossible de
-//     contourner via le cookie ownClubId).
-//  2. Sinon (admin ou pas de jeton) : cookie ownClubId
-//  3. Sinon : env NEXT_PUBLIC_CLUB_ID
-//  4. Sinon : "chapo"
-//
-// A utiliser uniquement dans les Server Components / Route Handlers.
-// Pour les Client Components, utiliser `useOwnClubId()` du contexte.
+// Club "proprietaire" (celui que le coach entraine), cote serveur : le clubId du jeton pour un non-admin
+// (non contournable par le cookie), sinon le cookie ownClubId, sinon le club par defaut.
+// Serveur uniquement ; cote Client Component : `useOwnClubId()`.
 
 import { cookies } from "next/headers";
 

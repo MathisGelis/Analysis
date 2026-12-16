@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/rapport-apres-match.ts
-//
 // LE RAPPORT D'APRES-MATCH EN POWERPOINT (et en PDF via LibreOffice) : resume du match, statistiques comparees, buts par tranche, carte des tirs,
 // compo et mouvements (remplacements, rouges, changements de systeme), lectures du jeu et bilan de l'entraineur. Tout vient de ce qui a ete
 // saisi en direct et en apres-match ; une section sans donnee n'est pas fabriquee. Le fichier est pret a envoyer au staff ou aux joueurs.

@@ -1,9 +1,5 @@
-// src/features/analyse/rapport-pptx-pages.ts
-//
-// LES PAGES D'ANALYSE du rapport d'avant-match en PowerPoint : huit pages qui n'existent pas dans le modele du staff et
-// que l'on ajoute dans son style (rond d'en-tete, petit libelle vert, grand titre, cartes arrondies, pied de page). Elles
-// portent tout ce que le rapport sait et que les sept pages du modele ne peuvent pas contenir : rien n'est coupe.
-// Chaque page rend le XML d'une diapositive ; ses formes sont natives (textes, tableaux), donc modifiables dans PowerPoint.
+// Huit pages d'analyse ajoutees au modele du staff dans son style (rond d'en-tete, libelle vert, grand titre, cartes, pied
+// de page). Chaque page rend le XML d'une diapositive aux formes natives, modifiables dans PowerPoint ; rien n'est coupe.
 
 import { ContenuRapport, PageAnalyse } from "./rapport-pptx-contenu";
 import {

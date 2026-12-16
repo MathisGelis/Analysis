@@ -1,5 +1,3 @@
-// src/common/dates.ts
-//
 // Dates des feuilles de match et du calendrier : "2026-03-15" (ISO) ou "15/03/2026" (FFF). Fonctions pures.
 
 /** Parse "2026-03-15" ou "15/03/2026" (ou "-") en timestamp UTC, sinon null. */

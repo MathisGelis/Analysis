@@ -1,8 +1,6 @@
 "use client";
-// src/features/fmi/lib/import-context.tsx
-//
-// Fournit le store des imports FMI (voir import-store.ts) a toute l'application : la liste et les envois survivent
-// a la navigation. Monte dans le layout, sous SessionProvider.
+// Fournit le store des imports FMI a toute l'application : la liste et les envois survivent a la navigation. Monte dans
+// le layout, sous SessionProvider.
 
 import { createContext, useContext, useEffect, useRef, useSyncExternalStore } from "react";
 

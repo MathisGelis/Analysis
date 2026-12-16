@@ -1,16 +1,7 @@
 "use client";
-// src/features/saisons/components/SaisonGuard.tsx
-//
-// Encadre une page dont les ACTIONS n'ont de sens que sur la saison en
-// cours ou a venir (/tactique, /calendrier). La LECTURE reste toujours
-// possible : consulter la tactique d'un match passe ou le calendrier d'une
-// ancienne saison est legitime.
-//
-//  - saison active ou a venir : la page s'affiche normalement (on peut
-//    preparer la saison suivante) ;
-//  - saison passee : la page s'affiche avec un bandeau "consultation
-//    seule" et les enfants sont informes via useLectureSeule() pour
-//    desactiver leurs boutons d'ajout / modification / suppression.
+// Encadre une page dont les ACTIONS n'ont de sens que sur la saison en cours ou a venir ; la LECTURE reste toujours
+// possible. Sur une saison passee, un bandeau "consultation seule" s'affiche et les enfants lisent useLectureSeule()
+// pour desactiver leurs boutons d'ajout / modification / suppression.
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { AlertCircle, Info } from "lucide-react";

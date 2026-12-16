@@ -1,5 +1,3 @@
-// src/features/apres-match/apres-match.service.ts
-//
 // L'apres-match de MON equipe : la note de chaque joueur (staff seulement), la note de l'arbitre, les blessures signalees en direct
 // et le bilan de l'entraineur. Le temps de jeu et les faits de chaque joueur viennent du direct (voir temps-de-jeu.ts).
 

@@ -1,7 +1,4 @@
-// src/app/calendrier/page.tsx
-//
-// Route /calendrier : la page vit dans features/calendrier. Fermee sur une saison passee (voir
-// features/shell/lib/acces-pages.ts).
+// Route /calendrier. Fermee sur une saison passee.
 
 import CalendrierPage from "@/features/calendrier/components/CalendrierPage";
 import { GardePage } from "@/features/shell/components/GardePage";

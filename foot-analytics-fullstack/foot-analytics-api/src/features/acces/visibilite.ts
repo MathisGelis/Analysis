@@ -1,5 +1,3 @@
-// src/features/acces/visibilite.ts
-//
 // Matrice de visibilite entre clubs : ce qu'un compte voit d'un joueur selon qu'il est de SON club ou d'un autre.
 // C'est l'UNIQUE definition de la regle ; elle est appliquee :
 //   - par les controleurs (ContexteAcces.masquerPrive, filtrage des blessures, des seances...) ;
@@ -110,10 +108,8 @@ function clubDe(o: Record<string, unknown>, parent: Contexte): { connu: boolean;
 }
 
 /**
- * Parcourt une reponse et masque les champs prives de tout objet appartenant a un club que `gereClub` refuse. Un
- * objet appartient au club de son `clubId` ; sans clubId, a celui de son cote d'un match (lignes de feuille "dom" /
- * "ext" sous un match), sinon a celui de l'objet qui le contient (le onze d'un adversaire, ses entraineurs...).
- * Un objet dont le club est inconnu (ni clubId, ni parent porteur d'un club) n'est pas modifie.
+ * Masque les champs prives de tout objet d'une reponse appartenant a un club que `gereClub` refuse. Un objet appartient au club de son
+ * `clubId` ; sans clubId, a celui de son cote de match ("dom" / "ext") ou de l'objet qui le contient. Club inconnu : objet non modifie.
  */
 export function filtrerReponse<T>(
   valeur: T,

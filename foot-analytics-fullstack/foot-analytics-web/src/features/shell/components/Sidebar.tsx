@@ -1,4 +1,3 @@
-// src/features/shell/components/Sidebar.tsx
 "use client";
 
 import Link from "next/link";
@@ -138,10 +137,8 @@ function Contenu({
 }
 
 /**
- * Bureau (>= 1024 px) ou non ; null avant la mesure. Le contenu de la barre laterale
- * n'est monte qu'UNE fois : deux exemplaires (bureau masque + tiroir mobile) auraient
- * chacun leur selecteur d'equipe, avec leurs propres listes, et se contrediraient apres
- * un changement de saison.
+ * Bureau (>= 1024 px) ou non ; null avant la mesure. Le contenu de la barre laterale n'est monte qu'UNE fois : deux
+ * exemplaires auraient chacun leur selecteur d'equipe et se contrediraient apres un changement de saison.
  */
 function useBureau(): boolean | null {
   const [bureau, setBureau] = useState<boolean | null>(null);

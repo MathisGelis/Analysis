@@ -1,5 +1,3 @@
-// src/features/ia/lib/ia-format.ts
-//
 // Mise en forme et lecture des resultats de l'IA pour l'ecran admin. Fonctions pures.
 
 import type {

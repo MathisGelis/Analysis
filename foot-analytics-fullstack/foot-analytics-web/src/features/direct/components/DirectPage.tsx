@@ -1,9 +1,7 @@
 "use client";
 
-// src/features/direct/components/DirectPage.tsx
-//
-// L'ecran du direct d'un match : tableau de marque et chrono, grille d'actions, derniers evenements, frise. Un seul ecran qui
-// s'adapte : une colonne sur telephone (la frise s'ouvre a part), deux colonnes (saisie | frise) sur grand ecran.
+// L'ecran du direct d'un match : tableau de marque et chrono, grille d'actions, derniers evenements, frise. Une colonne sur
+// telephone (la frise s'ouvre a part), deux colonnes (saisie | frise) sur grand ecran.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";

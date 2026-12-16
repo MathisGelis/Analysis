@@ -1,5 +1,3 @@
-// src/features/shell/components/PageIndisponible.tsx
-//
 // Ce que l'on voit quand on ouvre, par son adresse, une page qui n'est pas ouverte a ce compte sur cette saison. La
 // navigation ne propose pas ces pages ; ceci ne sert qu'aux liens anciens ou tapes a la main.
 

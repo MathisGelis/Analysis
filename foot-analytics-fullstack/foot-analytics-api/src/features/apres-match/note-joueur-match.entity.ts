@@ -1,5 +1,3 @@
-// src/features/apres-match/note-joueur-match.entity.ts
-
 import { Column, Entity, Index, PrimaryColumn, UpdateDateColumn } from "typeorm";
 
 /**

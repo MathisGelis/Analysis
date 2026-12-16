@@ -1,12 +1,6 @@
-// src/features/ia/ia-donnees.ts
-//
-// DONNEES D'ENTRAINEMENT : toutes les feuilles de match (FMI) de la base, classees par date et regroupees par semaine.
-//
-// Chaque match donne DEUX feuilles d'equipe (celle des recevants, celle des visiteurs). Une equipe est identifiee d'une
-// saison a l'autre (club + categorie, et division quand un club aligne plusieurs equipes : la poule change d'une saison a l'autre), pour que le
-// premier match d'une saison puisse s'appuyer sur la fin de la precedente. Les semaines jouent le role des "journees" :
-// toutes les rencontres d'un meme week-end forment une etape, que l'entrainement prediit d'un bloc avant de la decouvrir.
-// Fonctions pures.
+// Toutes les feuilles de match (FMI) classees par date et regroupees par semaine ; chaque match donne DEUX feuilles d'equipe.
+// Une equipe est identifiee d'une saison a l'autre (club + categorie, + division si un club aligne plusieurs equipes : la poule change).
+// Une semaine joue le role de journee : ses rencontres forment une etape predite d'un bloc. Fonctions pures.
 
 import { parseDateFlexible } from "@/common/dates";
 import { normaliser } from "@/common/fuzzy";

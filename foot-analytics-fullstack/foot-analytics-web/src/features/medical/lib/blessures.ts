@@ -1,8 +1,4 @@
-// src/features/medical/lib/blessures.ts
-//
-// Helpers partages pour le calcul des jours manques par blessure :
-//  - terminees : retourEstime - dateDebut
-//  - en cours  : aujourd'hui - dateDebut
+// Calcul des jours manques par blessure.
 
 export interface BlessureLite {
   id: string;
@@ -37,12 +33,7 @@ function parseDate(s?: string | null): Date | null {
   return null;
 }
 
-/**
- * Nombre de jours manques par une blessure.
- *  - Si terminee (retourEstime) -> retourEstime - dateDebut
- *  - Si en cours -> aujourd'hui - dateDebut
- * Retourne 0 si dates inutilisables.
- */
+/** Jours manques : retourEstime (ou aujourd'hui si en cours) - dateDebut ; 0 si les dates sont inutilisables. */
 export function joursManques(b: BlessureLite, now: Date = new Date()): number {
   const debut = parseDate(b.dateDebut);
   if (!debut) return 0;

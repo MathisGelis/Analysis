@@ -1,5 +1,3 @@
-// src/features/ia/ia-reglage.entity.ts
-
 import { Column, Entity, PrimaryColumn } from "typeorm";
 
 import type { ReglagePlanning } from "./ia-planning";

@@ -1,5 +1,3 @@
-// src/features/fmi/lib/reconstruction.ts
-//
 // Reconstruction des effectifs et du classement en tache de fond : on la lance (POST /derivation/rebuild/tache), puis
 // on relit son etat jusqu'a la fin. Une seule longue requete serait coupee au bout de 2 minutes par le relais Vercel
 // -> API (502) alors que la reconstruction continue sur le serveur. Logique pure : les appels et l'attente sont injectes.

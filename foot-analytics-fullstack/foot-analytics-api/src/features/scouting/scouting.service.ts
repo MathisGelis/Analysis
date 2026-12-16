@@ -1,13 +1,5 @@
-// src/features/scouting/scouting.service.ts
-//
-// Saison : un rapport est un document date. Avec `saisonId`, on ne garde que
-// ceux dont la date tombe dans cette saison (1er juillet -> 30 juin) ; un rapport
-// sans date lisible n'appartient qu'a la saison active.
-//
-// IMPORTANT : `findByClub` retourne null si aucun rapport trouve (au
-// lieu de throw NotFoundException). Le front consomme cette route pour
-// afficher un placeholder "pas de rapport" sur la fiche club — un 404
-// generait un warning inutile en boucle dans les logs.
+// Saison : un rapport est un document date. Avec `saisonId`, on ne garde que ceux dont la date tombe dans cette saison (1er juillet -> 30 juin) ;
+// un rapport sans date lisible n'appartient qu'a la saison active.
 
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -38,7 +30,7 @@ export class ScoutingService {
   async findAll(clubId?: string, saisonId?: string, visible: (r: RapportScouting) => boolean = () => true) {
     return (await this.dansSaison(await this.repo.find({ where: clubId ? { clubId } : {} }), saisonId)).filter(visible);
   }
-  /** Rapport le plus recent pour ce club (dans la saison si donnee), null si aucun (pas de 404). */
+  /** Rapport le plus recent pour ce club (dans la saison si donnee), null si aucun : pas de 404, le front affiche alors un placeholder. */
   async findLatestByClub(
     clubId: string,
     saisonId?: string,

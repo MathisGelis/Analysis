@@ -1,5 +1,3 @@
-// src/features/equipes/equipe.entity.ts
-
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, Relation } from "typeorm";
 
 import { Club } from "@/features/clubs/club.entity";

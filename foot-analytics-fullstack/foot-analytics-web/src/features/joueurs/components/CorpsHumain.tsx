@@ -1,5 +1,3 @@
-// src/features/joueurs/components/CorpsHumain.tsx
-//
 // Silhouette frontale style FM/EA Sports avec points rouges sur les
 // zones blessees. Le mapping localisation -> coordonnees fait
 // correspondre les libelles FFF/FMI a une position du corps.

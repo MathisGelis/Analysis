@@ -1,5 +1,3 @@
-// src/middleware.ts
-//
 // Middleware execute AVANT tout rendu de page et devant le relais vers l'API. Quatre responsabilites :
 //
 // 0. Content-Security-Policy par nonce sur chaque page (voir shared/lib/securite-http.ts) : le nonce est transmis aux

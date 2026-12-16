@@ -1,11 +1,5 @@
-// src/features/coachs/fiche-coach.ts
-//
-// Fiche d'un entraineur (ou membre du staff) : bilan des matchs ou il etait sur le banc, par saison et
-// par club, parcours de clubs, liste des matchs. Fonction pure, construite sur les participations
-// `staff_matchs` (un coach, un match, un cote, ses fonctions sur la feuille).
-//
-// Comme les cumuls de derivation, elle ignore les participations sans fonction de banc (DR = delegue
-// de rencontre) et les matchs non joues.
+// Fiche d'un entraineur (ou membre du staff) : bilan des matchs ou il etait sur le banc, par saison et par club, parcours de clubs, liste des matchs. Fonction pure sur les
+// participations `staff_matchs` (un coach, un match, un cote, ses fonctions). Elle ignore les participations sans fonction de banc (DR = delegue de rencontre) et les matchs non joues.
 
 import { estMatchJoue } from "@/features/matchs/match-joue";
 import { parseDateFlexible } from "@/common/dates";

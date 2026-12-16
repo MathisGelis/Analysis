@@ -1,5 +1,3 @@
-// test/features/ia/ligue.ts
-//
 // Une ligue synthetique deterministe pour les tests de l'IA : des clubs qui jouent chaque semaine, onze de base fixe
 // avec des absences tirees au sort (generateur congruentiel, graine fixe), les remplacants (choisis au hasard) prenant le numero des partis.
 

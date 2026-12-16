@@ -1,5 +1,3 @@
-// src/features/tactiques/plan-realise.ts
-//
 // Plan de jeu CONTRE REALISE : ce que le staff avait prepare (dispositif, onze, banc, capitaine) mis
 // en regard de la feuille de match reellement jouee. Fonction pure : les joueurs du plan sont des
 // identifiants d'effectif, la feuille ne porte que des noms (et parfois des licences), donc le

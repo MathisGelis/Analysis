@@ -1,4 +1,3 @@
-// src/features/seed/seed.cli.ts
 // Permet de relancer le seed manuellement : `npm run seed`
 import { NestFactory } from "@nestjs/core";
 

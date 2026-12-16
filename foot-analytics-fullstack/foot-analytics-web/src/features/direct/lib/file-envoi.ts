@@ -1,5 +1,3 @@
-// src/features/direct/lib/file-envoi.ts
-//
 // La file des ecritures en attente d'envoi : ce que l'ecran montre tout de suite (un tir saisi compte deja au score) et que le
 // reseau confirme ensuite. Fonctions pures : le hook fait les envois, ici on dit seulement ce qui s'affiche.
 

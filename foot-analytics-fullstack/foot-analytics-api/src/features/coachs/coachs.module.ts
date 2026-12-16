@@ -1,5 +1,3 @@
-// src/features/coachs/coachs.module.ts
-
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 

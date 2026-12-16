@@ -1,5 +1,3 @@
-// src/features/derivation/derivation.controller.ts
-
 import { ApiCreatedResponse, ApiOkResponse, ApiResponse } from "@nestjs/swagger";
 import { ResultatLibreDto } from "@/openapi/reponses.dto";
 import { Controller, Get, HttpCode, NotFoundException, Param, Post, Query, UseGuards } from "@nestjs/common";

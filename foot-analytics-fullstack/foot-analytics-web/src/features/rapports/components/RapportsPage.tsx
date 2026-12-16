@@ -1,11 +1,6 @@
-// src/features/rapports/components/RapportsPage.tsx
-//
-// RAPPORTS : l'unique point d'entree pour preparer un match, analyser une equipe et suivre un adversaire. Chaque club de la
-// saison a un dossier de trois documents (pre-match avec ses predictions, analyse d'equipe, scouting), ouverts depuis sa
-// ligne ; le prochain match se prepare en un clic. Le scouting et les predictions n'ont plus de page a part.
-//
-// Tout est lu sur la saison choisie : clubs qui ont une equipe cette saison (ceux de ma poule en premier), rapports de
-// scouting dates dans la saison. Sur une saison passee, le pre-match n'est plus propose (il n'y a pas de match a preparer).
+// RAPPORTS : point d'entree unique pour preparer un match, analyser une equipe et suivre un adversaire ; chaque club de
+// la saison a un dossier de trois documents (pre-match, analyse d'equipe, scouting). Tout est lu sur la saison choisie ;
+// sur une saison passee, le pre-match n'est plus propose (pas de match a preparer).
 
 import Link from "next/link";
 import { CalendarClock, FileText, Info, Target, TrendingUp } from "lucide-react";

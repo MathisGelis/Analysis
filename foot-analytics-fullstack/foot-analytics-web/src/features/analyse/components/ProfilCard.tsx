@@ -1,5 +1,3 @@
-// src/features/analyse/components/ProfilCard.tsx
-//
 // Profil des scores : combien de matchs sans encaisser / sans marquer, serres, gros ecarts,
 // et la comparaison des deux moities de saison.
 

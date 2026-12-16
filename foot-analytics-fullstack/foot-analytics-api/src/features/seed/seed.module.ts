@@ -1,4 +1,3 @@
-// src/features/seed/seed.module.ts
 import { ApiCreatedResponse } from "@nestjs/swagger";
 import { ResultatLibreDto } from "@/openapi/reponses.dto";
 import { Module, Controller, Post } from "@nestjs/common";

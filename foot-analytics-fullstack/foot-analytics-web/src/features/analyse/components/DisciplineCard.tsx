@@ -1,5 +1,3 @@
-// src/features/analyse/components/DisciplineCard.tsx
-//
 // Cartons : total, rythme par match (recent contre avant) et repartition par tranche de
 // 15 minutes quand la feuille de match donne la minute.
 

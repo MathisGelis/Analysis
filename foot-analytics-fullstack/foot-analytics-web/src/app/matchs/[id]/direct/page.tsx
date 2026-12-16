@@ -1,5 +1,3 @@
-// src/app/matchs/[id]/direct/page.tsx
-//
 // Route /matchs/[id]/direct : le direct d'un match (saisie des evenements pendant la rencontre, ou apres coup).
 
 import DirectPage from "@/features/direct/components/DirectPage";

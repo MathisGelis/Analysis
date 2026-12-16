@@ -1,12 +1,7 @@
 "use client";
-// src/features/recherche-joueurs/components/RechercheJoueursPage.tsx
-//
-// Recherche avancee de joueurs (scouting, recrutement) : « un attaquant qui a joue en U16 R2 la saison derniere et qui
-// n'a pas de club cette saison ». Le formulaire est traduit en criteres (lib/recherche-joueurs.ts) et envoye en POST a
-// l'API, qui cherche dans les feuilles de match importees, sans aucune donnee privee d'un club.
-//
-// Les criteres (identifiants et codes, jamais un nom) sont recopies dans l'URL : revenir d'une fiche joueur rouvre la
-// meme recherche.
+// Recherche avancee de joueurs (scouting) : le formulaire est traduit en criteres et envoye en POST a l'API, qui cherche
+// dans les feuilles importees, sans aucune donnee privee d'un club. Les criteres (identifiants et codes, jamais un nom)
+// sont recopies dans l'URL : revenir d'une fiche joueur rouvre la meme recherche.
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";

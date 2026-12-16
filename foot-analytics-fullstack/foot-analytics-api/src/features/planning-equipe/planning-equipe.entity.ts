@@ -1,5 +1,3 @@
-// src/features/planning-equipe/planning-equipe.entity.ts
-//
 // Ce que le staff prevoit pour son equipe et qui ne vient d'aucune feuille de match : les jours d'entrainement recurrents et les
 // evenements « autre » du calendrier (reunion, deplacement...). Garde cote serveur, par equipe : le meme calendrier sur tous les
 // appareils des personnes qui gerent l'equipe (avant, un simple stockage du navigateur, perdu en changeant d'appareil).

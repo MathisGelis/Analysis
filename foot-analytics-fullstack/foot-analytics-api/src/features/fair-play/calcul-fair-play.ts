@@ -1,5 +1,3 @@
-// src/features/fair-play/calcul-fair-play.ts
-//
 // Fair-play points: pure functions, no I/O.
 // A team's sanctions are counted by suspension length; each length has a weight, the weighted sum is the team's
 // total, and from a threshold on the team loses points in the standings.

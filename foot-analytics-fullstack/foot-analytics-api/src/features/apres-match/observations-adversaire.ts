@@ -1,9 +1,5 @@
-// src/features/apres-match/observations-adversaire.ts
-//
-// Ce que le staff observe de l'ADVERSAIRE pendant un match, rempli apres le match avec de petits selecteurs : dispositif, joueurs
-// marquants, points forts et faibles, sorties de balle, gardien, transitions, structures, pressing, couloirs, coups de pied arretes.
-// Le catalogue ci-dessous decrit les sections et leurs choix : le serveur le fournit a l'ecran (qui l'affiche tel quel) et valide
-// chaque saisie contre lui. Fonctions pures.
+// Ce que le staff observe de l'ADVERSAIRE pendant un match, rempli apres le match avec de petits selecteurs (dispositif, joueurs marquants, points forts et faibles,
+// sorties de balle, gardien, transitions, structures, pressing, couloirs, coups de pied arretes). Le serveur fournit le catalogue a l'ecran et valide chaque saisie contre lui. Fonctions pures.
 
 import { BadRequestException } from "@nestjs/common";
 

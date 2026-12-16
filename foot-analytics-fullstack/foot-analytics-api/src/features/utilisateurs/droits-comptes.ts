@@ -1,10 +1,5 @@
-// src/features/utilisateurs/droits-comptes.ts
-//
-// Qui peut gerer quels comptes. Trois roles :
-//   - admin   : tous les comptes, de tous les clubs, tous les roles ;
-//   - referent: le referent d'un club ; il ne voit et ne gere que les comptes "user" (educateurs) de SON club ;
-//   - user    : un educateur, aucun droit de gestion.
-// Fonctions pures ; le service les applique et verifie l'existence des equipes.
+// Qui peut gerer quels comptes. admin : tous les comptes de tous les clubs, tous les roles. referent : seulement les comptes "user"
+// (educateurs) de SON club. user : aucun droit de gestion. Fonctions pures ; le service les applique et verifie l'existence des equipes.
 
 export const ROLES = ["admin", "referent", "user"] as const;
 export type Role = (typeof ROLES)[number];

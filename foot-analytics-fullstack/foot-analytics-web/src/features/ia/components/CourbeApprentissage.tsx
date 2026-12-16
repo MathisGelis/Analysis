@@ -1,9 +1,6 @@
 "use client";
-// src/features/ia/components/CourbeApprentissage.tsx
-//
-// La courbe d'apprentissage : pour chaque semaine de matchs, la part des titulaires bien predits (ou des postes exacts)
-// par l'IA et par les trois methodes simples de reference, calculee AVANT de decouvrir la semaine. Quatre traits qui se
-// distinguent par leur style (plein, tirets, points) et pas seulement par leur couleur ; info-bulle au survol.
+// Part des titulaires bien predits (ou des postes exacts) par semaine, calculee AVANT de decouvrir la semaine.
+// Les quatre traits se distinguent par leur style (plein, tirets, points) et pas seulement par leur couleur.
 
 import { useEffect, useId, useRef, useState } from "react";
 

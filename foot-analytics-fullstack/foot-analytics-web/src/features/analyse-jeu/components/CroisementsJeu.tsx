@@ -1,9 +1,7 @@
 "use client";
 
-// src/features/analyse-jeu/components/CroisementsJeu.tsx
-//
-// Le jeu saisi rapproche de ce que le rapport mesure deja : danger, impact des joueurs, rotation et charge, dispositif. On montre
-// des ecarts et des correlations avec leur effectif ; jamais une cause.
+// Le jeu saisi rapproche des mesures du rapport (danger, impact des joueurs, rotation et charge, dispositif) :
+// des ecarts et des correlations avec leur effectif, jamais une cause.
 
 import { BarsChart } from "@/shared/ui/Charts";
 

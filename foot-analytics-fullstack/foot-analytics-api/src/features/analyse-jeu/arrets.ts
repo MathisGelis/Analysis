@@ -1,11 +1,6 @@
-// src/features/analyse-jeu/arrets.ts
-//
-// LES ARRETS DU GARDIEN d'un match : un tir adverse arrete (cadre, ou penalty arrete) est un arret, sans double saisie ; la touche
-// « Arret » du direct reste pour un arret qui n'est pas saisi comme tir. On garde le plus grand des deux comptes (jamais la somme :
-// un meme arret pourrait etre note deux fois), comme le fait `compteurs` (direct/stats-direct.ts).
-//
-// Chaque arret est attribue au gardien en jeu a cette minute : le gardien de depart (avant-match), remplace quand un remplacement
-// le fait sortir. Sans gardien connu, l'arret compte pour l'equipe mais pas pour un joueur. Fonction pure.
+// Un tir adverse arrete (cadre, ou penalty arrete) est un arret, sans double saisie ; la touche "Arret" du direct reste pour un arret
+// non saisi comme tir. On garde le plus grand des deux comptes (jamais la somme : un meme arret pourrait etre note deux fois).
+// Un arret va au gardien en jeu a cette minute (le gardien de depart, remplace s'il sort) ; sans gardien connu, il compte pour l'equipe seule.
 
 import { estBut, estTirArrete } from "../direct/stats-direct";
 import type { MatchJeu } from "./jeu-equipe";

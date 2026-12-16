@@ -1,5 +1,3 @@
-// src/features/direct/lib/direct-types.ts
-//
 // Ce que l'API du direct renvoie (voir foot-analytics-api/src/features/direct) et le vocabulaire des actions.
 
 export type Cote = "dom" | "ext";

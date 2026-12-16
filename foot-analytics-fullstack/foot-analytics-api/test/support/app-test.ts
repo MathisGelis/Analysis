@@ -1,13 +1,5 @@
-// test/support/app-test.ts
-//
-// Application COMPLETE (vrais modules, vrais gardes) sur une base de test neuve, ecoutant sur un port libre, pour les
-// tests d'acces : on y appelle l'API avec les jetons de vrais comptes (admin, referent, educateur) et on verifie
-// ce que chacun peut lire et ecrire. Aucune route n'est mockee.
-//
-//   const t = await creerAppTest();            // afterEach(() => t.fermer())
-//   const monde = await t.monde();             // 2 clubs, 3 saisons, equipes, matchs...
-//   const educ = await t.compte({ login: "LDURAND", role: "user", clubId: monde.ol.id, toutesSaisons: false });
-//   const r = await t.appel(educ)("GET", "/matchs");     // { statut: 200, corps: [...] }
+// Application COMPLETE (vrais modules, vrais gardes) sur une base de test neuve, ecoutant sur un port libre : on appelle l'API
+// avec les jetons de vrais comptes (admin, referent, educateur) et on verifie ce que chacun peut lire et ecrire. Aucune route mockee.
 
 import "reflect-metadata";
 import { INestApplication, Module, ValidationPipe } from "@nestjs/common";

@@ -1,9 +1,6 @@
-// src/features/coachs/components/CoachPage.tsx
-//
-// Fiche d'un entraineur (ou membre du staff) : son bilan sur les matchs ou il etait sur le banc, par
-// saison et par club, son parcours de clubs et ses matchs. Comme la fiche arbitre, elle suit la saison
-// choisie dans le selecteur par defaut (?portee=saison) ; ?portee=carriere montre tout l'historique.
-// Les bilans par saison et le parcours couvrent toujours toute la carriere.
+// Fiche d'un entraineur (ou membre du staff) : bilan sur les matchs ou il etait sur le banc, parcours de clubs et
+// matchs. Comme la fiche arbitre, elle suit la saison choisie par defaut (?portee=saison) ; ?portee=carriere montre
+// tout. Les bilans par saison et le parcours couvrent toujours toute la carriere.
 
 import { notFound } from "next/navigation";
 import Link from "next/link";

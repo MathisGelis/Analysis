@@ -1,5 +1,3 @@
-// src/features/tactiques/tactique.entity.ts
-
 import { Column, CreateDateColumn, Entity, Index, PrimaryColumn, UpdateDateColumn } from "typeorm";
 
 /**

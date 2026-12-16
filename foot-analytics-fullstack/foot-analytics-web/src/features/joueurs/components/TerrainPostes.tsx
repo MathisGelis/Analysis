@@ -1,23 +1,6 @@
-// src/features/joueurs/components/TerrainPostes.tsx
-//
-// Visualisation Football Manager : terrain vu de dessus avec des
-// pastilles sur les postes ou le joueur a evolue. L'intensite de
-// couleur depend du nombre d'apparitions a ce poste, et le chiffre
-// au centre du pastille indique le total.
-//
-// Convention numero -> poste (celle du staff, voir foot-analytics-api/src/features/matchs/numeros-postes.ts) :
-//   1  Gardien (GB)
-//   2  Defenseur droit (DD)
-//   3  Defenseur gauche (DG)
-//   4  Defenseur central droit (DCD)
-//   5  Defenseur central gauche (DCG)
-//   6  Milieu defensif (MDC)
-//   7  Ailier gauche (AG)
-//   8  Milieu central (MC)
-//   9  Buteur (BU)
-//   10 Milieu offensif (MO)
-//   11 Ailier droit (AD)
-//   16 Gardien aussi : compte sur la pastille du gardien (1)
+// Terrain vu de dessus avec des pastilles sur les postes ou le joueur a evolue : intensite de couleur et chiffre
+// proportionnels au nombre d'apparitions. Numero de maillot -> poste selon la convention du staff (1 GB ... 11 AD),
+// le 16 compte comme gardien ; les numeros 12+ sont des remplacants sans poste fixe.
 
 import React from "react";
 
@@ -28,10 +11,7 @@ interface Props {
   height?: number;
 }
 
-// Coordonnees relatives au viewBox 100 x 140 (terrain vu de dessus,
-// camp recevant en bas). L'origine SVG est en haut-gauche, on choisit
-// les positions par numero comme une 4-3-3 standard.
-// Convention : recevant attaque vers le haut.
+// Coordonnees dans le viewBox 100 x 140 (origine en haut a gauche), positions d'un 4-3-3 ; le recevant attaque vers le haut.
 const POSTES: Record<number, { x: number; y: number; label: string }> = {
   1:  { x: 50,  y: 124, label: "GB"  },
   2:  { x: 82,  y: 100, label: "DD"  },

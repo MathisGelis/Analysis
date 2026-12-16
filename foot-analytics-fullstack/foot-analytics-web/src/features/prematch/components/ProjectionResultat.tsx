@@ -1,5 +1,3 @@
-// src/features/prematch/components/ProjectionResultat.tsx
-//
 // Projection du resultat d'un match (modele de Poisson, ou score appris par l'IA) : probabilites de victoire, nul et defaite,
 // score le plus probable. Se tait (et dit pourquoi) quand l'echantillon est trop petit. Fonction du rapport pre-match.
 

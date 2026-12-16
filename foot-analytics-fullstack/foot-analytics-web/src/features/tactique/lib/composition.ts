@@ -1,7 +1,4 @@
-// src/features/tactique/lib/composition.ts
-//
-// Composition d'equipe : dispositifs, postes du terrain, suggestion du onze et points de vigilance.
-// Fonctions pures. La regle des joueurs mutes vient de features/tactique/lib/mutations.ts.
+// Composition d'equipe : dispositifs, postes du terrain, suggestion du onze et points de vigilance. Fonctions pures.
 
 import { bilanMutations, motifRefus } from "./mutations";
 
@@ -221,12 +218,9 @@ export interface OptionJoueur {
 }
 
 /**
- * Joueurs proposables pour un poste ou pour le banc. Chaque joueur porte la raison d'un eventuel refus :
- * indisponible, ou regle des mutes (le choix ferait depasser 6 mutes dont 2 hors delai). Le joueur
- * actuellement en place reste toujours choisissable.
- *  - `liste` : ids de toute la liste actuelle (titulaires + remplacants) ;
- *  - `ailleurs` : ids qui ne sont PAS proposables ici (deja places sur un autre poste) ;
- *  - un joueur deja sur le banc peut etre propose pour un poste : il ne compte pas deux fois dans la regle.
+ * Joueurs proposables pour un poste ou pour le banc, chacun avec la raison d'un eventuel refus : indisponible, ou regle des
+ * mutes (6 mutes dont 2 hors delai). Le joueur en place reste choisissable ; un joueur deja sur le banc peut etre propose pour
+ * un poste sans compter deux fois. `liste` : ids de la liste actuelle ; `ailleurs` : ids deja places ailleurs.
  */
 export function optionsJoueurs(entree: {
   joueurs: JoueurTactique[];
@@ -260,10 +254,9 @@ export function optionsJoueurs(entree: {
 }
 
 /**
- * Change de dispositif en gardant un maximum de joueurs a leur place : chaque joueur reste dans sa LIGNE
- * (defense, milieu, attaque) et prend le premier poste libre de cette ligne dans le nouveau dispositif.
- * Ceux qui n'ont plus de poste (passage a 3 defenseurs, par exemple) sortent dans `surplus`, pour
- * que le coach les place sur le banc au lieu de les perdre.
+ * Change de dispositif en gardant un maximum de joueurs a leur place : chaque joueur reste dans sa LIGNE (defense,
+ * milieu, attaque) et prend le premier poste libre de cette ligne. Ceux qui n'ont plus de poste (passage a 3 defenseurs)
+ * sortent dans `surplus`, pour que le coach les place sur le banc au lieu de les perdre.
  */
 export function changerDispositif(
   ancienne: string, nouvelle: string, titulaires: (string | null)[],

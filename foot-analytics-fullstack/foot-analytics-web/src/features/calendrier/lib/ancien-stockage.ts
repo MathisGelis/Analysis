@@ -1,5 +1,3 @@
-// src/features/calendrier/lib/ancien-stockage.ts
-//
 // Avant, les jours d'entrainement prevus et les evenements « autre » du calendrier vivaient dans le navigateur (localStorage, par
 // equipe) : perdus en changeant d'appareil. Ils sont maintenant gardes par l'API. Ce qui reste dans un navigateur est repris une seule
 // fois (envoye au serveur si le serveur n'a rien), puis efface. Fonctions pures, sans acces au navigateur.

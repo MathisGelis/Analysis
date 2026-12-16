@@ -1,10 +1,7 @@
 "use client";
-// src/features/shell/components/AppShell.tsx
-//
-// Coquille de l'application connectee : barre laterale (navigation ; rail
-// repliable sur bureau, tiroir sur mobile), barre du haut (recherche de fiches)
-// et zone de contenu. L'etat "replie" est memorise dans un cookie lu par le serveur : la
-// page arrive deja dans le bon etat, sans clignotement.
+// Coquille de l'application connectee : barre laterale (rail repliable sur bureau, tiroir sur mobile), barre du haut
+// (recherche de fiches) et contenu. L'etat "replie" est memorise dans un cookie lu par le serveur : la page arrive deja
+// dans le bon etat, sans clignotement.
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";

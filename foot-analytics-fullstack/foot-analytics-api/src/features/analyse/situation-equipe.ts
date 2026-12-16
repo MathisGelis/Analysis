@@ -1,8 +1,5 @@
-// src/features/analyse/situation-equipe.ts
-//
-// SITUATION d'une equipe d'apres ses derniers matchs : le dispositif qu'elle joue et son dernier match. Rien
-// n'est suppose : le dispositif ne vient que des systemes que le staff a RENSEIGNES sur les matchs (voir
-// features/matchs/systeme.ts : la FMI n'en contient aucun), et le dernier match est le plus recent des matchs joues.
+// Situation d'une equipe d'apres ses derniers matchs : le dispositif joue et le dernier match (le plus recent des matchs
+// joues). Rien n'est suppose : le dispositif ne vient que des systemes renseignes par le staff, la FMI n'en contient aucun.
 // Fonctions pures.
 
 import { predireSysteme, PredictionSysteme, systemesRenseignes } from "@/features/matchs/systeme";

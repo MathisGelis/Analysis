@@ -1,5 +1,3 @@
-// src/features/ia/lib/ia-types.ts
-//
 // Formes des reponses de l'API /ia (features/ia cote serveur) : entrainements, modeles, resultats.
 
 export type Methode = "modele" | "dernier" | "moteur" | "frequence";

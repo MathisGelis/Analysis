@@ -1,8 +1,6 @@
 "use client";
-// src/features/analyse-jeu/components/CarteTirs.tsx
-//
-// La carte des tirs d'un match ou d'une saison : le terrain (15 zones) et la cage (6 zones), filtrables (tous, cadres, non cadres, buts)
-// et par equipe (la nôtre, l'adversaire). Les filtres jouent sur la meme liste de tirs : terrain et cage restent toujours d'accord.
+// Carte des tirs d'un match ou d'une saison : terrain (15 zones) et cage (6 zones), filtrables par resultat et par equipe.
+// Les filtres jouent sur la meme liste de tirs : terrain et cage restent toujours d'accord.
 
 import { useState } from "react";
 

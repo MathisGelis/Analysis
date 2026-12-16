@@ -1,7 +1,5 @@
-// src/features/shell/components/GardePage.tsx
-//
-// Entoure une page fermee a certains comptes ou a certaines saisons (voir lib/acces-pages.ts) : si elle l'est, on affiche
-// PageIndisponible a la place, et la page n'est meme pas rendue (aucune donnee lue pour rien).
+// Entoure une page fermee a certains comptes ou a certaines saisons : on affiche PageIndisponible a la place, et la page
+// n'est meme pas rendue (aucune donnee lue pour rien).
 
 import { verdictPage } from "../lib/garde-page";
 import { PageIndisponible } from "./PageIndisponible";

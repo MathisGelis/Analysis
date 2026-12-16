@@ -1,11 +1,6 @@
-// src/features/ia/ia.service.ts
-//
-// L'IA cote serveur : lance un entrainement en arriere-plan sur toutes les feuilles de match de la base, suit sa
-// progression, range le resultat et le modele obtenu, et sert le modele ACTIF a la prediction des compos.
-//
-// Un seul entrainement a la fois. Il tourne dans le processus du serveur, par etapes (une semaine de matchs a la fois),
-// en rendant la main entre deux : les requetes continuent d'etre servies. Une interruption (redemarrage du serveur) est
-// detectee au demarrage et marquee comme un echec, jamais laissee "en cours".
+// Lance un entrainement en arriere-plan, suit sa progression, range le resultat et sert le modele ACTIF a la prediction des compos.
+// Un seul entrainement a la fois, par etapes (une semaine de matchs) en rendant la main entre deux. Une interruption (redemarrage) est
+// detectee au demarrage et marquee en echec, jamais laissee "en cours".
 
 import { ConflictException, Injectable, Logger, NotFoundException, OnModuleInit } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -510,7 +505,7 @@ export class IaService implements OnModuleInit {
     this.cache = null;
   }
 
-  /** Ne garde que les meilleurs modeles (voir `modelesAElaguer`) : le reste n'apporte qu'un historique volumineux (poids de chaque modele). */
+  /** Ne garde que les meilleurs modeles : le reste n'apporte qu'un historique volumineux (poids de chaque modele). */
   async elaguerModeles(garder = MODELES_GARDES): Promise<number> {
     const tous = await this.modeles.find({ select: { id: true, actif: true, creeLe: true, resume: true } });
     const aSupprimer = modelesAElaguer(tous, garder);

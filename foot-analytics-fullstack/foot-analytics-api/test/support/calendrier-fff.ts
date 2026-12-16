@@ -1,5 +1,3 @@
-// test/support/calendrier-fff.ts
-//
 // Fabrique de calendriers .ics au format de la FFF (media.fff.fr/calendars/AAAA/eq/xxx.ics), avec des clubs FICTIFS :
 // titre "J4 - RECEVANT - VISITEUR" abrege, fiche match qui porte les noms complets, DTSTAMP par evenement.
 

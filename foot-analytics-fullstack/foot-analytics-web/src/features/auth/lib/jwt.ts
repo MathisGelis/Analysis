@@ -1,11 +1,5 @@
-// src/features/auth/lib/jwt.ts
-//
-// Decodage (SANS verification de signature) du payload d'un JWT. Sert
-// uniquement a pre-filtrer cote UX / middleware ; la verification
-// cryptographique reste l'affaire du backend.
-//
-// N'utilise ni Buffer ni next/headers : compatible navigateur, Node et
-// runtime edge (middleware Next).
+// Decodage (SANS verification de signature) du payload d'un JWT, pour pre-filtrer cote UX / middleware ; la verification
+// reste au backend. Sans Buffer ni next/headers : compatible navigateur, Node et runtime edge.
 
 export interface JwtPayload {
   sub?: string;

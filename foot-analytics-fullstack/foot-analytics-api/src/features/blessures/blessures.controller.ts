@@ -1,10 +1,6 @@
-// src/features/blessures/blessures.controller.ts
-//
-// Donnees medicales : etanches par club puis par equipe. Une blessure appartient au club qui l'a saisie (clubId) : seuls
-// les comptes de ce club la lisent ou la modifient, et hors administrateur seulement pour les joueurs d'une equipe
-// qu'ils gerent (aucune equipe geree : aucune blessure). Elle ne suit pas le joueur s'il change de club, et
-// aucune autre route (stats, exports, recherche, fiches, IA) ne la restitue. Chaque lecture et ecriture est tracee dans
-// le journal d'audit (sans le contenu medical).
+// Donnees medicales etanches par club puis par equipe : une blessure appartient au club qui l'a saisie (clubId) ; seuls ses comptes la lisent ou la modifient,
+// et hors administrateur seulement pour les equipes qu'ils gerent (aucune equipe geree : aucune blessure). Aucune autre route (stats, exports, recherche,
+// fiches, IA) ne la restitue. Lectures et ecritures tracees dans le journal d'audit, sans contenu medical.
 
 import { ApiOkResponse } from "@nestjs/swagger";
 import { SuppressionDto } from "@/openapi/reponses.dto";

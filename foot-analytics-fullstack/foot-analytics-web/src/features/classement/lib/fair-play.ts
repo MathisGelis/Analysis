@@ -1,7 +1,5 @@
-// src/features/classement/lib/fair-play.ts
-//
-// Fair-play points: same rule as the API (features/fair-play/calcul-fair-play.ts), applied live while the staff types.
-// The weights come from the API response; the threshold rule is the one of the league's sheet.
+// Fair-play points applied live while the staff types. The weights come from the API response; the threshold rule
+// is the one of the league's sheet.
 
 /** Total from which the first point is lost, then one more point every `PAS_POINT` total points. */
 export const SEUIL_PREMIER_POINT = 38;

@@ -1,5 +1,3 @@
-// src/features/saisons/saisons.controller.ts
-
 import { ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
 import { ResultatLibreDto, SuppressionDto } from "@/openapi/reponses.dto";
 import { Saison } from "@/features/saisons/saison.entity";
@@ -47,12 +45,8 @@ export class SaisonsController {
     return this.svc.activer(id);
   }
   /**
-   * Trigger manuel du clone d'equipes depuis la saison anterieure.
-   * Utile si la saison a ete creee avant que l'auto-clone existe,
-   * ou pour rejouer le clone apres suppression d'equipes.
-   *
-   * Idempotent : ne re-cree pas ce qui existe deja. Un compte non admin ne clone que pour SON club
-   * (sans `clubId`, c'est son club ; l'administrateur, lui, peut cloner pour tous).
+   * Rejoue le clone d'equipes depuis la saison anterieure (idempotent). Un compte non admin ne clone que pour SON club (par defaut le sien) ;
+   * l'administrateur peut cloner pour tous.
    */
   @ApiCreatedResponse({ type: ResultatLibreDto })
   @Post(":id/auto-clone")

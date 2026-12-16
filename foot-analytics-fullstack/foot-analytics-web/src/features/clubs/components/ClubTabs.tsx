@@ -1,10 +1,6 @@
-// src/features/clubs/components/ClubTabs.tsx
 "use client";
 
-// Vue tabulaire d'un club : Vue d'ensemble, Effectif, Matchs, Rapport.
-// Toutes les donnees sont recues en props (chargees cote serveur).
-// Les noms de joueurs sont resolus en liens vers leur fiche si le joueur
-// existe en base ; sinon affichage en clair.
+// Donnees recues en props (chargees cote serveur). Un nom de joueur est un lien vers sa fiche s'il existe en base.
 
 import { Abr, LegendeColonnes } from "@/shared/ui/LegendeColonnes";
 import { useState } from "react";

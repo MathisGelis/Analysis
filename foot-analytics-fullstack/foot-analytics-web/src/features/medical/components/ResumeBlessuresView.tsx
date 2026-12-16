@@ -1,7 +1,4 @@
-// src/features/medical/components/ResumeBlessuresView.tsx
-//
-// Les blocs du resume medical d'une saison : chiffres cles, repartition par endroit et par mois, joueurs les plus touches,
-// rechutes, indisponibles du moment. Presentation seule : tout est calcule dans lib/resume-blessures.ts.
+// Blocs du resume medical d'une saison. Presentation seule : tout est calcule en amont.
 
 import Link from "next/link";
 

@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/lib/stats-joueur.ts
-//
 // Les stats de la fiche d'un joueur selon son poste : un gardien n'a ni buts ni tirs, un joueur de champ n'a pas d'arrets (les passes cles
 // restent pour tous). Rapport a 90 minutes, forme recente, rang dans l'effectif. Fonctions pures.
 

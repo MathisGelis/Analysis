@@ -1,5 +1,3 @@
-// src/features/audit/audit.controller.ts
-//
 // Lecture du journal d'audit, reservee aux administrateurs. Aucune route d'ecriture, de modification ni de suppression.
 //   GET /audit?action=&utilisateurId=&depuis=&jusqua=&page=&parPage=   (action "alerte.*" : toutes les alertes)
 

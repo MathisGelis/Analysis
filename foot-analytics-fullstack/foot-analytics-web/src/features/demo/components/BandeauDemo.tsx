@@ -1,9 +1,5 @@
-// src/features/demo/components/BandeauDemo.tsx
-//
-// Bandeau d'avertissement pour les pages alimentees par des donnees de
-// DEMONSTRATION (jeu d'exemple embarque), et non par les feuilles de match
-// importees. Evite qu'un staff prenne pour une analyse de son equipe des
-// chiffres qui n'en sont pas.
+// Bandeau d'avertissement pour les pages alimentees par des donnees de DEMONSTRATION (jeu d'exemple embarque) et non par
+// les feuilles importees : evite qu'un staff prenne ces chiffres pour une analyse de son equipe.
 
 import { FlaskConical } from "lucide-react";
 

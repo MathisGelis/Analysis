@@ -1,9 +1,6 @@
-// src/features/analyse/systeme-probable.ts
-//
-// SYSTEME PROBABLE d'une equipe : le dispositif que le staff a RENSEIGNE (features/matchs/systeme.ts) et celui que
-// lisent les changements de numero (compo-numeros.ts), fusionnes. Le dispositif saisi prime (c'est une donnee), les
-// numeros le completent quand il manque ou le confirment / le contredisent ; sans dispositif saisi, les numeros seuls
-// donnent une estimation prudente. Aucune des deux sources : pas de systeme. Fonctions pures.
+// Systeme probable d'une equipe : le dispositif renseigne par le staff et celui lu dans les changements de numero, fusionnes.
+// Le dispositif saisi prime (c'est une donnee), les numeros le completent, le confirment ou le contredisent ; sans saisie,
+// les numeros donnent une estimation prudente ; aucune source, pas de systeme. Fonctions pures.
 
 import { PredictionSysteme } from "@/features/matchs/systeme";
 

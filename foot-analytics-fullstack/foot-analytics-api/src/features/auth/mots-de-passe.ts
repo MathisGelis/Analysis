@@ -1,14 +1,6 @@
-// src/features/auth/mots-de-passe.ts
-//
-// Politique des mots de passe (fonctions pures) et mots de passe temporaires.
-//
-// Politique (recommandations CNIL / NIST : la longueur et le refus des mots de passe connus plutot que des regles de
-// composition) : 12 caracteres minimum, 128 maximum, au moins 5 caracteres distincts, pas que des chiffres, ni le
-// login, ni le prenom ou le nom, ni un mot de passe courant (meme decore d'une majuscule, de chiffres ou d'un symbole
-// a la fin : "Azerty123!").
-//
-// Mot de passe temporaire : tire au hasard (crypto), a usage unique (le compte doit le changer a la premiere
-// connexion, voir AccesGuard), communique hors bande par le gestionnaire qui cree ou reinitialise le compte.
+// Politique (CNIL / NIST : longueur et refus des mots de passe connus plutot que regles de composition) : 12 a 128 caracteres, au moins 5 distincts,
+// pas que des chiffres, ni login, prenom ou nom, ni mot de passe courant meme decore ("Azerty123!"). Temporaire : tire au hasard (crypto), a usage
+// unique (changement force a la premiere connexion), communique hors bande par le gestionnaire. Fonctions pures.
 
 import { randomInt } from "node:crypto";
 

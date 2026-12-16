@@ -1,12 +1,5 @@
-// src/features/analyse/components/RapportEquipePage.tsx
-//
-// Rapport d'analyse d'equipe genere depuis le backend
-// (/api/analyse/club/:clubId?equipeId=&saisonId=), restreint a l'equipe du club
-// consultee sur la saison choisie dans le selecteur.
-//
-// Lecture en trois temps : ce qu'il faut retenir (constats ecrits par le moteur de
-// tendances), les courbes de dynamique (forme, attaque, defense, lieux, adversaires,
-// discipline), puis le detail de l'effectif (joueurs cles, rotation, compo, staff, impact).
+// Rapport d'analyse d'equipe (/api/analyse/club/:clubId?equipeId=&saisonId=), restreint a l'equipe du club consultee sur
+// la saison choisie. Les constats sont ecrits par le moteur de tendances cote serveur.
 
 import { Abr, LegendeColonnes } from "@/shared/ui/LegendeColonnes";
 import { notFound } from "next/navigation";

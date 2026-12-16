@@ -41,7 +41,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      // Recree la base, compile puis lance l'API (voir e2e/start-api.mjs).
+            // Recree la base, compile puis lance l'API.
       command: "node e2e/start-api.mjs",
       url: `${API_URL}/auth/me`,
       // 401 = l'API repond : c'est suffisant pour savoir qu'elle est prete.

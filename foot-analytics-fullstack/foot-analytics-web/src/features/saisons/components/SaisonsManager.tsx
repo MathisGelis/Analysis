@@ -1,9 +1,6 @@
 "use client";
-// src/features/saisons/components/SaisonsManager.tsx
-//
-// Tableau des saisons : creer, activer, lister. Les actions appellent
-// le backend puis font un refresh router. Creer, activer une saison et fusionner des equipes
-// concernent tous les clubs : l'API les reserve a l'administrateur, les autres comptes ne voient que la liste.
+// Tableau des saisons : creer, activer, lister. Creer, activer une saison et fusionner des equipes concernent tous les
+// clubs : l'API les reserve a l'administrateur, les autres comptes ne voient que la liste.
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";

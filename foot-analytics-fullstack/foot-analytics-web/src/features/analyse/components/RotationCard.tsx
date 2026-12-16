@@ -1,5 +1,3 @@
-// src/features/analyse/components/RotationCard.tsx
-//
 // Rotation du onze : nombre de titulaires differents d'un match a l'autre, avec la
 // tendance recente, et la stabilite par ligne calculee par le rapport.
 

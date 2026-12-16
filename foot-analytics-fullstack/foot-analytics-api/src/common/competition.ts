@@ -1,9 +1,6 @@
-// src/common/competition.ts
-//
-// Une competition HORS CHAMPIONNAT : coupe, challenge, tournoi, trophee ou match amical. Elle n'a ni poule ni classement, et
-// l'import des feuilles de match cree pourtant une equipe par competition : un club a donc, a cote de sa poule, des equipes
-// "Seniors Coupe..." de la meme categorie. Une seule regle, partagee par le classement (ces matchs n'y comptent jamais), le
-// clonage d'une saison a l'autre (une coupe ne se reconduit pas) et le rattachement des feuilles aux equipes.
+// Competition HORS CHAMPIONNAT (coupe, challenge, tournoi, trophee, amical) : ni poule ni classement, mais l'import des feuilles cree
+// une equipe par competition ("Seniors Coupe...", meme categorie que la poule). Ces matchs ne comptent jamais au classement
+// et une coupe ne se reconduit pas d'une saison a l'autre.
 
 /** Le libelle d'une competition (ou le nom d'une equipe) designe-t-il une coupe, un challenge, un tournoi ou des amicaux ? */
 export const estCompetitionHorsChampionnat = (libelle: string | null | undefined): boolean =>

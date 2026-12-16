@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/lib/geometrie-graphiques.ts
-//
 // La geometrie des graphiques du Data Hub (camembert, radar, courbes) : fonctions pures, testees, sans rien de visuel.
 
 /** Les tranches d'un camembert : angles de depart et d'arrivee en radians (depart en haut, sens horaire), et part de chacune. */

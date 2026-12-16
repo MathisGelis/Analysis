@@ -1,9 +1,7 @@
 "use client";
 
-// src/features/analyse-jeu/components/ResumeMatchVue.tsx
-//
-// Le resume de fin de match (onglet « Résumé » de l'apres-match) : score, constats, chiffres compares, minutes des buts et carte des
-// tirs. Lecture rapide : tout tient en un ecran de telephone defile, sans rien a regler.
+// Resume de fin de match (onglet Resume de l'apres-match) : lecture rapide, tout tient en un ecran de telephone
+// defile, sans rien a regler.
 
 import { useEffect, useState } from "react";
 

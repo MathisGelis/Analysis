@@ -1,10 +1,7 @@
 "use client";
-// src/features/prematch/components/ExportRapport.tsx
-//
-// Le bouton unique "Exporter" du rapport d'avant-match. Le PDF est tire du PowerPoint par le serveur : les deux formats
-// affichent exactement les memes pages, avec les memes informations. L'apercu est ce PDF, regenere a chaque changement
-// de pages ; le telechargement donne le fichier du format choisi (PDF ou PowerPoint). Les informations que le rapport
-// ne connait pas (convocation, terrain, style de jeu...) restent des champs vides a completer dans PowerPoint.
+// Bouton unique "Exporter" du rapport d'avant-match. Le PDF est tire du PowerPoint par le serveur (memes pages, memes
+// informations) ; l'apercu est ce PDF, regenere a chaque changement de pages ; le telechargement donne le format choisi. Ce
+// que le rapport ne connait pas (convocation, terrain, style de jeu...) reste a completer dans PowerPoint.
 
 import { useEffect, useState } from "react";
 import { Check, Download, Loader2, Upload } from "lucide-react";

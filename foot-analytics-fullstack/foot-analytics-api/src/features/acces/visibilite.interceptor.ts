@@ -1,5 +1,3 @@
-// src/features/acces/visibilite.interceptor.ts
-
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor, StreamableFile } from "@nestjs/common";
 import { map, Observable } from "rxjs";
 

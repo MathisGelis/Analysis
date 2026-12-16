@@ -1,5 +1,3 @@
-// src/features/stats/stats.controller.ts
-
 import { ApiOkResponse } from "@nestjs/swagger";
 import { ResultatLibreDto } from "@/openapi/reponses.dto";
 import { Controller, Get, Param, Query } from "@nestjs/common";

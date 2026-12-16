@@ -1,13 +1,9 @@
-// src/features/audit/journal-audit.entity.ts
-
 import { Column, Entity, Index, PrimaryColumn } from "typeorm";
 
 /**
- * Une trace du journal d'audit : qui (compte, role, club) a fait quoi (action), sur quoi (cible), quand. Ecrite par
- * l'API, jamais modifiee ; lue par les administrateurs ; purgee apres AUDIT_RETENTION_MOIS mois (12 par defaut).
- *
- * Minimisation : ni nom, ni login, ni donnee medicale ; des identifiants techniques et des nombres. L'adresse IP n'est
- * conservee que pour les evenements de connexion (detection des attaques). Les dates sont des chaines ISO 8601 (UTC).
+ * Trace du journal d'audit : qui (compte, role, club) a fait quoi (action), sur quoi (cible), quand. Ecrite par l'API, jamais modifiee ; lue par les
+ * administrateurs ; purgee apres AUDIT_RETENTION_MOIS mois (12 par defaut). Minimisation : ni nom, ni login, ni donnee medicale, seulement des
+ * identifiants techniques et des nombres ; IP conservee pour les seuls evenements de connexion. Dates : ISO 8601 UTC.
  */
 @Entity("journal_audit")
 export class JournalAudit {

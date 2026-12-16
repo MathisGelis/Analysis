@@ -1,5 +1,3 @@
-// src/features/apres-match/observation-adversaire.entity.ts
-
 import { Column, Entity, Index, PrimaryColumn, UpdateDateColumn } from "typeorm";
 
 /**

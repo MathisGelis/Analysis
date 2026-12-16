@@ -1,9 +1,6 @@
-// src/features/tactique/lib/mutations.ts
-//
-// Regle des joueurs MUTES sur une feuille de match : au plus 6 joueurs mutes, dont au plus 2
-// mutes HORS DELAI (hors periode normale de mutation). Fonctions pures, sans acces reseau.
-// L'API applique la meme regle a l'enregistrement (foot-analytics-api/src/common/mutations.ts) :
-// tout changement ici doit etre reporte la-bas.
+// Regle des joueurs MUTES sur une feuille de match : au plus 6 mutes, dont au plus 2 HORS DELAI (hors periode normale de
+// mutation). Fonctions pures. L'API applique la meme regle a l'enregistrement : tout changement ici doit etre reporte
+// cote API.
 
 export const MAX_MUTES = 6;
 export const MAX_HORS_DELAI = 2;

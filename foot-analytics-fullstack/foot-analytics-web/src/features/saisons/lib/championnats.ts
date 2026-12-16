@@ -1,5 +1,3 @@
-// src/features/saisons/lib/championnats.ts
-//
 // Regroupement des equipes par championnat (competition + poule). Fonction
 // pure. Sert a l'ecran Saisons : lister "Seniors D2 Poule C" douze fois, sans
 // dire de quel club, ne renseignait sur rien.

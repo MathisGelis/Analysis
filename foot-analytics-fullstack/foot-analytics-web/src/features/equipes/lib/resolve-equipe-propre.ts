@@ -1,19 +1,6 @@
-// src/features/equipes/lib/resolve-equipe-propre.ts
-//
-// Resolution CENTRALISEE de "mon equipe" pour les Server Components
-// (classement, matchs, arbitres, medical...). Cote serveur uniquement : lit
-// les cookies via own-equipe.ts / own-club.ts.
-//
-// Regles, par ordre de priorite :
-//  1. Cookie ownEquipeId qui designe une equipe de la saison ownSaisonId
-//     (ou de n'importe quelle saison si aucun cookie de saison) -> on la prend.
-//  2. Cookie ownEquipeId sur une AUTRE saison (bascule recente dans le
-//     switcher) -> on cherche l'equivalent sur ownSaisonId (cf. equipeEquivalente).
-//  3. Repli : l'equipe de mon club la plus active (nombre de matchs) sur
-//     ownSaisonId, sinon la saison active, sinon la premiere saison.
-//
-// Les fonctions pures (equipeDepuisCookie, equipeParDefaut, resoudreSaison)
-// sont exportees separement pour etre testees sans Next.
+// Resolution de "mon equipe" pour les Server Components, cote serveur uniquement (lit les cookies).
+// Priorite : equipe du cookie sur la saison ownSaisonId (ou toute saison sans cookie de saison) ; equipe du cookie
+// sur une autre saison : son equivalent sur ownSaisonId ; repli : l'equipe de mon club la plus active en matchs.
 
 import { api } from "@/shared/lib/api";
 import type { Equipe, Match, Saison } from "@/shared/lib/types";

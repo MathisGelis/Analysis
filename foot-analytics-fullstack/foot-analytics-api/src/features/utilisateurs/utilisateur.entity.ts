@@ -1,15 +1,8 @@
-// src/features/utilisateurs/utilisateur.entity.ts
-
 import { Column, CreateDateColumn, Entity, Index, PrimaryColumn } from "typeorm";
 
 /**
- * Compte utilisateur de l'application. Trois roles (voir droits-comptes.ts) :
- *   - "admin"    : peut creer/editer/supprimer des utilisateurs, voit tout
- *   - "referent" : gere les educateurs de son club
- *   - "user"     : limite a son clubId + ses equipeIds
- *
- * Login : format "PrenomNom" en MAJUSCULES (1ere lettre prenom + nom).
- * Ex: prenom "Admin", nom "Admin" -> login "AADMIN".
+ * Compte utilisateur. Roles : "admin" (gere tout), "referent" (gere les educateurs de son club), "user" (limite a son clubId et ses equipeIds).
+ * Login : 1ere lettre du prenom + nom, en MAJUSCULES (ex : prenom "Admin", nom "Admin" -> "AADMIN").
  */
 @Entity("utilisateurs")
 export class Utilisateur {

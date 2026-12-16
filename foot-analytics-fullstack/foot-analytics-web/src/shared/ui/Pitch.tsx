@@ -1,5 +1,3 @@
-// src/shared/ui/Pitch.tsx
-//
 // Terrain vu de dessus avec joueurs disposes selon une formation textuelle.
 // Toutes les couleurs utilisent les CSS vars du theme.
 

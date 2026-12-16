@@ -324,10 +324,8 @@ def _parse_meta(table, ms: MatchSheet):
             m = re.search(r":\s*(.+)", c0)
             if m:
                 ms.terrain = m.group(1).strip()
-        # Score : on cherche "Resultat" et on prend les cellules
-        # numeriques de la ligne (logique d'origine, qui marchait sur les
-        # vraies FMI). On evite la concatenation qui attrape des nombres
-        # parasites (numero de match, journee, heure...).
+        # Score : cellules numeriques de la ligne "Resultat", sans concatenation (elle attraperait des nombres
+        # parasites : numero de match, journee, heure...).
         if any("sultat" in _clean(c) for c in row):     # ligne du score
             nums = [_clean(c) for c in row if _clean(c).isdigit()]
             if len(nums) >= 2:
@@ -351,11 +349,8 @@ FONCTION_RE = re.compile(r"^[A-Za-z]{1,2}(?:\s*/\s*[A-Za-z]{1,2})*$")
 
 def _est_table_encadrement(table) -> bool:
     """Le tableau du BANC (staff) : des lignes (nom, licence, fonction), cote recevant en colonnes 0-2 et
-    visiteur en colonnes 3-5. On le reconnait a sa STRUCTURE.
-
-    Avant, il fallait y trouver un "E/DR" (educateur et delegue de rencontre) : sur les feuilles ou le delegue
-    est un officiel neutre ou un dirigeant (D/DR, A/DR) ou n'existe pas, le banc n'etait pas lu et les
-    entraineurs manquaient (8 matchs sur 142 sans aucun staff)."""
+    visiteur en colonnes 3-5. On le reconnait a sa STRUCTURE, pas a un "E/DR" : le delegue peut etre un officiel
+    neutre, un dirigeant (D/DR, A/DR) ou absent."""
     for row in table or []:
         cells = [_clean(c) for c in row]
         for base in (0, 3):
@@ -393,11 +388,8 @@ def _scan_lineup_row(cells: list[str]) -> list[tuple[int, str, str, int]]:
 
 def _parse_lineup(table, ms: MatchSheet, titulaire: bool,
                   forced_side: str | None = None):
-    # Si forced_side est fourni (= le sous-tableau ne couvre que la moitie
-    # gauche ou droite de la page), tous les joueurs de ce tableau sont
-    # forcement de ce cote — typiquement les sections REMPLACANTS qui
-    # n'ont des joueurs que dans une colonne. Sinon, on utilise la
-    # position de la cellule dans la ligne (compo principale a 2 colonnes).
+    # forced_side fourni (sous-tableau d'une seule moitie de page, typiquement REMPLACANTS) : tous les joueurs sont de ce
+    # cote. Sinon, la position de la cellule dans la ligne decide (compo principale a 2 colonnes).
     for row in table:
         cells = [_clean(c) for c in row]
         n = len(cells)
@@ -456,10 +448,7 @@ def _parse_discipline(table, ms: MatchSheet, page=None, tbl=None, verts: bool = 
         if len(cells) < 4 or not cells[1] or not LICENSE_RE.match(cells[1]):
             continue
         equipe, lic, joueur = cells[0], cells[1], cells[2]
-        # Pour trouver le motif on prend la 1ere cellule qui :
-        # - est non vide
-        # - n'est pas une minute pure ("22'" ou "22' + 0'")
-        # - n'est pas une couleur de carton (cellule vide entre)
+        # Motif : 1ere cellule non vide qui n'est ni une minute pure ("22'" ou "22' + 0'") ni une couleur de carton.
         motif = next((c for c in cells[3:]
                       if c and not MINUTE_LIKE_RE.match(c)), "")
         mn, ar = _find_minute(cells)
@@ -522,10 +511,8 @@ def parse_fmi(pdf_path: str | Path) -> MatchSheet:
     ms = MatchSheet(source_fichier=pdf_path.name)
 
     with pdfplumber.open(pdf_path) as pdf:
-        # On extrait le texte de la page 0 UNE seule fois et on le
-        # reutilise pour le numero de match ET pour les ids de club
-        # (perf : extract_text est l'operation la plus couteuse de
-        # pdfplumber, donc on evite de l'appeler deux fois).
+        # Texte de la page 0 extrait UNE seule fois (numero de match et ids de club) : extract_text est l'operation
+        # la plus couteuse de pdfplumber.
         page0_text = pdf.pages[0].extract_text() or ""
         m = re.search(r"Match\s*N[°ºo]\s*(\d+)\s*\((\d+)\)", page0_text)
         if m:
@@ -538,11 +525,8 @@ def parse_fmi(pdf_path: str | Path) -> MatchSheet:
                 table = tbl.extract()
                 if not table:
                     continue
-                # Determine si le tableau est entierement a gauche, a droite,
-                # ou s'etend sur toute la largeur. Si c'est un sous-tableau
-                # cote gauche ou droite uniquement, on force le cote pour la
-                # composition (utile pour la section REMPLACANTS qui peut
-                # n'avoir des joueurs que d'un cote).
+                # Sous-tableau cote gauche ou droite uniquement : on force le cote pour la composition
+                # (REMPLACANTS peut n'avoir des joueurs que d'un cote).
                 bx0, _bt, bx1, _bb = tbl.bbox
                 bcenter = (bx0 + bx1) / 2
                 bwidth = bx1 - bx0

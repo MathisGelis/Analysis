@@ -1,5 +1,3 @@
-// src/features/legal/lib/legal.ts
-//
 // Version des conditions d'utilisation : a incrementer a chaque modification du texte (page /cgu). Un compte qui a
 // accepte une version anterieure est invite a accepter la nouvelle a sa prochaine visite.
 

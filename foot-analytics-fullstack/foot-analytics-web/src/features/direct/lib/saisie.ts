@@ -1,5 +1,3 @@
-// src/features/direct/lib/saisie.ts
-//
 // Une saisie en cours (le tir qu'on est en train de noter) et sa transformation en evenement a envoyer. Fonctions pures.
 
 import { action } from "./actions";

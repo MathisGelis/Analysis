@@ -1,11 +1,6 @@
-// src/features/direct/invitations.service.ts
-//
-// Inviter quelqu'un a saisir le direct d'un match, sans compte : lien a usage unique, session liee a l'appareil, perimetre d'un seul match.
-//
-//   creer      le staff cree l'invitation ; le lien (avec le jeton en clair) n'est montre QU'UNE fois, la base n'en garde que l'empreinte
-//   ouvrir     le premier appareil qui ouvre le lien le consomme et recoit une session ; un second appareil trouve un lien deja utilise
-//   authentifier  chaque requete d'un invite presente sa session ; l'invitation doit etre valide, non revoquee, et son auteur toujours actif
-//   revoquer   le staff coupe l'acces tout de suite
+// Inviter quelqu'un a saisir le direct d'un match, sans compte : lien a usage unique, session liee a l'appareil, perimetre d'un seul match. Le jeton en clair n'est montre QU'UNE fois
+// (la base n'en garde que l'empreinte) ; le premier appareil qui ouvre le lien le consomme (un second le trouve deja utilise) ; chaque requete presente sa session : invitation valide,
+// non revoquee, auteur toujours actif ; le staff peut revoquer a tout moment.
 
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 

@@ -1,5 +1,3 @@
-// src/features/direct/lib/source-direct.ts
-//
 // D'ou viennent les donnees du direct et ou partent les saisies : le staff (compte connecte, via le relais de l'application) ou
 // un saisisseur invite (session de son lien). L'ecran est le meme ; seul le canal change. Un invite n'a ni cloture, ni reouverture.
 

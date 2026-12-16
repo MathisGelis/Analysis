@@ -1,5 +1,3 @@
-// src/features/analyse/components/InsightsGrid.tsx
-//
 // "Ce qu'il faut retenir" : les constats ecrits par le moteur de tendances, les plus
 // importants d'abord. Un liseré de couleur donne le ton (bon signe / a surveiller / neutre).
 

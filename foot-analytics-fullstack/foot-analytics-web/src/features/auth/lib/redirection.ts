@@ -1,9 +1,5 @@
-// src/features/auth/lib/redirection.ts
-//
-// Validation des cibles de redirection ("?from=/matchs") : uniquement un
-// chemin INTERNE. Sans ca, /login?from=https://site-malveillant.example
-// renverrait l'utilisateur, une fois connecte, vers un site externe (open
-// redirect, classique de l'hameconnage).
+// Cibles de redirection ("?from=/matchs") : chemin INTERNE uniquement. Sinon /login?from=https://site-externe renverrait
+// l'utilisateur connecte vers un site externe (open redirect, classique de l'hameconnage).
 
 /** Renvoie `valeur` si c'est un chemin interne sur, sinon `defaut`. */
 export function cheminInterne(valeur: string | null | undefined, defaut = "/"): string {

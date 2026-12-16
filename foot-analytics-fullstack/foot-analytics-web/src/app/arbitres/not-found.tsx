@@ -1,5 +1,3 @@
-// src/app/arbitres/not-found.tsx
-//
 // Page introuvable de la section : affichee quand une fiche appelle notFound() (identifiant inconnu, ou hors de la saison choisie).
 
 import { PageIntrouvable } from "@/features/shell/components/PageIntrouvable";

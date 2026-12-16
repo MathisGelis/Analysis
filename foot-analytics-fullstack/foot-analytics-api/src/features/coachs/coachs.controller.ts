@@ -1,5 +1,3 @@
-// src/features/coachs/coachs.controller.ts
-
 import { ApiOkResponse } from "@nestjs/swagger";
 import { ResultatLibreDto, SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, Patch, Post, Query } from "@nestjs/common";

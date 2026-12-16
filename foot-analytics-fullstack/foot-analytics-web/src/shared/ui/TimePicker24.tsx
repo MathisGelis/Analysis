@@ -1,18 +1,7 @@
 "use client";
-// src/shared/ui/TimePicker24.tsx
-//
-// Selecteur d'heure custom : deux listes deroulantes maison (shared/ui/Select.tsx) cote-a-cote, format 24h avec
-// minutes par tranche de 5 (00, 05, 10, ..., 55). Remplace les `<input type="time">` natifs dans toute l'app pour
-// garantir une UX homogene sur tous les navigateurs (le rendu natif des time inputs varie beaucoup et sur certains
-// OS reste en 12h malgre la locale), et sans menu dessine par le navigateur.
-//
-// Props :
-//   value     : "HH:MM" ou "" (vide accepte)
-//   onChange  : (next: string) => void   -> emet "HH:MM"
-//   step      : minutes (defaut 5)
-//   allowEmpty: si true, ajoute une option "—" pour vider la valeur
-//   className : applique au conteneur
-//   ariaLabel : prefixe des libelles d'accessibilite ("Heure" -> "Heure (heures)", "Heure (minutes)")
+// Selecteur d'heure : deux listes deroulantes maison, format 24h, minutes par tranche de `step` (5 par defaut). Remplace
+// <input type="time">, dont le rendu varie selon l'OS. `value` : "HH:MM" ou "" ; `allowEmpty` ajoute une option "—" ;
+// `ariaLabel` prefixe les libelles ("Heure" -> "Heure (heures)", "Heure (minutes)").
 
 import { useMemo } from "react";
 

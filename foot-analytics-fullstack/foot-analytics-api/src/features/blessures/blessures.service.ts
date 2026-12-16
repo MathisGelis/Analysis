@@ -1,5 +1,3 @@
-// src/features/blessures/blessures.service.ts
-
 import { ConflictException, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
@@ -49,10 +47,8 @@ export class BlessuresService {
   }
 
   /**
-   * Refuse (409) une blessure qui chevauche une autre du meme joueur, sauf
-   * `forcer: true`. Deux blessures simultanees sont possibles (cheville +
-   * epaule) mais le plus souvent c'est un doublon de saisie : on demande
-   * confirmation plutot que de trancher.
+   * Refuse (409) une blessure qui chevauche une autre du meme joueur, sauf `forcer: true` : deux blessures simultanees existent (cheville + epaule)
+   * mais c'est surtout un doublon de saisie, donc on demande confirmation.
    */
   private async verifierChevauchement(
     periode: Pick<Blessure, "joueurId" | "dateDebut" | "retourEstime" | "statut" | "localisation">,

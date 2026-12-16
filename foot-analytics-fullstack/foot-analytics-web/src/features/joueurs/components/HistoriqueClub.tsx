@@ -1,5 +1,3 @@
-// src/features/joueurs/components/HistoriqueClub.tsx
-//
 // Parcours d'un joueur par saison, calcule depuis ses compositions
 // reelles. Affiche une frise verticale "2025-2026 -> 2024-2025 -> ..."
 // avec, pour chaque saison, le ou les clubs/equipes ou il a evolue.

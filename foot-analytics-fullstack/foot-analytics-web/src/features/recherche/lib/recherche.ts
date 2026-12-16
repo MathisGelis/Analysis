@@ -1,5 +1,3 @@
-// src/features/recherche/lib/recherche.ts
-//
 // Recherche tolerante pour la barre de recherche : insensible aux accents, a
 // la casse et a l'ordre des mots. Fonctions pures.
 

@@ -1,5 +1,3 @@
-// src/features/tactique/components/RegleMutations.tsx
-//
 // Compteurs de la regle des joueurs mutes : au plus 6 sur la feuille de match, dont au plus 2 hors
 // delai. Chaque compteur est une rangee de cases (une par place) : on voit d'un coup d'oeil combien
 // de places restent, et quand la regle est depassee.

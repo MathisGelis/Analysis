@@ -1,10 +1,7 @@
 "use client";
 
-// src/features/analyse-jeu/components/JeuEquipeSection.tsx
-//
-// Le jeu de MON equipe dans le rapport d'equipe : buts par tranche, tirs et zones, contextes, discipline, puis les croisements avec
-// les mesures du rapport. Filtres : saison (celle du rapport), domicile / exterieur, 5 derniers matchs. Chaque bloc dit sur
-// combien de matchs il porte.
+// Jeu de MON equipe dans le rapport d'equipe, avec les croisements avec les mesures du rapport. Filtres : domicile /
+// exterieur, 5 derniers matchs ; chaque bloc dit sur combien de matchs il porte.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";

@@ -1,14 +1,6 @@
-// src/features/ia/ia-evaluation.ts
-//
-// EVALUATION : comment juger une prediction de compo, et contre quoi la comparer. Le modele appris n'a de valeur que
-// s'il fait mieux que des methodes simples sur EXACTEMENT les memes matchs, donc trois references :
-//
-//  - "dernier"   : le meme onze (et les memes numeros) que le dernier match ;
-//  - "moteur"    : le moteur a regles actuel (features/analyse/compo-numeros.ts), celui de l'application aujourd'hui ;
-//  - "frequence" : les 11 joueurs les plus souvent titulaires sur la fenetre.
-//
-// Note d'une prediction : part des 11 titulaires reels correctement predits (`onze`), et part des 11 couples
-// (numero, joueur) corrects (`postes`, seulement quand les numeros de la feuille sont ceux de la convention). Fonctions pures.
+// Le modele appris n'a de valeur que s'il bat des references simples sur EXACTEMENT les memes matchs : "dernier" (meme onze et memes
+// numeros que le dernier match), "moteur" (le moteur a regles actuel), "frequence" (les 11 plus souvent titulaires sur la fenetre).
+// Note : part des 11 titulaires corrects (`onze`) et des 11 couples (numero, joueur) (`postes`, si les numeros suivent la convention).
 
 import { analyserNumeros, FENETRE_NUMEROS, LigneFeuille } from "@/features/analyse/compo-numeros";
 

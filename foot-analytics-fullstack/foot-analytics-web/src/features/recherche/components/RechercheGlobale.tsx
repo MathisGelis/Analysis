@@ -1,12 +1,6 @@
 "use client";
-// src/features/recherche/components/RechercheGlobale.tsx
-//
-// Barre de RECHERCHE de la barre du haut : un vrai champ de saisie, dont les resultats s'affichent dessous.
-// Elle ne cherche que des fiches (joueurs, entraineurs, clubs, arbitres) ; la navigation entre les pages est
-// celle de la barre laterale, separee. Ctrl/Cmd + K (ou "/") place le curseur dans le champ.
-//
-// Clavier : fleches, Entree, Echap. Les clubs et arbitres sont charges au premier clic puis gardes en memoire ;
-// les joueurs et entraineurs sont cherches cote serveur (recherche floue, apres une courte pause de frappe).
+// Barre de RECHERCHE de la barre du haut : elle ne cherche que des fiches (joueurs, entraineurs, clubs, arbitres) ; la
+// navigation entre pages est celle de la barre laterale. Ctrl/Cmd + K (ou "/") place le curseur dans le champ.
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";

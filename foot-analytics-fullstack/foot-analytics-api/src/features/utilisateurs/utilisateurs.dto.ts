@@ -1,5 +1,3 @@
-// src/features/utilisateurs/utilisateurs.dto.ts
-
 import { IsArray, IsBoolean, IsIn, IsOptional, IsString, MaxLength } from "class-validator";
 
 import { ROLES } from "./droits-comptes";

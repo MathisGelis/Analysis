@@ -1,5 +1,3 @@
-// src/features/entrainements/entrainement.entity.ts
-
 import { Column, CreateDateColumn, Entity, Index, PrimaryColumn } from "typeorm";
 
 @Entity("entrainements")

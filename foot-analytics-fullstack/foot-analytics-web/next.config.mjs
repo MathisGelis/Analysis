@@ -1,5 +1,5 @@
 // Configuration Next. En-tetes de securite statiques poses sur toutes les reponses ; la Content-Security-Policy (par
-// nonce, differente a chaque requete) est posee par le middleware (voir src/shared/lib/securite-http.ts).
+// nonce, differente a chaque requete) est posee par le middleware.
 
 /** En-tetes de securite communs a toutes les reponses. */
 export function entetesSecurite(production) {
@@ -22,8 +22,8 @@ const nextConfig = {
   // Dossier de build configurable : les tests e2e compilent dans .next-e2e
   // pour ne pas ecraser le .next d'un `npm run dev` en cours.
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
-  // Anciennes adresses : redirigees ICI, avant tout rendu (une page qui ne fait que `redirect()` coute un premier rendu serveur,
-  // puis un second : 75 requetes au lieu de 38 pour ouvrir /rapports). Voir aussi app/rapports/equipe/page.tsx (repli sans cookie).
+    // Anciennes adresses : redirigees ICI, avant tout rendu (une page qui ne fait que `redirect()` coute un premier rendu serveur,
+    // puis un second : 75 requetes au lieu de 38 pour ouvrir /rapports).
   async redirects() {
     return [
       // /ia (avec ou sans ?adversaire=) est redirigee par le middleware : une redirection de la config recopie la requete d'origine

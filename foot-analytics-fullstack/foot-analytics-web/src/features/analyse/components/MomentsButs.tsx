@@ -1,5 +1,3 @@
-// src/features/analyse/components/MomentsButs.tsx
-//
 // Buts marques et encaisses par tranche de 15 minutes. Les feuilles FMI donnent rarement
 // la minute des buts : sans couverture suffisante le composant ne rend rien et la page l'explique.
 

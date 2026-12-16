@@ -1,5 +1,3 @@
-// src/features/direct/direct.dto.ts
-
 import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from "class-validator";
 
 import { ACTIONS_CHRONO, ActionChrono } from "./chrono";

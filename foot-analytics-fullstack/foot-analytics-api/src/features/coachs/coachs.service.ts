@@ -1,5 +1,3 @@
-// src/features/coachs/coachs.service.ts
-//
 // CRUD coachs + association coach/match via la table staff_matchs.
 // Les cumuls (matchsPresent, V/N/D, categorie, motifsTop) sont alimentes
 // par /api/derivation/rebuild.

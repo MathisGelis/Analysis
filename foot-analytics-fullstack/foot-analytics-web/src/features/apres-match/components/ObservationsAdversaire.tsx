@@ -1,11 +1,8 @@
 "use client";
 
-// src/features/apres-match/components/ObservationsAdversaire.tsx
-//
-// L'onglet « Adversaire » de l'apres-match : ce que le staff a observe de l'adversaire pendant le match, section par section (dispositif,
-// meilleurs joueurs, joueurs faibles, points forts et faibles, sorties de balle, gardien, transitions, structures, pressing, couloirs,
-// coups de pied arretes), avec de petits selecteurs. Tout s'enregistre au fil de l'eau, par section ; le tout resservira au rapport pre-match
-// contre cet adversaire. Le catalogue des sections et des choix vient du serveur.
+// Onglet « Adversaire » de l'apres-match : ce que le staff a observe de l'adversaire, section par section, avec de
+// petits selecteurs. Tout s'enregistre au fil de l'eau, par section, et resservira au rapport pre-match. Le catalogue
+// des sections et des choix vient du serveur.
 
 import { useCallback, useEffect, useState } from "react";
 import { ChevronDown, Plus, X } from "lucide-react";

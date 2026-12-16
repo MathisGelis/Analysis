@@ -1,11 +1,6 @@
-// src/features/analyse/projection.ts
-//
-// PROJECTION de resultat d'un match a venir : modele de Poisson, volontairement simple et lisible. Les buts
-// attendus de chaque equipe croisent ce qu'elle marque et ce que l'autre encaisse (moyennes par match de la
-// saison) ; le terrain joue un peu. Ce n'est qu'une estimation sur des moyennes : elle n'est donnee qu'avec assez
-// de matchs joues de chaque cote, et dit sur quoi elle repose.
-//
-// Fonction pure.
+// Projection de resultat d'un match a venir : modele de Poisson simple, buts attendus croisant ce qu'une equipe marque et ce
+// que l'autre encaisse (moyennes de la saison), le terrain jouant un peu. Estimation donnee seulement avec assez de matchs
+// joues de chaque cote, et qui dit sur quoi elle repose. Fonction pure.
 
 export interface EquipeProjection {
   matchs: number;

@@ -1,12 +1,6 @@
-// src/features/derivation/reconstruction-tache.service.ts
-//
-// Reconstruction des donnees derivees (effectifs, classement, arbitres, entraineurs) en TACHE DE FOND. Sur la base
-// hebergee, elle peut durer plus de 2 minutes : le relais Vercel -> Render coupe alors la requete (502) alors que le
-// travail continue. La route lance donc la tache et repond tout de suite ; l'ecran suit son etat.
-//
-// Une seule reconstruction a la fois : une demande pendant qu'elle tourne la fait relancer une fois a la fin (pour
-// tenir compte des feuilles importees entre-temps), sous le meme identifiant. Les taches ne survivent pas a un
-// redemarrage de l'API (une tache inconnue est rapportee comme telle : on peut la relancer).
+// Reconstruction des donnees derivees en TACHE DE FOND : sur la base hebergee elle depasse 2 minutes et le relais Vercel ->
+// Render coupe la requete (502). Une seule a la fois : une demande pendant qu'elle tourne la relance une fois a la fin,
+// sous le meme identifiant. Les taches ne survivent pas a un redemarrage (tache inconnue : on peut la relancer).
 
 import { randomUUID } from "crypto";
 

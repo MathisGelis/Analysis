@@ -1,5 +1,3 @@
-// src/features/ia/ia-live.ts
-//
 // LE MODELE EN DIRECT : de l'historique d'une equipe (ses feuilles deja jouees), la compo probable du prochain match
 // d'apres le modele actif. Meme code que l'entrainement (ia-modele.ts) : ce qui a ete mesure est ce qui est servi.
 // Fonctions pures.

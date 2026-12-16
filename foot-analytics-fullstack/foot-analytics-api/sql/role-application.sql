@@ -1,11 +1,9 @@
--- foot-analytics-api/sql/role-application.sql
---
 -- Compte de service a droits minimaux pour l'API (a executer dans l'editeur SQL de Supabase, avec le role
 -- proprietaire "postgres"). Idempotent : on peut le relancer apres chaque migration qui cree une table.
 --
 -- Le role "foot_app" lit et ecrit les donnees, rien d'autre : pas de DDL (CREATE, ALTER, DROP), pas de TRUNCATE,
--- pas d'acces aux autres schemas. Les tables restent verrouillees pour anon et authenticated (RLS sans politique,
--- voir la migration VerrouillerApiDonnees) ; foot_app recoit sa propre politique sur chaque table.
+-- pas d'acces aux autres schemas. Les tables restent verrouillees pour anon et authenticated (RLS sans politique) ;
+-- foot_app recoit sa propre politique sur chaque table.
 --
 -- Ensuite :
 --   1. Render : DATABASE_URL = la chaine du pooler avec l'utilisateur foot_app (Supabase : "foot_app.<ref projet>")

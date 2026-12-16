@@ -1,5 +1,3 @@
-// src/features/ia/ia.dto.ts
-
 import { IsArray, IsBoolean, IsOptional, IsString } from "class-validator";
 
 export class LancerEntrainementDto {

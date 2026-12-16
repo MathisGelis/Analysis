@@ -1,5 +1,3 @@
-// src/features/analyse/pdf-depuis-pptx.ts
-//
 // Le PDF du rapport est tire du PowerPoint (LibreOffice) : les deux formats affichent exactement les memes pages,
 // avec les memes informations. Une seule conversion a la fois (LibreOffice n'aime pas les instances en parallele).
 

@@ -1,5 +1,3 @@
-// src/features/fair-play/fair-play.dto.ts
-
 import { ApiProperty } from "@nestjs/swagger";
 import { Type } from "class-transformer";
 import { ArrayMaxSize, ArrayMinSize, IsArray, IsInt, IsString, Max, MaxLength, Min, ValidateNested } from "class-validator";

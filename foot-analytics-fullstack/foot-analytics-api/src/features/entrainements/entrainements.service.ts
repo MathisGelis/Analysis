@@ -1,5 +1,3 @@
-// src/features/entrainements/entrainements.service.ts
-
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
@@ -29,11 +27,7 @@ export class EntrainementsService {
     return e;
   }
   /**
-   * Apres toute mutation d'entrainement (create / update / delete), on
-   * recalcule la fatigue des joueurs : la charge d'entrainement des 28
-   * derniers jours intervient dans le calcul, donc une nouvelle seance ou
-   * une seance modifiee/supprimee doit propager. On ne refait QUE recomputeJoueurs
-   * (pas tout le rebuildAll), c'est suffisant et bien plus rapide.
+   * Apres toute mutation d'entrainement, recalcule la fatigue des joueurs (charge des 28 derniers jours) : recomputeJoueurs seul, pas rebuildAll (plus rapide).
    */
   private async refreshFatigueAsync() {
     try {

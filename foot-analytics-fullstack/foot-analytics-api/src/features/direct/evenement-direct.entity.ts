@@ -1,15 +1,9 @@
-// src/features/direct/evenement-direct.entity.ts
-
 import { Column, CreateDateColumn, Entity, Index, PrimaryColumn, UpdateDateColumn } from "typeorm";
 
 /**
- * Un evenement saisi pendant le match. L'identifiant est fabrique par l'appareil qui saisit : rejouer la meme requete (reseau
- * coupe, saisie hors ligne renvoyee plus tard) ne cree jamais de doublon. Un evenement supprime n'est pas efface : il garde
- * sa trace (annuler, puis restaurer, reste possible et le journal reste complet).
- *
- * `cote` : « dom » ou « ext » (l'equipe qui recoit ou qui se deplace), comme les evenements de la feuille de match.
- * Les zones sont celles de l'equipe qui joue (voir types.ts) ; les joueurs sont reperes par leur numero de maillot, avec
- * leur nom et leur fiche quand on les connait (un adversaire n'a que son numero).
+ * Evenement saisi pendant le match. L'identifiant est fabrique par l'appareil : rejouer la meme requete (reseau coupe, saisie hors ligne) ne cree jamais de doublon.
+ * Un evenement supprime n'est pas efface (annuler puis restaurer reste possible, le journal reste complet). `cote` : « dom » ou « ext », comme la feuille de match ;
+ * zones de l'equipe qui joue ; joueurs reperes par numero de maillot, avec nom et fiche si connus (un adversaire n'a que son numero).
  */
 @Entity("evenements_direct")
 export class EvenementDirect {

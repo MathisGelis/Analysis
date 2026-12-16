@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/lib/lecture-adversaire.ts
-//
 // Ce que le jeu d'un adversaire, vu par nos matchs contre lui, permet de dire pour preparer le prochain : quelques constats chiffres,
 // seulement quand l'echantillon les justifie. Fonctions pures.
 

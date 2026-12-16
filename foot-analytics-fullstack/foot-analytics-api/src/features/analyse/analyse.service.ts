@@ -1,20 +1,6 @@
-// src/features/analyse/analyse.service.ts
-//
-// Analyse approfondie d'un club : presence/absence et impact, joueurs cles,
-// dependance, rotation, faiblesses, partnerships gagnants, minute moyenne
-// des changements, scores de danger et de chaos.
-//
-// Deux endpoints :
-//   GET /api/analyse/club/:clubId[?equipeId=&saisonId=]  rapport d'une equipe
-//   GET /api/analyse/poule?equipeId=                     dynamique de toute la poule
-// Les reponses sont des objets self-contenus, consommes tels quels par le front.
-// Les TENDANCES (dynamique recente, series, domicile/exterieur, discipline,
-// rotation, niveau des adversaires) sont calculees par features/analyse/tendances.ts.
-//
-// Perimetre : sans parametre, tous les matchs du club (toutes equipes, toutes
-// saisons melangees : a eviter). `equipeId` restreint a UNE equipe (donc une
-// saison), `saisonId` a une saison. Un rapport de "Seniors D2 2025-2026" ne doit
-// pas etre pollue par les U20 ou par la saison suivante.
+// Analyse d'un club (presence/absence, joueurs cles, rotation, danger et chaos) et dynamique de la poule.
+// Sans parametre : tous les matchs du club, equipes et saisons melangees (a eviter). `equipeId` restreint a une
+// equipe (donc une saison), `saisonId` a une saison : un rapport "Seniors D2 2025-2026" ne melange pas les U20.
 
 import { Injectable, NotFoundException, Optional } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -85,8 +71,8 @@ export class AnalyseService {
   ) {}
 
   /**
-   * `donneesPrivees` : le demandeur est du club analyse. Sinon (un adversaire), rien de ce que ce club a saisi en prive
-   * n'entre dans le rapport : pas de fatigue (elle mele seances et blessures du club), voir acces/visibilite.ts.
+   * `donneesPrivees` : le demandeur est du club analyse. Sinon, rien de ce que ce club a saisi en prive n'entre dans
+   * le rapport : pas de fatigue, elle mele seances et blessures du club.
    */
   async rapportClub(
     clubId: string,
@@ -105,7 +91,7 @@ export class AnalyseService {
       ],
     });
     const dansPortee = (m: Match) => !portee.equipeId || m.equipeDomId === portee.equipeId || m.equipeExtId === portee.equipeId;
-    // Compositions et evenements des seuls matchs retenus, en deux requetes a plat (features/matchs/details-matchs.ts).
+    // Compositions et evenements des seuls matchs retenus, en deux requetes a plat.
     const matchsClub = await chargerDetailsMatchs(
       matchsDuClub.filter((m) => dansPortee(m) && estMatchJoue(m)),
       this.matchs.manager,
@@ -278,11 +264,8 @@ export class AnalyseService {
     const stabPerLigne: LigneStat[] = Object.keys(groupes).map((lig) => {
       const nbDistincts = groupes[lig].size;
       const totalRot = rotations[lig];
-      // Stabilite : combien la composition est inchangee d'un match a
-      // l'autre. Mesure normalisee par le nombre de matchs analyses.
-      //
-      // Le nombre maximal de "nouvelles faces" possibles = postes par ligne
-      // × (matchs - 1) — c'est le pire cas absolu. On compare a ca.
+      // Stabilite : composition inchangee d'un match a l'autre, normalisee par le pire cas absolu
+      // (postes par ligne x (matchs - 1) "nouvelles faces").
       const postesParLigne = lig === "GB" ? 1 : lig === "ATT" ? 3 : lig === "DEF" ? 4 : 4;
       const maxRotations = postesParLigne * Math.max(1, totalTitMatchs - 1);
       const tauxRotation = maxRotations > 0 ? totalRot / maxRotations : 0;
@@ -393,9 +376,8 @@ export class AnalyseService {
     faiblesses.sort((a, b) => rangNiveau[a.niveau] - rangNiveau[b.niveau]);
 
     /* ============ Compo probable ============ */
-    // D'abord les NUMEROS de maillot (1 = GB ... 11 = AD) : un joueur par poste d'apres les feuilles recentes, et le
-    // systeme que lisent les changements de numero (features/analyse/compo-numeros.ts). Si les numeros ne sont pas ceux
-    // de la convention (numeros de saison), repli sur les 11 titulaires les plus utilises, tous postes confondus.
+    // D'abord les NUMEROS de maillot (1 = GB ... 11 = AD) : un joueur par poste d'apres les feuilles recentes, et le systeme
+    // que lisent les changements de numero. Hors convention (numeros de saison), repli sur les 11 titulaires les plus utilises.
     type PosteScore = { poste: string; numero?: number; nom: string; matchsJoues: number; proba?: number };
     const numeros = analyserNumeros(infos.flatMap((i) => lignesDeFeuille(i.m, i.titulaires)));
     // Les joueurs expulses au DERNIER match sont suspendus au moins un match : ils ne sont pas dans la compo probable.
@@ -723,10 +705,8 @@ export class AnalyseService {
       })
       .sort((a, b) => b.matchsPresent - a.matchsPresent || a.nom.localeCompare(b.nom));
 
-    // Detection des changements de coach E sur ce club, par ordre chrono.
-    // Un changement est confirme UNIQUEMENT si le nouveau coach reste au
-    // moins 2 matchs consecutifs (sinon : absence ponctuelle = pas un
-    // changement, par exemple s'il etait suspendu ou absent ce jour-la).
+    // Changements de coach E, par ordre chrono. Confirme seulement si le nouveau coach reste au moins 2 matchs consecutifs :
+    // sinon absence ponctuelle (suspension...).
     const matchsChrono = trierChronologiquement(matchsClub.map((m) => ({ m, date: m.date ?? null, journee: m.journee ?? null }))).map(
       (x) => x.m,
     );
@@ -756,10 +736,7 @@ export class AnalyseService {
       // On ignore les matchs sans coach E identifie (donnee manquante).
       if (!coach) continue;
       if (prevCoachE && coach !== prevCoachE) {
-        // Verifier que le nouveau coach reste au moins 2 matchs consecutifs
-        // a partir d'ici (= ce match + le suivant non-null qui doit etre
-        // le meme coach). Sinon c'est une absence ponctuelle, pas un
-        // changement.
+        // Le nouveau coach doit etre le meme au match suivant non-null, sinon c'est une absence ponctuelle.
         let consecutifs = 1;
         for (let j = i + 1; j < coachsEParMatch.length; j++) {
           const next = coachsEParMatch[j].coach;
@@ -886,10 +863,8 @@ export class AnalyseService {
   }
 
   /**
-   * Dynamique de TOUTES les equipes du championnat de l'equipe donnee : forme recente
-   * contre le reste de la saison, serie en cours, sens de l'attaque et de la defense.
-   * Sert a voir d'un coup d'oeil qui monte et qui descend dans la poule (scouting).
-   * Calcule sur les scores seuls : pas de feuille de match a charger.
+   * Dynamique de toutes les equipes de la poule : forme recente contre le reste de la saison, serie en cours, sens de
+   * l'attaque et de la defense. Calculee sur les scores seuls, sans feuille de match.
    */
   async dynamiquePoule(equipeId: string) {
     const ref = await this.equipesRepo.findOne({ where: { id: equipeId } });

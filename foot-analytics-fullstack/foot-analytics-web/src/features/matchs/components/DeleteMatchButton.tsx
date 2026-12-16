@@ -1,4 +1,3 @@
-// src/features/matchs/components/DeleteMatchButton.tsx
 "use client";
 
 import { useRouter } from "next/navigation";

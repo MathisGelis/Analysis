@@ -1,9 +1,5 @@
-// src/features/matchs/lib/matchs-equipe.ts
-//
-// Lecture des matchs du point de vue d'UNE equipe : resultats, bilan, matchs a
-// venir. Fonctions pures. On raisonne par id d'equipe (equipeDomId /
-// equipeExtId) et non par club : un club aligne plusieurs equipes (Seniors,
-// U20...) dont les matchs ne doivent pas etre additionnes.
+// On raisonne par id d'equipe (equipeDomId / equipeExtId) et non par club : un club aligne plusieurs equipes
+// (Seniors, U20...) dont les matchs ne doivent pas etre additionnes. Fonctions pures.
 
 import type { Issue, Match } from "@/shared/lib/types";
 

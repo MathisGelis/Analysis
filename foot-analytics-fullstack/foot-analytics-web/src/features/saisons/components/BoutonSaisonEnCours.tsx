@@ -1,9 +1,6 @@
 "use client";
-// src/features/saisons/components/BoutonSaisonEnCours.tsx
-//
-// Ramene la selection (equipe + saison) sur la saison en cours : l'equivalent de l'equipe actuelle sur cette saison si elle
-// existe, sinon la premiere equipe du club. Utilise par le bandeau d'archive (SaisonGuard) et par la page "indisponible sur
-// une saison passee".
+// Ramene la selection (equipe + saison) sur la saison en cours : l'equivalent de l'equipe actuelle sur cette saison si
+// elle existe, sinon la premiere equipe du club.
 
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";

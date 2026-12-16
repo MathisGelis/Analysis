@@ -1,5 +1,3 @@
-// src/features/utilisateurs/utilisateurs.module.ts
-
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 

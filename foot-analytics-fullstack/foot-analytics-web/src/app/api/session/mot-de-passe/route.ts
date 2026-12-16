@@ -1,5 +1,3 @@
-// src/app/api/session/mot-de-passe/route.ts
-//
 // Changement de mot de passe : l'API ferme toutes les sessions du compte et en ouvre une nouvelle, dont on range les
 // jetons dans les cookies (l'appareil qui a fait le changement reste connecte).
 

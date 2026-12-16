@@ -1,12 +1,6 @@
-// src/features/auth/entretien-comptes.service.ts
-//
-// Entretien quotidien des comptes (une minute apres le demarrage, puis toutes les 24 h) :
-//   - desactive les comptes educateur et referent sans connexion depuis INACTIVITE_MOIS mois (12 par defaut) ; un
-//     gestionnaire (admin, ou referent pour ses educateurs) peut les reactiver. Les administrateurs ne sont jamais
-//     desactives automatiquement : ce sont eux qui reactivent ;
-//   - supprime les sessions expirees ou revoquees, et les traces d'audit de plus de 12 mois (AUDIT_RETENTION_MOIS).
-// ENTRETIEN_AUTO=false coupe la planification (tests) ; `entretenir()` reste appelable a la main.
-// Le journal ne contient que des nombres, aucune donnee personnelle.
+// Entretien (1 min apres le demarrage, puis toutes les 24 h) : desactive les comptes educateur et referent inactifs depuis INACTIVITE_MOIS mois
+// (12 par defaut), reactivables par un gestionnaire ; jamais les administrateurs, qui reactivent. Supprime les sessions expirees ou revoquees
+// et les traces d'audit de plus de AUDIT_RETENTION_MOIS mois. ENTRETIEN_AUTO=false coupe la planification ; le journal ne contient aucune donnee personnelle.
 
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

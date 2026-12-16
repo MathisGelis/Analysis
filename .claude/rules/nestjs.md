@@ -20,5 +20,5 @@ paths:
 ## Project-specific
 
 - Feature modules live in `src/features/<domain>/` (French domain names: `joueurs`, `matchs`, `equipes`...). Tests mirror them in `test/features/`.
-- The project does not use `@nestjs/swagger` yet: skip the OpenAPI decorator rule until the contract migration is done (see the project map).
+- `openapi.json` is generated from the `@nestjs/swagger` decorators and never hand-edited (see the project map and ADR 0001).
 - Tests run on in-memory SQLite by default and on Postgres when `TEST_DATABASE_URL` is set (CI runs both): keep queries portable.

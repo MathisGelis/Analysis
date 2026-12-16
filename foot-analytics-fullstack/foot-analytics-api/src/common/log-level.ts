@@ -1,9 +1,5 @@
-// src/common/log-level.ts
-//
-// Niveaux de journalisation Nest pilotes par LOG_LEVEL (fatal, error, warn,
-// log, debug, verbose). Par defaut "log" : les traces de diagnostic
-// (Logger.debug) restent silencieuses en usage normal, LOG_LEVEL=debug les
-// active.
+// Niveaux Nest pilotes par LOG_LEVEL (fatal, error, warn, log, debug, verbose). Defaut "log" : les traces de
+// diagnostic (Logger.debug) restent silencieuses, LOG_LEVEL=debug les active.
 
 import type { LogLevel } from "@nestjs/common";
 

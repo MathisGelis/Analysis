@@ -1,11 +1,5 @@
-// src/features/saisons/saisons.service.ts
-//
-// Gestion des saisons. AUTO-CLONE : a chaque CREATION d'une nouvelle
-// saison (manuelle via POST /saisons ou automatique via ensureForDate
-// declenchee par l'import FMI), on clone les equipes de la saison
-// anterieure la plus recente. L'effectif reste vide, seules les
-// meta-equipes (nom, categorie, division, poule, competitionLibelle)
-// sont reportees.
+// Gestion des saisons. AUTO-CLONE : a chaque creation d'une saison (POST /saisons ou ensureForDate, declenche par l'import FMI), les equipes de
+// la saison anterieure la plus recente sont clonees ; effectif vide, seules les meta-equipes (nom, categorie, division, poule, competitionLibelle) passent.
 
 import { Injectable, NotFoundException, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -53,16 +47,7 @@ export class SaisonsService {
   }
 
   /**
-   * Cherche N'IMPORTE QUELLE saison anterieure ayant des equipes pour
-   * ce club. Robuste au cas ou `anneeDebut` est mal renseigne (null,
-   * string, etc.).
-   *
-   * Strategie :
-   * 1. Essaie d'abord findPrevious (saison la plus recente < par anneeDebut)
-   * 2. Verifie qu'elle a des equipes pour ce club
-   * 3. Sinon, iter sur TOUTES les autres saisons de la BDD (tri par
-   *    anneeDebut desc puis createdAt desc pour prendre la plus recente)
-   *    et retourne la 1ere qui a des equipes pour ce club
+   * Cherche une autre saison ayant des equipes pour ce club, par anneeDebut decroissante (robuste a un `anneeDebut` mal renseigne).
    */
   private async findSaisonSourceAvecEquipes(nouvelle: Saison, clubId: string): Promise<Saison | null> {
     const all = await this.repo.find({
@@ -86,23 +71,8 @@ export class SaisonsService {
   }
 
   /**
-   * Apres creation d'une saison : si une saison anterieure existe,
-   * on clone TOUTES les equipes de TOUS les clubs vers la nouvelle.
-   * Sans joueurs. Idempotent, tolerant aux erreurs.
-   *
-   * Public : expose aussi via `POST /saisons/:id/auto-clone` pour
-   * permettre de trigger manuellement le clone si la saison a ete
-   * creee avant que cette logique existe (retro-compat).
-   */
-  /**
-   * Apres creation d'une saison : si une saison anterieure existe,
-   * on clone les meta-equipes vers la nouvelle saison. Sans joueurs.
-   *
-   * @param clubId Optionnel. Si fourni, on ne clone QUE pour ce club
-   * (utile pour le trigger manuel depuis le switcher qui vise le club
-   * entraine). Si absent, on clone pour TOUS les clubs qui avaient
-   * des equipes sur la saison anterieure (comportement auto-trigger
-   * a la creation d'une saison).
+   * Apres creation d'une saison, clone les meta-equipes (sans joueurs) de la saison anterieure ; idempotent, tolerant aux erreurs.
+   * `clubId` : clone pour ce seul club ; absent : pour tous les clubs qui avaient des equipes sur la saison anterieure.
    */
   async autoCloneEquipesFromPreviousSaison(nouvelle: Saison, clubId?: string) {
     try {

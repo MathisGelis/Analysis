@@ -1,11 +1,6 @@
-// src/features/comptes/lib/acces-saisons.ts
-//
-// Formulaire de compte : equipes proposees quand on en attribue (par niveau, sans poule) et saisons de l'historique ouvertes
-// a un educateur. Fonctions pures. Le FILTRAGE lui-meme est fait par l'API (voir api/common/acces.ts), jamais ici :
-// l'API ne renvoie a un compte que les saisons, les equipes et les donnees qui lui sont ouvertes.
-//
-// Un educateur a soit l'acces a TOUTES les saisons (comptes anterieurs a ce reglage compris), soit la saison actuelle
-// (et les suivantes) plus les saisons passees que son gestionnaire a cochees.
+// Formulaire de compte : equipes proposees a l'attribution (par niveau, sans poule) et saisons de l'historique ouvertes
+// a un educateur. Le FILTRAGE est fait par l'API, jamais ici. Un educateur a soit TOUTES les saisons (comptes anterieurs
+// compris), soit la saison actuelle (et suivantes) plus les saisons passees cochees par son gestionnaire.
 
 import { empreinteEquipe, niveauEquipe } from "@/features/equipes/lib/empreinte-equipe";
 import type { Equipe, Saison } from "@/shared/lib/types";

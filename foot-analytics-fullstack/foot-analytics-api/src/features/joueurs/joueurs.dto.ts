@@ -1,4 +1,3 @@
-// src/features/joueurs/joueurs.dto.ts
 import {
   ArrayMaxSize,
   IsArray,

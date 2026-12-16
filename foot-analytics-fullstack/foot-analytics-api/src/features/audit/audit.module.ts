@@ -1,5 +1,3 @@
-// src/features/audit/audit.module.ts
-
 import { Global, Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 

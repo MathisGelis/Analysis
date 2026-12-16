@@ -1,8 +1,5 @@
 "use client";
-// src/features/tactique/components/DernierPlanRealise.tsx
-//
-// Carte de l'onglet Tactique : le dernier match joue pour lequel un plan avait ete prepare, compare a
-// la feuille. Le detail complet est sur la fiche du match.
+// Carte de l'onglet Tactique : le dernier match joue pour lequel un plan avait ete prepare, compare a la feuille.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";

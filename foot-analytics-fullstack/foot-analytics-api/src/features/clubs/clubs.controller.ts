@@ -1,5 +1,3 @@
-// src/features/clubs/clubs.controller.ts
-
 import { ApiOkResponse } from "@nestjs/swagger";
 import { SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post } from "@nestjs/common";

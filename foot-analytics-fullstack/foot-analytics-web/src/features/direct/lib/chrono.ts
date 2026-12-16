@@ -1,8 +1,5 @@
-// src/features/direct/lib/chrono.ts
-//
-// Le chrono, vu de l'ecran : meme calcul que le serveur (foot-analytics-api/src/features/direct/chrono.ts), pour afficher le temps
-// qui passe sans interroger l'API chaque seconde. L'heure de reference est celle du SERVEUR (voir `decalage`) : un telephone
-// dont l'horloge avance ou retarde affiche malgre tout la bonne minute, la meme que sur les autres appareils.
+// Le chrono, vu de l'ecran : meme calcul que le serveur, pour afficher le temps sans interroger l'API chaque seconde. L'heure
+// de reference est celle du SERVEUR (`decalage`) : un telephone dont l'horloge avance ou retarde affiche la bonne minute.
 
 import type { ChronoDirect } from "./direct-types";
 

@@ -1,10 +1,5 @@
-// src/features/equipes/lib/equipe-consultee.ts
-//
-// Equipe d'un club "consultee" sur la saison choisie : fiche club, rapport
-// d'equipe... Un club a plusieurs equipes (Seniors, U20...) et plusieurs saisons ;
-// afficher "le club" sans trancher melange tout. Regle : l'equipe du club qui joue
-// dans le MEME championnat que mon equipe (comparer deux clubs d'une meme poule),
-// sinon la premiere equipe du club sur la saison.
+// Equipe d'un club "consultee" sur la saison choisie (fiche club, rapport d'equipe) : celle qui joue dans le MEME
+// championnat que mon equipe, sinon la premiere equipe du club sur la saison.
 
 import type { Equipe } from "@/shared/lib/types";
 

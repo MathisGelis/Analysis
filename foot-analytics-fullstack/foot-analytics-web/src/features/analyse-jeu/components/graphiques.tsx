@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/components/graphiques.tsx
-//
 // Les graphiques du Data Hub, en SVG sans dependance : camembert (anneau), barres horizontales, barres par tranche de 15 minutes, radar
 // (base 100 : la saison), courbes par match, carte de valeurs du terrain. Chacun porte une alternative textuelle (role="img" + label).
 // Les couleurs viennent des jetons du theme : lisibles en mode nuit et en mode jour.

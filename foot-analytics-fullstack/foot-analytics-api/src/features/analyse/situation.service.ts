@@ -1,5 +1,3 @@
-// src/features/analyse/situation.service.ts
-//
 // Situation d'une equipe d'apres ses derniers matchs : le dispositif qu'elle joue (d'apres ceux que le staff a
 // renseignes) et son dernier onze (celui de la feuille du dernier match joue). Alimente la fiche club et son
 // rapport de scouting, a la place des valeurs figees d'un ancien rapport.
@@ -42,7 +40,7 @@ export interface SituationClub {
   saisonId: string | null;
   /**
    * `prediction` : d'apres les dispositifs renseignes seuls ; `probable` : fusionnee avec ce que disent les numeros de
-   * maillot (features/analyse/systeme-probable.ts), c'est ce qu'il faut afficher.
+   * maillot, c'est ce qu'il faut afficher.
    */
   systeme: SituationSysteme & { probable: SystemeProbable | null };
   /** Le dernier match joue (dispositif renseigne ou non). */

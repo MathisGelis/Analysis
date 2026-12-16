@@ -1,13 +1,7 @@
-// src/shared/ui/Modal.tsx
 "use client";
 
-// Modale rendue via portail React dans document.body, pour echapper
-// aux containing blocks crees par les animations CSS (fade-up : translateY)
-// des pages parentes — sinon position:fixed s'ancre au document, pas
-// au viewport, et la fenetre apparait au milieu du document.
-//
-// Bonus : verrouille le scroll du body tant que la modale est ouverte
-// et ferme avec Escape.
+// Modale rendue par portail dans document.body : sinon, sous un parent anime (translateY), position:fixed s'ancre au
+// document et non au viewport. Verrouille le scroll du body tant qu'elle est ouverte ; Escape ferme.
 
 import { useEffect } from "react";
 import { createPortal } from "react-dom";

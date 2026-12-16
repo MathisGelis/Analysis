@@ -1,15 +1,5 @@
-// src/features/auth/auth.controller.ts
-//
-// Authentification (voir auth.service.ts pour les jetons) :
-//   POST /auth/login            -> public : jeton d'acces (15 min) + jeton de rafraichissement + profil
-//   POST /auth/refresh          -> public : rotation du jeton de rafraichissement, nouveau jeton d'acces
-//   POST /auth/logout           -> public : revoque la session du jeton de rafraichissement fourni
-//   POST /auth/logout-all       -> deconnexion de tous les appareils (jetons d'acces deja emis compris)
-//   POST /auth/change-password  -> politique appliquee ; ferme les autres sessions, renvoie de nouveaux jetons
-//   POST /auth/cgu              -> acceptation des conditions d'utilisation (version)
-//   GET  /auth/me               -> l'utilisateur courant
-//
-// Le navigateur ne voit jamais ces jetons : le serveur Next (BFF) les range dans des cookies HttpOnly.
+// Le navigateur ne voit jamais les jetons : le serveur Next (BFF) les range dans des cookies HttpOnly.
+// logout-all deconnecte tous les appareils, jetons d'acces deja emis compris ; change-password ferme les autres sessions.
 
 import { ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
 import { ChangementMotDePasseDto, ConfirmationDto, JetonsDto, ProfilUtilisateurDto, SessionOuverteDto } from "@/openapi/reponses.dto";

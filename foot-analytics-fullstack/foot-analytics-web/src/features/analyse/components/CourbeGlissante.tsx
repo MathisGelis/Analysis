@@ -1,10 +1,6 @@
 "use client";
-// src/features/analyse/components/CourbeGlissante.tsx
-//
-// Courbe d'une moyenne glissante sur les matchs d'une equipe, avec la moyenne de
-// saison en repere, une rangee de resultats (V / N / D) sous la courbe et une
-// info-bulle au survol qui detaille le match. Marques fines (ligne de 2 px, pastille
-// cerclee de la couleur de fond), grille en filet, textes dans les jetons de texte.
+// Courbe d'une moyenne glissante sur les matchs d'une equipe, avec la moyenne de saison en repere et une rangee de
+// resultats (V / N / D) sous la courbe.
 
 import { useEffect, useId, useRef, useState } from "react";
 

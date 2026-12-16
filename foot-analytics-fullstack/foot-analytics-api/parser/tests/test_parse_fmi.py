@@ -1,9 +1,6 @@
 """Tests de non-regression du parser FMI (pdfplumber).
 
-Lancer depuis foot-analytics-api/parser :
-    pip install -r requirements-dev.txt
-    pytest tests
-"""
+Lancer depuis foot-analytics-api/parser : pip install -r requirements-dev.txt puis pytest tests."""
 from __future__ import annotations
 
 import re
@@ -15,7 +12,7 @@ import parse_fmi as p
 
 PARSER_DIR = Path(__file__).resolve().parent.parent
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
-# Feuille reelle ANONYMISEE (outils/anonymiser_fmi.py) : noms, prenoms et licences fictifs, mise en page d'origine.
+# Feuille reelle ANONYMISEE : noms, prenoms et licences fictifs, mise en page d'origine.
 REFERENCE = FIXTURES / "FMI_reference_anonyme.pdf"
 
 # Toutes les feuilles disponibles dans fixtures/ (dont la reference).

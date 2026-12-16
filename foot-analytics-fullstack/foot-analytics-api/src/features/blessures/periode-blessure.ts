@@ -1,11 +1,5 @@
-// src/features/blessures/periode-blessure.ts
-//
-// Periode d'une blessure et detection de chevauchement. Fonctions pures.
-//
-// Convention (alignee sur l'UI) :
-//  - retourEstime renseignee : la blessure couvre [dateDebut, retourEstime] ;
-//  - sans retourEstime et statut non termine : blessure EN COURS, sans fin ;
-//  - sans retourEstime mais statut termine (Retabli...) : un seul jour.
+// Periode d'une blessure et detection de chevauchement. Fonctions pures. Avec retourEstime : [dateDebut, retourEstime] ; sans retourEstime : EN COURS
+// (sans fin) tant que le statut n'est pas termine (Retabli...), sinon un seul jour.
 
 import { parseDateFlexible } from "@/common/dates";
 

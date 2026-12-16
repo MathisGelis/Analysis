@@ -1,7 +1,5 @@
-// src/shared/lib/selecteur-date.ts
-//
-// Logique pure du selecteur de date maison (shared/ui/DatePicker.tsx). Les dates circulent en ISO "AAAA-MM-JJ" ;
-// la saisie et l'affichage se font en "JJ/MM/AAAA". Tout est calcule en UTC : aucun decalage de fuseau possible.
+// Logique pure du selecteur de date maison. Les dates circulent en ISO "AAAA-MM-JJ", la saisie et l'affichage en
+// "JJ/MM/AAAA". Tout est calcule en UTC : aucun decalage de fuseau possible.
 
 export const MOIS = [
   "janvier", "février", "mars", "avril", "mai", "juin",

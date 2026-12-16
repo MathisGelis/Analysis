@@ -1,9 +1,5 @@
-// src/features/matchs/numeros-postes.ts
-//
-// CONVENTION numero de maillot -> poste, celle du staff :
-//   1 Gardien (le 16 aussi : gardien remplacant), 2 DD, 3 DG, 4 DCD, 5 DCG, 6 MDC, 7 AG, 8 MC, 9 BU, 10 MO, 11 AD.
-// Au-dela de 11 : un remplacant, sans poste (sauf le 16, gardien). Une seule source pour la derivation (poste d'un joueur), la prediction de
-// compo (features/analyse/compo-numeros.ts) et le rapport pre-match. Fonctions pures.
+// CONVENTION du staff, numero de maillot -> poste : 1 Gardien (le 16 aussi : gardien remplacant), 2 DD, 3 DG, 4 DCD, 5 DCG,
+// 6 MDC, 7 AG, 8 MC, 9 BU, 10 MO, 11 AD. Au-dela de 11 : un remplacant, sans poste (sauf le 16, gardien). Fonctions pures.
 
 export type CodePoste = "GB" | "DD" | "DG" | "DCD" | "DCG" | "MDC" | "AG" | "MC" | "BU" | "MO" | "AD";
 export type LignePoste = "GB" | "DEF" | "MIL" | "ATT";

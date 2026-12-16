@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/components/CageTirs.tsx
-//
 // La cage vue de face (2 rangees x 3 colonnes) : ou vont les tirs cadres, et lesquels sont des buts. Seuls les tirs dont la zone du
 // cadre a ete saisie y figurent ; le nombre de ceux qui n'en ont pas est dit sous la cage.
 

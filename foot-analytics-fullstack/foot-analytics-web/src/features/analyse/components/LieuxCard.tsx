@@ -1,5 +1,3 @@
-// src/features/analyse/components/LieuxCard.tsx
-//
 // Domicile contre exterieur, ecart de points par match.
 
 import type { Tendances } from "@/features/analyse/lib/analyse-types";

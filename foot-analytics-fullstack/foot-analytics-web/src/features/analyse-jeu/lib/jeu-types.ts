@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/lib/jeu-types.ts
-//
 // Ce que renvoie l'API des analyses du jeu (voir foot-analytics-api/src/features/analyse-jeu).
 
 export interface LigneStat { cle: string; libelle: string; nous: number; eux: number }
@@ -28,7 +26,7 @@ export interface TirCarte {
   contextes?: string[];
 }
 
-/* ---- Le jeu de l'equipe sur plusieurs matchs (analyse-jeu/jeu-equipe.ts) ---- */
+/* ---- Le jeu de l'equipe sur plusieurs matchs ---- */
 export type Lieu = "tous" | "domicile" | "exterieur";
 export type Famille = "Jeu placé" | "Transition" | "Coup de pied arrêté" | "Autre";
 export interface CarteZones { tirs: number[]; buts: number[] }

@@ -1,9 +1,6 @@
-// src/features/fmi/carton-staff.ts
-//
-// UN CARTON PEUT VISER LE BANC : la FMI liste dans le meme tableau les sanctions des joueurs et celles des entraineurs et
-// dirigeants. Un carton de membre du staff n'est pas celui d'un joueur : il ne compte ni dans la discipline des joueurs, ni
-// dans les suspensions, ni dans les "joueurs a surveiller". Il est range a part (evenement "carton_staff"), et crédité au
-// coach. Fonction pure.
+// La FMI liste dans le meme tableau les sanctions des joueurs et celles du staff. Un carton de staff ne compte ni dans la
+// discipline des joueurs, ni dans les suspensions, ni dans les "joueurs a surveiller" : il est range a part
+// (evenement "carton_staff") et credite au coach.
 
 import { normaliser } from "@/common/fuzzy";
 

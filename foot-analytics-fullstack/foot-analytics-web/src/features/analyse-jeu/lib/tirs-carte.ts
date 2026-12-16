@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/lib/tirs-carte.ts
-//
 // La carte des tirs filtrable : un tir est cadre (but, arrete par le gardien), non cadre (a cote, contre, poteau ou barre, penalty rate)
 // ou un but. Fonctions pures : on filtre la liste des tirs saisis, puis on en tire la carte du terrain (15 zones) et celle de la cage (6 zones).
 

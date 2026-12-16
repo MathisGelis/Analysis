@@ -1,17 +1,6 @@
-// src/features/ia/ia-modele.ts
-//
-// LE MODELE : trois petits modeles lineaires, appris sur les feuilles de match.
-//
-//  1. TITULARISATION : la probabilite qu'un joueur connu de l'equipe soit titulaire au prochain match (regression
-//     logistique sur son historique recent : combien de fois titulaire, dernier match, banc, absences...). Le onze
-//     predit est celui des 11 joueurs les plus probables, avec un seul gardien.
-//  2. NUMEROS : etant donne les 11 titulaires, quel numero (donc quel poste) chacun porte (logit conditionnel : son
-//     numero habituel, celui du dernier match, sa ligne, les numeros laisses vacants), puis assignation optimale.
-//  3. SYSTEME : le dispositif (4-4-2...) parmi les candidats (logit conditionnel : dispositifs saisis par le staff, ce que
-//     lisent les numeros, frequence generale). Appris seulement la ou le staff a saisi le dispositif.
-//
-// Les poids de depart (a priori) reproduisent le bon sens du moteur a regles ; l'entrainement les ajuste d'apres les
-// erreurs commises. Fonctions pures.
+// Trois modeles lineaires appris sur les feuilles : TITULARISATION (regression logistique sur l'historique recent, onze = les 11 plus
+// probables avec un seul gardien), NUMEROS (logit conditionnel puis assignation optimale), SYSTEME (logit conditionnel, appris seulement
+// la ou le staff a saisi le dispositif). Les poids de depart reproduisent le moteur a regles. Fonctions pures.
 
 import {
   analyserNumeros,

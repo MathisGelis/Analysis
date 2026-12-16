@@ -1,13 +1,6 @@
 "use client";
-// src/features/equipes/components/OwnEquipeSwitcher.tsx
-//
-// Selecteur en bas a gauche de la sidebar. Permet au coach de :
-//  1. choisir la saison (defaut: saison active)
-//  2. choisir l'equipe (parmi celles de son club pour cette saison)
-//
-// La selection est persistee via cookies (ownEquipeId, ownSaisonId)
-// et rafraichit l'app pour propager le filtrage cote classement,
-// effectif, et tout endroit qui regarde useOwnEquipe().
+// Selecteur saison + equipe de la sidebar. La selection est persistee dans les cookies ownEquipeId / ownSaisonId,
+// puis l'app est rafraichie pour propager le filtrage.
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -53,10 +46,8 @@ export function OwnEquipeSwitcher() {
     };
   }, [open]);
 
-  // Chargement des saisons et des equipes autorisees. AUCUNE selection
-  // automatique ici : au demarrage, c'est le middleware qui pose les
-  // cookies ownEquipeId / ownSaisonId ; le switcher se contente d'afficher
-  // l'etat et de reagir aux choix de l'utilisateur.
+  // Chargement des saisons et des equipes autorisees. AUCUNE selection automatique ici : au demarrage,
+  // le middleware pose les cookies ownEquipeId / ownSaisonId.
   const charger = async () => {
     const [s, e] = await Promise.all([api.saisons(), api.equipes(ownClubId)]);
     // L'API ne renvoie que les saisons et les equipes ouvertes au compte : la liste affichee est celle qu'elle donne.
@@ -88,11 +79,8 @@ export function OwnEquipeSwitcher() {
   };
 
   const onPickSaison = async (sid: string) => {
-    // Changer de saison ne doit jamais laisser la selection vide. Le club a des
-    // equipes cette saison : on prend l'equivalent de l'equipe actuelle (meme
-    // categorie), sinon la premiere. Il n'en a pas : on reimporte celles de la
-    // saison precedente ; si cela echoue on RESTE sur la selection actuelle et on
-    // affiche l'erreur.
+    // Changer de saison ne laisse jamais la selection vide : equivalent de l'equipe actuelle, sinon la premiere ;
+    // sans equipe cette saison, reimport depuis la saison precedente (en cas d'echec on reste sur la selection actuelle).
     if (!equipes.some((e) => e.saisonId === sid)) {
       await reimporterEquipesSaisonPrecedente(sid);
       return;
@@ -111,10 +99,8 @@ export function OwnEquipeSwitcher() {
   };
 
   /**
-   * Clone les meta-equipes (sans joueurs) de la saison anterieure vers
-   * la saison courante. Appelle POST /saisons/:id/auto-clone qui gere
-   * la logique cote backend. Apres succes, on reload les equipes et
-   * on selectionne la 1ere de la nouvelle saison.
+   * Clone les equipes (sans joueurs) de la saison precedente vers `sid` (POST /saisons/:id/auto-clone),
+   * puis selectionne la premiere equipe de `sid`.
    */
   const reimporterEquipesSaisonPrecedente = async (sid: string) => {
     setReimportState("loading");
@@ -124,11 +110,7 @@ export function OwnEquipeSwitcher() {
       const result = await api.autoCloneSaison(sid, ownClubId);
       debug("[reimport] resultat backend", result);
 
-      // Verifier explicitement le retour backend :
-      // - result.creees > 0 -> succes reel
-      // - result.existaient > 0 sans creees -> deja fait
-      // - result.error -> erreur backend
-      // - result.message -> cas informatif (pas de saison anterieure)
+      // Le backend peut repondre 200 avec `error`, ou `message` sans equipe creee (pas de saison precedente) : erreur.
       if (result && (result as any).error) {
         setReimportState("error");
         setReimportError((result as any).error);

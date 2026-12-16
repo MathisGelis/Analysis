@@ -1,9 +1,6 @@
-// src/features/matchs/programme.ts
-//
-// Rapprochement d'une feuille de match FMI avec un match DEJA PROGRAMME (saisi a la main avant la
-// rencontre, statut "prevu"). Sans lui, l'import cree un second match et laisse le premier "a venir"
-// pour toujours : le plan de jeu prepare (rattache au match programme) ne serait jamais compare au
-// realise. Fonction pure : la requete (memes clubs, meme sens) est faite par l'appelant.
+// Rapprochement d'une feuille FMI avec un match DEJA PROGRAMME (statut "prevu") : sans lui, l'import cree un second match et le
+// premier reste "a venir", donc le plan de jeu rattache au match programme n'est jamais compare au realise.
+// Fonction pure : la requete (memes clubs, meme sens) est faite par l'appelant.
 
 import { parseDateFlexible } from "@/common/dates";
 
@@ -20,10 +17,8 @@ export interface MatchProgramme {
 }
 
 /**
- * Le match programme qui correspond a la feuille jouee le `dateFeuille` : le plus proche en date,
- * a moins de `ecartMaxJours`. Un match "reporte" peut se jouer bien plus tard : il n'a pas de limite.
- * Jamais un match qui a deja sa propre feuille (numero FMI). Date de feuille illisible : null
- * (on prefere un doublon visible a une fusion hasardeuse).
+ * Le match programme le plus proche en date de `dateFeuille`, a moins de `ecartMaxJours` (un match "reporte" n'a pas de limite).
+ * Jamais un match qui a deja son numero FMI. Date illisible : null (un doublon visible plutot qu'une fusion hasardeuse).
  */
 export function choisirProgramme<T extends MatchProgramme>(
   candidats: T[],
@@ -80,10 +75,8 @@ function richesse(m: MatchDoublonnable): number {
 }
 
 /**
- * Les matchs programmes en double : memes clubs, dans le meme sens, le meme jour. Dans chaque groupe on garde le
- * plus renseigne (equipes, saison, heure...), a egalite le plus ancien ; les autres sont a supprimer. Deux matchs sans
- * jour lisible ne sont jamais consideres comme des doublons (on prefere un doublon visible a une suppression hasardeuse).
- * `retenu` dit quel match garde chaque doublon supprime : c'est lui qui reprend ce qui s'y rattachait (plan de jeu).
+ * Doublons : memes clubs, meme sens, meme jour. On garde le plus renseigne, a egalite le plus ancien ; sans jour lisible, jamais
+ * doublon (un doublon visible plutot qu'une suppression hasardeuse). `retenu` reprend ce qui se rattachait au supprime (plan de jeu).
  */
 export function doublonsProgrammes<T extends MatchDoublonnable>(matchs: T[]): { supprimer: T; retenu: T }[] {
   const groupes = new Map<string, T[]>();

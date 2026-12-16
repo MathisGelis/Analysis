@@ -1,5 +1,3 @@
-// src/features/calendrier-fff/calendrier-fff.planificateur.ts
-//
 // Synchronisation quotidienne des calendriers FFF : toutes les equipes qui ont une adresse, pour la saison actuelle et les
 // suivantes (une saison terminee ne change plus). Cinq minutes apres le demarrage, puis toutes les 24 h ; une equipe en
 // echec n'arrete pas les autres. ENTRETIEN_AUTO=false coupe la planification (tests). Les journaux ne contiennent que des nombres.

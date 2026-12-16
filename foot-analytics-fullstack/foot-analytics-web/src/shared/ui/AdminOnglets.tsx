@@ -1,7 +1,5 @@
 "use client";
-// src/shared/ui/AdminOnglets.tsx
-//
-// Onglets de l'espace d'administration (pages distinctes, donc de vrais liens) : les comptes, le journal d'audit et l'IA.
+// Onglets de l'espace d'administration (pages distinctes, donc de vrais liens) : comptes, journal d'audit et IA.
 // Reserve a l'administrateur : le referent n'a que la gestion de ses educateurs.
 
 import Link from "next/link";

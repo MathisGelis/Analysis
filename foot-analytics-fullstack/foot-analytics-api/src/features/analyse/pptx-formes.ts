@@ -1,9 +1,5 @@
-// src/features/analyse/pptx-formes.ts
-//
-// FORMES AU STYLE DU MODELE du staff (cartes arrondies, pastilles, tableaux, textes Arial) : ce qu'il faut pour ajouter a
-// la presentation des pages qui n'existent pas dans le modele, sans en changer l'allure. Les couleurs, les tailles et les
-// proportions sont celles du modele (voir `COULEUR`). Chaque fonction rend le XML d'une forme PowerPoint native, donc
-// modifiable a la main (un tableau est un vrai tableau, un texte un vrai texte). Fonctions pures.
+// Formes PowerPoint natives au style du modele du staff (cartes arrondies, pastilles, tableaux, Arial), donc modifiables
+// a la main. Couleurs, tailles et proportions sont celles du modele. Fonctions pures.
 
 import { echapper } from "./pptx-xml";
 

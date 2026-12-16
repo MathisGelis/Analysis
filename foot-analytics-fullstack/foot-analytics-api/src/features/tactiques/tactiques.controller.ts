@@ -1,5 +1,3 @@
-// src/features/tactiques/tactiques.controller.ts
-
 import { ApiOkResponse } from "@nestjs/swagger";
 import { ResultatLibreDto, SuppressionTactiqueDto } from "@/openapi/reponses.dto";
 import { Tactique } from "@/features/tactiques/tactique.entity";

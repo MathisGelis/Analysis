@@ -1,4 +1,3 @@
-// src/app.module.ts
 import { Module } from "@nestjs/common";
 import { APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { ConfigModule } from "@nestjs/config";
@@ -77,11 +76,11 @@ import { AuditModule } from "@/features/audit/audit.module";
     // Guard global : toute requete sous /api requiert un JWT valide.
     // Les routes marquees @Public() (ex: /auth/login) sont epargnees.
     { provide: APP_GUARD, useClass: JwtAuthGuard },
-    // Puis le perimetre du compte (role, club, equipes, saisons), lu en base : voir features/acces.
+    // Puis le perimetre du compte (role, club, equipes, saisons), lu en base.
     { provide: APP_GUARD, useClass: AccesGuard },
-    // Enfin les limites de debit, par compte une fois celui-ci connu : voir features/limites.
+    // Enfin les limites de debit, par compte une fois celui-ci connu.
     { provide: APP_GUARD, useClass: LimiteurGuard },
-    // Matrice de visibilite entre clubs, en filet de securite sur toutes les reponses : voir features/acces/visibilite.ts.
+    // Matrice de visibilite entre clubs, en filet de securite sur toutes les reponses.
     { provide: APP_INTERCEPTOR, useClass: VisibiliteInterceptor },
   ],
 })

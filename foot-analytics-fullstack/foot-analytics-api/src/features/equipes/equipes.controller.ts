@@ -1,5 +1,3 @@
-// src/features/equipes/equipes.controller.ts
-
 import { ApiBody, ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
 import { CloneSaisonDto, ResultatLibreDto, SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";

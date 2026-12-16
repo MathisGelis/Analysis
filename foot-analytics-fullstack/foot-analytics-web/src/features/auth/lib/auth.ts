@@ -1,5 +1,3 @@
-// src/features/auth/lib/auth.ts
-//
 // Session cote front. Les jetons ne sont JAMAIS accessibles au JavaScript de la page : ils vivent dans des cookies
 // HttpOnly poses par le serveur Next (voir session-serveur.ts). Le navigateur ne connait que le profil de
 // l'utilisateur, fourni par le layout (contexte, voir session-context.tsx).
@@ -14,7 +12,7 @@ export interface User {
   role: "admin" | "referent" | "user";
   clubId?: string | null;
   equipeIds?: string[] | null;
-  /** Saisons consultables (educateur) : voir features/comptes/lib/acces-saisons.ts. Absent : toutes. */
+    /** Saisons consultables (educateur). Absent : toutes. */
   toutesSaisons?: boolean | null;
   saisonIds?: string[] | null;
   mustChangePassword: boolean;
@@ -31,7 +29,7 @@ export function oublierAncienStockage(): void {
   try { for (const cle of ANCIENNES_CLES) localStorage.removeItem(cle); } catch { /* stockage indisponible */ }
 }
 
-/** Cote client : efface la liste des imports FMI gardee dans sessionStorage (cle de features/fmi/lib/import-store.ts). */
+/** Cote client : efface la liste des imports FMI gardee dans sessionStorage. */
 function oublierImportsFmi(): void {
   if (typeof window === "undefined") return;
   try { sessionStorage.removeItem("fa:fmi-imports:v1"); } catch { /* stockage indisponible */ }

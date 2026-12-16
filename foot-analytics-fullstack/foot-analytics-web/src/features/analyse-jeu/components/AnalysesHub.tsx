@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/components/AnalysesHub.tsx
-//
 // Les analyses du Data Hub, une section par question : comment on se crée des occasions, comment on en concède, contre quels dispositifs
 // on joue et avec quel résultat, comment l'équipe se comporte selon le score et dans le temps, son profil et sa tendance. Chaque graphique
 // a sa lecture ; chaque lecture dit sur quel échantillon elle repose. Rien n'est affirmé sur trop peu de matchs.

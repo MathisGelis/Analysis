@@ -1,9 +1,7 @@
 "use client";
 
-// src/features/direct/components/useDirect.ts
-//
-// L'etat vivant d'un direct : lecture, chrono (calcule sur l'ecran a l'heure du serveur), evenements saisis et annules, file d'envoi
-// rejouee tant que le reseau manque. Les evenements s'affichent et comptent au score avant la confirmation du serveur.
+// L'etat vivant d'un direct : lecture, chrono (calcule sur l'ecran a l'heure du serveur), evenements saisis et annules, file
+// d'envoi rejouee tant que le reseau manque. Les evenements s'affichent et comptent au score avant la confirmation du serveur.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 

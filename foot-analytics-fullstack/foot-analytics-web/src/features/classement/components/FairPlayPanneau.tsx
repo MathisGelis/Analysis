@@ -1,8 +1,6 @@
 "use client";
-// src/features/classement/components/FairPlayPanneau.tsx
-//
-// Fair-play points of the league, filled in by hand: for each team, the number of sanctioned players by suspension length.
-// The total (weighted) and the points lost are computed live; nothing is applied to the standings.
+// Points fair-play de la ligue saisis a la main : par equipe, nombre de joueurs sanctionnes par duree de suspension.
+// Total pondere et points perdus calcules en direct ; rien n'est applique au classement.
 
 import { useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";

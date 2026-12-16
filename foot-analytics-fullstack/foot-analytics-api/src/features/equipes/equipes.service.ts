@@ -1,10 +1,5 @@
-// src/features/equipes/equipes.service.ts
-//
-// CRUD equipes + upsert depuis FMI (recherche par club+competition+poule+
-// saison, et creation si absent). Une equipe represente une combinaison
-// (categorie, division, poule, saison) pour un club. La meme equipe
-// physique (ex. "Seniors D2 poule C") existe en plusieurs versions, une
-// par saison, pour garder l'historique des classements.
+// Une equipe est une combinaison (categorie, division, poule, saison) pour un club : la meme equipe physique existe en
+// une version par saison, pour garder l'historique des classements.
 
 import { estCompetitionHorsChampionnat } from "@/common/competition";
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
@@ -66,20 +61,8 @@ export class EquipesService {
   }
 
   /**
-   * Clone les equipes d'une saison vers une autre, pour un club donne.
-   * Permet de constituer le squelette d'equipes pour la saison a venir
-   * (ex. 2026-2027) sans avoir a importer une FMI : on copie les
-   * equipes engagees l'an passe avec les memes categories/divisions/
-   * poules supposees.
-   *
-   * Comportement :
-   *  - Pour chaque equipe `from` du club, si une equipe equivalente
-   *    n'existe pas encore en `to`, on la cree (nom + categorie +
-   *    division + poule conserves, saisonId = to).
-   *  - L'effectif n'est pas clone (les joueurs ne sont pas attaches
-   *    automatiquement -> a faire manuellement via /joueurs/equipe/.../attach).
-   *
-   * Retourne le nombre d'equipes creees.
+   * Cree le squelette de la saison a venir sans FMI : copie (nom, categorie, division, poule) les equipes du club absentes de `to`.
+   * L'effectif n'est pas clone (joueurs attaches ensuite a la main). Retourne le nombre d'equipes creees.
    */
   async cloneSaison(args: { clubId: string; fromSaisonId: string; toSaisonId: string }): Promise<{ creees: number; existaient: number }> {
     const sources = await this.repo.find({
@@ -103,10 +86,8 @@ export class EquipesService {
         existaient++;
         continue;
       }
-      // Une equipe du MEME NIVEAU (categorie + division) existe deja sur la
-      // saison cible : la poule a change entre les deux saisons (Seniors D2
-      // poule C puis poule A), l'equipe reelle est deja la. Recreer le clone
-      // de l'an passe ferait un doublon provisoire que rien n'absorberait.
+      // Une equipe du MEME NIVEAU (categorie + division) existe deja sur la saison cible : la poule a change (Seniors D2 poule C
+      // puis A), l'equipe reelle est la. Recreer le clone ferait un doublon provisoire que rien n'absorberait.
       if (cibles.some((c) => memeNiveau(c, src))) {
         existaient++;
         continue;
@@ -129,15 +110,7 @@ export class EquipesService {
     return { creees, existaient };
   }
 
-  /**
-   * Clone les equipes pour TOUS les clubs de la BDD depuis la saison
-   * source vers la saison cible. Appele automatiquement quand une
-   * nouvelle saison est creee (cf. SaisonsService.create + ensureForDate).
-   *
-   * Sans joueurs : seulement les meta-equipes (nom, categorie, division,
-   * poule, competitionLibelle). L'effectif reste vide jusqu'a ajout
-   * manuel ou import FMI.
-   */
+  /** Clone pour TOUS les clubs, sans joueurs : seulement nom, categorie, division, poule, competitionLibelle. */
   async cloneSaisonForAllClubs(args: {
     fromSaisonId: string;
     toSaisonId: string;
@@ -166,22 +139,8 @@ export class EquipesService {
   }
 
   /**
-   * Trouve l'equipe d'un club pour (competition, poule, saison), ou la
-   * cree. Trois strategies dans l'ordre :
-   *
-   * 1. **Match strict** (competitionLibelle + poule + saison) : si l'equipe
-   *    exacte existe deja, on la retourne. Cas nominal quand la FMI
-   *    correspond a l'equipe deja en BDD.
-   *
-   * 2. **Match par categorie sur equipe orpheline** : si aucune equipe
-   *    exacte n'est trouvee mais qu'il existe une equipe clonee (par
-   *    auto-clone de saison anterieure) de la meme categorie, sans
-   *    aucun match encore, on la MET A JOUR avec les nouvelles valeurs
-   *    (division, poule, competitionLibelle, nom). Cela couvre le cas
-   *    d'une equipe qui monte/descend (D2 -> D1 par exemple) : on ne
-   *    cree pas de doublon, on adapte l'equipe clonee.
-   *
-   * 3. **Creation** : rien trouve -> nouvelle equipe.
+   * Trouve ou cree l'equipe d'un club. Dans l'ordre : equipe exacte (competitionLibelle + poule + saison) ; sinon equipe clonee
+   * orpheline (sans match) de la meme categorie, mise a jour (cas montee/descente D2 -> D1, pas de doublon) ; sinon creation.
    */
   async upsertForFmi(args: {
     clubId: string;
@@ -220,12 +179,9 @@ export class EquipesService {
     const nomParts = [categorie, division, poule ? `Poule ${poule}` : ""].filter(Boolean);
     const nom = nomParts.length ? nomParts.join(" ") : (competitionLibelle ?? "Equipe");
 
-    // -------- Etape 2 : match par categorie sur equipe orpheline --------
-    // Une "equipe orpheline" = equipe cote BDD sans aucun match encore
-    // (auto-clone recente, jamais associee a une FMI).
-    // Cela permet de corriger une equipe D2 clonee qui doit devenir D1.
-    // Jamais pour une competition hors championnat (coupe, amical...) : elle n'a ni division ni poule, elle prendrait pour
-    // "meme equipe" la seule equipe orpheline de la categorie, la poule du club, et la transformerait en equipe de coupe.
+    // -------- Etape 2 : match par categorie sur equipe orpheline (sans aucun match : clone recent, jamais associe a une FMI) --------
+    // Jamais pour une competition hors championnat (coupe, amical...) : sans division ni poule, elle prendrait pour "meme equipe"
+    // la seule orpheline de la categorie, la poule du club, et la transformerait en equipe de coupe.
     if (categorie && args.saisonId && !estCompetitionHorsChampionnat(competitionLibelle)) {
       // Jointure sur l'entite Match avec les NOMS DE PROPRIETES : les colonnes
       // reelles sont equipe_dom / equipe_ext (et non equipe_dom_id).
@@ -244,12 +200,9 @@ export class EquipesService {
           liste.filter((e) => !estCompetitionHorsChampionnat(e.competitionLibelle) && !estCompetitionHorsChampionnat(e.nom)),
         );
 
-      // 2a. Meme NIVEAU (categorie + division) : la poule a change d'une
-      //     saison a l'autre (Seniors D2 poule C -> poule A) mais c'est la meme
-      //     equipe. C'est le cas courant, et il reste non ambigu meme quand le
-      //     club aligne plusieurs equipes de la categorie (Seniors D2 et R2).
-      // 2b. Sinon, UNE seule orpheline de la categorie : montee / descente
-      //     (D2 -> D1), on l'adapte. Plusieurs : on ne choisit pas au hasard.
+      // D'abord le meme NIVEAU (categorie + division) : la poule change d'une saison a l'autre mais c'est la meme equipe, sans ambiguite
+      // meme si le club aligne plusieurs equipes de la categorie (D2 et R2). Sinon UNE seule orpheline de la categorie : montee ou
+      // descente, on l'adapte. Plusieurs : on ne choisit pas au hasard.
       const memeNiveauOrph = division ? memeCategorie.filter((e) => minuscule(e.division) === minuscule(division)) : [];
       const choisie: any =
         memeNiveauOrph.length === 1
@@ -354,11 +307,8 @@ export class EquipesService {
   }
 
   /**
-   * Absorbe dans `equipe` les equipes SANS MATCH du meme club, de la meme
-   * saison et du meme niveau (categorie + division) : ce sont les clones
-   * provisoires de la saison precedente, devenus des doublons des que la vraie
-   * equipe (autre poule) existe. Un club ne peut pas avoir deux equipes au meme
-   * niveau, donc la fusion est sure. Ne touche jamais une equipe deja jouee.
+   * Absorbe dans `equipe` les equipes SANS MATCH du meme club, saison et niveau (categorie + division) : clones provisoires
+   * devenus doublons. Un club n'a pas deux equipes au meme niveau, la fusion est sure ; une equipe deja jouee n'est jamais touchee.
    */
   async absorberDoublons(equipe: Equipe): Promise<Equipe> {
     if (!equipe.saisonId || !equipe.categorie || !equipe.division) return equipe;
@@ -372,10 +322,8 @@ export class EquipesService {
   }
 
   /**
-   * Reconciliation des donnees EXISTANTES : pour chaque (club, saison, niveau)
-   * qui a une equipe jouee et une ou plusieurs equipes sans match, fusionne les
-   * secondes dans la premiere. Les cas ambigus sont listes, jamais fusionnes.
-   * Simulation par defaut.
+   * Pour chaque (club, saison, niveau) ayant une equipe jouee et des equipes sans match, fusionne les secondes dans la premiere.
+   * Les cas ambigus sont listes, jamais fusionnes. Simulation par defaut.
    */
   async reconcilier(appliquer = false, saisonId?: string): Promise<RapportReconciliation> {
     const equipes = await this.repo.find({ where: saisonId ? { saisonId } : {} });

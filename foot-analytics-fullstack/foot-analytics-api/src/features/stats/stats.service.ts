@@ -1,5 +1,3 @@
-// src/features/stats/stats.service.ts
-//
 // Bilan d'un club calcule a la volee. Les stats de joueurs (buts, cartons...)
 // sont calculees par equipe et par saison dans JoueursService.
 
