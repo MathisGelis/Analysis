@@ -19,6 +19,8 @@ export interface EvenementJeu {
   zoneTier?: number | null;
   zoneCouloir?: number | null;
   zoneCadre?: number | null;
+  posX?: number | null;
+  posY?: number | null;
   contextes?: string[] | null;
   joueurId?: string | null;
   joueur2Id?: string | null;
@@ -49,6 +51,9 @@ export interface TirCarte {
   couloir: number | null;
   /** Zone du cadre (0 a 5 : haut gauche, haut centre, haut droit, bas gauche, bas centre, bas droit), null quand elle n'est pas saisie. */
   cadre: number | null;
+  /** Position exacte du tir (0 = son but ... 1 = but adverse ; 0 = gauche ... 1 = droite), null pour un tir saisi par zone. */
+  posX?: number | null;
+  posY?: number | null;
   /** xG estime (voir xg.ts). */
   xg: number;
   contextes: string[];
@@ -183,6 +188,8 @@ export function resumerMatch(args: {
         tier: x.zoneTier ?? null,
         couloir: x.zoneCouloir ?? null,
         cadre: x.zoneCadre ?? null,
+        posX: x.posX ?? null,
+        posY: x.posY ?? null,
         xg: xgDuTir(x),
         contextes: x.contextes ?? [],
       }));

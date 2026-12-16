@@ -1,9 +1,10 @@
 // src/features/analyse-jeu/xg.ts
 //
-// xG ESTIME d'un tir : la probabilite qu'il soit marque, d'apres ce que le staff saisit (la zone du terrain, le contexte, le type de
-// tir). Ce n'est PAS le xG d'un fournisseur de donnees (pas de position exacte ni d'angle) : une estimation par zone, donnee comme
-// telle partout ou elle s'affiche. Les valeurs sont celles, arrondies, que l'on observe en general selon l'emplacement du tir.
-// Fonction pure.
+// xG ESTIME d'un tir : la probabilite qu'il soit marque, d'apres ce que le staff saisit. Avec la position exacte (posX, posY) : un
+// modele logistique a deux variables geometriques, la distance au but et l'angle d'ouverture entre les poteaux. Sans elle (tirs
+// saisis par zone) : un tableau par zone. Dans les deux cas, les contextes saisis (1 contre 1, rebond...) ajustent la valeur.
+// Ce n'est PAS le xG d'un fournisseur de donnees (ni partie du corps, ni position des defenseurs) : une estimation, donnee comme
+// telle partout ou elle s'affiche. Fonctions pures.
 
 import { COULOIRS } from "../direct/types";
 
@@ -30,8 +31,36 @@ const FACTEURS_CONTEXTE: Record<string, number> = {
   CPA: 0.9,
 };
 
+/** Terrain de reference : 105 m x 68 m, but de 7,32 m. */
+const LONGUEUR_M = 105;
+const LARGEUR_M = 68;
+const BUT_M = 7.32;
+/** Modele logistique de reference : logit = B0 + B_ANGLE x angle (rad) + B_DIST x distance (m). */
+const B0 = -0.6;
+const B_ANGLE = 1.9;
+const B_DIST = -0.11;
+/** Un coup franc direct convertit moins qu'un tir du meme endroit en cours de jeu. */
+const FACTEUR_COUP_FRANC_POSITION = 0.7;
+
+/** Distance (m) au centre du but et angle d'ouverture (rad) d'une position saisie. */
+export function geometrieTir(posX: number, posY: number): { distance: number; angle: number } {
+  const x = (1 - posX) * LONGUEUR_M;
+  const y = Math.abs(posY - 0.5) * LARGEUR_M;
+  const angle = Math.atan2(BUT_M * x, x * x + y * y - (BUT_M / 2) ** 2);
+  return { distance: Math.hypot(x, y), angle: angle < 0 ? angle + Math.PI : angle };
+}
+
+/** La probabilite de but d'un tir pris de cette position, avant ajustement par le contexte. */
+export function xgDePosition(posX: number, posY: number): number {
+  const { distance, angle } = geometrieTir(posX, posY);
+  return 1 / (1 + Math.exp(-(B0 + B_ANGLE * angle + B_DIST * distance)));
+}
+
 export interface TirPourXg {
   type: string;
+  /** Position exacte (0 = son but ... 1 = but adverse ; 0 = gauche ... 1 = droite). */
+  posX?: number | null;
+  posY?: number | null;
   resultat?: string | null;
   zoneTier?: number | null;
   zoneCouloir?: number | null;
@@ -42,8 +71,10 @@ export interface TirPourXg {
 export function xgDuTir(t: TirPourXg): number {
   if (t.type === "penalty") return XG_PENALTY;
   if (t.type !== "tir" && t.type !== "coup_franc") return 0;
-  let xg =
-    t.type === "coup_franc"
+  const positionne = t.posX != null && t.posY != null;
+  let xg = positionne
+    ? xgDePosition(t.posX as number, t.posY as number) * (t.type === "coup_franc" ? FACTEUR_COUP_FRANC_POSITION : 1)
+    : t.type === "coup_franc"
       ? XG_COUP_FRANC
       : t.zoneTier != null &&
           t.zoneCouloir != null &&
