@@ -9,13 +9,14 @@ export const pc = (n: number | null | undefined): string => (n === null || n ===
 /** « +1,2 » / « -0,4 » : un ecart signe (buts moins xG...). */
 export const signe = (n: number): string => `${n > 0 ? "+" : ""}${n.toFixed(2).replace(".", ",")}`;
 
-export type CleTriJoueur = "nom" | "matchs" | "minutes" | "noteMoyenne" | "buts" | "passes" | "passesCles" | "tirs" | "cadres" | "xg" | "arrets" | "jaunes" | "rouges" | "scoreFatigue";
+export type CleTriJoueur = "nom" | "matchs" | "minutes" | "noteMoyenne" | "buts" | "passes" | "passesCles" | "tirs" | "cadres" | "xg" | "ecartXg" | "arrets" | "jaunes" | "rouges" | "scoreFatigue";
 
 /** Du plus grand au plus petit (le nom : alphabetique) ; une valeur absente est toujours en fin de liste. */
-export function trierJoueursHub(joueurs: readonly DataHubJoueur[], cle: CleTriJoueur, sens: "asc" | "desc"): DataHubJoueur[] {
+export function trierJoueursHub<J extends DataHubJoueur>(joueurs: readonly J[], cle: CleTriJoueur, sens: "asc" | "desc"): J[] {
   const dir = sens === "asc" ? 1 : -1;
   return [...joueurs].sort((a, b) => {
-    const va = a[cle], vb = b[cle];
+    const valeur = (j: J) => (j as unknown as Record<string, number | string | null | undefined>)[cle] ?? null;
+    const va = valeur(a), vb = valeur(b);
     if (va === null && vb === null) return a.nom.localeCompare(b.nom, "fr");
     if (va === null) return 1;
     if (vb === null) return -1;

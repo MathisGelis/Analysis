@@ -9,6 +9,7 @@ import { useState } from "react";
 import type { TirCarte } from "../lib/jeu-types";
 import { cageDesTirs, carteDesTirs, filtrerTirs, FILTRES_TIRS, xgDesTirs, type FiltreTirs } from "../lib/tirs-carte";
 import { CageTirs } from "./CageTirs";
+import { CartePositions } from "./CartePositions";
 import { CarteZones } from "./CarteZones";
 
 export function CarteTirs({ nous, eux, equipeNous = "Notre équipe" }: { nous: TirCarte[]; eux?: TirCarte[]; equipeNous?: string }) {
@@ -45,6 +46,7 @@ export function CarteTirs({ nous, eux, equipeNous = "Notre équipe" }: { nous: T
           <div>
             <CarteZones carte={carte} nom={`${nom} : carte des tirs (${FILTRES_TIRS.find((f) => f.id === filtre)!.libelle.toLowerCase()})`} />
             {carte.sansZone > 0 && <p className="mt-1 text-[11px] text-faint">{carte.sansZone} tir{carte.sansZone > 1 ? "s" : ""} sans zone du terrain saisie.</p>}
+            <div className="mt-3"><CartePositions tirs={retenus} nom={`${nom} : tirs placés`} /></div>
           </div>
           <div>
             <div className="mb-1 text-[11px] uppercase tracking-wide text-muted">Dans la cage</div>
