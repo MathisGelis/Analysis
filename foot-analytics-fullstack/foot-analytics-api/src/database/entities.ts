@@ -19,6 +19,7 @@ import { InvitationDirect } from "@/features/direct/invitation-direct.entity";
 import { EvenementDirect } from "@/features/direct/evenement-direct.entity";
 import { Composition } from "@/features/matchs/composition.entity";
 import { Entrainement } from "@/features/entrainements/entrainement.entity";
+import { Exercice } from "@/features/exercices/exercice.entity";
 import { ObservationAdversaire } from "@/features/apres-match/observation-adversaire.entity";
 import { EvenementEquipe, PlanningEquipe } from "@/features/planning-equipe/planning-equipe.entity";
 import { Equipe } from "@/features/equipes/equipe.entity";
@@ -53,6 +54,7 @@ export const ALL_ENTITIES = [
   RapportScouting,
   LigneClassement,
   PointsFairPlay,
+  Exercice,
   Arbitre,
   ArbitreMatch,
   Coach,

@@ -1108,6 +1108,70 @@ export interface paths {
         patch: operations["Equipes_update"];
         trace?: never;
     };
+    "/exercices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Exercices_lister"];
+        put?: never;
+        post: operations["Exercices_creer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercices/referentiel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Exercices_referentiel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exercices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Exercices_lire"];
+        put?: never;
+        post?: never;
+        delete: operations["Exercices_supprimer"];
+        options?: never;
+        head?: never;
+        patch: operations["Exercices_modifier"];
+        trace?: never;
+    };
+    "/exercices/{id}/dupliquer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Exercices_dupliquer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/fair-play/equipes/{equipeId}": {
         parameters: {
             query?: never;
@@ -2234,6 +2298,38 @@ export interface components {
             dispositifs: "libre" | "renseigner";
             modifier: boolean;
         };
+        ElementSchemaDto: {
+            /** @description Orientation in degrees: 0, 45, 90 or 135 (but, minibut, echelle) */
+            angle?: number;
+            /** @description Player colour (joueur only) */
+            couleur?: string;
+            /** @description joueur, plot, jalon, cerceau, mannequin, ballon, but, minibut, echelle, passe or course */
+            t: string;
+            x: number;
+            /** @description End point of an arrow (passe, course) */
+            x2?: number;
+            y: number;
+            y2?: number;
+        };
+        EnregistrerExerciceDto: {
+            categories: ("U6-U7" | "U8-U9" | "U10-U11" | "U12-U13" | "U14-U15" | "U16-U17" | "U18-U19" | "Seniors" | "Vétérans")[];
+            /** @description Administrators only: the club the exercise belongs to */
+            clubId?: string;
+            consignes?: string;
+            dureeMin: number;
+            materielManuel?: string[];
+            nbJoueurs: number;
+            nom: string;
+            objectif?: string;
+            pointsAttention?: string;
+            rpe: number;
+            /** @description Diagram elements, checked server-side (at most 120) */
+            schema: components["schemas"]["ElementSchemaDto"][];
+            /** @enum {string} */
+            terrain?: "30 × 20 m" | "40 × 30 m" | "Demi-terrain" | "Terrain entier";
+            themes: ("conduite" | "dribble" | "passes-courtes" | "passes-longues" | "controle" | "frappe" | "jeu-tete" | "jonglerie" | "coordination-ballon" | "sortie" | "possession" | "progression" | "largeur" | "centres" | "entre-lignes" | "combinaisons" | "1v1-off" | "superiorite" | "finition" | "pressing" | "bloc" | "repli" | "1v1-def" | "couverture" | "zone" | "inferiorite" | "duels-aeriens" | "tr-da" | "tr-ad" | "contre-attaque" | "contre-pressing" | "recuperation" | "corner-off" | "corner-def" | "cf-off" | "cf-def" | "touches" | "penalty" | "coup-envoi" | "endurance" | "vitesse" | "explosivite" | "force" | "prevention" | "mobilite" | "coordination" | "g-pied" | "g-arrets" | "g-aerien" | "g-1v1" | "g-relance" | "echauffement" | "retour-calme" | "jeux-reduits" | "match-theme" | "mental")[];
+            variantes?: string;
+        };
         EnregistrerFairPlayDto: {
             lignes: components["schemas"]["LigneFairPlayDto"][];
         };
@@ -2351,10 +2447,40 @@ export interface components {
             sousType: string;
             type: string;
         };
+        ExerciceDto: {
+            auteurId: string | null;
+            auteurNom: string | null;
+            categories: string[];
+            /** @description null = example shipped with the app */
+            clubId: string | null;
+            consignes: string | null;
+            creeLe: string;
+            dureeMin: number;
+            exemple: boolean;
+            id: string;
+            materielManuel: string[];
+            /** @description Can the current account edit or delete it? */
+            modifiable: boolean;
+            modifieLe: string;
+            nbJoueurs: number;
+            nom: string;
+            objectif: string | null;
+            pointsAttention: string | null;
+            rpe: number;
+            schema: components["schemas"]["ElementSchemaDto"][];
+            terrain: string | null;
+            themes: string[];
+            variantes: string | null;
+        };
         FairPlayReponseDto: {
             durees: string[];
             lignes: components["schemas"]["LigneFairPlayReponseDto"][];
             poids: number[];
+        };
+        FamilleThemesDto: {
+            id: string;
+            nom: string;
+            sousThemes: components["schemas"]["SousThemeDto"][];
         };
         FichierUniqueDto: {
             /** Format: binary */
@@ -2615,6 +2741,11 @@ export interface components {
         RechercheDto: {
             q: string;
         };
+        ReferentielExercicesDto: {
+            categories: string[];
+            familles: components["schemas"]["FamilleThemesDto"][];
+            terrains: string[];
+        };
         RefreshDto: {
             refreshToken: string;
         };
@@ -2638,6 +2769,10 @@ export interface components {
             refreshToken: string | null;
             token: string;
             user: components["schemas"]["ProfilUtilisateurDto"];
+        };
+        SousThemeDto: {
+            id: string;
+            nom: string;
         };
         StaffMatch: {
             coach: components["schemas"]["Coach"];
@@ -4852,6 +4987,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Equipe"];
+                };
+            };
+        };
+    };
+    Exercices_lister: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciceDto"][];
+                };
+            };
+        };
+    };
+    Exercices_creer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnregistrerExerciceDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciceDto"];
+                };
+            };
+        };
+    };
+    Exercices_referentiel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferentielExercicesDto"];
+                };
+            };
+        };
+    };
+    Exercices_lire: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciceDto"];
+                };
+            };
+        };
+    };
+    Exercices_supprimer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuppressionDto"];
+                };
+            };
+        };
+    };
+    Exercices_modifier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnregistrerExerciceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciceDto"];
+                };
+            };
+        };
+    };
+    Exercices_dupliquer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciceDto"];
                 };
             };
         };
