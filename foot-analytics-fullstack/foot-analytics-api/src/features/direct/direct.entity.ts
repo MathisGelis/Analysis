@@ -1,5 +1,3 @@
-// src/features/direct/direct.entity.ts
-
 import { Column, CreateDateColumn, Entity, PrimaryColumn } from "typeorm";
 
 import { StatutDirect } from "./chrono";

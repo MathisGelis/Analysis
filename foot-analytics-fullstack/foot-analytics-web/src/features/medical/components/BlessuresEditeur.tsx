@@ -1,12 +1,5 @@
 "use client";
-// src/features/medical/components/BlessuresEditeur.tsx
-//
-// Liste editable de blessures, avec boutons ajouter / modifier / supprimer.
-// Utilise depuis :
-//  - l'onglet "Medical" d'une fiche joueur (joueurId fixe)
-//  - la page /medical globale (toutes les blessures, joueurs varies)
-//
-// Garde son etat en memoire et se rafraichit apres chaque mutation.
+// Liste editable de blessures (ajout, modification, suppression), pour une fiche joueur (joueurId fixe) ou la page /medical.
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";

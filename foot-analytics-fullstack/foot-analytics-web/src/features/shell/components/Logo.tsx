@@ -1,5 +1,3 @@
-// src/features/shell/components/Logo.tsx
-//
 // Marque de l'application : un carre arrondi degrade violet -> bleu, traverse
 // par les lignes d'un terrain (rond central + ligne mediane). Les couleurs
 // viennent des variables du theme.

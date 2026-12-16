@@ -1,6 +1,4 @@
-// src/features/joueurs/components/colonnes-effectif.tsx
-//
-// Catalogue des colonnes de l'effectif : chaque vue (voir lib/vues-effectif.ts) en pioche une liste.
+// Catalogue des colonnes de l'effectif, dans lequel chaque vue pioche.
 // `masque` = classes responsive appliquees dans la vue « Général » seulement (les autres vues montrent tout).
 
 import type { ReactNode } from "react";

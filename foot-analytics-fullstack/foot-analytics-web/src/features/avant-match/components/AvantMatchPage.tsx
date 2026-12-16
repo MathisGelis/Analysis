@@ -1,9 +1,8 @@
 "use client";
 
-// src/features/avant-match/components/AvantMatchPage.tsx
-//
-// L'avant-match de mon equipe (maquette « Avant ») : le dispositif et le onze de depart sur le terrain, le groupe et le banc, l'arbitre
-// designe. Le plan est celui de l'onglet Tactique (meme enregistrement, meme regle des mutes) : modifie ici, il l'est la-bas.
+// Avant-match de mon equipe (maquette « Avant ») : dispositif et onze de depart sur le terrain, groupe et banc, arbitre
+// designe. Le plan est celui de l'onglet Tactique (meme enregistrement, meme regle des mutes) : modifie ici, il l'est
+// aussi la-bas.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";

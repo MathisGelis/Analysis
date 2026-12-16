@@ -1,9 +1,7 @@
 "use client";
 
-// src/features/direct/components/BandeauAlertes.tsx
-//
-// Les alertes du direct, en bandeau sous le tableau de marque : visibles sur tous les onglets (on n'est pas toujours sur la compo). Chaque
-// alerte se ferme d'un geste ; elle ne revient que si la situation s'aggrave (son identifiant change, voir lib/alertes-direct.ts).
+// Les alertes du direct, en bandeau sous le tableau de marque, visibles sur tous les onglets. Chaque alerte se ferme d'un
+// geste ; elle ne revient que si la situation s'aggrave (son identifiant change).
 
 import { useState } from "react";
 import { AlertTriangle, X } from "lucide-react";

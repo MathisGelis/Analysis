@@ -113,10 +113,10 @@ export interface Joueur {
   cartonsJaunes: number;
   cartonsRouges: number;
   noteMoyenne?: number;
-  // Score de FATIGUE 0-100 (bas = frais, haut = surcharge) : charge d'entrainement + charge en match
-  // + congestion + antecedents. Recalcule a chaque lecture cote API (common/fatigue.ts).
+    // Score de FATIGUE 0-100 (bas = frais, haut = surcharge) : charge d'entrainement + charge en match
+    // + congestion + antecedents. Recalcule a chaque lecture cote API.
   scoreFatigue?: number | null;
-  // Decomposition du score (JSON) : voir features/joueurs/lib/fatigue.ts (lireDetailFatigue).
+    // Decomposition du score (JSON).
   fatigueDetail?: string | null;
   acwr?: number | null;
   chargeAcute7j?: number | null;

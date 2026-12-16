@@ -1,8 +1,6 @@
 "use client";
 
-// src/features/direct/components/TerrainZones.tsx
-//
-// Le terrain en 5 couloirs x 3 tiers (l'attaque est en haut) pour pointer d'ou part un tir, une faute, un corner. Et le cadre :
+// Le terrain en 5 couloirs x 3 tiers (l'attaque est en haut) pour pointer d'ou part un tir, une faute, un corner ; et le cadre :
 // 6 cases (haut / bas x gauche, centre, droit) pour dire ou le ballon est entre ou a ete arrete.
 
 import { nomCadre, nomZone, NB_CADRES, NB_COULOIRS, NB_TIERS } from "../lib/actions";

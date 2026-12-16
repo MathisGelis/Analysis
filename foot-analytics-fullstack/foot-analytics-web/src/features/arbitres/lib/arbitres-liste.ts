@@ -1,9 +1,5 @@
-// src/features/arbitres/lib/arbitres-liste.ts
-//
-// Liste des arbitres d'un championnat. Le serveur envoie pour chaque arbitre le JSON de toutes ses
-// participations (saison + competition + poule) : sur un championnat de 300 arbitres, c'est l'essentiel
-// du poids de la page alors que la vue n'en lit qu'une. `restreindreAuChampionnat` ne garde, cote
-// serveur, que les arbitres du championnat et leur seule participation utile.
+// Le serveur envoie pour chaque arbitre le JSON de toutes ses participations : sur 300 arbitres c'est l'essentiel du
+// poids de la page alors que la vue n'en lit qu'une. `restreindreAuChampionnat` ne garde que la participation utile.
 
 export interface FiltreChampionnat {
   saisonId: string | null;

@@ -1,8 +1,5 @@
 "use client";
-// src/features/ia/components/IaPage.tsx
-//
-// Espace admin de l'IA : entrainer le modele de prediction des compos sur toutes les feuilles de match, suivre
-// l'entrainement, lire ce que l'IA a appris et ou elle se trompe, et choisir quel modele alimente l'application.
+// Espace admin de l'IA : entrainement, suivi, apprentissage, erreurs et choix du modele actif.
 // Reserve a l'administrateur (le serveur le verifie).
 
 import { useCallback, useEffect, useRef, useState } from "react";

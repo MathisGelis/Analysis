@@ -1,8 +1,6 @@
 "use client";
-// src/app/global-error.tsx
-//
-// Derniere barriere : une erreur dans le layout racine lui-meme (error.tsx ne la rattrape pas, il vit sous le layout). Remplace
-// toute la page, donc ses propres <html> et <body> ; styles en ligne, la feuille de style de l'application n'est pas garantie.
+// Derniere barriere : une erreur dans le layout racine lui-meme (error.tsx vit sous le layout et ne la rattrape pas).
+// Remplace toute la page, donc ses propres <html> et <body> ; styles en ligne, la feuille de style n'est pas garantie.
 
 import { useEffect } from "react";
 

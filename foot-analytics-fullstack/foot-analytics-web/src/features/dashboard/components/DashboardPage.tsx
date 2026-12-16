@@ -1,17 +1,5 @@
-// src/features/dashboard/components/DashboardPage.tsx
-//
-// Dashboard — grille "bento" sur fond de soiree de match.
-//
-// Composition :
-//  - Hero : Mon club + saison, rang / points / difference, forme et repartition V-N-D
-//  - Prochaine echeance et dernier match, cote a cote
-//  - 4 indicateurs avec leur courbe sur les matchs joues
-//  - Tops joueurs : forme, buteurs, indiscipline
-//  - Mini classement de la poule (les lignes autour de mon rang)
-//
-// Tout est filtre par saison choisie dans le switcher (cf. maj 49).
-// Animations : fade-up stagger sur les sections, count-up sur les
-// chiffres importants.
+// Dashboard bento : hero (club, saison, rang), prochaine echeance et dernier match, indicateurs, tops joueurs, mini
+// classement de la poule. Tout est filtre par la saison choisie dans le switcher.
 
 import Link from "next/link";
 import {
@@ -45,10 +33,8 @@ export default async function Dashboard() {
     api.saisons(),
   ]);
 
-  // Tout le dashboard se lit du point de vue de MON EQUIPE (resolue depuis
-  // les cookies) et de SON championnat : un club aligne plusieurs equipes
-  // (Seniors, U20...) dont les matchs, classements et joueurs ne se melangent
-  // pas.
+    // Tout le dashboard se lit du point de vue de MON EQUIPE (resolue depuis les cookies) et de SON championnat :
+    // un club aligne plusieurs equipes dont les matchs, classements et joueurs ne se melangent pas.
   const { equipe, saison: saisonChoisie, equipesDuChampionnat } =
     await resolveEquipePropre({ equipes, saisons, matchs });
   const clubPropreId = equipe?.clubId ?? CLUB_PROPRE_ID;
@@ -79,8 +65,7 @@ export default async function Dashboard() {
   const tableauPoule = fenetreClassement(lignes, equipe?.id, 5);
   const diff = maLigne ? diffButs(maLigne) : bilan.bp - bilan.bc;
 
-  // Joueurs : tops. La fatigue est un instantane du moment present :
-  // elle n'a de sens que sur la saison active (cf. effectif()).
+    // Joueurs : tops. La fatigue est un instantane du moment present : elle n'a de sens que sur la saison active.
   const topFatigue = estSaisonActive ? plusFatigues(effectif, 5) : [];
   const topButeurs = [...effectif]
     .filter((j) => (j.buts ?? 0) > 0)

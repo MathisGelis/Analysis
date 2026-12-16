@@ -1,9 +1,5 @@
-// src/app/layout.tsx
-//
-// Layout racine : pose le theme dark/light avant le rendu (anti-flash),
-// monte les Providers (theme, club, equipe) EN INJECTANT LES VALEURS
-// LUES DEPUIS LES COOKIES cote serveur. Sans ca, les Client Components
-// recoivent null au 1er rendu et retombent sur des fallbacks bugges.
+// Layout racine : pose le theme dark/light avant le rendu (anti-flash), monte les Providers (theme, club, equipe) avec les
+// valeurs LUES DEPUIS LES COOKIES cote serveur : sinon les Client Components recoivent null au 1er rendu.
 
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/instrument-sans";
@@ -38,8 +34,8 @@ export const metadata: Metadata = {
     "Analyse et suivi de saison pour staff de football amateur.",
   // Application privee : aucune page indexee (voir aussi robots.txt et l'en-tete X-Robots-Tag).
   robots: { index: false, follow: false, nocache: true },
-  // Application installable (PWA, voir app/manifest.ts) : ballon en favicon et sur l'ecran d'accueil ; sur iPhone,
-  // ouverte depuis l'ecran d'accueil, elle s'affiche sans la barre de Safari.
+    // Application installable (PWA) : ballon en favicon et sur l'ecran d'accueil ; sur iPhone, ouverte depuis l'ecran
+    // d'accueil, elle s'affiche sans la barre de Safari.
   applicationName: "Foot Analytics",
   icons: {
     icon: [
@@ -66,11 +62,9 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const initialTheme = await getServerTheme();
   const initialDesign = await getServerDesign();
-  // Utilisateur connecte (jeton present et non expire) : la coquille de l'app
-  // (barre laterale, recherche, selecteur d'equipe) n'a de sens qu'apres
-  // connexion. Sur /login elle affichait "Non connecte" et declenchait des
-  // appels API refuses.
-  // Un compte au mot de passe temporaire n'a encore acces a rien : pas de coquille, seulement /change-password.
+    // Utilisateur connecte (jeton present et non expire) : la coquille (barre laterale, recherche, selecteur d'equipe) n'a de
+    // sens qu'apres connexion (sur /login elle declenchait des appels API refuses). Mot de passe temporaire : pas de coquille,
+    // seulement /change-password.
   const utilisateur = await getCurrentUserServer();
   const connecte = utilisateur !== null && !utilisateur.doitChanger;
   // Clubs pour les ecussons (ClubBadge n'a que l'id du club) ; saisons pour la navigation (pages fermees sur une saison passee).
@@ -83,10 +77,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     : [[], []];
   // Profil pour les Client Components (nom, role...), lu avec le jeton du cookie HttpOnly.
   const profil: User | null = utilisateur ? await api.authMe().catch(() => null) : null;
-  // Lecture cookies serveur -> injectee dans les providers.
-  // Ces valeurs se rafraichissent a chaque router.refresh(), donc quand
-  // le switcher persist un nouveau choix + refresh, tout le Client tree
-  // reste synchro avec le serveur.
+    // Cookies serveur injectes dans les providers : ils se rafraichissent a chaque router.refresh(), donc apres un nouveau
+    // choix du switcher tout le Client tree reste synchro avec le serveur.
   const initialClubId = await getOwnClubIdServer();
   const initialEquipeId = await getOwnEquipeIdServer();
   const initialSaisonId = await getOwnSaisonIdServer();

@@ -1,5 +1,3 @@
-// src/features/saisons/components/SaisonsPage.tsx
-//
 // Liste les saisons en base, marque la saison active, permet d'en
 // activer une autre ou d'en creer une nouvelle. Composant client pour
 // l'interactivite.

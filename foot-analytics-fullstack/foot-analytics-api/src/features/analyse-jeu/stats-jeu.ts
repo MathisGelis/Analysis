@@ -1,9 +1,6 @@
-// src/features/analyse-jeu/stats-jeu.ts
-//
-// Ce que l'on tire des evenements d'UN match : stats des deux equipes, buts par tranche de 15 minutes, carte des tirs (3 tiers x 5
-// couloirs), constats automatiques. Les evenements du direct donnent tout le detail ; sans direct, la feuille de match (FMI) donne
-// ce qu'elle sait (buts et cartons, minutes comprises). Rien n'est invente : un chiffre inconnu est absent, jamais estime.
-// Fonctions pures.
+// Stats des deux equipes, buts par tranche de 15 minutes, carte des tirs (3 tiers x 5 couloirs), constats automatiques. Le direct
+// donne tout le detail ; sans direct, la feuille FMI donne buts et cartons (minutes comprises). Un chiffre inconnu est absent,
+// jamais estime. Fonctions pures.
 
 import { compteurs, CompteursCote, estBut } from "../direct/stats-direct";
 import { COULOIRS, TIERS } from "../direct/types";
@@ -155,7 +152,7 @@ export function resumerMatch(args: {
     for (const b of butsFmi) tranches[trancheDe(b.minute as number)][b.equipe === nousCote ? "nous" : "eux"]++;
   }
 
-  // Carte des tirs de MON equipe (les zones sont celles de l'equipe qui joue, voir direct/types.ts).
+  // Carte des tirs de MON equipe (les zones sont celles de l'equipe qui joue).
   const carte = { tirs: Array(TIERS * COULOIRS).fill(0) as number[], buts: Array(TIERS * COULOIRS).fill(0) as number[] };
   const contextes = new Map<string, { tirs: number; buts: number }>();
   for (const x of evenements) {

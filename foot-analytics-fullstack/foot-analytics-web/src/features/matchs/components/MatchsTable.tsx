@@ -1,8 +1,5 @@
 "use client";
-// src/features/matchs/components/MatchsTable.tsx
-//
-// Liste des matchs avec filtres interactifs par saison, equipe (de notre
-// club), journee et adversaire. Selects natifs : compact, mobile-OK.
+// Selects natifs : compact, mobile-OK.
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -28,10 +25,7 @@ interface Props {
 
 export function MatchsTable({ matchs, clubs, saisons = [], equipes = [] }: Props) {
   const { equipeId: ownEqId, saisonId: ownSaisonId } = useOwnEquipe();
-  // Saison FORCEE par le switcher en bas a gauche : on n'expose pas de
-  // filtre UI ici, l'utilisateur change de saison via le switcher global
-  // (cf. demande utilisateur). Si pas de saison selectionnee, on retombe
-  // sur la saison active.
+  // Saison FORCEE par le switcher global (pas de filtre UI) ; sans saison selectionnee, la saison active.
   const saisonActive = saisons.find((s) => s.actif);
   const saisonId = ownSaisonId ?? saisonActive?.id ?? "all";
   // Aucun filtre par defaut : tous les matchs du championnat. L'equipe et la journee se choisissent a la demande.
@@ -45,13 +39,8 @@ export function MatchsTable({ matchs, clubs, saisons = [], equipes = [] }: Props
     [clubs],
   );
 
-  // Equipes proposees dans le filtre :
-  //   - Restreintes au championnat de l'equipe propre selectionnee dans
-  //     la sidebar (meme saison + meme competition + meme poule). Cela
-  //     evite de voir des equipes hors-poule, et c'est ce qui est
-  //     attendu : "filtrer mes matchs vs telle equipe de ma poule".
-  //   - Si pas d'equipe propre selectionnee : on retombe sur les equipes
-  //     de la saison courante.
+  // Equipes proposees : celles du championnat de l'equipe propre (meme saison, competition, poule) pour ne pas voir
+  // d'equipes hors poule ; sans equipe propre, celles de la saison choisie.
   const monEquipe = ownEqId ? equipes.find((e) => e.id === ownEqId) : null;
   const equipesPourSaison = useMemo(() => {
     if (monEquipe) {

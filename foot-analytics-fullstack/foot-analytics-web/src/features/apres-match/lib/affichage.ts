@@ -1,5 +1,3 @@
-// src/features/apres-match/lib/affichage.ts
-//
 // Les petits libelles de l'apres-match : faits d'un joueur, note a l'ecran, couleur de la note. Fonctions pures.
 
 import type { Faits } from "./apres-types";

@@ -1,5 +1,3 @@
-// src/features/rapports/components/OngletsDossier.tsx
-//
 // Les onglets d'un dossier de club (pre-match, analyse d'equipe, scouting), affiches en haut de chacun des trois
 // documents : on passe de l'un a l'autre sans repasser par la liste. Rien pour mon propre club (un seul document).
 

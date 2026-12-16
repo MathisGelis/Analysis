@@ -1,5 +1,3 @@
-// src/app/rapports/equipe/page.tsx
-//
 // Ancienne adresse du rapport de mon equipe : redirige vers la page unique
 // /rapports/equipe/[clubId] (le rapport y est cadre sur la saison choisie).
 

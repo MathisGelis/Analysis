@@ -1,8 +1,5 @@
 "use client";
-// src/features/ia/components/LancerEntrainementModale.tsx
-//
-// Lancer un entrainement : sur toutes les saisons (defaut) ou sur celles que l'on coche, avec ou sans l'essai de
-// plusieurs jeux d'hyperparametres (plus long, un peu meilleur).
+// Toutes les saisons par defaut ou celles cochees ; l'essai de plusieurs jeux d'hyperparametres est plus long.
 
 import { useState } from "react";
 import { Play } from "lucide-react";

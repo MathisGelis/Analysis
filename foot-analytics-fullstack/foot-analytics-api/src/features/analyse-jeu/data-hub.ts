@@ -1,9 +1,6 @@
-// src/features/analyse-jeu/data-hub.ts
-//
-// LE DATA HUB de mon equipe, a la maniere de celui de Football Manager : resultats, attaque, defense, coups de pied arretes,
-// discipline, joueurs, forme. Tout est calcule des matchs saisis en direct (tirs, zones, xG estime, arrets, corners, fautes,
-// cartons...) et de la feuille de match (score, cartons). Ce que l'app ne mesure pas (passes, duels, distance parcourue...) n'est pas la :
-// rien n'est invente. Chaque bloc dit sur combien de matchs il porte. Fonctions pures.
+// Data hub de mon equipe : resultats, attaque, defense, coups de pied arretes, discipline, joueurs, forme. Calcule des matchs saisis en
+// direct (tirs, zones, xG estime, arrets, corners, fautes, cartons) et de la feuille de match (score, cartons) : ce que l'app ne mesure
+// pas (passes, duels, distance) est absent, rien n'est invente. Chaque bloc dit sur combien de matchs il porte. Fonctions pures.
 
 import { estBut } from "../direct/stats-direct";
 import { arretsDuMatch, parcoursDesGardiens } from "./arrets";

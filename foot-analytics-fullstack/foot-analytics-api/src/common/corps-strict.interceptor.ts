@@ -1,4 +1,3 @@
-// src/common/corps-strict.interceptor.ts
 import { BadRequestException, CallHandler, ExecutionContext, Injectable, mixin, NestInterceptor, Type } from "@nestjs/common";
 import { getMetadataStorage } from "class-validator";
 import { Observable } from "rxjs";

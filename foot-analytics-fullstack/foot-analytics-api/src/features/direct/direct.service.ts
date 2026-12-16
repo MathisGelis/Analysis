@@ -1,5 +1,3 @@
-// src/features/direct/direct.service.ts
-//
 // Le direct d'un match de MON equipe : chrono, evenements, score. Tout passe par `matchGere` (le match doit etre celui de mon
 // club, d'une saison ouverte, et d'une equipe qui m'est attribuee). La feuille de match officielle (FMI) fait foi pour le
 // score, les buteurs et les cartons une fois importee : le direct ne la modifie jamais, il complete (minutes precises, zones).

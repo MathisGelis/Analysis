@@ -1,5 +1,3 @@
-// src/features/ia/ia.module.ts
-
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 

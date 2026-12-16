@@ -1,5 +1,3 @@
-// src/features/avant-match/lib/numeros.ts
-//
 // Le numero que chaque joueur retenu portera CE jour-la : celui que le staff choisit, sinon son numero habituel (celui de ses
 // feuilles de match). Deux joueurs ne portent jamais le meme numero ; chaque joueur retenu en a un. Fonctions pures.
 

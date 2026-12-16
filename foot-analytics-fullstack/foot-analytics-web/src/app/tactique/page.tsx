@@ -1,7 +1,4 @@
-// src/app/tactique/page.tsx
-//
-// Route /tactique : la page vit dans features/tactique. Fermee sur une saison passee (voir
-// features/shell/lib/acces-pages.ts).
+// Route /tactique. Fermee sur une saison passee.
 
 import TactiquePage from "@/features/tactique/components/TactiquePage";
 import { GardePage } from "@/features/shell/components/GardePage";

@@ -1,12 +1,5 @@
-// src/features/clubs/components/ClubPageContent.tsx
-//
-// Contenu serveur partage par /club/[id] et /club/[id]/scouting (meme page,
-// onglet initial different). Charge tout cote serveur, delegue le rendu au
-// composant client ClubTabs.
-//
-// Filtrage par saison : les matchs, joueurs, classement et bilan sont
-// restreints a la saison selectionnee dans le switcher global (= cookie
-// ownSaisonId). Sans ca, on melangeait toutes les saisons.
+// Partage par /club/[id] et /club/[id]/scouting (onglet initial different). Matchs, joueurs, classement et bilan
+// sont restreints a la saison du switcher global (cookie ownSaisonId).
 
 import { notFound } from "next/navigation";
 
@@ -55,19 +48,9 @@ export async function ClubPageContent({
   } as any : null);
   if (!club) notFound();
 
-  // Filtrage par saison selectionnee :
-  //  - matchs : on garde uniquement ceux de la saison choisie
-  //  - equipes : on garde uniquement celles de la saison choisie (utile
-  //    a l'effectif consulte, qui est par equipe)
-  //  - joueurs : effectif de l'equipe consultee (stats de SA saison, jamais les
-  //    compteurs globaux) ; `joueursAll` ne sert qu'a relier un nom a sa fiche
-  //  - classement : on prend la ligne du club POUR la saison choisie
-  //  - bilan : recalcul local sur les matchs filtres si saison choisie
-  // Equipe du club consultee : celle qui joue dans le MEME championnat que
-  // mon equipe (comparer deux clubs d'une meme poule), sinon la premiere du
-  // club sur la saison. Sans ca, la fiche additionnait les matchs de toutes
-  // les equipes du club (Seniors + U20...) et affichait le rang de la
-  // premiere ligne trouvee.
+  // Effectif : celui de l'equipe consultee (stats de SA saison, jamais les compteurs globaux) ; `joueursAll` ne sert
+  // qu'a relier un nom a sa fiche. Equipe consultee : celle du MEME championnat que mon equipe, sinon la premiere du
+  // club sur la saison ; sans ca la fiche additionnerait les equipes du club (Seniors + U20...).
   const { equipe: maEquipe } = await resolveEquipePropre({
     equipes: equipesAll, saisons, matchs: matchsAll,
   });

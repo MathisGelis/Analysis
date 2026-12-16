@@ -1,16 +1,9 @@
 @import "tailwindcss" source("../");
 @config "../../tailwind.config.ts";
 
-/* ============================================================
-   FOOT ANALYTICS — Design tokens
-   Direction artistique "Soiree de match" : bleu nuit profond, accent violet
-   electrique, surfaces vitrees, grands chiffres de tableau d'affichage.
-   Deux modes (nuit par defaut / jour), switches par data-theme.
-   Toutes les couleurs sont des triplets R G B pour supporter <alpha-value>
-   dans Tailwind (bg-accent/30 etc.). Contrastes verifies (WCAG AA) :
-   texte >= 4.5:1 sur toutes les surfaces, en nuit comme en jour, y compris sur les fonds teintes (texte sur `bg-<ton>/10`).
-   Les polices sont auto-hebergees (paquets @fontsource, importes dans layout.tsx).
-   ============================================================ */
+/* FOOT ANALYTICS — Design tokens, direction "Soiree de match" : bleu nuit, accent violet, deux modes (nuit par defaut / jour)
+   par data-theme. Couleurs en triplets R G B pour <alpha-value> dans Tailwind (bg-accent/30). Contrastes WCAG AA verifies :
+   texte >= 4.5:1 sur toutes les surfaces, nuit comme jour, fonds teintes compris. Polices auto-hebergees (@fontsource). */
 
 /* ----- Mode NUIT (par defaut) --------------------------------- */
 :root,

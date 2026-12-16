@@ -1,6 +1,4 @@
-// src/features/analyse/lib/situation-types.ts
-//
-// Reponse de GET /analyse/club/:id/situation (voir foot-analytics-api/src/features/analyse/situation.service.ts).
+// Reponse de GET /analyse/club/:id/situation.
 
 import type { SystemeProbableDonnees } from "@/features/prematch/lib/numeros-types";
 

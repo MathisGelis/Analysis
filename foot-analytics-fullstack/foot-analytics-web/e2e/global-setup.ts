@@ -1,10 +1,6 @@
-// Prepare la base de test par l'API (une seule fois, avant les parcours) :
-//  - le compte admin cree au demarrage (AADMIN, mot de passe initial de ADMIN_INITIAL_PASSWORD, a usage unique)
-//    choisit son mot de passe et accepte les conditions d'utilisation, pour ne pas etre arrete a chaque connexion ;
-//  - saisons 2024-2025 (archivee, avec equipe), 2025-2026 (active, avec equipe) et
-//    2026-2027 (creee au demarrage par l'API, sans equipe pour le club) ;
-//  - un club avec une equipe Seniors D2 Poule C sur 2025-2026 (Poule B en 2024-2025)
-//    et un joueur existant a retrouver par la recherche floue.
+// Prepare la base de test par l'API (une fois, avant les parcours) : le compte admin initial (AADMIN, mot de passe a usage unique
+// ADMIN_INITIAL_PASSWORD) choisit son mot de passe et accepte les CGU ; saisons 2024-2025 (archivee) et 2025-2026 (active) avec equipe,
+// 2026-2027 (creee par l'API) sans equipe ; club Seniors D2 Poule C en 2025-2026 (B en 2024-2025) et un joueur pour la recherche floue.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";

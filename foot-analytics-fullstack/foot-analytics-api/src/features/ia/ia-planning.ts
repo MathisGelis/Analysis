@@ -1,11 +1,6 @@
-// src/features/ia/ia-planning.ts
-//
-// LE CALENDRIER du reentrainement automatique : une fois par semaine, le mercredi a 5 h (heure de Paris), apres que le
-// week-end de matchs a ete importe. Fonctions pures (l'horloge et la base sont dans ia.service.ts et ia-planificateur.ts).
-//
-// Rattrapage : si le serveur etait eteint le mercredi, l'entrainement de la semaine est fait des qu'il redemarre (une fois
-// par semaine, jamais deux). Un passage anterieur a l'activation du planning ne compte pas : activer le planning un jeudi
-// ne declenche pas d'entrainement immediat, le premier est le mercredi suivant.
+// Reentrainement automatique une fois par semaine, le mercredi a 5 h (heure de Paris), apres l'import du week-end. Rattrapage : si le
+// serveur etait eteint, il est fait au redemarrage (jamais deux par semaine). Un passage anterieur a l'activation du planning ne compte
+// pas : activer un jeudi ne declenche rien avant le mercredi suivant. Fonctions pures.
 
 export const FUSEAU = "Europe/Paris";
 /** Mercredi (0 = dimanche). */
@@ -80,10 +75,8 @@ export interface PassageAuto {
 }
 
 /**
- * L'entrainement automatique de la semaine est-il a faire ? Oui quand le planning est actif, qu'un passage prevu depuis son
- * activation est echu, et qu'aucun entrainement automatique n'a ete lance depuis ce passage. Un entrainement annule par
- * l'administrateur ou termine en echec compte (pas de boucle de reessais) ; un entrainement interrompu par un arret du
- * serveur ne compte pas : il est repris.
+ * Du si le planning est actif, qu'un passage prevu depuis son activation est echu et qu'aucun entrainement automatique n'a ete lance
+ * depuis. Annule ou en echec compte (pas de boucle de reessais) ; interrompu par un arret du serveur ne compte pas : il est repris.
  */
 export function estDu(maintenant: number, reglage: ReglagePlanning, autos: readonly PassageAuto[]): boolean {
   if (!reglage.actif) return false;

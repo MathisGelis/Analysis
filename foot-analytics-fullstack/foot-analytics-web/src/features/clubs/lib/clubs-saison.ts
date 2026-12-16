@@ -1,5 +1,3 @@
-// src/features/clubs/lib/clubs-saison.ts
-//
 // Quels clubs existent sur une saison ? Un club sans equipe sur la saison choisie
 // n'a rien a faire dans les listes de scouting ou de rapports (il etait la
 // l'an passe, il est peut-etre monte, descendu ou parti). Fonctions pures.

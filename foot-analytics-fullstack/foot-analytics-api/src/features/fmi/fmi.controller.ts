@@ -1,5 +1,3 @@
-// src/features/fmi/fmi.controller.ts
-
 import { ApiBody, ApiConsumes, ApiCreatedResponse } from "@nestjs/swagger";
 import { FichierUniqueDto, FichiersMultiplesDto, ResultatLibreDto } from "@/openapi/reponses.dto";
 import { BadRequestException, Controller, Post, Query, UploadedFile, UploadedFiles, UseGuards, UseInterceptors } from "@nestjs/common";
@@ -22,11 +20,9 @@ function exigerPdf(files: { buffer: Buffer }[]): void {
 export class FmiController {
   constructor(private svc: FmiService) {}
 
-  // POST /fmi/parse  (multipart, champ "file") -> dry-run, ne cree rien en base.
-  // Utile pour diagnostiquer une FMI qui ne s'importe pas correctement :
-  // retourne le JSON brut tel que le parser le voit, plus un diagnostic
-  // sur les champs vitaux. Reserve a l'administrateur : la sortie brute contient toutes les donnees de la feuille
-  // (licences des deux equipes et des officiels), sans le filtrage de la matrice de visibilite.
+  // Dry-run : ne cree rien en base, renvoie le JSON brut du parser et un diagnostic des champs vitaux.
+  // Reserve a l'administrateur : la sortie brute contient toutes les donnees de la feuille (licences des deux equipes et
+  // des officiels), sans le filtrage de la matrice de visibilite.
   @ApiCreatedResponse({ type: ResultatLibreDto })
   @ApiConsumes("multipart/form-data")
   @ApiBody({ type: FichierUniqueDto })

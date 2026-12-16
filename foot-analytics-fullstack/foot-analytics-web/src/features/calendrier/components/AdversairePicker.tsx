@@ -1,9 +1,5 @@
 "use client";
-// src/features/calendrier/components/AdversairePicker.tsx
-//
-// Choix de l'adversaire : un champ de recherche et, dessous, la liste des clubs (ma poule d'abord), avec leur ecusson.
-// Un clic ou Entree choisit ; le club choisi s'affiche en carte avec un bouton "Changer". Un club absent de la
-// liste se cree sur place (nom saisi), sauf s'il existe deja sous ce nom.
+// Un club absent de la liste se cree sur place (nom saisi), sauf s'il existe deja sous ce nom.
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, Plus, Search, X } from "lucide-react";

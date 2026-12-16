@@ -1,6 +1,4 @@
-// src/app/admin/ia/page.tsx
-//
-// Route /admin/ia : la page vit dans features/ia. Reservee a l'administrateur (voir features/shell/lib/acces-pages.ts).
+// Route /admin/ia, reservee a l'administrateur.
 
 import IaPage from "@/features/ia/components/IaPage";
 import { GardePage } from "@/features/shell/components/GardePage";

@@ -1,13 +1,7 @@
 "use client";
-// src/features/clubs/lib/clubs-context.tsx
-//
-// Liste des clubs de la base, fournie par le layout serveur. Permet a
-// ClubBadge (utilise partout, 48 fois) de connaitre le nom d'un club a partir
-// de son seul identifiant, sans que chaque page ait a lui passer l'objet.
-//
-// Un club cree pendant la session (un adversaire ajoute depuis le calendrier) est ajoute ici par
-// `useAjouterClub` : son ecusson et son nom sont connus tout de suite, sans recharger la page (un
-// router.refresh() relancait la page et lui faisait perdre son etat, ici le mois affiche du calendrier).
+// Liste des clubs fournie par le layout serveur : ClubBadge connait le nom d'un club a partir de son seul identifiant.
+// Un club cree pendant la session est ajoute ici par `useAjouterClub` : ecusson et nom connus sans recharger la page
+// (un router.refresh() ferait perdre son etat a la page, ici le mois affiche du calendrier).
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 

@@ -1,5 +1,3 @@
-// src/features/planning-equipe/planning-equipe.dto.ts
-
 import { ArrayMaxSize, IsArray, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength } from "class-validator";
 
 export const ID_EVENEMENT = /^[A-Za-z0-9_-]{8,64}$/;

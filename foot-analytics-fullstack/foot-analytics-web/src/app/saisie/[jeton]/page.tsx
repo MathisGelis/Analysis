@@ -1,5 +1,3 @@
-// src/app/saisie/[jeton]/page.tsx
-//
 // Route publique /saisie/[jeton] : l'ouverture du lien d'invitation d'un saisisseur (une seule fois).
 
 import { SaisieInvitePage } from "@/features/direct/components/SaisieInvitePage";

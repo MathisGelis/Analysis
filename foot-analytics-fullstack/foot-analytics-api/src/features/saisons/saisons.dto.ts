@@ -1,5 +1,3 @@
-// src/features/saisons/saisons.dto.ts
-
 import { IsBoolean, IsInt, IsOptional, IsString } from "class-validator";
 
 export class CreateSaisonDto {

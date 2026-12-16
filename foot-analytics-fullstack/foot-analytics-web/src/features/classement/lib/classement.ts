@@ -1,11 +1,5 @@
-// src/features/classement/lib/classement.ts
-//
-// Lecture des lignes de classement. Fonctions pures.
-//
-// Le backend stocke UNE ligne par (equipe, saison) : sans filtre sur le
-// championnat, "la ligne de mon club" designe n'importe laquelle de ses
-// equipes (Seniors D2, U20 R2...) et le rang affiche est faux. Toute lecture
-// passe donc par l'ensemble des equipes du championnat.
+// Le backend stocke UNE ligne par (equipe, saison) : sans filtre sur le championnat, "la ligne de mon club"
+// designe n'importe laquelle de ses equipes et le rang affiche est faux. Toute lecture passe par le championnat.
 
 import { memeChampionnat } from "@/features/equipes/lib/empreinte-equipe";
 import type { Equipe, LigneClassement } from "@/shared/lib/types";

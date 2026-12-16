@@ -1,13 +1,6 @@
-// test/support/test-db.ts
-//
-// Base de test + fabriques minimalistes pour les tests de services. Aucun mock : les services tournent sur
-// de vrais repositories TypeORM, avec le meme schema que l'application (synchronize).
-//
-// Par defaut : SQLite EN MEMOIRE (sql.js). Avec TEST_DATABASE_URL (une URL Postgres), la meme suite tourne sur
-// Postgres : chaque test recoit son propre schema, supprime a la fin, donc les tests restent isoles et les
-// fichiers de test peuvent s'executer en parallele sur la meme base.
-//
-//   TEST_DATABASE_URL=postgres://postgres@localhost:5432/foot_test npx jest
+// Base de test + fabriques minimalistes pour les services, sur de vrais repositories TypeORM (synchronize, aucun mock). Par defaut
+// SQLite EN MEMOIRE (sql.js) ; avec TEST_DATABASE_URL (URL Postgres) la meme suite tourne sur Postgres, un schema par test supprime
+// a la fin : tests isoles, fichiers executables en parallele. Ex : TEST_DATABASE_URL=postgres://postgres@localhost:5432/foot_test npx jest
 
 import { randomBytes } from "node:crypto";
 import { DataSource, DataSourceOptions, DeepPartial, EntityTarget } from "typeorm";

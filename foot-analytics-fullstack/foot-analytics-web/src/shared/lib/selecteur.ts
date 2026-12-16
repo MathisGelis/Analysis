@@ -1,7 +1,5 @@
-// src/shared/lib/selecteur.ts
-//
-// Logique pure de la liste deroulante maison (shared/ui/Select.tsx) : filtre, groupes, navigation au
-// clavier et saisie de la premiere lettre. Tout travaille sur des index de la liste AFFICHEE.
+// Logique pure de la liste deroulante maison : filtre, groupes, navigation au clavier, saisie de la premiere lettre.
+// Tout travaille sur des index de la liste AFFICHEE.
 
 export interface OptionSelect {
   valeur: string;

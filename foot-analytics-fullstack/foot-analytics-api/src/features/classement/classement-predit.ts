@@ -1,16 +1,6 @@
-// src/features/classement/classement-predit.ts
-//
-// CLASSEMENT FINAL PREDIT d'un championnat : on joue la fin de saison des milliers de fois et on compte.
-//
-// - Les matchs deja joues sont IMMUABLES : leurs points et leurs buts sont acquis.
-// - Chaque equipe en rencontre chaque autre DEUX fois (une a domicile, une a l'exterieur) : tout couple (recevant, visiteur)
-//   sans match joue est donc un match restant, qu'il soit deja programme ou non.
-// - Les buts de chaque match restant suivent deux lois de Poisson independantes, dont les buts attendus viennent du modele
-//   de score (IA si elle a battu Poisson a l'entrainement, sinon le modele de depart lisse), fournis par l'appelant.
-// - Departage dans la simulation : points, difference de buts, buts marques (puis l'ordre des identifiants). Le departage FFF
-//   complet (confrontations directes...) s'applique au classement reel, pas a la simulation, pour qu'elle reste rapide.
-//
-// Fonction pure, deterministe (graine fixe) : les memes donnees redonnent le meme resultat.
+// Classement final PREDIT : la fin de saison est jouee des milliers de fois (fonction pure, graine fixe : memes donnees, meme resultat). Matchs joues IMMUABLES ; tout couple (recevant, visiteur) sans match joue est un match restant (chaque equipe en rencontre chaque autre DEUX fois), programme ou non.
+// Buts de chaque match restant : deux lois de Poisson independantes, buts attendus fournis par l'appelant (IA si elle a battu Poisson a l'entrainement, sinon modele de depart lisse).
+// Departage dans la simulation : points, difference de buts, buts marques, puis identifiants ; le departage FFF complet (confrontations directes...) ne vaut que pour le classement reel, pour que la simulation reste rapide.
 
 export interface EquipeDuChampionnat {
   id: string;

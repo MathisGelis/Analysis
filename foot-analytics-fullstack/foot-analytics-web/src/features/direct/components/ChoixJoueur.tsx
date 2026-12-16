@@ -1,9 +1,7 @@
 "use client";
 
-// src/features/direct/components/ChoixJoueur.tsx
-//
-// Choisir le joueur d'un evenement. Notre equipe : l'effectif en gros boutons, titulaires du plan de jeu en tete. L'adversaire : son
-// numero de maillot au pave numerique (on ne connait pas ses joueurs).
+// Choisir le joueur d'un evenement. Notre equipe : l'effectif en gros boutons, titulaires du plan de jeu en tete.
+// L'adversaire : son numero de maillot au pave numerique (on ne connait pas ses joueurs).
 
 import { useState } from "react";
 import { Delete } from "lucide-react";

@@ -1,5 +1,3 @@
-// src/features/joueurs/components/FatigueBar.tsx
-//
 // Jauge de fatigue d'un joueur : barre + nombre, colores selon le niveau (frais / normal / charge /
 // surcharge). Sans score (absent ou masque), un tiret lu "Non disponible" : jamais une barre vide qui
 // ressemble a un joueur frais. Une estimation (matchs seuls, historique court) est marquee d'un asterisque et adoucie.

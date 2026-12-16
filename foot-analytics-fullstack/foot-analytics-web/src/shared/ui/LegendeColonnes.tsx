@@ -1,5 +1,3 @@
-// src/shared/ui/LegendeColonnes.tsx
-//
 // Légende des abréviations d'un tableau (Mat., Titu, B, PD, CJ, CR) : une ligne sous le tableau, lisible sur mobile où l'infobulle
 // d'un en-tête n'existe pas, et la même <abbr> pour les en-têtes eux-mêmes (`Abreviation`).
 

@@ -1,12 +1,7 @@
 "use client";
-// src/shared/ui/DatePicker.tsx
-//
-// Selecteur de date maison : remplace <input type="date"> (dont le calendrier est dessine par le navigateur).
-// Un champ de saisie JJ/MM/AAAA (les chiffres se regroupent tout seuls : "12032004" -> "12/03/2004") et un bouton
-// qui ouvre un calendrier dans un panneau flottant. Le titre du calendrier ouvre le choix du mois, puis de l'annee :
-// retrouver une date de naissance ne demande pas trente clics. La valeur circule en ISO "AAAA-MM-JJ", "" si vide.
-//
-// Clavier : fleches (jour), PageHaut / PageBas (mois ; Maj = annee), Debut / Fin (semaine), Entree choisit, Echap ferme.
+// Selecteur de date maison, remplace <input type="date">. Saisie JJ/MM/AAAA (les chiffres se regroupent seuls) et
+// calendrier flottant dont le titre ouvre le choix du mois puis de l'annee. Valeur en ISO "AAAA-MM-JJ", "" si vide.
+// Clavier : fleches (jour), PageHaut/PageBas (mois ; Maj = annee), Debut/Fin (semaine), Entree choisit, Echap ferme.
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";

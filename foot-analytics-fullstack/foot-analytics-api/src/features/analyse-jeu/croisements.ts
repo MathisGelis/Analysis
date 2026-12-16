@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/croisements.ts
-//
 // Relier le jeu saisi aux mesures deja calculees par le rapport d'equipe : danger, impact des joueurs, rotation et charge, dispositif.
 // Principe : on montre des correlations et des ecarts avec leur effectif (n), jamais une cause. Sous 5 matchs saisis, on le dit et on
 // ne calcule rien. Fonctions pures.

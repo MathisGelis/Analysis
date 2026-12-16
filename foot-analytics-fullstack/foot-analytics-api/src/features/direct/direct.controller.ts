@@ -1,5 +1,3 @@
-// src/features/direct/direct.controller.ts
-
 import { ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
 import { ResultatLibreDto } from "@/openapi/reponses.dto";
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from "@nestjs/common";

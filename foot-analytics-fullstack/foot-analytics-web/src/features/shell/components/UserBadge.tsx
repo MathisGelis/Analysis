@@ -1,8 +1,6 @@
 "use client";
-// src/features/shell/components/UserBadge.tsx
-//
-// Utilisateur connecte, en bas de la barre laterale : initiales, nom, lien de gestion
-// des comptes (Administration pour l'admin, Mes educateurs pour le referent de club) et deconnexion.
+// Utilisateur connecte, en bas de la barre laterale : initiales, nom, lien de gestion des comptes (Administration pour
+// l'admin, Mes educateurs pour le referent de club) et deconnexion.
 
 import Link from "next/link";
 import { LogOut } from "lucide-react";

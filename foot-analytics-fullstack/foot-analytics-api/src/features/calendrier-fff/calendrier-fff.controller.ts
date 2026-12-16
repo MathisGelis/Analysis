@@ -1,5 +1,3 @@
-// src/features/calendrier-fff/calendrier-fff.controller.ts
-
 import { ApiBody, ApiConsumes, ApiOkResponse } from "@nestjs/swagger";
 import { AdresseCalendrierReponseDto, FichierUniqueDto, ResultatLibreDto } from "@/openapi/reponses.dto";
 import { BadRequestException, Body, Controller, HttpCode, Param, Post, Put, UploadedFile, UseInterceptors } from "@nestjs/common";

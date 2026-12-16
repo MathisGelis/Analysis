@@ -1,9 +1,6 @@
 "use client";
-// src/shared/ui/CountUp.tsx
-//
-// Animation des chiffres au load : de 0 vers la valeur cible en ~700ms,
-// easing out cubic. Utilise pour les KPI du dashboard (vibe scoreboard
-// qui s'allume). Respecte prefers-reduced-motion.
+// Animation des chiffres : de 0 vers la valeur cible en ~700ms, easing out cubic (KPI du dashboard).
+// Respecte prefers-reduced-motion.
 
 import { useEffect, useRef, useState } from "react";
 

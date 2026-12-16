@@ -1,5 +1,3 @@
-// src/features/joueurs/lib/tri-effectif.ts
-//
 // Tri de l'effectif par n'importe quelle colonne de stats. Fonction pure, sans dependance a l'ecran.
 // Une valeur absente (pas de fatigue calculee, pas de note...) reste toujours en fin de liste, quel que
 // soit le sens : trier "du plus au moins fatigue" ne doit pas mettre en tete les joueurs sans donnee.

@@ -1,15 +1,6 @@
-// src/features/ia/ia-maths.ts
-//
-// MATHS DE L'APPRENTISSAGE : de petits modeles lineaires (une quinzaine de poids au plus), ajustes exactement par la
-// methode de Newton plutot que par descente de gradient : pas de taux d'apprentissage a regler, resultat deterministe,
-// et quelques iterations suffisent a repartir des poids precedents. Aucune dependance, aucun alea. Fonctions pures.
-//
-//  - regression logistique (un joueur est-il titulaire ?) ;
-//  - logit conditionnel (parmi plusieurs candidats, lequel ? : quel numero, quel dispositif) ;
-//  - assignation optimale (probleme du mariage : un numero par joueur).
-//
-// Les deux modeles sont REGULARISES VERS UN A PRIORI (les poids de depart) et non vers zero : avec peu de donnees,
-// le modele reste proche de l'heuristique qu'on lui donne ; avec beaucoup, les donnees l'emportent.
+// Petits modeles lineaires (une quinzaine de poids au plus) ajustes par la methode de Newton : pas de taux d'apprentissage, resultat
+// deterministe, peu d'iterations depuis les poids precedents. Regression logistique, logit conditionnel, assignation optimale.
+// Regularises VERS UN A PRIORI (poids de depart) et non vers zero : peu de donnees = proche de l'heuristique. Fonctions pures.
 
 export const sigmoide = (z: number): number => (z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z)));
 

@@ -1,4 +1,3 @@
-// src/features/equipes/lib/own-equipe-context.tsx
 "use client";
 
 // Contexte React qui transporte l'equipeId et le saisonId

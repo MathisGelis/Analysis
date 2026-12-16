@@ -1,5 +1,3 @@
-// src/features/matchs/evenement-match.entity.ts
-
 import { Column, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, Relation } from "typeorm";
 
 import { Match } from "./match.entity";

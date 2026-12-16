@@ -1,9 +1,7 @@
 "use client";
 
-// src/features/analyse-jeu/components/JeuAdversaire.tsx
-//
-// Le jeu d'un adversaire dans le rapport pre-match : ce que NOS matchs contre lui ont montre (ses tirs, ses zones, ses buts, ses coups de
-// pied arretes). Seulement ce que nous avons saisi nous-memes : si nous ne l'avons jamais saisi, le bloc le dit et ne montre rien d'autre.
+// Jeu d'un adversaire dans le rapport pre-match : seulement ce que NOS matchs contre lui ont montre (tirs, zones, buts,
+// coups de pied arretes). Sans match saisi par nous, le bloc le dit et ne montre rien d'autre.
 
 import { useEffect, useState } from "react";
 

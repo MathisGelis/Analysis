@@ -1,9 +1,5 @@
-// src/features/prematch/components/RapportPrematchPage.tsx
-//
-// Rapport PRE-MATCH en un clic : mon equipe contre le club `clubId`, sur la saison choisie.
-// Une seule page, lisible en deux minutes avant le match et imprimable (bouton "Imprimer / PDF") :
-// pistes pour le match, comparatif, face-a-face, ce qu'il faut savoir de l'adversaire, arbitre.
-// Les donnees viennent de GET /analyse/prematch ; rien n'est invente, chaque piste cite son chiffre.
+// Rapport PRE-MATCH en un clic : mon equipe contre le club `clubId`, sur la saison choisie, lisible en deux minutes et
+// imprimable. Donnees de GET /analyse/prematch ; rien n'est invente, chaque piste cite son chiffre.
 
 import Link from "next/link";
 import { notFound } from "next/navigation";

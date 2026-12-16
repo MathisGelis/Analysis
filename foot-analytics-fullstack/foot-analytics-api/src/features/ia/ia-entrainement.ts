@@ -1,18 +1,6 @@
-// src/features/ia/ia-entrainement.ts
-//
-// L'ENTRAINEMENT : une marche avant dans le temps, sans jamais regarder l'avenir.
-//
-//   etape 1 (la premiere semaine de matchs) : on la decouvre ; rien a predire, personne n'a d'historique ;
-//   etape 2 : on PREDIT les compos de toutes les rencontres de la semaine avec ce que l'on sait, on les compare a la
-//             realite (les erreurs sont notees), puis on decouvre la semaine et on REAJUSTE le modele ;
-//   etape 3 : meme chose, avec un modele qui a deja appris des etapes precedentes ;  et ainsi de suite.
-//
-// Aucune fuite : la prediction d'un match n'utilise que les feuilles STRICTEMENT anterieures de la meme equipe, et des
-// poids appris sur les semaines STRICTEMENT anterieures. Le score final est donc celui qu'aurait obtenu le modele s'il avait
-// ete utilise en direct pendant toute la periode.
-//
-// Plusieurs jeux d'hyperparametres (taille de fenetre, regularisation, oubli) sont essayes ; on garde celui dont la perte
-// logarithmique est la plus basse. Fonctions pures (l'acces a la base est dans ia.service.ts).
+// Marche avant dans le temps, sans jamais regarder l'avenir : chaque semaine est PREDITE avec ce que l'on sait (erreurs notees),
+// puis decouverte et le modele REAJUSTE ; la premiere semaine n'a rien a predire. Aucune fuite : seuls des matchs et des poids
+// STRICTEMENT anterieurs servent. Plusieurs hyperparametres sont essayes, on garde la perte logarithmique la plus basse. Fonctions pures.
 
 import { fusionnerSystemes } from "@/features/analyse/systeme-probable";
 import { attendusPoisson, issueDepuisAttendus } from "@/features/analyse/projection";

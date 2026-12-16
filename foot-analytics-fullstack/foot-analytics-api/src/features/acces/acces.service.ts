@@ -1,15 +1,6 @@
-// src/features/acces/acces.service.ts
-//
-// Applique la politique d'acces (features/acces/contexte-acces.ts) a chaque requete. Le perimetre du compte (role, club, equipes
-// attribuees, saisons ouvertes) est lu EN BASE a chaque appel, jamais dans le jeton : une restriction posee par un
-// gestionnaire joue immediatement, et un compte supprime perd l'acces avant l'expiration de son jeton.
-//
-//   - AccesGuard (global, apres JwtAuthGuard) pose `req.acces` ;
-//   - `@Acces()` le donne aux controleurs ;
-//   - AccesService : les verifications reutilisables ("cette equipe est-elle a moi ?", "ce match est-il consultable ?").
-//
-// Une ressource d'une saison fermee est "introuvable" (404, on ne revele pas qu'elle existe) ; une ressource ouverte mais
-// hors du club ou des equipes du compte est interdite (403).
+// Applique la politique d'acces a chaque requete. Le perimetre du compte (role, club, equipes, saisons ouvertes) est lu EN BASE a chaque
+// appel, jamais dans le jeton : une restriction joue immediatement, un compte supprime perd l'acces avant l'expiration de son jeton.
+// Saison fermee : ressource "introuvable" (404, on ne revele pas qu'elle existe) ; ouverte mais hors club/equipes du compte : 403.
 
 import { ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";

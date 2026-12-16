@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/jeu-equipe.ts
-//
 // Le jeu d'une equipe sur plusieurs matchs : somme des resumes de match (voir stats-jeu.ts), avec ce qu'il faut pour ne jamais
 // tromper le lecteur — chaque bloc dit sur combien de matchs il porte. Les matchs saisis en direct donnent tirs, zones, contextes,
 // fautes... ; tous les matchs donnent score, cartons et buts dates quand la feuille de match les a. Fonctions pures.

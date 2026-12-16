@@ -1,5 +1,3 @@
-// src/features/ia/ia-planificateur.ts
-//
 // Le reveil du reentrainement automatique : toutes les dix minutes, demande a IaService s'il y a quelque chose a lancer
 // (voir ia-planning.ts pour le calendrier et la regle de rattrapage). Tourne en production, ou quand IA_PLANIFICATEUR=on ;
 // jamais pendant les tests ni en developpement, sauf demande (IA_PLANIFICATEUR=on). IA_PLANIFICATEUR=off l'arrete partout.

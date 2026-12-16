@@ -1,5 +1,3 @@
-// src/features/fair-play/fair-play.module.ts
-
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 

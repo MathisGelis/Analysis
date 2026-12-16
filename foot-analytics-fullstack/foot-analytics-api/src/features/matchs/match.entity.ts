@@ -1,5 +1,3 @@
-// src/features/matchs/match.entity.ts
-
 import { Column, CreateDateColumn, Entity, Index, OneToMany, PrimaryColumn } from "typeorm";
 
 import { ArbitreMatch } from "@/features/arbitres/arbitre-match.entity";

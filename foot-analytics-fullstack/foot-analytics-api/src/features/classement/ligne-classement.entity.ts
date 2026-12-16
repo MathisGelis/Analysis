@@ -1,5 +1,3 @@
-// src/features/classement/ligne-classement.entity.ts
-
 import { Column, Entity, Index, PrimaryColumn } from "typeorm";
 
 @Entity("classement")

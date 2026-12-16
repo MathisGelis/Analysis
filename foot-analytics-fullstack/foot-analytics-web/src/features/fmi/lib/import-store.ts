@@ -1,10 +1,6 @@
-// src/features/fmi/lib/import-store.ts
-//
-// Liste des imports FMI, hors de tout composant React : les envois continuent quand la page d'import est demontee,
-// et les entrees terminees restent visibles RETENTION_MS apres LEUR PROPRE fin (purge entree par entree).
-// Les entrees terminees sont gardees dans sessionStorage (metadonnees d'affichage uniquement : jamais le contenu du
-// fichier ni l'objet File, qui ne vivent que dans la file en memoire). Les envois en cours ne sont pas restaures.
-// Horloge, stockage, minuteries et appels reseau sont injectables pour les tests.
+// Liste des imports FMI, hors de tout composant React : les envois continuent quand la page d'import est demontee. Les entrees
+// terminees restent visibles RETENTION_MS apres LEUR PROPRE fin (purge une a une) et sont gardees dans sessionStorage
+// (metadonnees d'affichage seulement : jamais le contenu ni le File) ; les envois en cours ne sont pas restaures.
 
 export const RETENTION_MS = 10 * 60 * 1000;
 export const STORAGE_KEY = "fa:fmi-imports:v1";

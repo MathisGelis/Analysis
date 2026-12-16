@@ -1,4 +1,3 @@
-// src/main.ts
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { ValidationPipe, Logger } from "@nestjs/common";
@@ -47,7 +46,7 @@ async function bootstrap() {
     exposedHeaders: ["Content-Disposition"],
   });
 
-  // Swagger UI (/api/docs) : hors production uniquement, voir openapi/openapi.ts.
+  // Swagger UI (/api/docs) : hors production uniquement.
   monterDocs(app);
 
   // Validation automatique des DTO (class-validator)

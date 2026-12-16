@@ -1,5 +1,3 @@
-// src/features/derivation/derivation.module.ts
-
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 

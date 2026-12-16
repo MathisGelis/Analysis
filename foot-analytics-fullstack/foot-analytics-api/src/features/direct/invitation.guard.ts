@@ -1,5 +1,3 @@
-// src/features/direct/invitation.guard.ts
-//
 // Le garde des routes /saisie : l'invite presente sa session (Authorization: Invite <session>), jamais un jeton de compte. Les routes
 // sont @Public() pour les gardes globaux (pas de compte) ; celui-ci en prend la place et ne donne acces qu'a ce que l'invitation permet.
 

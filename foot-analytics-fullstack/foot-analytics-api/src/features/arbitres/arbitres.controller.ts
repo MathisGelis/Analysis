@@ -1,5 +1,3 @@
-// src/features/arbitres/arbitres.controller.ts
-
 import { ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
 import { ResultatLibreDto, SuppressionDto } from "@/openapi/reponses.dto";
 import { Arbitre } from "@/features/arbitres/arbitre.entity";

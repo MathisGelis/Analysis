@@ -1,5 +1,3 @@
-// src/features/calendrier-fff/adresse-calendrier.ts
-//
 // Adresse du calendrier FFF d'une equipe et telechargement du fichier. Le serveur ne telecharge QUE le calendrier public de
 // la FFF : l'adresse est normalisee puis verifiee (hote, chemin) avant toute requete, pour qu'une adresse saisie ne
 // puisse pas faire appeler n'importe quel serveur (SSRF) ; pas de redirection suivie, delai et taille bornes.

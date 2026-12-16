@@ -1,5 +1,3 @@
-// src/database/data-source.ts
-//
 // DataSource de la ligne de commande TypeORM (voir les scripts migration:* de package.json). Lit DATABASE_URL
 // dans l'environnement ou dans .env ; ne migre jamais tout seul.
 

@@ -1,5 +1,3 @@
-// src/features/joueurs/joueurs.module.ts
-
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 

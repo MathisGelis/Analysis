@@ -1,9 +1,7 @@
 "use client";
 
-// src/features/apres-match/components/ApresMatchPage.tsx
-//
-// L'apres-match de mon equipe (maquette « Apres ») : note de chaque joueur (staff seulement), note de l'arbitre, blessures vues
-// en direct, bilan de l'entraineur. Tout s'enregistre au fil de l'eau ; « Clôturer le match » verrouille le direct.
+// Apres-match de mon equipe : note de chaque joueur (staff seulement), note de l'arbitre, blessures vues en direct,
+// bilan de l'entraineur. Tout s'enregistre au fil de l'eau ; « Clôturer le match » verrouille le direct.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";

@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/analyse-jeu.service.ts
-//
 // Les analyses tirees du jeu saisi en direct, jointes a la feuille de match (FMI). Lecture seule : ce module ne modifie rien.
 
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";

@@ -1,5 +1,3 @@
-// src/features/analyse-jeu/analyse-jeu.controller.ts
-
 import { ApiOkResponse, ApiQuery } from "@nestjs/swagger";
 import { ResultatLibreDto } from "@/openapi/reponses.dto";
 import { BadRequestException, Controller, Get, Param, Query, StreamableFile } from "@nestjs/common";

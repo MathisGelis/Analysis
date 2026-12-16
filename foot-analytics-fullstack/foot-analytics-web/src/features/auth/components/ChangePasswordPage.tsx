@@ -1,9 +1,6 @@
 "use client";
-// src/features/auth/components/ChangePasswordPage.tsx
-//
-// Choix du mot de passe a la 1ere connexion (le mot de passe temporaire ne sert qu'a ca) ou plus tard, volontairement.
-// La politique (12 caracteres minimum, pas de mot de passe courant ni de nom...) est appliquee par l'API ; on en
-// rappelle l'essentiel ici. Le changement ferme les autres sessions du compte. Apres succes -> redirect from (ou /).
+// Choix du mot de passe a la 1ere connexion (le temporaire ne sert qu'a ca) ou plus tard. La politique complete est
+// appliquee par l'API ; on n'en rappelle que l'essentiel. Le changement ferme les autres sessions du compte.
 
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";

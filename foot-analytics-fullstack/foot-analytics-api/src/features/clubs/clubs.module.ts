@@ -1,5 +1,3 @@
-// src/features/clubs/clubs.module.ts
-
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 

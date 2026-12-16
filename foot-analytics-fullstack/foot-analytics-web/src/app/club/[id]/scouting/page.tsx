@@ -1,5 +1,3 @@
-// src/app/club/[id]/scouting/page.tsx
-//
 // Deep-link direct vers l'onglet "Rapport scouting" de la page club : memes
 // donnees (filtrees par saison et par equipe) que /club/[id]. C'est aussi le troisieme document du dossier d'un club
 // (pre-match, analyse d'equipe, scouting) : ses onglets sont rappeles en haut.

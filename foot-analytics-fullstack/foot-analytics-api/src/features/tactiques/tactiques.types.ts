@@ -1,5 +1,3 @@
-// src/features/tactiques/tactiques.types.ts
-
 import { ComparaisonPlanRealise } from "./plan-realise";
 
 /** Plan compare a la feuille d'un match joue (GET /tactiques/comparaison). */

@@ -1,8 +1,5 @@
-// src/features/analyse/components/DynamiquePoule.tsx
-//
-// Qui monte, qui coule dans la poule : classement enrichi de la forme recente (5 derniers
-// resultats), du sens de la tendance (points, attaque, defense) et de la serie en cours.
-// Une equipe n'est jugee qu'avec assez de matchs (sinon "Trop tot", cf. moteur de tendances).
+// Qui monte, qui coule dans la poule : classement enrichi de la forme recente (5 derniers resultats), du sens de la
+// tendance et de la serie en cours. Une equipe n'est jugee qu'avec assez de matchs (sinon "Trop tot").
 
 import Link from "next/link";
 import { ArrowUpRight, Flame, Snowflake } from "lucide-react";

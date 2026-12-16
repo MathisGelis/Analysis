@@ -1,9 +1,6 @@
 "use client";
-// src/features/ia/components/PoidsAppris.tsx
-//
-// Ce que l'IA a appris : un poids par indice (plus il est haut, plus l'indice pese en faveur de la titularisation, du numero
-// ou du dispositif). Chaque ligne montre la valeur apprise (barre pleine, a droite de zero si l'indice favorise, a gauche
-// sinon) et le point de depart (repere), pour voir ce que l'entrainement a change.
+// Un poids par indice (plus il est haut, plus l'indice pese en faveur de la titularisation, du numero ou du dispositif).
+// La barre pleine est la valeur apprise, le repere le point de depart.
 
 import { echelleDePoids, nombre, type LignePoids } from "@/features/ia/lib/ia-format";
 

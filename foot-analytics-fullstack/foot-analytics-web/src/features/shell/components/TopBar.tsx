@@ -1,4 +1,3 @@
-// src/features/shell/components/TopBar.tsx
 "use client";
 
 import { useEffect, useState } from "react";

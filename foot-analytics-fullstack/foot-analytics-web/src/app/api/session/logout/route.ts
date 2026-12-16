@@ -1,5 +1,3 @@
-// src/app/api/session/logout/route.ts
-//
 // Deconnexion : revoque la session cote API puis efface les cookies. `?partout=1` : deconnexion de tous les appareils
 // (tous les jetons du compte, y compris les jetons d'acces deja emis).
 

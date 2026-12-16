@@ -1,5 +1,3 @@
-// src/features/apres-match/lib/apres-types.ts
-//
 // Ce que renvoie l'API de l'apres-match (voir foot-analytics-api/src/features/apres-match).
 
 import type { StatutDirect } from "@/features/direct/lib/direct-types";

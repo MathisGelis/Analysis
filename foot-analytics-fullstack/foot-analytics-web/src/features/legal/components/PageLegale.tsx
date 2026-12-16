@@ -1,5 +1,3 @@
-// src/features/legal/components/PageLegale.tsx
-//
 // Cadre des pages legales publiques (accessibles sans connexion) : titre, date de mise a jour, contenu, liens.
 
 import Link from "next/link";

@@ -1,13 +1,5 @@
-// src/features/matchs/matching-cote.ts
-//
-// Rattachement equipe <-> cote (dom/ext) d'un match. Utilise par
-// JoueursService.effectif / historique / championnat, qui repetaient chacun
-// leur variante de "est-ce que cette equipe joue a domicile ?".
-//
-// Regle : on se fie d'abord a l'id d'equipe du match (equipeDomId /
-// equipeExtId), ce qui distingue correctement deux equipes d'un MEME club
-// (Seniors 1 - Seniors 2 en coupe). Pour un ancien match sans rattachement
-// d'equipe, on se rabat sur le club.
+// Rattachement equipe <-> cote (dom/ext) d'un match. On se fie d'abord a l'id d'equipe du match (equipeDomId / equipeExtId),
+// ce qui distingue deux equipes d'un MEME club (Seniors 1 - Seniors 2 en coupe) ; sans rattachement d'equipe, on se rabat sur le club.
 
 import type { Equipe } from "@/features/equipes/equipe.entity";
 

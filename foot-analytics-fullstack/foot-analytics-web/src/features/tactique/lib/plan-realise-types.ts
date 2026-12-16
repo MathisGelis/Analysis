@@ -1,7 +1,4 @@
-// src/features/tactique/lib/plan-realise-types.ts
-//
-// Forme de la reponse de GET /tactiques/comparaison. Miroir de PlanContreRealise
-// (foot-analytics-api/src/modules/tactiques/tactiques.module.ts) et de common/plan-realise.ts.
+// Forme de la reponse de GET /tactiques/comparaison (PlanContreRealise cote serveur).
 
 import type { Piste } from "@/features/prematch/lib/prematch-types";
 

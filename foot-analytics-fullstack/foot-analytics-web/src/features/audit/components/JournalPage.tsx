@@ -1,8 +1,5 @@
 "use client";
-// src/features/audit/components/JournalPage.tsx
-//
-// Journal d'audit (administrateur) : connexions, gestion des comptes, donnees medicales, exports, fiches de joueurs
-// d'autres clubs, imports ; les alertes en tete de page. Lecture seule : aucune trace ne se modifie ni ne s'efface
+// Journal d'audit (administrateur), alertes en tete de page. Lecture seule : aucune trace ne se modifie ni ne s'efface
 // (purge automatique apres 12 mois).
 
 import { useCallback, useEffect, useMemo, useState } from "react";

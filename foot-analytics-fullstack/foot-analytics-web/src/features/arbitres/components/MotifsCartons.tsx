@@ -1,9 +1,5 @@
-// src/features/arbitres/components/MotifsCartons.tsx
-//
-// Detail des motifs des cartons donnes par un arbitre. La somme des lignes (cartons sans motif
-// compris) est TOUJOURS le nombre de cartons annonces : on n'affiche jamais "4 cartons" avec
-// seulement 2 raisons. Sans detail (statistiques calculees avant cette version), on retombe sur
-// le resume court et on le dit.
+// La somme des lignes (cartons sans motif compris) est TOUJOURS le nombre de cartons annonces : jamais "4 cartons"
+// avec seulement 2 raisons. Sans detail (statistiques anciennes), on retombe sur le resume court et on le dit.
 
 import { AlertTriangle } from "lucide-react";
 

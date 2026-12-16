@@ -1,5 +1,3 @@
-// src/app/mentions-legales/page.tsx
-//
 // Mentions legales : publiques. Les informations propres a l'exploitant sont a completer.
 
 import { ACompleter, PageLegale } from "@/features/legal/components/PageLegale";

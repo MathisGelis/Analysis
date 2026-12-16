@@ -1,4 +1,3 @@
-// src/features/matchs/components/ArbitresMatchBlock.tsx
 "use client";
 
 // Bloc affiche sur la fiche match : liste des arbitres avec leur role,

@@ -1,5 +1,3 @@
-// src/features/tactique/components/PlanRealise.tsx
-//
 // "Plan contre realise" : ce que le staff avait prepare (onze, banc, capitaine, dispositif) mis en
 // regard de la feuille de match jouee. Un anneau donne la part du onze prevu qui a demarre, les
 // constats disent ce qui a change, le tableau detaille joueur par joueur.

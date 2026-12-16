@@ -1,8 +1,6 @@
-// src/app/api/session/login/route.ts
-//
-// Connexion : transmet les identifiants a l'API et range les jetons recus dans des cookies HttpOnly (voir
-// features/auth/lib/session-serveur.ts). Le navigateur ne recoit que le profil. La selection club/equipe/saison de
-// la session precedente est effacee : le middleware choisira celle du nouveau compte.
+// Connexion : transmet les identifiants a l'API et range les jetons recus dans des cookies HttpOnly. Le navigateur ne recoit
+// que le profil. La selection club/equipe/saison de la session precedente est effacee : le middleware choisira celle du
+// nouveau compte.
 
 import { NextRequest, NextResponse } from "next/server";
 

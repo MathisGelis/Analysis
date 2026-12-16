@@ -1,9 +1,6 @@
-// src/features/matchs/suspensions.ts
-//
-// SUSPENSIONS apres un carton rouge. Un joueur expulse (carton rouge direct ou second jaune) est suspendu au moins UN match :
-// il n'est donc pas dans la composition du match suivant. Seul le dernier match joue compte ici (c'est celui qui precede le
-// prochain) ; la duree exacte d'une suspension (decidee par la commission) n'est pas dans la FMI, on ne retient que le minimum.
-// Fonctions pures. Les cartons du staff ne sont pas des evenements "carton" (voir features/fmi/carton-staff.ts).
+// Un joueur expulse (rouge direct ou second jaune) est suspendu au moins UN match : il n'est pas dans la composition du suivant.
+// Seul le dernier match joue compte ; la duree exacte (decidee par la commission) n'est pas dans la FMI, on ne retient que le minimum.
+// Les cartons du staff ne sont pas des evenements "carton". Fonctions pures.
 
 import { trierChronologiquement } from "@/common/dates";
 

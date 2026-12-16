@@ -1,9 +1,5 @@
-// src/features/shell/lib/navigation.ts
-//
-// Plan de navigation de l'application, partage par la barre laterale et la barre
-// du haut (titre de la page). Il ne sert qu'a naviguer entre les pages : la barre
-// de recherche, elle, ne cherche que des fiches (joueurs, clubs, arbitres...).
-// Fonctions pures.
+// Plan de navigation de l'application, partage par la barre laterale et la barre du haut (titre de la page). Il ne sert
+// qu'a naviguer entre les pages : la recherche ne cherche que des fiches (joueurs, clubs, arbitres...). Fonctions pures.
 
 import {
   Award, Brain, Calendar, CalendarRange, ClipboardList, Dumbbell, FileText, HeartPulse, Layout,

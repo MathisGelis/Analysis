@@ -1,5 +1,3 @@
-// src/features/prematch/components/ComparatifEquipes.tsx
-//
 // Les deux equipes face a face, critere par critere. La meilleure valeur de chaque ligne chiffree
 // est mise en avant ; une equipe sans match joue s'affiche en tirets (aucun chiffre invente).
 

@@ -1,8 +1,5 @@
-// src/app/manifest.ts
-//
-// Manifeste de l'application installable (PWA), servi en /manifest.webmanifest. Une fois installee (ecran d'accueil du
-// telephone, ou « Installer » dans Chrome / Edge), elle s'ouvre en mode standalone : sans la barre du navigateur. Voir
-// aussi public/sw.js (page hors ligne) et features/shell/components/EnregistrementPwa.tsx.
+// Manifeste de l'application installable (PWA), servi en /manifest.webmanifest : une fois installee (ecran d'accueil,
+// « Installer » dans Chrome / Edge), elle s'ouvre en mode standalone, sans la barre du navigateur.
 
 import type { MetadataRoute } from "next";
 

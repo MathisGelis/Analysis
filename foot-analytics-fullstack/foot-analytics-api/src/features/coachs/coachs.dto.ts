@@ -1,5 +1,3 @@
-// src/features/coachs/coachs.dto.ts
-
 import { IsIn, IsOptional, IsString, MaxLength } from "class-validator";
 
 export class CreateCoachDto {

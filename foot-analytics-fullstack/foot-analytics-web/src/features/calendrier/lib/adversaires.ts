@@ -1,5 +1,3 @@
-// src/features/calendrier/lib/adversaires.ts
-//
 // Choix de l'adversaire d'un match : les clubs proposes, regroupes et classes selon la recherche. Fonctions pures.
 // Les clubs de MA poule passent d'abord (ce sont les adversaires du championnat), puis tous les autres.
 

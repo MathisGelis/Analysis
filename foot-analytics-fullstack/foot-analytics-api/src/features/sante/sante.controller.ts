@@ -1,5 +1,3 @@
-// src/features/sante/sante.controller.ts
-//
 // Sonde de sante pour l'hebergeur (Render, Fly, Docker HEALTHCHECK) : publique, elle ne livre aucune donnee. Elle
 // interroge la base, pour qu'une API vivante mais coupee de sa base soit signalee en panne (503) et redemarree.
 

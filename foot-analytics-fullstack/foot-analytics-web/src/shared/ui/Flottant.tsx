@@ -1,12 +1,7 @@
 "use client";
-// src/shared/ui/Flottant.tsx
-//
-// Panneau flottant ancre a un element (liste deroulante, calendrier). Rendu dans document.body par un portail :
-// aucun conteneur a defilement ou a `overflow` (modale, tableau) ne peut le couper. Il se place sous l'ancre, ou
-// au-dessus s'il n'y a pas la place, reste dans l'ecran et suit l'ancre quand la page defile.
-//
-// Fermeture : clic en dehors (le clic n'agit pas sur ce qu'il touche, comme une liste native), Echap (sans fermer
-// la modale qui contient peut-etre l'ancre : l'ecoute se fait en phase de capture sur window).
+// Panneau flottant ancre a un element, rendu dans document.body par un portail : aucun conteneur a overflow ne le coupe.
+// Se place sous l'ancre ou au-dessus, suit l'ancre au defilement. Ferme par clic en dehors (sans agir sur ce qu'il touche)
+// ou Echap (phase de capture sur window, pour ne pas fermer la modale qui contient l'ancre).
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";

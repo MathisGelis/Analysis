@@ -1,5 +1,3 @@
-// src/app/api/own-equipe/route.ts
-//
 // Pose les cookies "ownEquipeId" et "ownSaisonId" qui designent l'equipe
 // du coach actuellement filtree dans les vues (classement, effectif).
 // Appele par le switcher en bas a gauche dans la sidebar.

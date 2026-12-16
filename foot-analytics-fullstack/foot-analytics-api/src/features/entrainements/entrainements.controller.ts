@@ -1,5 +1,3 @@
-// src/features/entrainements/entrainements.controller.ts
-
 import { ApiOkResponse } from "@nestjs/swagger";
 import { SuppressionDto } from "@/openapi/reponses.dto";
 import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query } from "@nestjs/common";

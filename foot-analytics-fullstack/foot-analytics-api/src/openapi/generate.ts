@@ -1,5 +1,3 @@
-// src/openapi/generate.ts
-//
 // `npm run openapi:generate` : ecrit openapi.json a la racine de l'API. L'application est creee en mode `preview`
 // (Nest ne cree aucun provider) : pas de connexion a la base, pas de reseau, et aucun des amorcages de main.ts
 // (compte administrateur, saisons, reconciliation des equipes) n'est execute.

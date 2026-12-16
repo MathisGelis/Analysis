@@ -1,13 +1,5 @@
 "use client";
-// src/features/arbitres/components/ArbitresFiltrable.tsx
-//
-// Vue filtrable des arbitres pour MON championnat. La liste affiche
-// les stats DECOMPOSEES sur le championnat de l'equipe propre (saison
-// + competitionLibelle + poule). Pour comparer entre saisons, voir la
-// fiche detaillee d'un arbitre.
-//
-// Filtres : recherche texte par nom, role (principal/assistant/autre),
-// profil (Permissif/Standard/Strict/Sans profil).
+// Les stats sont decomposees sur le championnat de l'equipe propre (saison + competitionLibelle + poule).
 
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -79,13 +71,8 @@ export function ArbitresFiltrable({
   const [limite, setLimite] = useState(TAILLE_PAGE);
   useEffect(() => { setLimite(TAILLE_PAGE); }, [q, roles, profils]);
 
-  // 1) Decompose chaque arbitre en ses stats EFFECTIVES :
-  //    - si on a un championnat propre : stats du JSON `participations`
-  //      filtre sur ce championnat (et arbitres absents -> exclus)
-  //    - sinon : on retombe sur les stats GLOBALES de l'arbitre (cumul
-  //      toutes saisons/categories) — comportement de repli quand aucune
-  //      equipe propre n'a pu etre resolue (nouveau compte sans cookie
-  //      et sans equipe dans le club).
+  // Stats EFFECTIVES : avec un championnat propre, celles du JSON `participations` filtre sur ce championnat (arbitres
+  // absents exclus) ; sinon repli sur les stats GLOBALES de l'arbitre (aucune equipe propre resolue, ex. nouveau compte).
   type Stats = {
     matchsOfficies: number;
     matchsPrincipal: number;

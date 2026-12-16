@@ -1,11 +1,5 @@
-// src/features/arbitres/components/ArbitrePage.tsx
-//
-// Fiche arbitre : KPIs derives + historique de ses matchs (avec la note
-// donnee par mon club s'il y en a une).
-//
-// SAISON-SENSITIVE : par defaut (?portee=saison) tout est restreint a la
-// saison choisie dans le switcher ; ?portee=carriere affiche l'historique
-// complet. Le toggle est un simple lien, la page reste un Server Component.
+// SAISON-SENSITIVE : par defaut (?portee=saison) tout est restreint a la saison choisie dans le switcher ;
+// ?portee=carriere affiche l'historique complet. Le toggle est un simple lien (la page reste un Server Component).
 
 import { notFound } from "next/navigation";
 import Link from "next/link";

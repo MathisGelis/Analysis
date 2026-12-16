@@ -1,11 +1,6 @@
 "use client";
-// src/features/entrainements/components/SeanceModal.tsx
-//
-// Modale unique de creation / edition d'une seance d'entrainement.
-// Utilisee a la fois par /entrainements (liste + edition) et par
-// /calendrier (creation in-place). Garder un seul composant assure
-// que les deux pages restent toujours synchronisees (champs, UX,
-// preview de charge, selection des presents...).
+// Modale unique de creation / edition d'une seance, partagee par /entrainements et /calendrier pour que les deux pages
+// restent synchronisees (champs, apercu de charge, selection des presents).
 
 import { useState } from "react";
 import { Check, Save, Users, X } from "lucide-react";

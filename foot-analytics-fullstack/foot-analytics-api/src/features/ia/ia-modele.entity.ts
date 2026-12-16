@@ -1,5 +1,3 @@
-// src/features/ia/ia-modele.entity.ts
-
 import { Column, Entity, PrimaryColumn } from "typeorm";
 
 import type { ResumeModele } from "./ia-entrainement";

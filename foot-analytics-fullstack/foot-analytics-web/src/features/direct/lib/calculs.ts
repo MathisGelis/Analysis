@@ -1,5 +1,3 @@
-// src/features/direct/lib/calculs.ts
-//
 // Score et compteurs recalcules sur l'ecran (memes regles que l'API) : un evenement saisi change le score sans attendre le reseau.
 
 import type { CompteursCote, Cote, EvenementDirect } from "./direct-types";

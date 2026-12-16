@@ -1,10 +1,6 @@
-// src/features/matchs/details-matchs.ts
-//
-// Charge les compositions et les evenements de matchs DEJA lus, par deux requetes a plat plutot que
-// par `find({ relations: ["compositions", "evenements"] })`. Ce dernier fait un seul JOIN qui renvoie
-// compositions x evenements lignes PAR MATCH (36 x 15 = 540 lignes pour un match de district) :
-// sur un championnat la derivation en hydratait des dizaines de milliers et y passait l'essentiel de
-// son temps. Ici, le volume est simplement la somme des deux tables.
+// Charge compositions et evenements par deux requetes a plat : `find({ relations })` ferait un JOIN renvoyant
+// compositions x evenements lignes PAR MATCH (36 x 15 = 540), ce qui noyait la derivation sur un championnat.
+// Ici le volume est la somme des deux tables.
 
 import { EntityManager, In } from "typeorm";
 

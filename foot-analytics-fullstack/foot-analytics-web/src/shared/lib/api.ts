@@ -1,14 +1,6 @@
-// src/shared/lib/api.ts
-//
-// Client d'acces au backend NestJS (foot-analytics-api), construit sur openapi-fetch et sur les types generes depuis le
-// contrat OpenAPI (api-schema.ts, `npm run api:generate`).
-// - Dans le navigateur : tout passe par le relais /api/backend du serveur Next (meme origine), qui ajoute le jeton
-//   d'acces du cookie HttpOnly (voir middleware.ts). Le navigateur ne connait ni le jeton ni l'adresse de l'API.
-// - Cote serveur (Server Components) : appel direct de l'API (API_URL, a defaut NEXT_PUBLIC_API_URL), avec le jeton
-//   lu dans le cookie.
-// - Chaque lecture a un repli ("fallback") sur les donnees locales de demo
-//   pour que l'app reste affichable meme si le backend n'est pas demarre.
-// - Les mutations (POST/PATCH/DELETE) requierent le backend.
+// Client du backend NestJS sur openapi-fetch et les types generes (`npm run api:generate`). Navigateur : tout passe par le
+// relais /api/backend (meme origine), qui ajoute le jeton du cookie HttpOnly ; cote serveur : appel direct de l'API.
+// Chaque lecture a un repli sur les donnees de demo si le backend est arrete ; les mutations requierent le backend.
 
 import createClient from "openapi-fetch";
 
@@ -69,13 +61,8 @@ function raisonApi(corps: any): string {
 }
 
 /**
- * Erreur HTTP de l'API. `corps` contient le JSON renvoye par Nest quand il y
- * en a un (ex. { code: "BLESSURE_CHEVAUCHANTE", conflits: [...] } sur un 409),
- * pour que l'UI puisse reagir autrement que par un message generique.
- *
- * Le `message` est la RAISON donnee par l'API ("Ce match ne concerne pas ton club.") : tout ecran qui affiche
- * `e.message` explique donc un refus au lieu d'un "API 403 sur /matchs/..." muet. Faute de raison, le message
- * technique reste (statut + chemin, aussi disponibles en `statut` et `chemin`).
+ * Erreur HTTP de l'API. `corps` garde le JSON renvoye par Nest (ex. `{ code: "BLESSURE_CHEVAUCHANTE", conflits }` sur un
+ * 409). Le `message` est la RAISON donnee par l'API ; faute de raison, le message technique (statut + chemin).
  */
 export class ApiError extends Error {
   constructor(
@@ -210,11 +197,7 @@ async function appelBrut(r: Route, body?: unknown, sansMemo = false): Promise<{ 
   return { response, texteErreur };
 }
 
-/**
- * Lit le corps d'une reponse OK. Gere les cas sans JSON :
- *  - 204 (delete, no-content) -> undefined
- *  - corps vide (Nest qui renvoie `null` directement) -> `vide` (null par defaut)
- */
+/** Lit le corps d'une reponse OK : 204 -> undefined ; corps vide -> `vide` (null par defaut). */
 async function parseJson<T>(res: Response, vide: T | null = null): Promise<T> {
   if (res.status === 204) return undefined as T;
   const text = await res.text();
@@ -238,10 +221,8 @@ async function req<T>(
   const chemin = r.chemin;
   const lecture = r.methode === "get";
   try {
-    // Une lecture qui echoue pour une raison passagere (API qui se reveille, redemarrage, coupure reseau, limite de debit)
-    // est retentee quelques fois avant d'abandonner : un seul raté ne doit ni vider la page ni afficher l'ecran d'erreur.
-    // Les reprises contournent la memoisation de la requete de page (sinon elles reliraient la meme reponse en echec).
-    // Jamais pour une ecriture : la rejouer pourrait l'appliquer deux fois.
+    // Une lecture en echec passager (API qui se reveille, coupure, limite de debit) est retentee quelques fois, sans la
+    // memoisation de la requete de page. Jamais pour une ecriture : la rejouer pourrait l'appliquer deux fois.
     for (let essai = 0; ; essai++) {
       try {
         const { response: res, texteErreur } = await appelBrut(r, body, essai > 0);
@@ -441,7 +422,7 @@ export const api = {
 
   updateMatch: (id: string, body: Json) =>
     req<Match>(route("patch", "/matchs/{id}", { path: { id } }), { body }),
-  /** Saisir les systemes de jeu d'un match ("" efface) : ouvert a tous pour un dispositif vide, voir `Match.droits`. */
+  /** Saisir les systemes de jeu d'un match ("" efface) : ouvert a tous pour un dispositif vide. */
   updateDispositifs: (id: string, body: { formationDom?: string; formationExt?: string }) =>
     req<Match>(route("patch", "/matchs/{id}/dispositifs", { path: { id } }), { body }),
   createMatch: (body: Json) =>
@@ -450,10 +431,8 @@ export const api = {
   updateRapport: (id: string, body: Json) =>
     req<RapportScouting>(route("patch", "/scouting/{id}", { path: { id } }), { body }),
 
-  // Import FMI (upload multipart). On n'envoie pas de Content-Type :
-  // le navigateur fixe la boundary multipart lui-meme.
-  // recompute=false : on n'effectue pas la reconstruction effectifs/classement
-  // a chaque fichier (utile en lot, on appelle rebuildDerivation() a la fin).
+  // Import FMI (upload multipart) : pas de Content-Type, le navigateur fixe la boundary. recompute=false evite la
+  // reconstruction effectifs/classement a chaque fichier ; en lot, on appelle rebuildDerivation() a la fin.
   importFmi: (file: File, recompute = true) => {
     const fd = new FormData();
     fd.append("file", file);
@@ -496,8 +475,8 @@ export const api = {
     req<SeancePlanifiee>(route("patch", "/planning-seances/{id}", { path: { id } }), { body }),
   supprimerSeancePlanifiee: (id: string) => req<{ ok: boolean }>(route("delete", "/planning-seances/{id}", { path: { id } })),
 
-  // Reconstruit effectifs (tous clubs) + classement, en tache de fond suivie jusqu'a la fin (voir
-  // features/fmi/lib/reconstruction.ts : une requete de plus de 2 minutes serait coupee par le relais Vercel).
+  // Reconstruit effectifs (tous clubs) + classement en tache de fond suivie jusqu'a la fin : une requete de plus de 2 minutes
+  // serait coupee par le relais Vercel.
   rebuildDerivation: () => reconstruire({
     lancer: () => req<EtatReconstruction>(route("post", "/derivation/rebuild/tache")),
     lire: (id) => req<EtatReconstruction>(route("get", "/derivation/rebuild/tache/{id}", { path: { id } })),

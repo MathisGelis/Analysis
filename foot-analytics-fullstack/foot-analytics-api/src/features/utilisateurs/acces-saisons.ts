@@ -1,5 +1,3 @@
-// src/features/utilisateurs/acces-saisons.ts
-//
 // Saisons qu'un educateur peut consulter. Un compte a soit l'acces a TOUTES les saisons, soit a la saison actuelle
 // (et aux suivantes) plus les saisons passees que son gestionnaire a cochees. Fonctions pures ; le service les applique.
 

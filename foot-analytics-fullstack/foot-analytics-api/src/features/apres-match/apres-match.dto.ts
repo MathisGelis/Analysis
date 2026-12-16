@@ -1,5 +1,3 @@
-// src/features/apres-match/apres-match.dto.ts
-
 import {
   IsNumber,
   IsOptional,

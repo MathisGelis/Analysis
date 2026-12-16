@@ -1,7 +1,5 @@
-// src/app/cgu/page.tsx
-//
-// Conditions d'utilisation, versionnees (VERSION_CGU) : chaque compte les accepte a sa premiere connexion, puis a
-// chaque nouvelle version (voir features/legal/components/AccordCgu.tsx). Publiques.
+// Conditions d'utilisation, versionnees (VERSION_CGU) : chaque compte les accepte a sa premiere connexion, puis a chaque
+// nouvelle version. Publiques.
 
 import { PageLegale } from "@/features/legal/components/PageLegale";
 import { VERSION_CGU } from "@/features/legal/lib/legal";

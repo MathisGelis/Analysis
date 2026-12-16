@@ -1,20 +1,6 @@
 "use client";
-// src/features/calendrier/components/CalendrierPage.tsx
-//
-// Calendrier mensuel interactif :
-//  - Navigation mois (<- ->) + bouton "Aujourd'hui"
-//  - Jour actuel mis en evidence (border accent)
-//  - Matchs reels (api.matchs) de l'equipe propre
-//  - Entrainements reels (api.entrainements) de l'equipe propre
-//  - Evenements "Autre" (reunions, deplacements, etc.) gardes par le serveur, par equipe
-//  - Jours d'entrainement prevus recurrents (gardes par le serveur, par equipe : les memes sur tous les appareils)
-//
-// CREATION : 3 boutons distincts au survol (+E entrainement, +M match,
-// +A autre). Chacun ouvre sa propre modale dediee.
-//  - Entrainement -> reutilise <SeanceModal/> (la MEME que /entrainements)
-//  - Match -> <MatchModal/> : type championnat/coupe/amical + adversaire
-//    texte libre (datalist clubs)
-//  - Autre -> <AutreEventModal/> : titre, description, heure
+// Les evenements "Autre" et les jours d'entrainement recurrents sont gardes par le serveur, par equipe
+// (les memes sur tous les appareils). Les boutons +E / +M / +A, visibles au survol, ouvrent chacun leur modale.
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";

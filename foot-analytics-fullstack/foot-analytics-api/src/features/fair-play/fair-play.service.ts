@@ -1,5 +1,3 @@
-// src/features/fair-play/fair-play.service.ts
-
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { IsNull, Repository } from "typeorm";

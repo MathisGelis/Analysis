@@ -1,7 +1,5 @@
 "use client";
 
-// src/features/direct/components/FriseDirect.tsx
-//
 // La frise du match : tous les evenements, du plus recent au plus ancien, filtrables ; un touche ouvre la correction.
 
 import { useMemo, useState } from "react";

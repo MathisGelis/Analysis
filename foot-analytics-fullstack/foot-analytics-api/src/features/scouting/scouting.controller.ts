@@ -1,5 +1,3 @@
-// src/features/scouting/scouting.controller.ts
-
 import { ApiOkResponse, ApiQuery } from "@nestjs/swagger";
 import { SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, Get, NotFoundException, Param, Patch, Post, Query } from "@nestjs/common";

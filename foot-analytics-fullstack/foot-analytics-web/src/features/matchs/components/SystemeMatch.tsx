@@ -1,9 +1,6 @@
 "use client";
-// src/features/matchs/components/SystemeMatch.tsx
-//
-// Systeme de jeu (dispositif) d'un match, par cote. La feuille de match FMI n'en contient aucun : c'est une saisie
-// du staff, qui alimente la prediction du systeme adverse (rapport pre-match). Jusqu'a la saisie, on
-// dit "non renseigne" plutot que d'afficher une valeur supposee.
+// La feuille de match FMI ne contient aucun systeme : c'est une saisie du staff, qui alimente la prediction du systeme
+// adverse. Jusqu'a la saisie on dit "non renseigne" plutot que d'afficher une valeur supposee.
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";

@@ -1,5 +1,3 @@
-// src/features/direct/lib/file-persistante.ts
-//
 // La file d'envoi du direct gardee sur l'appareil : si l'onglet se recharge, si le telephone se verrouille ou si le reseau tombe
 // au milieu du match, les evenements saisis mais pas encore confirmes ne se perdent pas. Une file par match. Le stockage peut
 // etre absent, plein ou refuse (navigation privee) : on ne plante jamais, on perd seulement la sauvegarde.

@@ -1,9 +1,7 @@
 "use client";
 
-// src/features/direct/components/InviterSaisisseur.tsx
-//
-// « Inviter un saisisseur » : le staff cree un lien a usage unique pour quelqu'un qui n'a pas de compte (un parent, un autre
-// educateur). Le lien n'est montre qu'une fois : on le copie tout de suite. La liste dit qui a ouvert son lien et permet de couper l'acces.
+// « Inviter un saisisseur » : le staff cree un lien a usage unique pour quelqu'un sans compte (un parent, un autre educateur).
+// Le lien n'est montre qu'une fois. La liste dit qui a ouvert son lien et permet de couper l'acces.
 
 import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, UserPlus } from "lucide-react";

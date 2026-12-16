@@ -1,13 +1,6 @@
-// src/features/calendrier-fff/calendrier-fff.service.ts
-//
-// Synchronisation du calendrier FFF d'une equipe (fichier .ics, voir ics.ts) avec les matchs de l'application :
-//   - un match du calendrier qui n'existe pas encore est cree "prevu" (comme depuis la page Calendrier) ; la feuille de match
-//     importee plus tard le complete (rapprochement existant : features/matchs/programme.ts) ;
-//   - un match connu dont la ligue a change la date, l'heure ou le lieu est mis a jour (et signale dans le rapport) ;
-//   - un match programme qui a disparu du calendrier est SIGNALE (reporte ? annule ?), jamais supprime tout seul ;
-//   - les matchs deja passes ne sont pas crees : sans score, ils fausseraient classement et statistiques (la feuille de match
-//     les creera) ; un match qui a deja sa feuille ou son score n'est jamais modifie.
-// Source : l'adresse enregistree sur l'equipe (telechargement quotidien) ou un fichier depose a la main : meme traitement.
+// Synchronise le calendrier FFF (.ics) d'une equipe avec ses matchs : match absent cree "prevu" (jamais un match deja passe : sans score il fausserait
+// classement et stats, la feuille le creera) ; date, heure ou lieu changes : mis a jour et signale ; match programme disparu : SIGNALE (reporte ? annule ?),
+// jamais supprime. Un match qui a deja sa feuille ou son score n'est jamais modifie.
 
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -200,10 +193,9 @@ export class CalendrierFffService {
         adversaire: ev.adversaireComplet ?? ev.adversaire,
       };
 
-      // 1) Le match deja relie (identifiant FFF, ou numero de feuille identique) ; 2) un match programme a la main, meme sens,
-      // a quelques jours pres ; 3) un match deja joue le meme jour (feuille importee avant le calendrier).
-      // Jamais le match d'une AUTRE equipe du club (U20 contre le meme adversaire, la semaine d'apres) : de notre cote, le match
-      // doit etre rattache a cette equipe, ou a aucune.
+      // Rattachement : 1) match deja relie (identifiant FFF ou numero de feuille) ; 2) match programme a la main, meme sens, a quelques jours pres ;
+      // 3) match deja joue le meme jour (feuille importee avant le calendrier). Jamais le match d'une AUTRE equipe du club (U20 contre le meme
+      // adversaire la semaine d'apres) : il doit etre rattache a cette equipe, ou a aucune.
       const monCote = (m: Match) => (ev.domicile ? m.equipeDomId : m.equipeExtId);
       const entreCes2Clubs = (await this.matchs.find({ where: { clubDom, clubExt } }))
         .filter((m) => !equipe.saisonId || !m.saisonId || m.saisonId === equipe.saisonId)

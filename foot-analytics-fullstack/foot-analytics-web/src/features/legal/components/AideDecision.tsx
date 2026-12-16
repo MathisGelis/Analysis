@@ -1,5 +1,3 @@
-// src/features/legal/components/AideDecision.tsx
-//
 // Mention a cote des statistiques, scores et predictions (onze probable, systeme probable, fatigue, IA) : ce sont des
 // indications, jamais une decision. Le choix revient toujours au staff.
 

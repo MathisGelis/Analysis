@@ -1,10 +1,6 @@
-// src/features/demo/components/AnalyticsPage.tsx
-//
-// Cette page sert de hub d'analytics avancees : xG, xT, possession, danger
-// offensif / defensif. Les valeurs presentees sont des estimations a partir
-// des donnees disponibles (resultats Chaponnay + FMI parsee). Une fois la
-// table evenements_match enrichie (passes, tirs, positions), ces vues
-// passeront en calcul reel.
+// Hub d'analytics avancees (xG, xT, possession, danger offensif / defensif). Valeurs estimees a partir des resultats
+// Chaponnay + FMI parsee ; elles passeront en calcul reel une fois la table evenements_match enrichie (passes, tirs,
+// positions).
 
 import { courbeButsChaponnay, bilanClub } from "@/features/demo/lib/stats";
 import { BarsChart, DonutStat, PitchHeatmap, Sparkline } from "@/shared/ui/Charts";

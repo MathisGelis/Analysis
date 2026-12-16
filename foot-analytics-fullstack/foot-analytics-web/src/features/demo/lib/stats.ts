@@ -1,5 +1,3 @@
-// src/features/demo/lib/stats.ts
-//
 // Calculs et derivations statistiques cote client.
 // Formules pures, testees ; le serveur (foot-analytics-api) calcule les memes bilans a la volee.
 

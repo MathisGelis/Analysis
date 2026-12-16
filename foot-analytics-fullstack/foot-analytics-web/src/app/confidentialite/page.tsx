@@ -1,5 +1,3 @@
-// src/app/confidentialite/page.tsx
-//
 // Politique de confidentialite : publique (sans connexion), liee depuis l'ecran de connexion, la coquille et les fiches
 // joueurs. Les informations propres a l'exploitant (responsable de traitement, contact, durees) sont a completer.
 

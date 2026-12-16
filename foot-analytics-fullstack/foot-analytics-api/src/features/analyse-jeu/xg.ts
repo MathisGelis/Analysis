@@ -1,9 +1,5 @@
-// src/features/analyse-jeu/xg.ts
-//
-// xG ESTIME d'un tir : la probabilite qu'il soit marque, d'apres ce que le staff saisit (la zone du terrain, le contexte, le type de
-// tir). Ce n'est PAS le xG d'un fournisseur de donnees (pas de position exacte ni d'angle) : une estimation par zone, donnee comme
-// telle partout ou elle s'affiche. Les valeurs sont celles, arrondies, que l'on observe en general selon l'emplacement du tir.
-// Fonction pure.
+// xG estime d'un tir : probabilite de but d'apres ce que le staff saisit (zone, contexte, type de tir). Ce n'est PAS le xG d'un
+// fournisseur (pas de position exacte ni d'angle) : une estimation par zone, donnee comme telle partout ou elle s'affiche. Fonction pure.
 
 import { COULOIRS } from "../direct/types";
 

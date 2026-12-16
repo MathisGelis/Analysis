@@ -1,5 +1,3 @@
-// src/features/analyse/analyse.module.ts
-
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 

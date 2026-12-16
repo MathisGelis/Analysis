@@ -1,11 +1,6 @@
 "use client";
-// src/shared/ui/Charts.tsx
-//
-// Petits graphiques SVG sans dependance. Regles de trace : marques fines
-// (barres <= 14 px a bout arrondi, lignes de 2 px), grille en filet discret,
-// pastille de fin avec un anneau de la couleur de fond, valeurs et libelles
-// dans les jetons de texte (jamais dans la couleur de la serie). Les couleurs
-// des series viennent des variables --chart-* du theme (nuit / jour).
+// Petits graphiques SVG sans dependance. Traces fins (barres <= 14 px arrondies, lignes de 2 px), pastille de fin cerclee
+// de la couleur de fond, valeurs et libelles dans les jetons de texte, couleurs des series en variables --chart-* du theme.
 // Chaque graphique a une alternative textuelle et une info-bulle au survol.
 
 import { useId, useState } from "react";

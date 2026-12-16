@@ -1,30 +1,6 @@
-// src/features/entrainements/charge-entrainement.ts
-
-// Charge d'entrainement en UA-RPE (Unité Arbitraire de Foster).
-//
-// FORMULE DE BASE — Foster session-RPE method (Foster et al. 2001) :
-//
-//     chargeBase = duree (min) x RPE (1-10)
-//
-// Methode validée par 36+ études en physiologie du sport, references :
-//   - Foster C. et al. (2001), JSCR
-//   - Impellizzeri F.M. et al. (2004), Use of RPE-based TL in soccer
-//   - Haddad M. et al. (2017), Frontiers Neuroscience review
-//
-// Le RPE capture deja l'internal load (cardio, lactate, ressenti
-// global). Les etudes montrent que pour deux seances de meme RPE
-// mais d'espaces differents (SSG vs LSG), l'external load (distance,
-// HSR, accelerations) varie significativement mais le RPE reste
-// similaire (Castellano J. et al. 2023, Frontiers Sports).
-//
-// MODULATION (TYPE x ESPACE) — Estimation external load :
-//
-// Notre app n'a pas de GPS. On applique une modulation MODEREE (±15%
-// max) pour ajuster vers une "charge externe estimee" base sur le
-// type et l'espace. Les facteurs sont conservateurs car la litterature
-// montre que le RPE explique deja ~80% de la variance de charge.
-//
-// Reference match officiel 90' RPE7 ~ 600-700 UA-RPE.
+// Charge d'entrainement en UA-RPE (methode session-RPE de Foster) : duree (min) x RPE (1-10), modulee par un facteur TYPE de seance (0.6 a 1.0, 0.85 par defaut)
+// et un facteur ESPACE (0.85 a 1.1) qui estiment la charge externe (pas de GPS). Le RPE capture deja l'internal load : facteurs conservateurs.
+// Reference : match officiel 90' RPE7 ~ 600-700 UA-RPE.
 const FACTEURS_TYPE: Record<string, number> = {
   Physique: 1.0, // course/sprint, RPE fidele a la charge
   "Pre-match": 1.0, // intensite match, validee
@@ -34,15 +10,8 @@ const FACTEURS_TYPE: Record<string, number> = {
   Recup: 0.6, // intensite tres faible
 };
 
-// Le facteur ESPACE depend du TYPE de seance, selon la litterature :
-//
-//   - Physique / Pre-match : LSG (grand terrain) genere plus de HSR
-//     et sprint distance (Riboli A. et al. 2023, PMC10110967)
-//   - Tactique / Technique : SSG (espace reduit) genere plus
-//     d'accelerations/decelerations (Castellano J. et al. 2023)
-//
-// Effet modere car les etudes montrent que le RPE varie peu entre
-// formats (typical ES = 0.62 max, Aoki M. et al. 2017, PMC9465750).
+// Facteur ESPACE selon le TYPE : Physique / Pre-match, le grand terrain (LSG) genere plus de HSR et de sprints ; Tactique / Technique, l'espace reduit
+// (SSG) genere plus d'accelerations/decelerations. Effet modere : le RPE varie peu entre formats.
 function facteurEspace(type?: string, espace?: string): number {
   if (!espace) return 1.0;
   const isPhysique = type === "Physique" || type === "Pre-match";

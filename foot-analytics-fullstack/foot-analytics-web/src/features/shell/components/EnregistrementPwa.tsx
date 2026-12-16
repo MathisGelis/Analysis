@@ -1,8 +1,6 @@
 "use client";
-// src/features/shell/components/EnregistrementPwa.tsx
-//
-// Enregistre le service worker de l'application installable (public/sw.js : page hors ligne seulement). En production
-// uniquement : en developpement, il ferait servir des pages perimees apres chaque modification.
+// Enregistre le service worker de l'application installable (page hors ligne seulement). En production uniquement :
+// en developpement, il ferait servir des pages perimees apres chaque modification.
 
 import { useEffect } from "react";
 

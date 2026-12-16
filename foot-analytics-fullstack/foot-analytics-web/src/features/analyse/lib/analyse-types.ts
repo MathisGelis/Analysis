@@ -1,7 +1,4 @@
-// src/features/analyse/lib/analyse-types.ts
-//
-// Forme des reponses de GET /analyse/club/:clubId et GET /analyse/poule. Miroir des
-// types de foot-analytics-api/src/common/tendances.ts (le serveur reste la source).
+// Forme des reponses de GET /analyse/club/:clubId et GET /analyse/poule ; le serveur reste la source.
 
 export type Issue = "V" | "N" | "D";
 export type SensTendance = "hausse" | "baisse" | "stable" | "insuffisant";

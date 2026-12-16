@@ -1,9 +1,6 @@
-// src/features/analyse/rapport-pptx.ts
-//
-// RAPPORT D'AVANT-MATCH EN POWERPOINT : remplit le modele du staff (modele/rapport-avant-match.pptx, 7 pages) avec le
-// contenu du rapport pre-match (rapport-pptx-contenu.ts), ne garde que les pages demandees et renumerote les pieds de
-// page. Le modele garde sa mise en forme ; les champs inconnus restent VIDES, a completer dans PowerPoint.
-// Les formes sont reperees par leur identifiant dans le XML du modele (voir `pptx-xml.ts`).
+// Rapport d'avant-match en PowerPoint : remplit le modele du staff (7 pages) avec le contenu du rapport pre-match, ne garde
+// que les pages demandees et renumerote les pieds de page. Le modele garde sa mise en forme ; les champs inconnus restent
+// VIDES. Les formes sont reperees par leur identifiant dans le XML du modele.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

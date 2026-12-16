@@ -1,15 +1,7 @@
 "use client";
-// src/shared/ui/Select.tsx
-//
-// Liste deroulante maison : remplace tous les <select> natifs (leur menu est dessine par le navigateur, hors de
-// notre charte, et change d'un systeme a l'autre). Le declencheur est un bouton ; la liste s'ouvre dans un panneau
-// flottant (voir Flottant.tsx) qu'aucune modale ni aucun tableau ne peut couper.
-//
-// - clavier : Entree / Espace / fleches ouvrent, fleches / Debut / Fin naviguent, Entree choisit, Echap ferme,
-//   une lettre saute a l'option qui commence par elle (comme une liste native) ;
-// - plus de 12 options : un champ de recherche en tete de liste (accents et casse ignores) ;
-// - options groupees, grisees (avec leur raison en `detail`), entree vide ;
-// - accessible : role combobox + listbox, aria-activedescendant, aria-expanded.
+// Liste deroulante maison, remplace les <select> natifs. Declencheur bouton, liste dans un panneau flottant ; clavier
+// complet, champ de recherche au-dela de 12 options, options groupees ou grisees (raison en `detail`), entree vide.
+// Accessible : role combobox + listbox, aria-activedescendant, aria-expanded.
 
 import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";

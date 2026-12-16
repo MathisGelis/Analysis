@@ -1,15 +1,7 @@
 "use client";
-// src/features/comptes/components/ComptesPage.tsx
-//
-// Gestion des comptes, pour deux profils (le backend verifie les droits) :
-//  - l'administrateur : tous les comptes, de tous les clubs, avec le choix du role
-//    (administrateur, referent de club, educateur) ;
-//  - le referent d'un club : seulement les comptes de ses educateurs, dans son club et
-//    sur les equipes de son club.
-// Le login est calcule auto a partir du prenom + nom. Chaque compte affiche son createur.
-//
-// Un educateur recoit : des equipes de la SAISON ACTUELLE (par niveau, "Seniors D2" : la poule change d'une saison a
-// l'autre, l'equipe non) et les saisons de l'historique qu'il peut consulter (voir features/comptes/lib/acces-saisons.ts).
+// Gestion des comptes (le backend verifie les droits) : l'administrateur voit tous les comptes de tous les clubs et choisit le
+// role ; le referent d'un club ne gere que ses educateurs, sur les equipes de son club. Un educateur recoit des equipes de la
+// SAISON ACTUELLE (par niveau : la poule change d'une saison a l'autre, l'equipe non) et des saisons de l'historique.
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";

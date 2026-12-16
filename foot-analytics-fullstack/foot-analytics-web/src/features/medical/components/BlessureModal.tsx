@@ -1,15 +1,6 @@
 "use client";
-// src/features/medical/components/BlessureModal.tsx
-//
-// Formulaire d'ajout/edition d'une blessure. Champs :
-// - Joueur (preselect ou liste)
-// - Date debut
-// - Date retour (optionnel — vide tant que blessure en cours)
-// - Region (select des parties du corps, alignees sur CorpsHumain)
-// - Details (textarea libre — "IRM prevu", "Reprise progressive"...)
-//
-// Le statut est derive automatiquement : si date de retour < aujourd'hui
-// -> "Retabli", sinon "Indisponible".
+// Formulaire d'ajout/edition d'une blessure. La date de retour est optionnelle (vide tant que la blessure est en cours) ;
+// le statut suit la date de retour : saisie -> "Retabli", effacee -> "Indisponible".
 
 import { aujourdhuiIso } from "@/shared/lib/selecteur-date";
 import { useState, useEffect, useMemo } from "react";
@@ -120,13 +111,8 @@ export function BlessureModal({ open, onClose, onSaved, blessure, joueurs, joueu
 
   const set = (k: string, v: any) => setForm((f: any) => ({ ...f, [k]: v }));
 
-  // Synchronisation reciproque date retour <-> statut "Retabli".
-  // - Si on saisit une date de retour : le statut passe a "Retabli"
-  //   (la blessure est consideree terminee, peu importe quand).
-  // - Si on selectionne le statut "Retabli" sans date de retour : on
-  //   pose automatiquement la date du jour.
-  // Les deux effets sont controles via setForm direct pour eviter les
-  // boucles infinies d'effects qui se rappellent mutuellement.
+  // Date de retour <-> statut "Retabli" : saisir une date passe en "Retabli", choisir "Retabli" sans date pose celle du jour.
+  // Via setForm direct (pas d'effects) pour eviter les boucles.
   const onChangeDateRetour = (v: string) => {
     setForm((f: any) => ({
       ...f,

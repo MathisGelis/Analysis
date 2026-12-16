@@ -1,9 +1,6 @@
 "use client";
-// src/features/calendrier/components/CalendrierFffPanneau.tsx
-//
-// Calendrier FFF de l'equipe : on colle l'adresse du fichier .ics que myFFF propose pour « ajouter les matchs au calendrier »
-// (synchronisation quotidienne automatique, ou a la demande), ou on depose le fichier a la main : meme traitement. Les matchs a
-// venir sont crees, ceux que la ligue decale sont mis a jour, ceux qui disparaissent sont signales (jamais supprimes).
+// Import du fichier .ics myFFF (adresse collee ou fichier depose : meme traitement). Les matchs a venir sont crees,
+// ceux que la ligue decale sont mis a jour, ceux qui disparaissent sont signales (jamais supprimes).
 
 import { useRef, useState } from "react";
 import { CalendarSync, Check, FileUp, RefreshCw, TriangleAlert, X } from "lucide-react";

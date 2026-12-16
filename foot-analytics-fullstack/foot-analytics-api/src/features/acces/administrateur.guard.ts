@@ -1,5 +1,3 @@
-// src/features/acces/administrateur.guard.ts
-
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from "@nestjs/common";
 
 import type { ContexteAcces } from "./contexte-acces";

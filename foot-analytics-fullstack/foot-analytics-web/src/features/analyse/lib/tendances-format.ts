@@ -1,5 +1,3 @@
-// src/features/analyse/lib/tendances-format.ts
-//
 // Presentation des tendances : nombres a la francaise, libelles de series, sens
 // des fleches. Fonctions pures, partagees par le rapport d'equipe, la poule et le scouting.
 

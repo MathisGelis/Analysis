@@ -1,11 +1,5 @@
-// src/features/fmi/fmi.service.ts
-//
-// Import des feuilles de match FFF (FMI).
-// Flux : upload PDF -> execution de parser/parse_fmi.py (Python) ->
-//        normalisation -> creation du Match + compositions + evenements.
-// Apres import, les effectifs (tous clubs) et le classement sont recalcules
-// automatiquement a partir des matchs (sauf si recompute=false, utile pour
-// les gros lots ou l'on recalcule une seule fois a la fin).
+// Apres import, les effectifs (tous clubs) et le classement sont recalcules a partir des matchs
+// (sauf recompute=false, pour les gros lots ou l'on recalcule une seule fois a la fin).
 
 import { BadRequestException, GatewayTimeoutException, Injectable, Logger, Optional, ServiceUnavailableException } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
@@ -158,13 +152,7 @@ export class FmiService {
     }
   }
 
-  /**
-   * Parse en **batch** plusieurs PDF en UN seul lancement Python.
-   *
-   * Le startup de Python + import de pdfplumber coute ~230ms par appel ;
-   * sur un import de 220 FMI on economise donc ~50s rien qu'en startup.
-   * Le parser sait deja gerer un dossier via --batch.
-   */
+  /** Un seul lancement Python pour tous les PDF : le demarrage de Python + pdfplumber coute ~230ms par appel. */
   async parseBuffersBatch(
     files: { buffer: Buffer; originalname: string }[],
   ): Promise<{ originalname: string; parsed: any | null; error?: string }[]> {
@@ -242,30 +230,18 @@ export class FmiService {
     }
   }
 
-  /** Trouve un club par nom approximatif, ou en cree un nouveau.
-   *  La comparaison est stricte : egalite apres normalisation (suppression
-   *  des accents, casse, ponctuation, suffixes "FC"/"AS"/"US"...). On NE
-   *  fait PAS de includes() large, sinon "Neuville 1" et "Neuville 2"
-   *  fusionneraient — ce qui faussait les classements.
-   *
-   *  Si `cache` est fourni, on l'utilise pour eviter de re-faire findAll
-   *  a chaque appel (utile pour les imports en lot).
-   */
   /**
-   * Strip le suffixe d'equipe (1, 2, 21, B, II...) du nom de club pour
-   * obtenir le vrai nom du club FFF. "O. Lyon Sud 21" -> "O. Lyon Sud".
-   *
-   * Ces suffixes designent l'**equipe** (1ere, 2eme, U20=21) et non un
-   * club distinct. Le numero FFF est unique pour un meme club.
+   * Comparaison stricte : egalite apres normalisation (accents, casse, ponctuation, suffixes "FC"/"AS"/"US"). Pas de
+   * includes() large : "Neuville 1" et "Neuville 2" fusionneraient et fausseraient les classements.
    */
+  /** Retire le suffixe d'equipe (1, 2, 21, B, II...) : il designe l'equipe, pas un club distinct. "O. Lyon Sud 21" -> "O. Lyon Sud". */
   private stripEquipeSuffixe(nom: string): string {
     return sansSuffixeEquipe(nom);
   }
 
-  /** Trouve un club par numero FFF (clef forte) puis par nom normalise.
-   *  Le numero FFF est partage entre toutes les equipes d'un meme club,
-   *  contrairement au nom qui inclut souvent le suffixe d'equipe
-   *  ("O. Lyon Sud 1", "O. Lyon Sud 2", "O. Lyon Sud 21" = meme club 520061).
+  /**
+   * Le numero FFF est partage par toutes les equipes d'un club, alors que le nom porte souvent le suffixe d'equipe
+   * ("O. Lyon Sud 1", "O. Lyon Sud 21" = meme club 520061).
    */
   private async resolveClub(nom: string, cache?: CacheClubs, numeroFff?: string): Promise<string> {
     // 1) Si numero FFF dispo : match strict en priorite.
@@ -338,10 +314,7 @@ export class FmiService {
     return { clubsByCleanedName, clubsByFff, clean, clubs: clubs.map((c) => ({ id: c.id, nom: c.nom })) };
   }
 
-  /** Transforme le JSON du parser en Match + compositions + evenements.
-   *  Valide les champs vitaux uniquement : equipes + score + numero FMI.
-   *  Les compositions absentes ou incompletes ne bloquent pas l'import
-   *  (le match compte pour le classement meme sans compo). */
+  /** Seuls les champs vitaux sont valides (equipes, score, numero FMI) : sans compo le match compte quand meme pour le classement. */
   async importParsed(parsed: any, cache?: CacheClubs, rapport: { avertissements: string[] } = { avertissements: [] }) {
     const erreurs: string[] = [];
     if (!parsed?.equipe_recevante?.trim()) erreurs.push("equipe recevante manquante");
@@ -378,10 +351,8 @@ export class FmiService {
       rapport.avertissements.push("saison non determinee : le match n'est rattache a aucune saison");
     }
 
-    // Equipes precises : on cree/recupere une equipe par (club,
-    // competition, poule, saison). Deux equipes du meme club mais en
-    // competitions differentes (Seniors D2 vs U20 R2) seront donc bien
-    // distinctes dans la base.
+    // Une equipe par (club, competition, poule, saison) : deux equipes d'un meme club en competitions differentes
+    // (Seniors D2 vs U20 R2) restent distinctes.
     let equipeDomId: string | null = null;
     let equipeExtId: string | null = null;
     try {
@@ -400,9 +371,7 @@ export class FmiService {
       equipeDomId = eqDom.id;
       equipeExtId = eqExt.id;
     } catch (e: any) {
-      // Non bloquant pour l'import, mais un match sans equipe n'apparait ni
-      // dans un effectif ni dans un championnat : on le dit explicitement
-      // (cette erreur etait auparavant avalee sans aucune trace).
+      // Non bloquant, mais un match sans equipe n'apparait ni dans un effectif ni dans un championnat : on le signale.
       this.log.error(`Rattachement des equipes impossible (FMI ${parsed.numero_match}) : ${e.message}`);
       rapport.avertissements.push(`equipes non rattachees (${e.message}) : le match n'apparaitra pas dans les effectifs ni le championnat`);
     }
@@ -518,10 +487,8 @@ export class FmiService {
       scoreDom: parsed.score_recevant,
       scoreExt: parsed.score_visiteur,
       arbitre,
-      // Pas de formation : la FMI n'en contient pas (elle etait auparavant
-      // inventee, 4-4-2 / 4-2-3-1, et ECRASAIT la saisie manuelle a chaque
-      // reimport). Champs laisses absents : null a la creation, intacts a la
-      // mise a jour.
+      // Pas de formation : la FMI n'en contient pas. Champs absents : null a la creation, intacts a la mise a jour
+      // (sinon une reimport ecraserait la saisie manuelle).
       statut: "joue",
       compositions,
       evenements,
@@ -603,11 +570,8 @@ export class FmiService {
       }
     }
 
-    // Encadrement (staff sur le banc) : on cree un coach et un staff_match
-    // par membre. On filtre cote derivation pour ignorer les DR
-    // (delegues de rencontre).
-    // Une feuille sans aucun membre du banc est presque toujours un defaut de lecture : on le signale pour que
-    // la feuille soit reimportee apres correction plutot que de laisser un match sans entraineur.
+    // Un coach et un staff_match par membre ; la derivation ignore les DR (delegues de rencontre).
+    // Une feuille sans membre du banc est presque toujours un defaut de lecture : on le signale pour la reimporter.
     if ((parsed.encadrement ?? []).length === 0) {
       rapport.avertissements.push("aucun encadrement (entraineur, dirigeant) lu sur la feuille");
     }
@@ -649,14 +613,9 @@ export class FmiService {
   }
 
   /**
-   * Les ecritures d'import passent l'une apres l'autre : deux imports simultanes creaient le meme club (violation d'unicite du
-   * numero FFF) ou reecrivaient les liens arbitre-match de l'autre, ce qui donnait des 500 sur Postgres. Le parsing, lui, reste
-   * parallele (borne par FMI_MAX_CONCURRENT_PARSES).
-   *
-   * Limites connues : la file est en memoire, donc elle suppose UNE SEULE instance d'API (comme le limiteur de debit) ; avec
-   * plusieurs processus il faudrait un verrou en base (pg_advisory_xact_lock). Elle n'est pas reentrante : un travail ne doit jamais
-   * rappeler importPdf / importMany (interblocage). Sa longueur est bornee (FMI_MAX_ECRITURES, 10 par defaut) pour qu'un compte ne
-   * puisse pas empiler des imports (et leurs PDF en memoire) sans fin.
+   * Serialise les ecritures d'import : deux imports simultanes creaient le meme club (unicite du numero FFF) ou reecrivaient
+   * les liens arbitre-match (500 Postgres). File en memoire : UNE seule instance d'API (sinon pg_advisory_xact_lock) ; non
+   * reentrante (un travail ne rappelle jamais importPdf/importMany : interblocage) ; bornee par FMI_MAX_ECRITURES (10 par defaut).
    */
   private fileEcritures: Promise<unknown> = Promise.resolve();
   private ecrituresEnAttente = 0;
@@ -693,16 +652,7 @@ export class FmiService {
     };
   }
 
-  /**
-   * Import d'un lot de feuilles : on parse en batch (1 seul Python), puis on
-   * importe tout en base, puis on recalcule UNE fois a la fin.
-   *
-   * Renvoie un RAPPORT PAR FICHIER, jamais une exception globale pour un
-   * fichier defaillant :
-   *   { fichier, ok, statut: "importe" | "mis_a_jour" | "echec",
-   *     code (si echec) : "parse_impossible" | "fmi_invalide" | "erreur_interne",
-   *     erreur (si echec), avertissements: string[], matchId, numeroFmi, resume }
-   */
+  /** Parse en batch, importe tout, recalcule UNE fois a la fin. Un fichier defaillant donne un rapport en echec, jamais une exception globale. */
   async importMany(files: { buffer: Buffer; originalname: string }[], acteur?: ActeurAudit | null) {
     // Phase 1 : parsing en batch. Un seul lancement Python pour tous les
     // fichiers -> on economise N * 230ms de startup pdfplumber.

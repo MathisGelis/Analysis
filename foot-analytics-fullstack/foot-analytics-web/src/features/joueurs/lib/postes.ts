@@ -1,5 +1,3 @@
-// src/features/joueurs/lib/postes.ts
-//
 // "Postes joues" arrive du backend sous la forme "9 (7) / 10 (6) / 13 (2)" :
 // numero de maillot et nombre d'apparitions, du plus frequent au moins frequent.
 // Dans un tableau on n'en garde que les plus utiles.

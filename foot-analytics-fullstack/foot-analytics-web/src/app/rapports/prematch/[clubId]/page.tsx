@@ -1,7 +1,4 @@
-// src/app/rapports/prematch/[clubId]/page.tsx
-//
-// Route /rapports/prematch/[clubId] : la page vit dans features/prematch. Fermee sur une saison passee (voir
-// features/shell/lib/acces-pages.ts) : il n'y a pas de prochain match a preparer.
+// Route /rapports/prematch/[clubId]. Fermee sur une saison passee : il n'y a pas de prochain match a preparer.
 
 import RapportPrematch from "@/features/prematch/components/RapportPrematchPage";
 import { GardePage } from "@/features/shell/components/GardePage";

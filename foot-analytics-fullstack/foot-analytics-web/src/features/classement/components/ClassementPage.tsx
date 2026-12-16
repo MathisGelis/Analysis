@@ -1,9 +1,5 @@
-// src/features/classement/components/ClassementPage.tsx
-//
-// Le classement est strictement filtre sur la poule de l'equipe propre
-// (selectionnee dans le switcher en bas de la sidebar). Si le cookie
-// n'est pas encore pose au 1er chargement, resolveEquipePropre infere
-// l'equipe : la plus active de mon club dans la saison active.
+// Filtre strictement sur la poule de l'equipe propre. Sans cookie au 1er chargement, resolveEquipePropre
+// infere l'equipe : la plus active de mon club dans la saison active.
 
 import { api } from "@/shared/lib/api";
 import { getOwnClubIdServer } from "@/features/equipes/lib/own-club";

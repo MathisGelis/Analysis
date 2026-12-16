@@ -1,9 +1,6 @@
-// src/database/copie-base.ts
-//
-// Copie le contenu d'une base TypeORM vers une autre (SQLite -> Postgres pour la mise en ligne), table par
-// table, sans passer par les entites : les lignes sont lues et ecrites telles quelles, donc ni hooks (calcul
-// de fatigue a la lecture) ni transformations. Tout se fait dans UNE transaction sur la cible : en cas
-// d'erreur (ligne orpheline, cle en double...) rien n'est ecrit.
+// Copie une base TypeORM vers une autre (SQLite -> Postgres), table par table, sans passer par les entites : lignes lues et
+// ecrites telles quelles, donc ni hooks (calcul de fatigue a la lecture) ni transformations. Une seule transaction sur la
+// cible : en cas d'erreur (ligne orpheline, cle en double...) rien n'est ecrit.
 
 import type { DataSource } from "typeorm";
 import type { ColumnMetadata } from "typeorm/metadata/ColumnMetadata";

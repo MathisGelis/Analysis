@@ -1,5 +1,3 @@
-// src/features/joueurs/components/FatiguePanel.tsx
-//
 // Fatigue d'un joueur, expliquee : le score, son niveau et les quatre facteurs qui le composent
 // (charge de la semaine, efforts des derniers jours, matchs recents, vulnerabilite), avec la
 // part de chacun. On montre POURQUOI un joueur est fatigue, pas seulement un nombre.

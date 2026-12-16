@@ -1,5 +1,3 @@
-// src/features/equipes/equipes.types.ts
-
 export interface RapportFusion {
   club: string;
   saison: string;

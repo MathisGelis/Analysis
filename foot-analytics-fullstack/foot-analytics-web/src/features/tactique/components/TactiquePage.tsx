@@ -1,12 +1,6 @@
-// src/features/tactique/components/TactiquePage.tsx
-//
-// Composition d'equipe : dispositif, onze de depart, remplacants, capitaine, consignes. Les joueurs
-// sont ceux de l'EFFECTIF de l'equipe choisie (saison comprise), le plan est enregistre en base, par
-// equipe (et par match quand un match est a venir).
-//
-// REGLE DES MUTES : au plus 6 joueurs mutes sur la feuille de match (titulaires + remplacants), dont
-// 2 maximum hors delai. Les listes grisent les joueurs qui la feraient depasser, et l'API la refuse
-// a l'enregistrement.
+// Composition d'equipe : dispositif, onze de depart, remplacants, capitaine, consignes. Joueurs = EFFECTIF de l'equipe choisie
+// (saison comprise) ; plan enregistre par equipe (et par match a venir). REGLE DES MUTES : au plus 6 mutes sur la feuille
+// (titulaires + remplacants), dont 2 maximum hors delai ; les listes grisent ceux qui la feraient depasser ; l'API la refuse.
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";

@@ -1,5 +1,3 @@
-// src/features/direct/saisie.controller.ts
-//
 // Le direct vu par un saisisseur invite (sans compte) : ouvrir son lien, lire le match, saisir et annuler des evenements, et, si
 // l'invitation l'autorise, piloter le chrono. Rien d'autre : pas de cloture, pas de reouverture, pas d'invitation, pas d'autre match.
 // Les identifiants de comptes ne sortent jamais d'ici.

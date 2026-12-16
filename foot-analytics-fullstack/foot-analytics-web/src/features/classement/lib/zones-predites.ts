@@ -1,5 +1,3 @@
-// src/features/classement/lib/zones-predites.ts
-//
 // Zones du classement predit (montee, relegation) : le nombre de places est choisi par l'utilisateur (rien n'est suppose :
 // les reglements different d'un championnat a l'autre). Les probabilites viennent de la repartition des rangs finaux simulee.
 // Fonctions pures.

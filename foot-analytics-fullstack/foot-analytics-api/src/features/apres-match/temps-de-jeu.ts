@@ -1,5 +1,3 @@
-// src/features/apres-match/temps-de-jeu.ts
-//
 // Ce que le direct apprend sur chaque joueur de mon equipe : le temps de jeu (titulaire du plan de jeu, entree et sortie sur les
 // remplacements, expulsion) et ses faits (buts, passes, arrets, cartons). Fonctions pures.
 

@@ -1,8 +1,5 @@
-// src/features/apres-match/lib/observations.ts
-//
-// Les observations de l'adversaire apres le match (voir foot-analytics-api/src/features/apres-match/observations-adversaire.ts) :
-// types de l'API et petites fonctions pures qui font evoluer les valeurs d'une section a chaque appui. Le catalogue (sections,
-// champs, choix) vient du serveur : l'ecran l'affiche tel quel.
+// Observations de l'adversaire apres le match : types de l'API et petites fonctions pures qui font evoluer les valeurs
+// d'une section a chaque appui. Le catalogue (sections, champs, choix) vient du serveur : l'ecran l'affiche tel quel.
 
 export type TypeChamp = "choix" | "multi" | "note" | "texte" | "joueurs";
 export interface ChampObservation { id: string; libelle: string; type: TypeChamp; options?: string[] }

@@ -1,7 +1,4 @@
-// src/app/entrainements/page.tsx
-//
-// Route /entrainements : la page vit dans features/entrainements. Fermee sur une saison passee (voir
-// features/shell/lib/acces-pages.ts).
+// Route /entrainements. Fermee sur une saison passee.
 
 import EntrainementsPage from "@/features/entrainements/components/EntrainementsPage";
 import { GardePage } from "@/features/shell/components/GardePage";

@@ -1,5 +1,3 @@
-// src/features/tactiques/tactiques.module.ts
-
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 

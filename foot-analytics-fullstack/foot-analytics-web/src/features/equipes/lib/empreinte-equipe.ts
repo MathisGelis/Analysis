@@ -1,18 +1,6 @@
-// src/features/equipes/lib/empreinte-equipe.ts
-//
-// Regles d'identite entre equipes, partagees par le middleware, les pages
-// serveur et le switcher. Fonctions pures, sans dependance Next : utilisables
-// cote client, serveur et edge.
-//
-// Trois notions distinctes :
-//  - empreinte      : "meme equipe d'une saison a l'autre" (club + categorie
-//                     + competition + poule). Une equipe clonee sur une
-//                     nouvelle saison garde la meme empreinte.
-//  - championnat    : "meme competition sur la meme saison" (saison +
-//                     competition + poule), quel que soit le club.
-//  - equivalence    : version plus tolerante de l'empreinte, utilisee pour
-//                     retrouver mon equipe sur une autre saison quand la
-//                     montee/descente a change la division.
+// Regles d'identite entre equipes. Fonctions pures, sans dependance Next : utilisables cote client, serveur et edge.
+// Empreinte : meme equipe d'une saison a l'autre (club + categorie + competition + poule). Championnat : meme saison,
+// competition et poule. Equivalence : empreinte tolerante, pour retrouver mon equipe apres montee/descente.
 
 import type { Equipe } from "@/shared/lib/types";
 
@@ -41,10 +29,9 @@ export function estEquipeDeCoupe(e: Pick<Equipe, "competitionLibelle"> & { nom?:
 }
 
 /**
- * Proximite de `candidate` avec `reference` (la meme equipe vue sur une autre saison), 0 = pas la meme equipe.
- * Meme club obligatoire ; une equipe de coupe ne correspond jamais a une equipe de championnat (et inversement).
- * Plus le score est haut, plus l'equipe est la meme : meme competition (et poule) > meme niveau (categorie + division, la
- * poule changeant d'une saison a l'autre) > meme categorie.
+ * Proximite de `candidate` avec `reference` (meme equipe sur une autre saison), 0 = pas la meme equipe.
+ * Meme club obligatoire ; une coupe ne correspond jamais a un championnat. Score : meme competition (et poule)
+ * > meme niveau (categorie + division) > meme categorie.
  */
 export function affiniteEquipe(
   candidate: Pick<Equipe, "clubId" | "categorie" | "division" | "competitionLibelle" | "poule"> & { nom?: string | null },

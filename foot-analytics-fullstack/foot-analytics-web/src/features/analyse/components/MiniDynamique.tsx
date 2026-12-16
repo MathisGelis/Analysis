@@ -1,5 +1,3 @@
-// src/features/analyse/components/MiniDynamique.tsx
-//
 // Forme recente et sens de la tendance d'une equipe, en une ligne, pour les cartes de
 // scouting. `compact` garde la seule pastille de tendance (cartes etroites).
 

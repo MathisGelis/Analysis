@@ -1,10 +1,5 @@
-// src/features/analyse/disposition-onze.ts
-//
-// OU SE PLACENT LES NUMEROS 1 A 11 dans un dispositif : "4-3-3" -> quatre defenseurs (2, 4, 5, 3), trois milieux
-// (6, 8, 10), trois attaquants (7, 9, 11). Sert a dessiner le onze probable (rapport pre-match, page Predictions,
-// export PPTX). Les numeros suivent la convention du staff (features/matchs/numeros-postes.ts) ; hors des dispositifs
-// courants la disposition est approximative : un numero n'est pas un poste exact dans un 3-5-2 ou un 4-1-2-1-2.
-// Fonctions pures.
+// Place les numeros 1 a 11 dans un dispositif ("4-3-3" : defenseurs 2, 4, 5, 3 ; milieux 6, 8, 10 ; attaquants 7, 9, 11).
+// Hors dispositifs courants la disposition est approximative : un numero n'est pas un poste exact dans un 3-5-2. Fonctions pures.
 
 import { formationValide } from "@/features/matchs/systeme";
 

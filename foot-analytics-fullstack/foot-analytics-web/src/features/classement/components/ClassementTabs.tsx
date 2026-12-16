@@ -1,10 +1,6 @@
-// src/features/classement/components/ClassementTabs.tsx
 "use client";
 
-// Trois onglets sur la page classement :
-//   1. Classement : table FFF avec tri par colonne (clic sur l'entete).
-//   2. Stats equipes : agreges par club (BM, BC, dom/ext, cartons, forme).
-//   3. Stats joueurs : top joueurs trans-clubs (matchs, forme, buts, etc).
+// Onglets : table FFF triable, classement predit, stats equipes (agregats par club), stats joueurs trans-clubs.
 
 import { useEffect, useMemo, useState, useRef } from "react";
 import Link from "next/link";
@@ -471,12 +467,8 @@ function PlayerStats({ joueurs, clubs, ownClubId }:
             // les feuilles de match mais absent de la table des profils :
             // pas de fiche vers laquelle pointer.
             const cle = j.id || `${j.licence ?? ""}|${j.nom}|${j.prenom}`;
-            // Pour les joueurs adverses, les stats offensives (buts /
-            // passes decisives) ne refletent que ce qu'on a observe lors
-            // de nos confrontations directes. Une valeur 0 est trompeuse
-            // (peut etre meilleur buteur de sa propre equipe). On affiche
-            // donc "—" plutot que 0 pour les joueurs des autres clubs.
-            // Pour nos propres joueurs, on garde le 0 (stat reelle).
+            // Pour un joueur adverse, buts et passes ne refletent que nos confrontations directes : un 0 serait trompeur,
+            // on affiche "—". Pour nos joueurs, le 0 est une stat reelle.
             const isMine = j.clubId === ownClubId;
             const showOff = (v: number | undefined) =>
               isMine ? (v || "") : ((v ?? 0) > 0 ? v : "—");

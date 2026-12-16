@@ -1,5 +1,3 @@
-// src/openapi/openapi.ts
-//
 // Configuration OpenAPI partagee entre le serveur (Swagger UI hors production) et le generateur d'`openapi.json`.
 // Aucune route, aucun DTO ni aucun code de statut n'est modifie ici : uniquement de la description.
 

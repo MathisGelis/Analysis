@@ -1,7 +1,4 @@
-// src/features/prematch/lib/prematch-types.ts
-//
-// Forme de la reponse de GET /analyse/prematch. Miroir de RapportPrematch
-// (foot-analytics-api/src/modules/analyse/prematch.service.ts) : le serveur reste la source.
+// Forme de la reponse de GET /analyse/prematch (RapportPrematch cote serveur) : le serveur reste la source.
 
 import type { Bilan, Insight, Issue, SensTendance, TypeSerie } from "@/features/analyse/lib/analyse-types";
 

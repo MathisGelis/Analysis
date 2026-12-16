@@ -1,10 +1,6 @@
 "use client";
-// src/features/classement/components/ResultatsBulle.tsx
-//
-// Un nombre du classement (V, N ou D) qui, au survol, ouvre une petite bulle : l'adversaire et le score de chaque match concerne,
-// chaque ligne menant a la feuille du match. Souris : ouverture apres un court delai (on ne l'ouvre pas en balayant le tableau),
-// fermeture a la sortie sauf si on entre dans la bulle. Clavier : ouverture au focus, Echap ferme. Tactile : un appui ouvre.
-// Un 0 n'ouvre rien.
+// Souris : ouverture apres un court delai (pas en balayant le tableau), fermeture a la sortie sauf si on entre
+// dans la bulle. Clavier : ouverture au focus, Echap ferme. Tactile : un appui ouvre. Un 0 n'ouvre rien.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
