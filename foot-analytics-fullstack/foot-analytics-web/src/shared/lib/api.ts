@@ -32,6 +32,7 @@ import { reconstruire, type EtatReconstruction } from "@/features/fmi/lib/recons
 import type { RapportFff } from "@/features/calendrier/lib/calendrier-fff";
 import type { TableauFairPlay } from "@/features/classement/lib/fair-play";
 import type { EnregistrerExercice, Exercice, ReferentielExercices } from "@/features/exercices/lib/exercice-types";
+import type { SeancePlanifiee } from "@/features/exercices/lib/semaine";
 import type { EtatApresMatch, BilanMatch, NoteJoueur } from "@/features/apres-match/lib/apres-types";
 import type { EtatObservations, ValeursSection } from "@/features/apres-match/lib/observations";
 import type { Lieu, ReponseAdversaire, ReponseCroisements, ReponseJeu, ResumeMatch } from "@/features/analyse-jeu/lib/jeu-types";
@@ -485,6 +486,15 @@ export const api = {
   modifierExercice: (id: string, body: EnregistrerExercice) => req<Exercice>(route("patch", "/exercices/{id}", { path: { id } }), { body }),
   supprimerExercice: (id: string) => req<{ ok: boolean }>(route("delete", "/exercices/{id}", { path: { id } })),
   dupliquerExercice: (id: string) => req<Exercice>(route("post", "/exercices/{id}/dupliquer", { path: { id } })),
+
+  // Seances planifiees : des exercices de la bibliotheque poses sur un jour, prives a l'equipe.
+  seancesPlanifiees: (equipeId: string, du: string, au: string) =>
+    req<SeancePlanifiee[]>(route("get", "/planning-seances", { query: { equipeId, du, au } })),
+  planifierSeance: (body: { equipeId: string; date: string; heure: string; dureePrevueMin: number; objectif?: string; blocs: { exerciceId: string }[]; simultane?: boolean }) =>
+    req<SeancePlanifiee>(route("post", "/planning-seances"), { body }),
+  modifierSeancePlanifiee: (id: string, body: { heure?: string; dureePrevueMin?: number; objectif?: string; blocs?: { exerciceId: string }[]; simultane?: boolean }) =>
+    req<SeancePlanifiee>(route("patch", "/planning-seances/{id}", { path: { id } }), { body }),
+  supprimerSeancePlanifiee: (id: string) => req<{ ok: boolean }>(route("delete", "/planning-seances/{id}", { path: { id } })),
 
   // Reconstruit effectifs (tous clubs) + classement, en tache de fond suivie jusqu'a la fin (voir
   // features/fmi/lib/reconstruction.ts : une requete de plus de 2 minutes serait coupee par le relais Vercel).

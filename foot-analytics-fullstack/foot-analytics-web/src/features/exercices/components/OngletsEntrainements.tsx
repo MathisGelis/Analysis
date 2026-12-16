@@ -1,12 +1,13 @@
 // src/features/exercices/components/OngletsEntrainements.tsx
 //
-// Les vues de la section Entrainements : les seances (planning et presences) et la bibliotheque d'exercices.
+// Les vues de la section Entrainements : la semaine planifiee, la bibliotheque d'exercices et les seances (presences, charge reelle).
 
 import Link from "next/link";
 
 const ONGLETS = [
-  { id: "seances", libelle: "Séances", href: "/entrainements" },
+  { id: "semaine", libelle: "Semaine", href: "/entrainements/semaine" },
   { id: "bibliotheque", libelle: "Bibliothèque", href: "/entrainements/bibliotheque" },
+  { id: "seances", libelle: "Séances", href: "/entrainements" },
 ] as const;
 
 export function OngletsEntrainements({ actif }: { actif: (typeof ONGLETS)[number]["id"] }) {
