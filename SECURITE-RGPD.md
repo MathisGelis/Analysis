@@ -96,11 +96,25 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
 - Droits : seuls les comptes qui gèrent l'équipe (administrateur, référent du club, éducateur de l'équipe) l'enregistrent ou la
   synchronisent.
 
+## 9. Mineurs de moins de 15 ans (autres clubs)
+
+- Un joueur d'un autre club est protégé si sa date de naissance le dit (moins de 15 ans), ou, sans date, s'il est aligné cette
+  saison dans une équipe U15 ou plus jeune (`features/acces/mineurs.ts`, ensemble recalculé au plus toutes les 5 minutes).
+- Les autres clubs ne voient que son prénom et l'initiale de son nom (champ `moins15`), via le filtre de visibilité global ; il
+  n'est pas retrouvé par son nom (`POST /joueurs/recherche`), ni par la recherche avancée, ni dans le comparateur.
+- Limite connue : prénom + initiale reste une donnée personnelle (pseudonyme), le club et l'équipe à côté peuvent suffire à
+  l'identifier. Choix de l'exploitant, à reprendre dans l'analyse d'impact.
+
+## Registre des violations
+
+`docs/rgpd/breach-register.md` : procédure (72 h), modèle de fiche et incidents enregistrés.
+
 ## 10. Pages et mentions
 
 - Pages publiques `/confidentialite`, `/mentions-legales`, `/cgu`, liées depuis l'écran de connexion et le pied de page
-  de l'application. **À compléter par l'exploitant** : responsable du traitement, contact, base légale des données de
-  santé, durées de conservation des données des joueurs, garanties de transfert des hébergeurs (passages surlignés).
+  de l'application. L'identité de l'éditeur et le contact viennent des variables `LEGAL_*` du front (voir `.env.example`) ;
+  tant qu'elles sont vides, la page affiche « à compléter ». **Reste à décider par l'exploitant** : base légale des données de
+  santé, durées de conservation des données des joueurs, garanties de transfert des hébergeurs.
 - Mention « aide à la décision, non contraignante » sur le onze et le système probables, la projection et la fatigue.
 - Aucun cookie non essentiel, aucune mesure d'audience ni pixel.
 

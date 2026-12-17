@@ -34,6 +34,8 @@ import {
   UpdateJoueurDto,
 } from "./joueurs.dto";
 import { JoueursService } from "./joueurs.service";
+import { MineursService } from "@/features/acces/mineurs.service";
+import { estJoueurProtege } from "@/features/acces/mineurs";
 
 @Controller("joueurs")
 export class JoueursController {
@@ -41,6 +43,7 @@ export class JoueursController {
     private svc: JoueursService,
     private acces: AccesService,
     private journal: JournalAuditService,
+    private mineurs: MineursService,
   ) {}
 
   /** Masque une liste de joueurs : la portee des equipes gerees est calculee une seule fois pour toute la liste. */
@@ -89,7 +92,14 @@ export class JoueursController {
   @Post("recherche")
   @HttpCode(200)
   async search(@Acces() ctx: ContexteAcces, @Body() dto: RechercheDto) {
-    return await this.masquer(ctx, await this.svc.search(dto.q ?? "", 20, { licencesDuClub: ctx.admin ? undefined : ctx.clubId }));
+    const trouves = await this.svc.search(dto.q ?? "", 20, { licencesDuClub: ctx.admin ? undefined : ctx.clubId });
+    // Un joueur de moins de 15 ans d'un autre club ne se trouve pas par son nom : le resultat revelerait son nom de famille.
+    const inst = ctx.admin ? null : await this.mineurs.instantane();
+    const maintenant = new Date();
+    const visibles = inst
+      ? trouves.filter((j) => ctx.gereClub(j.clubId) || !estJoueurProtege(j as unknown as Record<string, unknown>, inst, maintenant))
+      : trouves;
+    return await this.masquer(ctx, visibles);
   }
 
   /** Valeurs du formulaire de recherche avancee : saisons ouvertes au compte, niveaux (categorie, division) de chacune. */
@@ -109,7 +119,13 @@ export class JoueursController {
     if (!ctx.voitSaison(dto.saisonId) || (dto.situationSaisonId && !ctx.voitSaison(dto.situationSaisonId))) {
       throw new NotFoundException("Saison introuvable");
     }
-    const r = await this.svc.rechercheAvancee(dto);
+    const brut = await this.svc.rechercheAvancee(dto);
+    // Les joueurs de moins de 15 ans des autres clubs ne sont pas des cibles de recherche (voir acces/mineurs.ts).
+    const inst = ctx.admin ? null : await this.mineurs.instantane();
+    const protege = (x: (typeof brut.resultats)[number]) =>
+      !!inst && !ctx.gereClub(x.periode.clubId) && (inst.ids.has(x.joueurId) || x.periode.equipes.some((e) => inst.equipes.has(e.id)));
+    const retires = brut.resultats.filter(protege).length;
+    const r = retires ? { ...brut, total: Math.max(0, brut.total - retires), resultats: brut.resultats.filter((x) => !protege(x)) } : brut;
     await this.journal.noter("joueur.recherche_avancee", {
       acteur: ctx.compte,
       cibleClubId: dto.clubId ?? null,

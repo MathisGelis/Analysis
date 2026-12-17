@@ -18,6 +18,8 @@
 // Les blessures (table blessures) et les seances (presences) sont rangees par club (blessures : puis par equipe geree) et ne sortent jamais d'un autre
 // club : voir BlessuresController, EntrainementsController. Fonctions pures, sans dependance.
 
+import { initiale } from "./mineurs";
+
 export type NiveauVisibilite = "partage" | "club";
 
 export interface LigneMatrice {
@@ -120,12 +122,16 @@ export function filtrerReponse<T>(
   gereClub: (clubId: string | null | undefined) => boolean,
   parent: Contexte = {},
   profondeur = 0,
+  protege?: (objet: Record<string, unknown>) => boolean,
 ): T {
   if (profondeur > 12 || valeur === null || valeur === undefined) return valeur;
-  if (Array.isArray(valeur)) return valeur.map((v) => filtrerReponse(v, gereClub, parent, profondeur + 1)) as T;
+  if (Array.isArray(valeur)) return valeur.map((v) => filtrerReponse(v, gereClub, parent, profondeur + 1, protege)) as T;
   if (!estObjetSimple(valeur)) return valeur;
   const { connu, club } = clubDe(valeur, parent);
   const prive = connu && !gereClub(club);
+  // Un joueur de moins de 15 ans d'un autre club : son nom se reduit a son initiale (voir mineurs.ts). Decide avant de masquer
+  // ses champs prives, puisque sa date de naissance et sa licence servent a le reconnaitre.
+  const mineur = prive && !!protege && protege(valeur);
   const enfants: Contexte = connu ? { club } : { ...parent };
   if ("clubDom" in valeur && "clubExt" in valeur) {
     enfants.match = { dom: valeur.clubDom as Club, ext: valeur.clubExt as Club };
@@ -133,7 +139,11 @@ export function filtrerReponse<T>(
   }
   const sortie: Record<string, unknown> = {};
   for (const [cle, v] of Object.entries(valeur)) {
-    sortie[cle] = prive && PRIVES.has(cle) ? null : filtrerReponse(v, gereClub, enfants, profondeur + 1);
+    sortie[cle] = prive && PRIVES.has(cle) ? null : filtrerReponse(v, gereClub, enfants, profondeur + 1, protege);
+  }
+  if (mineur) {
+    sortie.nom = initiale(String(valeur.nom));
+    sortie.moins15 = true;
   }
   return sortie as T;
 }
