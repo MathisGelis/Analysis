@@ -96,6 +96,23 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
 - Droits : seuls les comptes qui gèrent l'équipe (administrateur, référent du club, éducateur de l'équipe) l'enregistrent ou la
   synchronisent.
 
+## Durées de conservation
+
+Purge quotidienne (`features/conservation`), tracée au journal d'audit (nombres seulement) :
+
+| Donnée | Durée par défaut | Variable |
+|---|---|---|
+| Blessures | 3 ans après la fin de la saison où elles ont commencé | `CONSERVATION_SANTE_ANNEES` |
+| Fiche de joueur sans match ni équipe | anonymisée après 5 saisons | `CONSERVATION_JOUEUR_SAISONS` |
+| Noms sur les feuilles de match | retirés après 5 saisons | `CONSERVATION_JOUEUR_SAISONS` |
+| Comptes désactivés | supprimés 12 mois après la désactivation (jamais un administrateur) | `CONSERVATION_COMPTE_DESACTIVE_MOIS` |
+| Journal d'audit | 12 mois | `AUDIT_RETENTION_MOIS` |
+
+`CONSERVATION_SIMULATION=true` compte sans rien modifier (à utiliser au premier déploiement) ; `CONSERVATION_AUTO=false` coupe
+la planification. Durées choisies par l'exploitant (3 ans pour la santé : suivi des récidives ; 5 saisons pour les joueurs :
+historique sportif) ; à justifier dans l'analyse d'impact. La page de confidentialité reprend les valeurs par défaut : la
+mettre à jour si une variable est changée.
+
 ## 10. Pages et mentions
 
 - Pages publiques `/confidentialite`, `/mentions-legales`, `/cgu`, liées depuis l'écran de connexion et le pied de page

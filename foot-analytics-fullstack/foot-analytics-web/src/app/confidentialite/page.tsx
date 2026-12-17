@@ -57,7 +57,13 @@ export default function Confidentialite() {
           <li>Journal d'audit (dont adresses IP de connexion) : 12 mois.</li>
           <li>Sessions : 30 jours sans activité.</li>
           <li>Feuilles de match importées : le fichier PDF n'est jamais conservé, seules les données utiles sont extraites.</li>
-          <li>Données des joueurs et données médicales : <ACompleter>durée retenue par le club</ACompleter>.</li>
+          <li>Blessures (données de santé) : supprimées 3 ans après la fin de la saison où elles ont commencé, pour suivre les
+            récidives sur plusieurs saisons.</li>
+          <li>Joueurs : une fiche sans match ni équipe depuis 5 saisons est anonymisée (nom, prénom, licence, date de naissance,
+            morphologie, commentaires et fatigue effacés) ; sur les feuilles de match de plus de 5 saisons, les noms des joueurs
+            sont retirés. Les statistiques d&apos;équipe restent, sans nom.</li>
+          <li>Comptes désactivés : supprimés 12 mois après leur désactivation (les comptes d&apos;administration ne le sont jamais
+            automatiquement).</li>
         </ul>
       </section>
 
