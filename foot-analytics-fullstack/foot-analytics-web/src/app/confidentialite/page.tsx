@@ -5,17 +5,19 @@
 
 import { ACompleter, PageLegale } from "@/features/legal/components/PageLegale";
 import { COOKIES } from "@/features/legal/lib/legal";
+import { identiteEditeur } from "@/features/legal/lib/identite";
 
 export const metadata = { title: "Confidentialité · Foot Analytics" };
 
 export default function Confidentialite() {
+  const id = identiteEditeur();
   return (
     <PageLegale titre="Politique de confidentialité" majLe="octobre 2026">
       <section>
         <h2>Responsable du traitement</h2>
         <p>
-          <ACompleter>nom du club ou de l'association exploitant l'application, adresse, représentant</ACompleter>.
-          Contact pour toute question sur vos données : <ACompleter>adresse e-mail dédiée</ACompleter>.
+          {id.nom ? `${id.nom}${id.adresse ? `, ${id.adresse}` : ""}` : <ACompleter>nom et adresse de l&apos;éditeur</ACompleter>}.
+          Contact pour toute question sur vos données : {id.contactRgpd ?? <ACompleter>adresse e-mail dédiée</ACompleter>}.
         </p>
       </section>
 
@@ -47,6 +49,11 @@ export default function Confidentialite() {
           sportive (nom, prénom, poste), ses statistiques de match, ses cartons et suspensions et son historique de clubs :
           jamais son numéro de licence, sa date de naissance, sa morphologie, ses données de santé, de fatigue ou de
           présence, ni les commentaires du staff.
+        </p>
+        <p>
+          Un joueur de moins de 15 ans (date de naissance connue, ou équipe U15 et plus jeune) n&apos;apparaît pour un autre club
+          que sous son prénom et l&apos;initiale de son nom. Il ne peut pas être retrouvé par son nom, ni par la recherche de
+          joueurs par critères, ni dans le comparateur.
         </p>
       </section>
 
