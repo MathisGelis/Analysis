@@ -93,3 +93,31 @@ export function matchExpire(
   if (!fin) return false;
   return saisonExpiree(fin.getUTCFullYear() - 1, anneeCourante, saisons);
 }
+
+/** Ce que devient une fiche de joueur anonymisee : tout ce qui identifie ou decrit la personne est efface, les compteurs repartent a zero. */
+export function anonymisationJoueur(): Record<string, unknown> {
+  return {
+    nom: NOM_ANONYME,
+    prenom: null,
+    licence: null,
+    dateNaissance: null,
+    commentaire: null,
+    tailleCm: null,
+    poidsKg: null,
+    piedFort: null,
+    numeroFavori: null,
+    poste: null,
+    postes: null,
+    statutMutation: null,
+    equipesAttachees: null,
+    typeDiscipline: null,
+    noteMoyenne: null,
+    blessuresAnt: 0,
+    scoreFatigue: null,
+    fatigueEntree: null,
+    fatigueDetail: null,
+    acwr: null,
+    chargeAcute7j: null,
+    chargeChronic28j: null,
+  };
+}

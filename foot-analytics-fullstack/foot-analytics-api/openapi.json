@@ -1168,6 +1168,10 @@
         ],
         "type": "object"
       },
+      "EffacementDto": {
+        "properties": {},
+        "type": "object"
+      },
       "ElementSchemaDto": {
         "properties": {
           "angle": {
@@ -3204,6 +3208,10 @@
         "required": [
           "q"
         ],
+        "type": "object"
+      },
+      "RechercheDroitsDto": {
+        "properties": {},
         "type": "object"
       },
       "RechercheDto": {
@@ -7150,6 +7158,238 @@
         ],
         "tags": [
           "Direct"
+        ]
+      }
+    },
+    "/droits/comptes/recherche": {
+      "post": {
+        "operationId": "Droits_comptes",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RechercheDroitsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Droits"
+        ]
+      }
+    },
+    "/droits/comptes/{id}/effacement": {
+      "post": {
+        "operationId": "Droits_effacerCompte",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EffacementDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Droits"
+        ]
+      }
+    },
+    "/droits/comptes/{id}/export": {
+      "get": {
+        "operationId": "Droits_exportCompte",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Droits"
+        ]
+      }
+    },
+    "/droits/joueurs/recherche": {
+      "post": {
+        "operationId": "Droits_joueurs",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RechercheDroitsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Droits"
+        ]
+      }
+    },
+    "/droits/joueurs/{id}/effacement": {
+      "post": {
+        "operationId": "Droits_effacerJoueur",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EffacementDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Droits"
+        ]
+      }
+    },
+    "/droits/joueurs/{id}/export": {
+      "get": {
+        "operationId": "Droits_exportJoueur",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Droits"
         ]
       }
     },

@@ -143,6 +143,27 @@ la planification. Durées choisies par l'exploitant (3 ans pour la santé : suiv
 historique sportif) ; à justifier dans l'analyse d'impact. La page de confidentialité reprend les valeurs par défaut : la
 mettre à jour si une variable est changée.
 
+## Droits des personnes
+
+Écran réservé à l'administrateur (`/admin/droits`, API `features/droits`) : retrouver un joueur ou un compte (recherche en
+`POST`, le nom ne va pas dans l'adresse), exporter ce que l'app sait de lui (JSON, `Cache-Control: no-store`), l'effacer après
+un aperçu chiffré. Une opposition se traite comme un effacement. Export et effacement sont tracés au journal d'audit
+(identifiants techniques seulement) ; dix exports en une heure lèvent l'alerte `alerte.exports_droits_massifs`.
+
+- Un joueur : fiche anonymisée (même règle que la purge), blessures, notes et saisies supprimées, lignes de feuilles et
+  événements anonymisés (un événement ne perd que le champ qui désigne la personne), présences et plans de jeu épurés. Une ligne
+  de feuille de match est reconnue par licence ; sans licence, par club + nom + prénom (jamais si sa licence diffère de celle du
+  joueur : homonyme). L'aperçu dit combien de lignes ne sont reconnues que par le nom : à vérifier avant de confirmer.
+- L'export ne contient aucune donnée d'un tiers (nom de l'autre joueur d'un événement, motif) ni empreinte de mot de passe.
+- Un compte : supprimé avec ses sessions, nom retiré de ses exercices ; jamais un administrateur.
+- **Procédure** (à tenir hors de l'application) : vérifier l'identité du demandeur (un mineur de moins de 15 ans agit par son
+  représentant légal), répondre sous un mois, supprimer le fichier d'export après transmission, garder la référence de la demande.
+- **Limites connues** : l'effacement n'est pas durable (une nouvelle importation de la même feuille peut rapporter le nom ; pas de
+  liste de suppression) ; non couverts : rapports de scouting (noms de joueurs clés, suspendus, capitaine, dernier onze),
+  commentaires des bilans et observations d'après-match, auteurs (`auteurId`) des notes, bilans et événements d'un compte supprimé ;
+  l'export d'un compte ne contient pas le contenu qu'il a écrit ; les lignes d'un match d'un ancien club du joueur ne sont pas
+  cherchées. Le journal d'audit est gardé 12 mois : plus court que la durée habituelle de preuve, à décider.
+
 ## 10. Pages et mentions
 
 - Pages publiques `/confidentialite`, `/mentions-legales`, `/cgu`, liées depuis l'écran de connexion et le pied de page

@@ -24,6 +24,7 @@ import { VisibiliteInterceptor } from "@/features/acces/visibilite.interceptor";
 import { AccesModule } from "@/features/acces/acces.module";
 import { AuthModule } from "@/features/auth/auth.module";
 import { ConservationModule } from "@/features/conservation/conservation.module";
+import { DroitsModule } from "@/features/droits/droits.module";
 import { AuthService } from "@/features/auth/auth.service";
 import { JwtAuthGuard } from "@/features/auth/auth.guards";
 import { ClubsModule } from "@/features/clubs/clubs.module";
@@ -113,6 +114,7 @@ export async function creerAppTest(): Promise<AppTest> {
       SaisonsModule,
       AuthModule,
       ConservationModule,
+      DroitsModule,
       UtilisateursModule,
       TactiquesModule,
       IaModule,

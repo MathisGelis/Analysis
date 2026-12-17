@@ -30,6 +30,7 @@ import { CoachsModule } from "@/features/coachs/coachs.module";
 import { SaisonsModule } from "@/features/saisons/saisons.module";
 import { AuthModule } from "@/features/auth/auth.module";
 import { ConservationModule } from "@/features/conservation/conservation.module";
+import { DroitsModule } from "@/features/droits/droits.module";
 import { JwtAuthGuard } from "@/features/auth/auth.guards";
 import { AccesGuard } from "@/features/acces/acces.guard";
 import { VisibiliteInterceptor } from "@/features/acces/visibilite.interceptor";
@@ -72,6 +73,7 @@ import { AuditModule } from "@/features/audit/audit.module";
     SaisonsModule,
     AuthModule,
     ConservationModule,
+    DroitsModule,
     UtilisateursModule,
     TactiquesModule,
     IaModule,

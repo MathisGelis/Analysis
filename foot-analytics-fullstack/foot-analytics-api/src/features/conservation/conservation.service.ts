@@ -40,6 +40,7 @@ import { Tactique } from "@/features/tactiques/tactique.entity";
 import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
 
 import {
+  anonymisationJoueur,
   blessureEnCours,
   blessureExpiree,
   cleFeuille,
@@ -308,33 +309,7 @@ export class ConservationService implements OnApplicationBootstrap, OnModuleDest
     });
     if (!simulation) {
       for (const lot of paquets(inactifs.map((j) => j.id))) {
-        await this.joueurs.update(
-          { id: In(lot) },
-          {
-            nom: NOM_ANONYME,
-            prenom: NUL,
-            licence: NUL,
-            dateNaissance: NUL,
-            commentaire: NUL,
-            tailleCm: NUL,
-            poidsKg: NUL,
-            piedFort: NUL,
-            numeroFavori: NUL,
-            poste: NUL,
-            postes: NUL,
-            statutMutation: NUL,
-            equipesAttachees: NUL,
-            typeDiscipline: NUL,
-            noteMoyenne: NUL,
-            blessuresAnt: 0,
-            scoreFatigue: NUL,
-            fatigueEntree: NUL,
-            fatigueDetail: NUL,
-            acwr: NUL,
-            chargeAcute7j: NUL,
-            chargeChronic28j: NUL,
-          },
-        );
+        await this.joueurs.update({ id: In(lot) }, anonymisationJoueur() as never);
         await this.notes.delete({ joueurId: In(lot) });
         await this.saisies.delete({ joueurId: In(lot) });
       }
