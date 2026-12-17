@@ -338,7 +338,7 @@ function EffectifPanel({ joueurs, isMine }: { joueurs: Joueur[]; isMine: boolean
             <th>#</th><th>Joueur</th><th>Poste</th>
             <th className="text-center"><Abr k="Mat." /></th><th className="text-center max-sm:hidden"><Abr k="Titu" /></th>
             {isMine && <th className="max-sm:hidden">Minutes</th>}
-            <th className="max-sm:hidden">Note</th><th className="max-sm:hidden">Fatigue</th>
+            {isMine && <th className="max-sm:hidden">Note</th>}<th className="max-sm:hidden">Fatigue</th>
             <th className="text-center"><Abr k="B" /></th>
             <th className="text-center max-sm:hidden"><Abr k="PD" /></th>
             <th className="text-center"><Abr k="CJ" /></th><th className="text-center"><Abr k="CR" /></th>
@@ -362,7 +362,7 @@ function EffectifPanel({ joueurs, isMine }: { joueurs: Joueur[]; isMine: boolean
               <td className="text-center tabular-nums">{j.matchs}</td>
               <td className="text-center tabular-nums max-sm:hidden">{j.titularisations}</td>
               {isMine && <td className="tabular-nums text-muted max-sm:hidden">{j.minutes}'</td>}
-              <td className="font-semibold text-accent tabular-nums max-sm:hidden">{j.noteMoyenne?.toFixed(1)}</td>
+              {isMine && <td className="font-semibold text-accent tabular-nums max-sm:hidden">{j.noteMoyenne?.toFixed(1)}</td>}
               <td className="max-sm:hidden">
                 <FatigueBar score={j.scoreFatigue} detail={j.fatigueDetail} largeur="w-12" />
               </td>
