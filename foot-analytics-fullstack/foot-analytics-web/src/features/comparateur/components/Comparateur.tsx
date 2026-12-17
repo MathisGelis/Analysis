@@ -6,6 +6,7 @@
 // cote (par 90 minutes ou totaux) et, pour mes joueurs, les stats saisies en direct. La selection vit dans l'URL (?j=a,b,c) : on peut
 // partager ou rouvrir une comparaison.
 
+import { LegendeScores } from "@/features/transparence/components/LegendeScores";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -146,6 +147,7 @@ export function Comparateur({ pool, cles, directs, monClubId, libelleChampionnat
               ) : (
                 <RadarComparaison lignes={lignes} mesures={mesures} />
               )}
+              <LegendeScores ids={["comparateur"]} className="mb-1" />
               <p className="text-xs text-muted">Chaque axe est un rang sur 100 parmi les joueurs du même poste de la poule (100 = le meilleur, au moins {MINUTES_REFERENCE} minutes jouées). Pointillés : moins de {MINUTES_FIABLES} minutes, lecture à confirmer.</p>
             </section>
 
