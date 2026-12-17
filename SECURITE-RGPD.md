@@ -123,8 +123,12 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
 - Une équipe de jeunes reste protégée tant que ses joueurs peuvent encore avoir moins de 15 ans (âge maximal de la catégorie
   augmenté des saisons écoulées). Une date de naissance ne lève jamais la protection d'un joueur aligné en jeunes.
 - Limites connues :
-  - prénom + initiale reste une donnée personnelle (pseudonyme) ; avec le club et l'équipe, l'identification reste possible.
-    Choix de l'exploitant, à reprendre dans l'analyse d'impact ;
+  - prénom + initiale reste une donnée personnelle (pseudonyme, pas une anonymisation) ; avec le club et l'équipe,
+    l'identification reste possible. **Décision de l'exploitant du 17/12/2026** (ADR 0005) : on garde « Prénom N. » (les
+    initiales seules, le numéro de maillot et le masquage total rendent la préparation d'un match contre une équipe de jeunes
+    trop difficile) et on reste au seuil de 15 ans (pas d'extension aux moins de 18 ans). À valider par le conseil juridique
+    et à rouvrir dans l'analyse d'impact (#113) : le remplacement est centralisé, passer aux initiales ou au masquage ne
+    demande pas de changement de modèle de données ;
   - un joueur dont la feuille n'a pas de prénom n'est pas reconnu dans les textes libres (un nom de famille seul ressemble à
     trop d'autres mots), ni un joueur d'un match sans équipe rattachée (`equipeDomId` / `equipeExtId` vides) ;
   - l'ensemble des joueurs protégés est recalculé au plus toutes les 5 minutes, et après chaque écriture sur une fiche de
