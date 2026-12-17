@@ -42,13 +42,16 @@ async function choisir(declencheur: Locator, libelle: string | RegExp) {
 /**
  * Clique un lien jusqu'a ce que la page change d'URL. Juste apres un chargement, un clic sur un lien Next est parfois perdu
  * (la page se rafraichit pour reparer la selection d'equipe / de saison pendant l'hydratation) : on reclique, sans pour
- * autant masquer un vrai lien casse (l'echec survient apres 20 s).
+ * autant masquer un vrai lien casse (l'echec survient apres 40 s).
  */
 async function cliquerJusquaNavigation(lien: Locator, url: RegExp) {
+  // Chaque essai attend 8 s : une page rendue par le serveur (rapport d'avant-match) peut depasser 2 a 3 s, et recliquer pendant
+  // son chargement relancerait la navigation au lieu de la laisser aboutir.
   await expect(async () => {
+    if (url.test(lien.page().url())) return;
     await lien.click();
-    await expect(lien.page()).toHaveURL(url, { timeout: 2_500 });
-  }).toPass({ timeout: 20_000 });
+    await expect(lien.page()).toHaveURL(url, { timeout: 8_000 });
+  }).toPass({ timeout: 40_000 });
 }
 
 /**

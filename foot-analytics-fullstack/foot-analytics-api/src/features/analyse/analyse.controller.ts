@@ -7,6 +7,8 @@ import { BadRequestException, Controller, Get, Param, Query, StreamableFile } fr
 import { Acces } from "@/features/acces/acces.decorator";
 import { AccesService } from "@/features/acces/acces.service";
 import { ContexteAcces } from "@/features/acces/contexte-acces";
+import { filtrerPourCompte } from "@/features/acces/filtre-compte";
+import { MineursService } from "@/features/acces/mineurs.service";
 import { JournalAuditService } from "@/features/audit/journal-audit.service";
 
 import { DESCRIPTION_PAGES, lirePages, PAGES_RAPPORT } from "./rapport-pptx-contenu";
@@ -22,6 +24,7 @@ export class AnalyseController {
     private situationSvc: SituationService,
     private acces: AccesService,
     private journal: JournalAuditService,
+    private mineurs: MineursService,
   ) {}
 
   // Equipe consultable et saison ouverte ; sans precision, un compte aux saisons restreintes obtient la saison actuelle.
@@ -108,7 +111,14 @@ export class AnalyseController {
     if ("erreur" in choisies) throw new BadRequestException(choisies.erreur);
     await this.acces.equipe(ctx, equipeId);
     if (matchId) await this.acces.match(ctx, matchId);
-    const { fichier, nom } = await this.prematchSvc.exporterPptx(equipeId, adversaireId, matchId || null, choisies, pdf ? "pdf" : "pptx");
+    const { fichier, nom } = await this.prematchSvc.exporterPptx(
+      equipeId,
+      adversaireId,
+      matchId || null,
+      choisies,
+      pdf ? "pdf" : "pptx",
+      (corps) => filtrerPourCompte(ctx, corps, this.mineurs),
+    );
     if (!apercu)
       await this.journal.noter(pdf ? "export.pdf" : "export.pptx", {
         acteur: ctx.compte,

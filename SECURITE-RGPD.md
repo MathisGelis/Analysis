@@ -96,11 +96,34 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
 - Droits : seuls les comptes qui gèrent l'équipe (administrateur, référent du club, éducateur de l'équipe) l'enregistrent ou la
   synchronisent.
 
+## 9. Mineurs de moins de 15 ans (autres clubs)
+
+- Un joueur d'un autre club est protégé si sa date de naissance le dit (moins de 15 ans), ou, sans date, s'il est aligné cette
+  saison dans une équipe U15 ou plus jeune (`features/acces/mineurs.ts`, ensemble recalculé au plus toutes les 5 minutes).
+- Les autres clubs ne voient que son prénom et l'initiale de son nom (champ `moins15`), via le filtre de visibilité global ; il
+  n'est pas retrouvé par son nom (`POST /joueurs/recherche`), ni par la recherche avancée, ni dans le comparateur.
+- Les noms écrits en texte libre (événements des feuilles, listes et phrases du rapport d'avant-match) sont aussi remplacés,
+  y compris dans l'export PowerPoint ou PDF, qui ne passe pas par l'intercepteur (`acces/filtre-compte.ts`).
+- Une équipe de jeunes reste protégée tant que ses joueurs peuvent encore avoir moins de 15 ans (âge maximal de la catégorie
+  augmenté des saisons écoulées). Une date de naissance ne lève jamais la protection d'un joueur aligné en jeunes.
+- Limites connues :
+  - prénom + initiale reste une donnée personnelle (pseudonyme) ; avec le club et l'équipe, l'identification reste possible.
+    Choix de l'exploitant, à reprendre dans l'analyse d'impact ;
+  - un joueur dont la feuille n'a pas de prénom n'est pas reconnu dans les textes libres (un nom de famille seul ressemble à
+    trop d'autres mots), ni un joueur d'un match sans équipe rattachée (`equipeDomId` / `equipeExtId` vides) ;
+  - l'ensemble des joueurs protégés est recalculé au plus toutes les 5 minutes, et après chaque écriture sur une fiche de
+    joueur, une équipe, un match ou un import de feuilles.
+
+## Registre des violations
+
+`docs/rgpd/breach-register.md` : procédure (72 h), modèle de fiche et incidents enregistrés.
+
 ## 10. Pages et mentions
 
 - Pages publiques `/confidentialite`, `/mentions-legales`, `/cgu`, liées depuis l'écran de connexion et le pied de page
-  de l'application. **À compléter par l'exploitant** : responsable du traitement, contact, base légale des données de
-  santé, durées de conservation des données des joueurs, garanties de transfert des hébergeurs (passages surlignés).
+  de l'application. L'identité de l'éditeur et le contact viennent des variables `LEGAL_*` du front (voir `.env.example`) ;
+  tant qu'elles sont vides, la page affiche « à compléter ». **Reste à décider par l'exploitant** : base légale des données de
+  santé, durées de conservation des données des joueurs, garanties de transfert des hébergeurs.
 - Mention « aide à la décision, non contraignante » sur le onze et le système probables, la projection et la fatigue.
 - Aucun cookie non essentiel, aucune mesure d'audience ni pixel.
 
