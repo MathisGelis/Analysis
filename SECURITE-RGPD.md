@@ -152,11 +152,24 @@ Purge quotidienne (`features/conservation`), tracée au journal d'audit (nombres
 | Fiche de joueur sans match, équipe ni blessure gardée | anonymisée après 5 saisons (créée il y a plus d'un an) | `CONSERVATION_JOUEUR_SAISONS` |
 | Comptes désactivés | supprimés 12 mois après la désactivation (≈ 24 mois sans connexion ; jamais un administrateur) | `CONSERVATION_COMPTE_DESACTIVE_MOIS` |
 | Journal d'audit | 12 mois | `AUDIT_RETENTION_MOIS` |
+| Événements du direct d'un match de plus de 5 saisons | noms **et identifiants de joueur** retirés | `CONSERVATION_JOUEUR_SAISONS` |
+| Entraînements IA : listes nominatives des résultats | vidées après 90 jours (les mesures restent) | fixe |
+| Invitations au direct (libellé = nom ou rôle d'une personne) | supprimées 30 jours après leur expiration | fixe |
+| Demandes de droits closes | supprimées 3 ans après la clôture ; une demande ouverte reste | fixe |
+| Marqueurs de suppression | 5 ans (voir Droits des personnes) | `CONSERVATION_JOUEUR_SAISONS` |
+| Comptes administrateur | jamais supprimés seuls ; ceux sans activité depuis 12 mois sont comptés à chaque passage (`adminsInactifs`) | revue |
 
 - La reconstruction des fiches (dérivation) ignore les lignes anonymisées : les totaux de carrière ne couvrent plus que les
   saisons gardées.
-- Non couverts, à décider : entraîneurs et arbitres (données publiques des compétitions), journal d'audit (identifiants
-  techniques d'un compte supprimé), données dérivées du module IA.
+- Suppression d'un compte par la purge : le contenu reste au club, la signature (`auteurId` des bilans, observations, notes,
+  événements du direct, exercices ; `createdById` ; signalements) est retirée, comme à l'effacement demandé, ainsi que son nom
+  écrit comme auteur d'un rapport de scouting de son club. Une invitation au direct qu'il a créée garde l'identifiant du compte
+  jusqu'à sa propre purge (au plus 30 jours après son expiration).
+- **Revue des administrateurs** : la purge compte les comptes administrateur sans activité depuis 12 mois (`adminsInactifs`, dans la
+  trace `conservation.purge`). Procédure : à chaque revue annuelle (décembre), l'éditeur désactive ceux qui ne servent plus, en
+  gardant au moins un administrateur actif ; un administrateur ne se supprime pas automatiquement.
+- Exceptions justifiées : entraîneurs et arbitres (voir le tableau des justifications) ; données du module IA (idem) ; le journal
+  d'audit garde des identifiants techniques d'un compte supprimé pendant ses 12 mois (preuve de sécurité, sans nom).
 
 `CONSERVATION_SIMULATION=true` compte sans rien modifier (à utiliser au premier déploiement) ; `CONSERVATION_AUTO=false` coupe
 la planification. La page de confidentialité reprend les valeurs par défaut : la mettre à jour si une variable est changée.
@@ -178,10 +191,14 @@ fois par an (revue : décembre de chaque année, par l'éditeur). Décisions pri
 | Sessions | 30 jours sans activité | Sécurité : limite la durée d'un jeton volé. | Éditeur |
 | Journal d'audit (sans nom ni donnée de santé ; IP de connexion seulement) | 12 mois | Enquêter sur un incident récent et détecter les abus ; plus court que la durée de preuve habituelle, choix assumé pour limiter la conservation (adresses IP). À revoir si un litige impose de remonter plus loin. | Éditeur, 17/12/2026 |
 | Marqueurs de suppression (empreintes HMAC, sans nom) | 5 ans après l'effacement (durée des feuilles de match, purge quotidienne) | Empêcher qu'une nouvelle importation de la même feuille ramène le nom d'une personne effacée ; sans nom ni licence lisible. | Éditeur, 17/12/2026 |
-| Registre des demandes de droits | 3 ans après la clôture (purge à automatiser, #105) | Prouver le respect des délais de réponse en cas de contrôle ; sans nom ni texte libre. | Éditeur, 17/12/2026 |
+| Registre des demandes de droits | 3 ans après la clôture (purge quotidienne) | Prouver le respect des délais de réponse en cas de contrôle ; sans nom ni texte libre. | Éditeur, 17/12/2026 |
 | Registre des violations | durée de l'activité + prescription | Obligation légale de tenir le registre (RGPD art. 33.5). | Obligation légale |
-| Entraîneurs et arbitres cités sur les feuilles | tant que le service est utilisé | Données publiques des compétitions, non sensibles. | Éditeur (à confirmer par le conseil) |
-| Modèles et données dérivées de l'IA | non décidé | Dépend du choix d'un modèle partagé ou propre au club (#93). | À décider avec #93 |
+| Entraîneurs et arbitres cités sur les feuilles | tant que le service est utilisé | Données publiques des compétitions (nom, licence, fonction), non sensibles, diffusées par la fédération ; elles servent à préparer un match (arbitre désigné, cartons donnés). Exception à confirmer par le conseil ; une personne peut s'y opposer par la procédure des droits (à traiter à la main : l'outil d'effacement ne couvre que joueurs et comptes). | Éditeur (à confirmer par le conseil) |
+| Invitations au direct (libellé) | 30 jours après leur expiration | Le lien ne sert plus après expiration ; le libellé (nom ou rôle de la personne qui saisit le match) non plus. | Éditeur, 17/12/2026 |
+| Comptes administrateur | revue annuelle, jamais supprimés seuls | Un administrateur inactif est un risque de sécurité, mais supprimer le dernier couperait l'accès : décision humaine, comptage à chaque purge. | Éditeur, 17/12/2026 |
+| Modèles de l'IA | conservés tant que le service est utilisé | Un modèle ne contient que des poids numériques (par critère, jamais par joueur) et des effectifs de dispositifs : pas de donnée personnelle. À revoir dès qu'un critère propre à un joueur ou un club entre dans le modèle, et lors du choix du modèle partagé ou propre au club (#93). | Éditeur, 17/12/2026 ; à rouvrir avec #93 |
+| Entraînements de l'IA (mesures) | conservés tant que le service est utilisé | Pourcentages, nombres de feuilles, essais : pas de donnée personnelle. | Éditeur, 17/12/2026 |
+| Entraînements de l'IA : listes nominatives (feuilles les moins bien prédites, joueurs difficiles à lire) | 90 jours, puis vidées par la purge | Elles citent des joueurs (mineurs compris) et ne servent qu'à comprendre un modèle récent. L'outil d'effacement d'un joueur ne les traite pas : elles disparaissent seules sous 90 jours. | Éditeur, 17/12/2026 |
 
 ## Droits des personnes
 
@@ -233,8 +250,8 @@ un aperçu chiffré. Une opposition se traite comme un effacement. Export et eff
   enregistre une demande de type « contestation », un humain réexamine avec le staff concerné et répond **sous un mois**
   (prolongeable de deux mois si la demande est complexe, la personne étant prévenue dans le mois). Aucun calcul ne décide seul.
 - **Traces** : création, signalement et changement de statut vont au journal d'audit (`demande_droit.*`), avec la référence et le
-  statut, jamais de nom. Le registre lui-même est conservé 3 ans après la clôture (preuve du respect des délais) : purge à
-  automatiser (voir la tâche de conservation).
+  statut, jamais de nom. Le registre lui-même est conservé 3 ans après la clôture (preuve du respect des délais), puis supprimé par
+  la purge quotidienne ; la signature du signalement (`signale_par`) est retirée quand son compte est supprimé par la purge.
 
 ## Profilage et décisions automatisées
 

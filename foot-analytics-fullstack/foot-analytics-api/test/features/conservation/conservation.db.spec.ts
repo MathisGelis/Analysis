@@ -4,6 +4,12 @@
 import { NoteJoueurMatch } from "@/features/apres-match/note-joueur-match.entity";
 import { JournalAudit } from "@/features/audit/journal-audit.entity";
 import { Blessure } from "@/features/blessures/blessure.entity";
+import { BilanMatch } from "@/features/apres-match/bilan-match.entity";
+import { DemandeDroit } from "@/features/demandes-droits/demande-droit.entity";
+import { EvenementDirect } from "@/features/direct/evenement-direct.entity";
+import { InvitationDirect } from "@/features/direct/invitation-direct.entity";
+import { IaEntrainement } from "@/features/ia/ia-entrainement.entity";
+import { RapportScouting } from "@/features/scouting/rapport-scouting.entity";
 import { Exercice } from "@/features/exercices/exercice.entity";
 import { ConservationService } from "@/features/conservation/conservation.service";
 import { Joueur } from "@/features/joueurs/joueur.entity";
@@ -94,6 +100,96 @@ describe("purge de conservation (base)", () => {
       materielManuel: [],
     } as any);
     ids.exercice = "exo-auteur";
+    // Evenement du direct d'un vieux match : le nom ET l'identifiant du joueur sont retires.
+    const direct = ds.getRepository(EvenementDirect);
+    await direct.insert({
+      id: "direct-vieux",
+      matchId: vieux.id,
+      clubId: m.ol.id,
+      cote: "dom",
+      periode: 1,
+      type: "but",
+      minute: 10,
+      contextes: [],
+      joueurId: ids.inactif,
+      joueurNom: "Marc OUBLIE",
+      joueur2Id: ids.actif,
+      joueur2Nom: "Paul RECENT",
+      auteurId: ids.vieuxCompte,
+    } as any);
+    // Invitations : une expiree depuis 60 jours (supprimee), une expiree hier (gardee), une valable (gardee).
+    const invitations = ds.getRepository(InvitationDirect);
+    const invitation = (id: string, expireLe: string) =>
+      invitations.insert({
+        id,
+        matchId: m.m26.id,
+        creePar: ids.vieuxCompte,
+        libelle: "Papa de Leo",
+        peutChrono: false,
+        jetonEmpreinte: `jeton-${id}`,
+        expireLe,
+      } as any);
+    await invitation("inv-vieille", "2026-10-15T00:00:00.000Z");
+    await invitation("inv-recente", "2026-12-16T00:00:00.000Z");
+    await invitation("inv-valable", "2027-01-15T00:00:00.000Z");
+    // Registre des demandes de droits : close il y a 4 ans (supprimee), close il y a 1 an (gardee), ouverte ancienne (gardee).
+    const demandes = ds.getRepository(DemandeDroit);
+    const demande = (id: string, statut: string, traiteeLe: string | null, signalePar: string | null = null) =>
+      demandes.insert({
+        id,
+        reference: `DR-${id}`,
+        type: "acces",
+        objet: "joueur",
+        origine: "personne",
+        statut,
+        recueLe: "2022-01-01T00:00:00.000Z",
+        echeance: "2022-01-31T00:00:00.000Z",
+        traiteeLe,
+        signalePar,
+      } as any);
+    await demande("dem-vieille", "traitee", "2022-12-01T00:00:00.000Z", ids.vieuxCompte);
+    await demande("dem-recente", "traitee", "2025-12-01T00:00:00.000Z");
+    await demande("dem-ouverte", "recue", null);
+    // Entrainements IA : un de 200 jours (listes nominatives videes, mesures gardees), un de 10 jours (garde tel quel).
+    const resultatIa = {
+      pires: [{ matchId: "x", manques: [{ nom: "ANCIEN Pierre", proba: 0.1 }], fauxPositifs: [] }],
+      difficiles: [{ nom: "OUBLIE Marc", equipe: "OL", matchs: 8 }],
+      global: { modele: { onze: 0.7 } },
+    };
+    const ia = ds.getRepository(IaEntrainement);
+    await ia.insert({
+      id: "ia-vieux",
+      statut: "termine",
+      options: { optimiser: false, saisonIds: null },
+      resultat: resultatIa,
+      creeLe: "2026-05-31T00:00:00.000Z",
+    } as any);
+    await ia.insert({
+      id: "ia-recent",
+      statut: "termine",
+      options: { optimiser: false, saisonIds: null },
+      resultat: resultatIa,
+      creeLe: "2026-12-07T00:00:00.000Z",
+    } as any);
+    // Un rapport de scouting signe du nom du compte a supprimer (dans son club) : la signature disparait avec le compte.
+    const compteSigne = await ds.getRepository(Utilisateur).findOneByOrFail({ id: ids.vieuxCompte });
+    await ds.getRepository(RapportScouting).insert({
+      id: "rap-signe",
+      clubId: m.ol.id,
+      equipeNom: "Mions",
+      auteur: `${compteSigne.prenom} ${compteSigne.nom}`,
+      commentaires: "RAS",
+      joueursSuspendus: [],
+      joueursCles: [],
+      forces: [],
+      faiblesses: [],
+      resultats: [],
+      dernier11: [],
+    } as any);
+    // Un bilan signe du compte a supprimer : il reste, sans signature.
+    await ds
+      .getRepository(BilanMatch)
+      .insert({ id: "bilan-vieux-compte", matchId: m.m26.id, clubId: m.ol.id, positifs: "RAS", auteurId: ids.vieuxCompte } as any);
     ids.admin = (await t.compte({ login: "CADMIN01", role: "admin", desactiveLe: "2020-01-01T00:00:00.000Z" } as any)).user.id;
   });
   afterAll(() => t.fermer());
@@ -103,6 +199,14 @@ describe("purge de conservation (base)", () => {
     expect(bilan.simulation).toBe(true);
     expect(bilan.blessuresSupprimees).toBeGreaterThanOrEqual(1);
     expect(bilan.comptesSupprimes).toBeGreaterThanOrEqual(1);
+    expect(bilan).toMatchObject({
+      invitationsExpireesSupprimees: 1,
+      demandesDroitsSupprimees: 1,
+      adminsInactifs: 1,
+      resultatsIaAllegesDesNoms: 1,
+    });
+    expect(await t.ds.getRepository(InvitationDirect).findOneBy({ id: "inv-vieille" })).not.toBeNull();
+    expect(await t.ds.getRepository(DemandeDroit).findOneBy({ id: "dem-vieille" })).not.toBeNull();
     expect(await t.ds.getRepository(Blessure).findOneBy({ id: ids.vieilleBlessure })).not.toBeNull();
     expect((await t.ds.getRepository(Composition).findOneBy({ id: ids.compoVieille }))?.nom).toBe("ANCIEN");
   });
@@ -141,12 +245,46 @@ describe("purge de conservation (base)", () => {
     expect(await users.findOneBy({ id: ids.compteRecent })).not.toBeNull();
     expect(await users.findOneBy({ id: ids.admin })).not.toBeNull();
 
+    // Direct : nom et identifiants retires ; invitations expirees depuis longtemps et demandes anciennes supprimees ; le reste garde.
+    expect(await ds.getRepository(EvenementDirect).findOneBy({ id: "direct-vieux" })).toMatchObject({
+      joueurId: null,
+      joueurNom: null,
+      joueur2Id: null,
+      joueur2Nom: null,
+    });
+    const invitations = ds.getRepository(InvitationDirect);
+    expect(await invitations.findOneBy({ id: "inv-vieille" })).toBeNull();
+    expect(await invitations.findOneBy({ id: "inv-recente" })).not.toBeNull();
+    expect(await invitations.findOneBy({ id: "inv-valable" })).not.toBeNull();
+    const demandes = ds.getRepository(DemandeDroit);
+    expect(await demandes.findOneBy({ id: "dem-vieille" })).toBeNull();
+    expect(await demandes.findOneBy({ id: "dem-recente" })).not.toBeNull();
+    expect(await demandes.findOneBy({ id: "dem-ouverte" })).not.toBeNull();
+    // IA : l'entrainement ancien perd ses listes nominatives mais garde ses mesures ; le recent reste entier.
+    const iaRepo = ds.getRepository(IaEntrainement);
+    const ancien = await iaRepo.findOneByOrFail({ id: "ia-vieux" });
+    expect(ancien.resultat).toMatchObject({ pires: [], difficiles: [], global: { modele: { onze: 0.7 } } });
+    expect((await iaRepo.findOneByOrFail({ id: "ia-recent" })).resultat?.difficiles).toHaveLength(1);
+    expect((await ds.getRepository(RapportScouting).findOneByOrFail({ id: "rap-signe" })).auteur).toBeNull();
+    // Le compte supprime laisse son contenu au club, sans signature.
+    expect(await ds.getRepository(BilanMatch).findOneBy({ id: "bilan-vieux-compte" })).toMatchObject({ auteurId: null, positifs: "RAS" });
+    expect((await ds.getRepository(EvenementDirect).findOneBy({ id: "direct-vieux" }))?.auteurId).toBeNull();
+    expect(bilan.adminsInactifs).toBe(1);
+
     // Chaque passage laisse une trace, meme sans rien a purger ; la suppression d'un compte a la sienne.
     const traces = await ds.getRepository(JournalAudit).find();
     expect(traces.filter((x: any) => x.action === "conservation.purge").length).toBeGreaterThanOrEqual(2);
     expect(traces.some((x: any) => x.action === "compte.suppression" && String(x.cible).includes(ids.vieuxCompte))).toBe(true);
     // Un second passage ne trouve plus rien : la purge est stable.
     const second = await svc.purger(LE, DUREES, false);
-    expect(second.blessuresSupprimees + second.lignesFeuillesAnonymisees + second.joueursAnonymises + second.comptesSupprimes).toBe(0);
+    expect(
+      second.blessuresSupprimees +
+        second.lignesFeuillesAnonymisees +
+        second.joueursAnonymises +
+        second.comptesSupprimes +
+        second.invitationsExpireesSupprimees +
+        second.demandesDroitsSupprimees +
+        second.resultatsIaAllegesDesNoms,
+    ).toBe(0);
   });
 });

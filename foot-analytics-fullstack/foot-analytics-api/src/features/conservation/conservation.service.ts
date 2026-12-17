@@ -21,6 +21,9 @@ import { In, LessThan, Repository } from "typeorm";
 import { BilanMatch } from "@/features/apres-match/bilan-match.entity";
 import { NoteJoueurMatch } from "@/features/apres-match/note-joueur-match.entity";
 import { ObservationAdversaire } from "@/features/apres-match/observation-adversaire.entity";
+import { cleNom } from "@/features/acces/mineurs";
+import { DemandeDroit } from "@/features/demandes-droits/demande-droit.entity";
+import { IaEntrainement } from "@/features/ia/ia-entrainement.entity";
 import { EffacementsService } from "@/features/effacements/effacements.service";
 import { JournalAuditService } from "@/features/audit/journal-audit.service";
 import { Session } from "@/features/auth/session.entity";
@@ -73,6 +76,14 @@ export interface BilanPurge {
   comptesSupprimes: number;
   /** Marqueurs de la liste de suppression arrives a terme (meme duree que les feuilles de match). */
   marqueursEffacementSupprimes: number;
+  /** Invitations au direct expirees depuis plus de 30 jours (leur libelle est le nom ou le role d'une personne). */
+  invitationsExpireesSupprimees: number;
+  /** Demandes de droits closes depuis plus de 3 ans. */
+  demandesDroitsSupprimees: number;
+  /** Comptes administrateur sans activite depuis plus de 12 mois : a revoir (jamais supprimes automatiquement). */
+  adminsInactifs: number;
+  /** Entrainements IA de plus de 90 jours dont les listes nominatives (joueurs mal lus, pires feuilles) ont ete videes. */
+  resultatsIaAllegesDesNoms: number;
 }
 
 interface Periode {
@@ -110,6 +121,8 @@ export class ConservationService implements OnApplicationBootstrap, OnModuleDest
     @InjectRepository(Exercice) private exercices: Repository<Exercice>,
     private journal: JournalAuditService,
     private effacements: EffacementsService,
+    @InjectRepository(DemandeDroit) private demandes: Repository<DemandeDroit>,
+    @InjectRepository(IaEntrainement) private entrainementsIa: Repository<IaEntrainement>,
   ) {}
 
   onApplicationBootstrap() {
@@ -141,6 +154,10 @@ export class ConservationService implements OnApplicationBootstrap, OnModuleDest
     const joueursAnonymises = await this.anonymiserJoueurs(maintenant, durees, periode, simulation);
     const comptes = await this.supprimerComptes(maintenant, durees, simulation);
     const marqueursEffacementSupprimes = await this.purgerMarqueurs(maintenant, durees, simulation);
+    const invitationsExpireesSupprimees = await this.purgerInvitationsExpirees(maintenant, simulation);
+    const demandesDroitsSupprimees = await this.purgerDemandesDroits(maintenant, simulation);
+    const adminsInactifs = await this.compterAdminsInactifs(maintenant);
+    const resultatsIaAllegesDesNoms = await this.alegerResultatsIa(maintenant, simulation);
     const bilan: BilanPurge = {
       simulation,
       blessuresSupprimees,
@@ -151,6 +168,10 @@ export class ConservationService implements OnApplicationBootstrap, OnModuleDest
       joueursAnonymises,
       comptesSupprimes: comptes.length,
       marqueursEffacementSupprimes,
+      invitationsExpireesSupprimees,
+      demandesDroitsSupprimees,
+      adminsInactifs,
+      resultatsIaAllegesDesNoms,
     };
     this.log.log(
       `Purge de conservation${simulation ? " (simulation)" : ""} : ${bilan.blessuresSupprimees} blessure(s), ` +
@@ -229,8 +250,12 @@ export class ConservationService implements OnApplicationBootstrap, OnModuleDest
         select: { id: true, joueur: true, joueur2: true, motif: true },
       });
       const aEvts = evts.filter((e) => e.joueur !== NOM_ANONYME || e.joueur2 || e.motif).map((e) => e.id);
-      const directs = await this.direct.find({ where: { matchId: In(lot) }, select: { id: true, joueurNom: true, joueur2Nom: true } });
-      const aDirects = directs.filter((e) => e.joueurNom || e.joueur2Nom).map((e) => e.id);
+      const directs = await this.direct.find({
+        where: { matchId: In(lot) },
+        select: { id: true, joueurNom: true, joueur2Nom: true, joueurId: true, joueur2Id: true },
+      });
+      // Les noms ET les identifiants de joueur : un identifiant reste une donnee personnelle tant que la fiche existe.
+      const aDirects = directs.filter((e) => e.joueurNom || e.joueur2Nom || e.joueurId || e.joueur2Id).map((e) => e.id);
       lignes += aCompos.length + aEvts.length + aDirects.length;
       const parMatch = { matchId: In(lot) };
       supprimees +=
@@ -242,7 +267,8 @@ export class ConservationService implements OnApplicationBootstrap, OnModuleDest
       if (simulation) continue;
       for (const ids of paquets(aCompos)) await this.compos.update({ id: In(ids) }, { nom: NOM_ANONYME, prenom: NUL, licence: NUL });
       for (const ids of paquets(aEvts)) await this.evenements.update({ id: In(ids) }, { joueur: NOM_ANONYME, joueur2: NUL, motif: NUL });
-      for (const ids of paquets(aDirects)) await this.direct.update({ id: In(ids) }, { joueurNom: null, joueur2Nom: null });
+      for (const ids of paquets(aDirects))
+        await this.direct.update({ id: In(ids) }, { joueurNom: null, joueur2Nom: null, joueurId: null, joueur2Id: null });
       for (const repo of [this.notes, this.bilans, this.observations, this.invitations, this.tactiques] as Repository<{
         matchId: string;
       }>[]) {
@@ -331,13 +357,62 @@ export class ConservationService implements OnApplicationBootstrap, OnModuleDest
     return inactifs.length;
   }
 
+  /** Invitations au direct expirees depuis 30 jours : le lien ne sert plus, le libelle (nom ou role de la personne) non plus. */
+  private async purgerInvitationsExpirees(maintenant: Date, simulation: boolean): Promise<number> {
+    const avant = new Date(maintenant.getTime() - 30 * JOUR_MS).toISOString();
+    const lignes = await this.invitations.find({ where: { expireLe: LessThan(avant) }, select: { id: true } });
+    if (!simulation) for (const lot of paquets(lignes.map((i) => i.id))) await this.invitations.delete({ id: In(lot) });
+    return lignes.length;
+  }
+
+  /** Les demandes de droits closes depuis plus de 3 ans (preuve du respect des delais) : reference, type et dates, sans nom. */
+  private async purgerDemandesDroits(maintenant: Date, simulation: boolean): Promise<number> {
+    const avant = new Date(Date.UTC(maintenant.getUTCFullYear() - 3, maintenant.getUTCMonth(), maintenant.getUTCDate())).toISOString();
+    const lignes = await this.demandes.find({ where: { traiteeLe: LessThan(avant) }, select: { id: true } });
+    if (!simulation) for (const lot of paquets(lignes.map((d) => d.id))) await this.demandes.delete({ id: In(lot) });
+    return lignes.length;
+  }
+
+  /**
+   * Un entrainement IA garde, avec ses mesures, deux listes nominatives : les feuilles les moins bien predites (noms des joueurs
+   * manques ou predits a tort) et les joueurs les plus difficiles a lire. Utiles pour comprendre un modele recent ; au-dela de 90
+   * jours, seules les mesures restent.
+   */
+  private async alegerResultatsIa(maintenant: Date, simulation: boolean): Promise<number> {
+    const avant = new Date(maintenant.getTime() - 90 * JOUR_MS).toISOString();
+    const runs = await this.entrainementsIa.find({ where: { creeLe: LessThan(avant) }, select: { id: true, resultat: true } });
+    const aAleger = runs.filter((r) => (r.resultat?.pires?.length ?? 0) > 0 || (r.resultat?.difficiles?.length ?? 0) > 0);
+    if (!simulation)
+      for (const r of aAleger) await this.entrainementsIa.update({ id: r.id }, { resultat: { ...r.resultat!, pires: [], difficiles: [] } });
+    return aAleger.length;
+  }
+
+  /** Revue des administrateurs : combien n'ont pas servi depuis un an. Jamais supprimes seuls (le dernier garde l'acces) : la trace de la purge le dit. */
+  private async compterAdminsInactifs(maintenant: Date): Promise<number> {
+    const avant = new Date(Date.UTC(maintenant.getUTCFullYear() - 1, maintenant.getUTCMonth(), maintenant.getUTCDate())).toISOString();
+    const admins = await this.users.find({ where: { role: "admin" }, select: { id: true, derniereActivite: true } });
+    return admins.filter((u) => !u.derniereActivite || u.derniereActivite < avant).length;
+  }
+
   /** Les comptes a supprimer ; supprimes hors simulation, avec leurs sessions, et leur nom retire de leurs exercices. */
   private async supprimerComptes(maintenant: Date, d: DureesConservation, simulation: boolean): Promise<string[]> {
-    const comptes = await this.users.find({ select: { id: true, role: true, desactiveLe: true } });
-    const aSupprimer = comptes.filter((u) => compteASupprimer(u, maintenant, d.compteDesactiveMois)).map((u) => u.id);
+    const comptes = await this.users.find({ select: { id: true, role: true, desactiveLe: true, nom: true, prenom: true, clubId: true } });
+    const concernes = comptes.filter((u) => compteASupprimer(u, maintenant, d.compteDesactiveMois));
+    const aSupprimer = concernes.map((u) => u.id);
     if (!simulation) {
+      // Un rapport de scouting signe du nom du compte, dans le club du compte : la signature (texte libre) disparait.
+      for (const u of concernes.filter((x) => x.clubId)) {
+        const formes = new Set([cleNom(`${u.prenom} ${u.nom}`), cleNom(`${u.nom} ${u.prenom}`)]);
+        for (const r of await this.scouting.find({ where: { clubId: u.clubId }, select: { id: true, auteur: true } }))
+          if (r.auteur && formes.has(cleNom(r.auteur))) await this.scouting.update({ id: r.id }, { auteur: NUL });
+      }
       for (const lot of paquets(aSupprimer)) {
         await this.exercices.update({ auteurId: In(lot) }, { auteurId: null, auteurNom: null });
+        // Meme regle que l'effacement d'un compte (droits) : le contenu reste au club, la signature disparait.
+        for (const repo of [this.bilans, this.observations, this.notes, this.direct] as Repository<{ auteurId: string | null }>[])
+          await repo.update({ auteurId: In(lot) } as never, { auteurId: null } as never);
+        await this.users.update({ createdById: In(lot) }, { createdById: NUL });
+        await this.demandes.update({ signalePar: In(lot) }, { signalePar: NUL });
         await this.sessions.delete({ utilisateurId: In(lot) });
         await this.users.delete({ id: In(lot) });
       }
