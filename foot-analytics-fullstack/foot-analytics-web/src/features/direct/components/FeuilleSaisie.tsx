@@ -15,10 +15,11 @@ import {
 } from "../lib/actions";
 import { libelleMinute } from "../lib/chrono";
 import type { Cote, JoueurDirect } from "../lib/direct-types";
-import { aUnCadre, manque, Saisie } from "../lib/saisie";
+import { aPosition, aUnCadre, manque, Saisie } from "../lib/saisie";
 import type { EtatCompo } from "../lib/compo-direct";
 import { ChoixJoueur } from "./ChoixJoueur";
 import { CadreBut, TerrainZones } from "./TerrainZones";
+import { TerrainTir } from "./TerrainTir";
 
 type Vue = Etape | "passeur" | "recap";
 
@@ -121,7 +122,12 @@ export function FeuilleSaisie({
                   <span className="text-sm font-semibold text-ink">{def.type === "tir" || def.type === "coup_franc" ? "D'où part le tir ?" : "Où ?"}</span>
                   {saisie.zoneTier !== null && saisie.zoneCouloir !== null && <span className="text-xs font-semibold text-accent">{nomZone(saisie.zoneTier, saisie.zoneCouloir).replace(" · ", " · ").toLowerCase().replace(/^./, (c) => c.toUpperCase())}</span>}
                 </div>
-                <TerrainZones tier={saisie.zoneTier} couloir={saisie.zoneCouloir} onChoisir={(t, c) => maj({ zoneTier: t, zoneCouloir: c })} />
+                {aPosition(def.type)
+                  ? <TerrainTir
+                      position={saisie.posX !== null && saisie.posY !== null ? { posX: saisie.posX, posY: saisie.posY } : null}
+                      zone={saisie.zoneTier !== null && saisie.zoneCouloir !== null ? { tier: saisie.zoneTier, couloir: saisie.zoneCouloir } : null}
+                      onChoisir={(p, z) => maj({ posX: p?.posX ?? null, posY: p?.posY ?? null, zoneTier: z?.tier ?? null, zoneCouloir: z?.couloir ?? null })} />
+                  : <TerrainZones tier={saisie.zoneTier} couloir={saisie.zoneCouloir} onChoisir={(t, c) => maj({ zoneTier: t, zoneCouloir: c })} />}
               </div>
             )}
             {def.resultats && (

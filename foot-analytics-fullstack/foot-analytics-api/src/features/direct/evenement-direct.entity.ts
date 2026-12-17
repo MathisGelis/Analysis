@@ -30,6 +30,9 @@ export class EvenementDirect {
   @Column({ type: "int", nullable: true }) zoneTier: number | null;
   @Column({ type: "int", nullable: true }) zoneCouloir: number | null;
   @Column({ type: "int", nullable: true }) zoneCadre: number | null;
+  /** Position exacte d'un tir, sur le terrain entier vu de l'equipe qui joue : posX de 0 (son but) a 1 (le but adverse), posY de 0 (gauche) a 1 (droite). Absente des tirs saisis par zone. */
+  @Column({ name: "pos_x", type: "float", nullable: true }) posX: number | null;
+  @Column({ name: "pos_y", type: "float", nullable: true }) posY: number | null;
   /** Le contexte du jeu (attaque placee, recuperation haute, CPA...) : une liste de libelles courts, choisis par le staff. */
   @Column({ type: "simple-json" }) contextes: string[];
   @Column({ type: "varchar", nullable: true }) auteurId: string | null;

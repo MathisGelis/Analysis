@@ -19,6 +19,9 @@ export interface Saisie {
   zoneTier: number | null;
   zoneCouloir: number | null;
   zoneCadre: number | null;
+  /** Position exacte du tir quand elle est pointee sur le terrain a l'echelle. */
+  posX: number | null;
+  posY: number | null;
   resultat: string | null;
   contextes: string[];
 }
@@ -26,9 +29,12 @@ export interface Saisie {
 export function saisieInitiale(actionId: string, cote: Cote, periode: number, minute: number): Saisie {
   return {
     actionId, cote, periode, minute, joueurNumero: null, joueurNom: null, joueurId: null, joueur2Numero: null, joueur2Nom: null, joueur2Id: null,
-    zoneTier: null, zoneCouloir: null, zoneCadre: null, resultat: action(actionId).resultatInitial ?? null, contextes: [],
+    zoneTier: null, zoneCouloir: null, zoneCadre: null, posX: null, posY: null, resultat: action(actionId).resultatInitial ?? null, contextes: [],
   };
 }
+
+/** Seuls un tir et un coup franc se placent a l'echelle (le xG en depend). */
+export const aPosition = (type: string): boolean => type === "tir" || type === "coup_franc";
 
 /** Le tir a une zone du cadre quand il est cadre ou marque. */
 export const aUnCadre = (resultat: string | null): boolean => resultat === "but" || resultat === "cadre" || resultat === "arrete";
@@ -61,6 +67,8 @@ export function versEvenement(s: Saisie, id: string): SaisieEvenement {
     joueur2Id: def.etapes.includes("joueur2") || def.roleJoueur2 ? s.joueur2Id : null,
     zoneTier: zone ? s.zoneTier : null, zoneCouloir: zone ? s.zoneCouloir : null,
     zoneCadre: def.terrain && aUnCadre(resultat) ? s.zoneCadre : null,
+    posX: zone && aPosition(def.type) ? s.posX : null,
+    posY: zone && aPosition(def.type) ? s.posY : null,
     contextes: def.contexte ? s.contextes : [],
   };
 }
@@ -75,6 +83,6 @@ export function saisieDepuisEvenement(e: EvenementDirect): Saisie {
     actionId: actionDe(e), cote: e.cote, periode: e.periode, minute: e.minute,
     joueurNumero: e.joueurNumero, joueurNom: e.joueurNom, joueurId: e.joueurId,
     joueur2Numero: e.joueur2Numero, joueur2Nom: e.joueur2Nom, joueur2Id: e.joueur2Id,
-    zoneTier: e.zoneTier, zoneCouloir: e.zoneCouloir, zoneCadre: e.zoneCadre, resultat: e.resultat, contextes: [...e.contextes],
+    zoneTier: e.zoneTier, zoneCouloir: e.zoneCouloir, zoneCadre: e.zoneCadre, posX: e.posX ?? null, posY: e.posY ?? null, resultat: e.resultat, contextes: [...e.contextes],
   };
 }

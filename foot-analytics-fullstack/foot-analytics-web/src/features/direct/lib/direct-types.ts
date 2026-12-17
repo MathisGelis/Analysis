@@ -26,6 +26,9 @@ export interface EvenementDirect {
   zoneTier: number | null;
   zoneCouloir: number | null;
   zoneCadre: number | null;
+  /** Position exacte d'un tir (0 = son but ... 1 = but adverse ; 0 = gauche ... 1 = droite) ; absente des tirs saisis par zone. */
+  posX?: number | null;
+  posY?: number | null;
   contextes: string[];
   /** Fabrique par le serveur ; absent tant que l'evenement n'a pas fait l'aller-retour. */
   minuteAffichee?: string;
