@@ -2186,7 +2186,6 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             dateDebut: string;
-            details: string;
             gravite: string;
             id: string;
             joueurId: string;
@@ -3067,13 +3066,15 @@ export interface components {
         };
         UpsertBlessureDto: {
             dateDebut?: string;
-            details?: string;
             forcer?: boolean;
-            gravite?: string;
+            /** @enum {string} */
+            gravite?: "Legere" | "Moyenne" | "Grave";
             joueurId: string;
-            localisation?: string;
+            /** @enum {string} */
+            localisation?: "Tete" | "Cou" | "Epaule gauche" | "Epaule droite" | "Torse" | "Dos" | "Cotes" | "Abdomen" | "Bras gauche" | "Bras droit" | "Coude gauche" | "Coude droit" | "Poignet gauche" | "Poignet droit" | "Main gauche" | "Main droite" | "Hanche gauche" | "Hanche droite" | "Bassin" | "Aine" | "Cuisse gauche" | "Cuisse droite" | "Ischio-jambier gauche" | "Ischio-jambier droit" | "Quadriceps gauche" | "Quadriceps droit" | "Adducteurs" | "Genou gauche" | "Genou droit" | "Mollet gauche" | "Mollet droit" | "Tibia gauche" | "Tibia droit" | "Cheville gauche" | "Cheville droite" | "Pied gauche" | "Pied droit" | "Talon gauche" | "Talon droit" | "Epaule" | "Bras" | "Coude" | "Poignet" | "Main" | "Hanche" | "Cuisse" | "Ischio-jambier" | "Quadriceps" | "Genou" | "Mollet" | "Tibia" | "Cheville" | "Pied" | "Talon";
             retourEstime?: string;
-            statut?: string;
+            /** @enum {string} */
+            statut?: "Indisponible" | "Reprise" | "Retabli";
         };
         UpsertClubDto: {
             abbr?: string;

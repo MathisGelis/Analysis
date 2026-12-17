@@ -5,8 +5,8 @@
 // - Joueur (preselect ou liste)
 // - Date debut
 // - Date retour (optionnel — vide tant que blessure en cours)
-// - Region (select des parties du corps, alignees sur CorpsHumain)
-// - Details (textarea libre — "IRM prevu", "Reprise progressive"...)
+// - Region (select des parties du corps, alignees sur CorpsHumain) et gravite (liste)
+// Aucun texte libre ni diagnostic : l'application suit la disponibilite d'un joueur, elle ne tient pas un dossier medical.
 //
 // Le statut est derive automatiquement : si date de retour < aujourd'hui
 // -> "Retabli", sinon "Indisponible".
@@ -43,8 +43,6 @@ const REGIONS = [
   ]},
   { group: "Genou", items: [
     "Genou gauche", "Genou droit",
-    "Ligament croise gauche", "Ligament croise droit",
-    "Menisque gauche", "Menisque droit",
   ]},
   { group: "Jambe", items: [
     "Mollet gauche", "Mollet droit",
@@ -58,6 +56,12 @@ const REGIONS = [
 ];
 
 const STATUTS = ["Indisponible", "Reprise", "Retabli"];
+const OPTIONS_GRAVITES: OptionSelect[] = [
+  { valeur: "", libelle: "— Non précisée —" },
+  { valeur: "Legere", libelle: "Légère" },
+  { valeur: "Moyenne", libelle: "Moyenne" },
+  { valeur: "Grave", libelle: "Grave" },
+];
 const OPTIONS_STATUTS = optionsSimples(STATUTS);
 const OPTIONS_REGIONS: OptionSelect[] = [
   { valeur: "", libelle: "— Sélectionne —" },
@@ -96,7 +100,7 @@ export function BlessureModal({ open, onClose, onSaved, blessure, joueurs, joueu
     dateDebut: blessure?.dateDebut ?? today,
     retourEstime: blessure?.retourEstime ?? "",
     statut: blessure?.statut ?? "Indisponible",
-    details: blessure?.details ?? "",
+    gravite: blessure?.gravite ?? "",
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -112,7 +116,7 @@ export function BlessureModal({ open, onClose, onSaved, blessure, joueurs, joueu
       dateDebut: blessure?.dateDebut ?? today,
       retourEstime: blessure?.retourEstime ?? "",
       statut: blessure?.statut ?? "Indisponible",
-      details: blessure?.details ?? "",
+      gravite: blessure?.gravite ?? "",
     });
     setError(null);
     setConflits([]);
@@ -149,17 +153,20 @@ export function BlessureModal({ open, onClose, onSaved, blessure, joueurs, joueu
     setError(null);
     setConflits([]);
     if (!form.joueurId) { setError("Sélectionne un joueur."); return; }
-    if (!form.localisation) { setError("Sélectionne une région."); return; }
+    // A la modification, un compte qui ne voit pas la zone (educateur) la laisse vide : le serveur garde celle qui est enregistree.
+    if (!isEdit && !form.localisation) { setError("Sélectionne une région."); return; }
     if (!form.dateDebut) { setError("Date de début requise."); return; }
 
     // Le nom du joueur n'est pas recopie dans la blessure (minimisation) : il se lit sur sa fiche.
     const payload = {
       joueurId: form.joueurId,
-      localisation: form.localisation || undefined,
+      // A la modification, une valeur inchangee n'est pas renvoyee : une donnee ancienne (hors liste) ne bloque pas l'enregistrement,
+      // et un compte qui ne voit pas la zone ne la remplace pas par du vide.
+      localisation: (isEdit && form.localisation === (blessure.localisation ?? "")) || !form.localisation ? undefined : form.localisation,
       dateDebut: form.dateDebut || undefined,
       retourEstime: form.retourEstime || undefined,
-      statut: form.statut || undefined,
-      details: form.details || undefined,
+      statut: (isEdit && form.statut === blessure.statut) || !form.statut ? undefined : form.statut,
+      gravite: (isEdit && form.gravite === (blessure.gravite ?? "")) || !form.gravite ? undefined : form.gravite,
       // Confirmation explicite d'un chevauchement deja signale.
       ...(forcer ? { forcer: true } : {}),
     };
@@ -221,16 +228,17 @@ export function BlessureModal({ open, onClose, onSaved, blessure, joueurs, joueu
           />
         </Field>
 
-        {/* Details */}
-        <Field label="Détails (notes, examen prévu...)">
-          <textarea
-            value={form.details}
-            onChange={(e) => set("details", e.target.value)}
-            placeholder="Ex : IRM prévu le 12/04, reprise course progressive..."
-            rows={3}
-            className="select-fm resize-none"
+        {/* Gravite */}
+        <Field label="Gravité (facultatif)">
+          <Select
+            valeur={form.gravite} onChange={(v) => set("gravite", v)} ariaLabel="Gravité"
+            className="select-fm" options={OPTIONS_GRAVITES}
           />
         </Field>
+
+        <p className="text-[11px] text-faint" data-testid="avertissement-sante">
+          Ne note aucun diagnostic ni détail médical : la zone, le statut et les dates suffisent pour suivre la disponibilité du joueur.
+        </p>
 
         {error && (
           <div className="text-xs text-danger bg-danger/10 border border-danger/30 rounded px-3 py-2">
@@ -246,9 +254,7 @@ export function BlessureModal({ open, onClose, onSaved, blessure, joueurs, joueu
             <ul className="list-disc pl-4 text-muted">
               {conflits.map((c) => (
                 <li key={c.id}>
-                  {c.localisation ?? "Zone non précisée"}
-                  {" · "}{c.dateDebut ?? "?"} → {c.retourEstime ?? "en cours"}
-                  {c.memeZone && <span className="text-danger"> · même zone (doublon probable)</span>}
+                  {c.dateDebut ?? "?"} → {c.retourEstime ?? "en cours"} · {c.statut ?? "statut inconnu"}
                 </li>
               ))}
             </ul>

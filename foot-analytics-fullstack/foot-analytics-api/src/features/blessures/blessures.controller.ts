@@ -16,6 +16,7 @@ import { ContexteAcces } from "@/features/acces/contexte-acces";
 import { JournalAuditService } from "@/features/audit/journal-audit.service";
 
 import { Blessure } from "./blessure.entity";
+import { ROLES_DETAIL_MEDICAL } from "./referentiel-blessures";
 import { UpsertBlessureDto } from "./blessures.dto";
 import { BlessuresService } from "./blessures.service";
 
@@ -35,6 +36,14 @@ export class BlessuresController {
       throw new NotFoundException(`Blessure ${id} introuvable`);
     }
     return b;
+  }
+
+  /**
+   * La disponibilite (statut, dates, retour estime) est pour tout le staff ; la zone et la gravite, plus medicales, ne sont montrees
+   * qu'aux referents et a l'administrateur. Les autres comptes du club les recoivent vides.
+   */
+  private pourCompte<T extends Pick<Blessure, "localisation" | "gravite">>(ctx: ContexteAcces, b: T): T {
+    return ROLES_DETAIL_MEDICAL.includes(ctx.compte.role) ? b : { ...b, localisation: null as never, gravite: null as never };
   }
 
   private tracer(
@@ -60,13 +69,13 @@ export class BlessuresController {
       cibleClubId: ctx.clubId,
       details: { nombre: miennes.length, joueurId: joueurId ?? null },
     });
-    return miennes;
+    return miennes.map((b) => this.pourCompte(ctx, b));
   }
 
   @Get(":id") async get(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     const b = await this.exigerBlessure(ctx, id);
     await this.tracer(ctx, "medical.lecture", b);
-    return b;
+    return this.pourCompte(ctx, b);
   }
 
   @Post() async create(@Acces() ctx: ContexteAcces, @Body() dto: UpsertBlessureDto) {
@@ -75,7 +84,7 @@ export class BlessuresController {
     // Le club qui saisit est le proprietaire de la donnee (l'administrateur saisit pour le club du joueur).
     const cree = await this.svc.create({ ...dto, clubId: ctx.admin ? joueur.clubId : ctx.clubId });
     await this.tracer(ctx, "medical.ecriture", cree, { operation: "creation" });
-    return cree;
+    return this.pourCompte(ctx, cree);
   }
 
   @Patch(":id") async update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: UpsertBlessureDto) {
@@ -84,7 +93,7 @@ export class BlessuresController {
     if (dto.dateDebut !== undefined && !ctx.voitDate(dto.dateDebut)) throw new NotFoundException("Saison introuvable");
     const maj = await this.svc.update(id, dto);
     await this.tracer(ctx, "medical.ecriture", maj, { operation: "modification" });
-    return maj;
+    return this.pourCompte(ctx, maj);
   }
 
   @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {

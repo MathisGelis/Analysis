@@ -83,6 +83,18 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
 - Conditions d'utilisation versionnées, acceptées à la première connexion (et à chaque nouvelle version).
 - `isolation-clubs.http.spec.ts` : toutes les routes de lecture, pour chaque rôle des deux clubs, plus l'export PowerPoint.
 
+## Données de santé : disponibilité seulement
+
+- Une blessure = une zone du corps (liste), une gravité (Légère, Moyenne, Grave), un statut (Indisponible, Reprise, Rétabli) et des
+  dates. **Aucun texte libre ni diagnostic** : le champ de commentaire est supprimé (migration `SanteSansTexteLibre`, irréversible
+  par choix) et les valeurs sont validées contre des listes (`features/blessures/referentiel-blessures.ts`). Les structures qui valent
+  diagnostic (ligament, ménisque) ne sont plus proposées ; les anciennes saisies sont ramenées au genou, ou effacées si elles ne
+  correspondent à aucune zone de la liste.
+- Disponibilité (statut, dates, retour estimé) : tout le staff du club. Zone et gravité : référents et administrateurs seulement
+  (`ROLES_DETAIL_MEDICAL`, appliqué à toutes les réponses de `/blessures`). La réponse « chevauchement » ne rend jamais la zone.
+- Limite connue : d'autres champs libres peuvent recevoir de l'information de santé (commentaire du joueur, bilans et notes d'après-match,
+  notes de séance) ; un avertissement et une règle de saisie restent à ajouter.
+
 ## 7–8. Minimisation et pipeline FMI
 
 - Colonnes supprimées : `matchs.pdfUrl`, `blessures.joueurNom`, `blessures.risqueRecidive` ; la localisation d'une

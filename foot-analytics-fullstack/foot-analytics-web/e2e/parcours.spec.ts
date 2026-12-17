@@ -405,6 +405,10 @@ test("médical : blessures puis fatigue sur la saison en cours, résumé des ble
   await expect(modaleBlessure.getByRole("heading", { name: "Ajouter une blessure" })).toBeVisible();
   await choisir(modaleBlessure.getByRole("combobox", { name: "Joueur" }), nomJoueur);
   await choisir(modaleBlessure.getByRole("combobox", { name: "Région" }), "Genou gauche");
+  // Pas de commentaire libre : ni zone de texte, ni diagnostic propose (ligament, menisque) ; un avertissement le rappelle.
+  await expect(modaleBlessure.locator("textarea")).toHaveCount(0);
+  await expect(modaleBlessure.getByTestId("avertissement-sante")).toContainText("Ne note aucun diagnostic");
+  await expect(modaleBlessure.getByRole("combobox", { name: "Gravité" })).toBeVisible();
   const largeurModale = await modaleBlessure.evaluate((m) => ({ debordement: m.scrollWidth - m.clientWidth, droite: m.getBoundingClientRect().right, ecran: innerWidth }));
   expect(largeurModale.debordement).toBeLessThanOrEqual(1);
   expect(largeurModale.droite).toBeLessThanOrEqual(largeurModale.ecran);
