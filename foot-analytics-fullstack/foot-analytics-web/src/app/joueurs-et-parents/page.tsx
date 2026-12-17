@@ -90,8 +90,9 @@ export default function JoueursEtParents() {
         <h2>Comment agir</h2>
         <p>
           Tu peux demander à voir tes données, les corriger, les effacer, limiter leur usage ou t&apos;y opposer, et contester un calcul
-          qui te concerne. Écris à : {contact}. Indique ton nom, ton club et, si tu es mineur, qui te représente. Nous répondons
-          sous un mois. Tu peux aussi saisir la CNIL (cnil.fr).
+          qui te concerne. Écris à : {contact}. Indique ton nom, ton club et, si tu es mineur, qui te représente. Ta demande reçoit
+          une référence, et une personne (jamais un calcul) te répond sous un mois, prolongeable de deux mois si elle est complexe.
+          Le staff peut aussi signaler une erreur sur ta fiche depuis l&apos;application. Tu peux enfin saisir la CNIL (cnil.fr).
         </p>
       </section>
     </PageLegale>

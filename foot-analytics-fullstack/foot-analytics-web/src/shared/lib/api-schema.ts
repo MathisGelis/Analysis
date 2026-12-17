@@ -788,6 +788,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/demandes-droits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DemandesDroits_lister"];
+        put?: never;
+        post: operations["DemandesDroits_enregistrer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/demandes-droits/signalements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DemandesDroits_signaler"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/demandes-droits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["DemandesDroits_changerStatut"];
+        trace?: never;
+    };
     "/derivation/classement": {
         parameters: {
             query?: never;
@@ -2442,6 +2490,13 @@ export interface components {
             y: number;
             y2?: number;
         };
+        EnregistrerDemandeDto: {
+            cibleId?: string;
+            /** @enum {string} */
+            objet: "joueur" | "compte" | "score" | "feuille-match" | "autre";
+            /** @enum {string} */
+            type: "acces" | "rectification" | "effacement" | "opposition" | "contestation";
+        };
         EnregistrerExerciceDto: {
             categories: ("U6-U7" | "U8-U9" | "U10-U11" | "U12-U13" | "U14-U15" | "U16-U17" | "U18-U19" | "Seniors" | "Vétérans")[];
             /** @description Administrators only: the club the exercise belongs to */
@@ -2718,6 +2773,10 @@ export interface components {
             login: string;
             password: string;
         };
+        MajDemandeDto: {
+            /** @enum {string} */
+            statut: "recue" | "en_cours" | "traitee" | "refusee";
+        };
         Match: {
             arbitre: string;
             arbitres: components["schemas"]["ArbitreMatch"][];
@@ -2933,6 +2992,11 @@ export interface components {
             refreshToken: string | null;
             token: string;
             user: components["schemas"]["ProfilUtilisateurDto"];
+        };
+        SignalerErreurDto: {
+            /** @enum {string} */
+            categorie: "identite" | "poste" | "statistiques" | "cartons" | "score" | "autre";
+            joueurId: string;
         };
         SousThemeDto: {
             id: string;
@@ -4537,6 +4601,98 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    DemandesDroits_lister: {
+        parameters: {
+            query?: {
+                statut?: "recue" | "en_cours" | "traitee" | "refusee";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    DemandesDroits_enregistrer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnregistrerDemandeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    DemandesDroits_signaler: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignalerErreurDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    DemandesDroits_changerStatut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MajDemandeDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {

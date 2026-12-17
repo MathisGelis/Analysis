@@ -2634,6 +2634,47 @@ test("droits des personnes : retrouver un joueur, apercu, export, effacement con
   expect(JSON.stringify(journal)).not.toContain("DROITEFFACE");
 });
 
+test("demandes de droits : signaler une erreur depuis une fiche joueur, la suivre et la clore dans le registre", async () => {
+  test.setTimeout(120_000);
+  const { token } = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
+  })).json();
+  const appeler = (chemin: string, init: RequestInit = {}) => fetch(`${API_URL}${chemin}`, {
+    ...init, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
+  });
+  const fixtures = JSON.parse(readFileSync(FIXTURES, "utf8")) as { equipeId: string };
+  const cree = await (await appeler(`/joueurs/equipe/${fixtures.equipeId}/create`, {
+    method: "POST", body: JSON.stringify({ prenom: "Mira", nom: "SIGNALEE", poste: "DC", statutMutation: "Pas mutation" }),
+  })).json();
+  const joueur = cree.joueur ?? cree;
+
+  // Depuis la fiche : une categorie, pas de texte libre.
+  await page.goto(`/joueur/${joueur.id}`);
+  await page.waitForLoadState("networkidle");
+  await page.getByTestId("signaler-erreur").click();
+  const fenetre = page.getByTestId("signaler-erreur-modal");
+  await expect(fenetre).toBeVisible();
+  await expect(fenetre.locator("textarea, input[type=text]")).toHaveCount(0);
+  await fenetre.getByRole("button", { name: "Envoyer" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /Signalement enregistré \(DR-\d{4}-\d{4}\)/ })).toBeVisible();
+
+  // Le registre : la demande est reçue, avec une échéance ; on la clôt.
+  await page.goto("/admin/droits");
+  const registre = page.getByTestId("registre-demandes");
+  await expect(registre.getByTestId("registre-liste")).toContainText("Signalement du staff");
+  await expect(registre.getByTestId("registre-liste")).toContainText("échéance dans");
+  expect(await registre.innerText()).not.toContain("SIGNALEE");
+  await registre.getByRole("combobox", { name: /^Statut de DR-/ }).first().click();
+  await page.getByRole("option", { name: "Traitée" }).click();
+  await expect(registre.getByTestId("registre-liste")).toContainText("clôturée le");
+
+  const journal = await (await appeler("/audit?action=demande_droit.*")).json();
+  const actions = journal.items.map((x: { action: string }) => x.action);
+  expect(actions).toEqual(expect.arrayContaining(["demande_droit.signalee", "demande_droit.statut"]));
+  expect(JSON.stringify(journal)).not.toContain("SIGNALEE");
+});
+
 test("mobile : aucune page ne déborde à 390 px de large, les réglages restent accessibles", async () => {
   test.setTimeout(150_000); // quinze pages a charger l'une apres l'autre
   const taille = page.viewportSize() ?? { width: 1280, height: 720 };

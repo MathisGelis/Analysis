@@ -16,6 +16,7 @@ import { AdminOnglets } from "@/shared/ui/AdminOnglets";
 import { useUtilisateur } from "@/features/auth/lib/session-context";
 import { useClubsParId } from "@/features/clubs/lib/clubs-context";
 
+import { RegistreDemandes } from "./RegistreDemandes";
 import { lignesBilan, nomFichierExport, nomPersonne, type TypePersonne } from "../lib/droits";
 
 type Personne = Awaited<ReturnType<typeof api.droitsChercher>>[number];
@@ -116,6 +117,8 @@ export default function DroitsPage() {
       </header>
 
       <AdminOnglets />
+
+      <RegistreDemandes />
 
       <section className="panel space-y-4 p-5">
         <div role="group" aria-label="Type de personne" className="flex gap-2">
