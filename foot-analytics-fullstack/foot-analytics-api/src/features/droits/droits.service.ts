@@ -17,6 +17,7 @@ import { NoteJoueurMatch } from "@/features/apres-match/note-joueur-match.entity
 import { Session } from "@/features/auth/session.entity";
 import { Blessure } from "@/features/blessures/blessure.entity";
 import { anonymisationJoueur, cleFeuille, NOM_ANONYME } from "@/features/conservation/conservation";
+import { EffacementsService } from "@/features/effacements/effacements.service";
 import { EvenementDirect } from "@/features/direct/evenement-direct.entity";
 import { Entrainement } from "@/features/entrainements/entrainement.entity";
 import { Exercice } from "@/features/exercices/exercice.entity";
@@ -73,6 +74,7 @@ export class DroitsService {
     @InjectRepository(Exercice) private exercices: Repository<Exercice>,
     @InjectRepository(JournalAudit) private audit: Repository<JournalAudit>,
     private journal: JournalAuditService,
+    private effacements: EffacementsService,
   ) {}
 
   /** Une trace d'audit ; `noter` n'echoue jamais, on verifie donc qu'elle est bien en base et on le dit sinon (sans donnee personnelle). */
@@ -316,6 +318,13 @@ export class DroitsService {
       await this.blessures.delete({ joueurId: id });
       await this.notes.delete({ joueurId: id });
       await this.saisies.delete({ joueurId: id });
+      // Liste de suppression : une nouvelle importation de la meme feuille ne ramenera pas le nom (empreintes seulement).
+      bilan.marqueursDeSuppression = await this.effacements.enregistrer({
+        clubId: j.clubId ?? null,
+        licence: j.licence ?? null,
+        nom: j.nom,
+        prenom: j.prenom ?? null,
+      });
       await this.joueurs.update({ id }, anonymisationJoueur() as never);
       await this.journal.noter("droits.effacement_joueur", {
         acteur,

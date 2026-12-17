@@ -23,10 +23,12 @@ import { Match } from "@/features/matchs/match.entity";
 import { Saison } from "@/features/saisons/saison.entity";
 import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
 
+import { EffacementsModule } from "@/features/effacements/effacements.module";
 import { ConservationService } from "./conservation.service";
 
 @Module({
   imports: [
+    EffacementsModule,
     TypeOrmModule.forFeature([
       Blessure,
       Saison,

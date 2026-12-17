@@ -177,6 +177,7 @@ fois par an (revue : décembre de chaque année, par l'éditeur). Décisions pri
 | Comptes du staff | désactivés après 12 mois sans connexion, supprimés 12 mois plus tard | Un compte inutilisé est un risque de sécurité ; le délai laisse un retour de saison (arrêt d'un éducateur). Jamais un administrateur. | Éditeur, 17/12/2026 |
 | Sessions | 30 jours sans activité | Sécurité : limite la durée d'un jeton volé. | Éditeur |
 | Journal d'audit (sans nom ni donnée de santé ; IP de connexion seulement) | 12 mois | Enquêter sur un incident récent et détecter les abus ; plus court que la durée de preuve habituelle, choix assumé pour limiter la conservation (adresses IP). À revoir si un litige impose de remonter plus loin. | Éditeur, 17/12/2026 |
+| Marqueurs de suppression (empreintes HMAC, sans nom) | 5 ans après l'effacement (durée des feuilles de match, purge quotidienne) | Empêcher qu'une nouvelle importation de la même feuille ramène le nom d'une personne effacée ; sans nom ni licence lisible. | Éditeur, 17/12/2026 |
 | Registre des demandes de droits | 3 ans après la clôture (purge à automatiser, #105) | Prouver le respect des délais de réponse en cas de contrôle ; sans nom ni texte libre. | Éditeur, 17/12/2026 |
 | Registre des violations | durée de l'activité + prescription | Obligation légale de tenir le registre (RGPD art. 33.5). | Obligation légale |
 | Entraîneurs et arbitres cités sur les feuilles | tant que le service est utilisé | Données publiques des compétitions, non sensibles. | Éditeur (à confirmer par le conseil) |
@@ -197,11 +198,24 @@ un aperçu chiffré. Une opposition se traite comme un effacement. Export et eff
 - Un compte : supprimé avec ses sessions, nom retiré de ses exercices ; jamais un administrateur.
 - **Procédure** (à tenir hors de l'application) : vérifier l'identité du demandeur (un mineur de moins de 15 ans agit par son
   représentant légal), répondre sous un mois, supprimer le fichier d'export après transmission, garder la référence de la demande.
-- **Limites connues** : l'effacement n'est pas durable (une nouvelle importation de la même feuille peut rapporter le nom ; pas de
-  liste de suppression) ; non couverts : rapports de scouting (noms de joueurs clés, suspendus, capitaine, dernier onze),
+- **Liste de suppression** (`features/effacements`, table `effacements_joueurs`) : un effacement retient des **empreintes
+  HMAC-SHA256** (licence ; club + nom + prénom ; nom écrit dans un événement, dans les deux ordres), jamais le nom ni la
+  licence. Ce sont des données **pseudonymisées** : qui détient la clé peut tester si un nom a été effacé. La clé est
+  `ERASURE_HASH_KEY`, propre au serveur et **obligatoire en production** (32 caractères au moins, sinon l'API refuse de démarrer ;
+  hors production, repli sur `JWT_SECRET` puis sur une valeur de développement) : sans elle, une liste de noms ne permet pas de
+  retrouver une personne effacée. La sauvegarder avec les autres secrets : la perdre ou la changer fait perdre la protection. À l'écriture d'une feuille (création ou mise à jour d'un match, donc l'importation FMI), les
+  lignes qui désignent une personne effacée sont neutralisées comme l'effacement l'a fait (« Anonyme », sans prénom ni licence ;
+  un événement ne perd que le champ qui la désigne), et une trace sans nom (`droits.reimport_neutralise`) compte ce qui a été retiré.
+  Même règle d'homonymes qu'à l'effacement : une licence différente n'est jamais touchée ; une personne effacée sans licence est
+  reconnue à son nom dans son club seulement. Les marqueurs sont gardés 5 ans (durée des feuilles de match) puis purgés. Ne jamais
+  changer `ERASURE_HASH_KEY` après coup : les marqueurs existants ne seraient plus reconnus. Limites : un joueur sans club ni
+  licence ne laisse aucun marqueur (le bilan indique 0) ; le marquage n'est pas transactionnel avec une importation en cours
+  (une importation lancée à la seconde de l'effacement peut réécrire le nom, la suivante le neutralise).
+- **Limites connues** : non couverts : rapports de scouting (noms de joueurs clés, suspendus, capitaine, dernier onze),
   commentaires des bilans et observations d'après-match, auteurs (`auteurId`) des notes, bilans et événements d'un compte supprimé ;
   l'export d'un compte ne contient pas le contenu qu'il a écrit ; les lignes d'un match d'un ancien club du joueur ne sont pas
-  cherchées. Le journal d'audit est gardé 12 mois : plus court que la durée habituelle de preuve, à décider.
+  cherchées ; une fiche saisie à la main (sans feuille de match) sous le même nom est une nouvelle fiche, à effacer à son tour.
+  Le journal d'audit est gardé 12 mois : plus court que la durée habituelle de preuve, à décider.
 
 ## Corriger et contester
 
