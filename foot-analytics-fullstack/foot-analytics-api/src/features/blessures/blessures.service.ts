@@ -55,7 +55,7 @@ export class BlessuresService {
    * confirmation plutot que de trancher.
    */
   private async verifierChevauchement(
-    periode: Pick<Blessure, "joueurId" | "dateDebut" | "retourEstime" | "statut" | "localisation">,
+    periode: Pick<Blessure, "joueurId" | "dateDebut" | "retourEstime" | "statut">,
     forcer: boolean | undefined,
     exclureId?: string,
   ) {
@@ -65,14 +65,9 @@ export class BlessuresService {
     throw new ConflictException({
       code: "BLESSURE_CHEVAUCHANTE",
       message: "Cette blessure chevauche une blessure existante du meme joueur.",
-      conflits: conflits.map((c) => ({
-        id: c.id,
-        localisation: c.localisation,
-        dateDebut: c.dateDebut,
-        retourEstime: c.retourEstime,
-        statut: c.statut,
-        memeZone: !!periode.localisation && (c.localisation ?? "").toLowerCase() === periode.localisation.toLowerCase(),
-      })),
+      // Dates et statut seulement : la zone d'une blessure existante n'est jamais rendue ici (un compte qui n'a pas le droit de la lire
+      // pourrait la deviner en provoquant des conflits).
+      conflits: conflits.map((c) => ({ id: c.id, dateDebut: c.dateDebut, retourEstime: c.retourEstime, statut: c.statut })),
     });
   }
 

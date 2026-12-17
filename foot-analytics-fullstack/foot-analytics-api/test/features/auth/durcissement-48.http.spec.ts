@@ -191,24 +191,28 @@ describe("durcissement #48 (HTTP)", () => {
   });
 
   describe("limites des textes libres", () => {
-    it("blessure : details de 2001 caracteres -> 400, de 2000 -> accepte", async () => {
+    it("blessure : aucun texte libre ni valeur hors liste (zone, gravite, statut)", async () => {
       const club = await t.f.club("OL Sud");
       const joueur = await t.f.joueur({ nom: "GENERE", prenom: "Alex", clubId: club.id } as any);
       const admin = await t.compte({ login: "AADMIN", role: "admin" });
-      const corps = (details: string) => ({
+      const corps = (extra: object) => ({
         joueurId: joueur.id,
         localisation: "Dos",
         dateDebut: "2026-10-10",
         statut: "Indisponible",
         forcer: true,
-        details,
+        ...extra,
       });
       const a = t.appel(admin);
-      expect((await a("POST", "/blessures", corps("x".repeat(2001)))).statut).toBe(400);
-      const ok = await a("POST", "/blessures", corps("x".repeat(2000)));
+      expect((await a("POST", "/blessures", corps({ localisation: "Ligament croise gauche" }))).statut).toBe(400); // une structure vaut diagnostic
+      expect((await a("POST", "/blessures", corps({ localisation: "Rupture du ligament croise anterieur" }))).statut).toBe(400);
+      expect((await a("POST", "/blessures", corps({ gravite: "tres tres grave" }))).statut).toBe(400);
+      expect((await a("POST", "/blessures", corps({ statut: "Suspendu" }))).statut).toBe(400); // reserve a l'application
+      const ok = await a("POST", "/blessures", corps({ localisation: "Genou gauche", gravite: "Moyenne" }));
       expect(ok.statut).toBe(201);
-      expect((await a("PATCH", `/blessures/${ok.corps.id}`, corps("y".repeat(2001)))).statut).toBe(400);
-      expect((await a("PATCH", `/blessures/${ok.corps.id}`, corps("y".repeat(2000)))).statut).toBe(200);
+      // Un champ de texte libre n'existe plus : il n'est ni accepte ni conserve.
+      const avecTexte = await a("PATCH", `/blessures/${ok.corps.id}`, { details: "IRM prevu, diagnostic ..." });
+      expect(avecTexte.corps).not.toHaveProperty("details");
     });
 
     it("joueur : commentaire de 2001 caracteres -> 400, de 2000 -> accepte", async () => {

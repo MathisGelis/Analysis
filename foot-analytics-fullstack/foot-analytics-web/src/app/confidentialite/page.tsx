@@ -26,7 +26,9 @@ export default function Confidentialite() {
         <ul>
           <li><strong>Préparation sportive du club</strong> : effectif (nom, prénom, poste, numéro), statistiques de match,
             cartons et suspensions, séances et presences, plans de jeu.</li>
-          <li><strong>Suivi physique et médical</strong> : blessures (localisation, dates, statut, notes) et fatigue estimée.
+          <li><strong>Suivi physique et médical</strong> : blessures (zone du corps, gravité, dates, statut) et fatigue estimée. Aucun diagnostic ni commentaire médical n&apos;est enregistré :
+            seule la disponibilité du joueur est suivie. La zone et la gravité ne sont visibles que des référents du club ; les autres
+            comptes du club ne voient que le statut et les dates.
             Ces données de santé ne sont visibles que des comptes du club qui les a saisies ; elles ne suivent pas un joueur
             qui change de club et ne sortent dans aucune statistique, recherche ni export.</li>
           <li><strong>Analyse du championnat (scouting)</strong> : données des feuilles de match officielles (compositions,

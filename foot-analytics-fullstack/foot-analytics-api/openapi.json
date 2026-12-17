@@ -196,9 +196,6 @@
           "dateDebut": {
             "type": "string"
           },
-          "details": {
-            "type": "string"
-          },
           "gravite": {
             "type": "string"
           },
@@ -227,7 +224,6 @@
           "dateDebut",
           "retourEstime",
           "statut",
-          "details",
           "createdAt"
         ],
         "type": "object"
@@ -3841,26 +3837,88 @@
           "dateDebut": {
             "type": "string"
           },
-          "details": {
-            "maxLength": 2000,
-            "type": "string"
-          },
           "forcer": {
             "type": "boolean"
           },
           "gravite": {
+            "enum": [
+              "Legere",
+              "Moyenne",
+              "Grave"
+            ],
             "type": "string"
           },
           "joueurId": {
             "type": "string"
           },
           "localisation": {
+            "enum": [
+              "Tete",
+              "Cou",
+              "Epaule gauche",
+              "Epaule droite",
+              "Torse",
+              "Dos",
+              "Cotes",
+              "Abdomen",
+              "Bras gauche",
+              "Bras droit",
+              "Coude gauche",
+              "Coude droit",
+              "Poignet gauche",
+              "Poignet droit",
+              "Main gauche",
+              "Main droite",
+              "Hanche gauche",
+              "Hanche droite",
+              "Bassin",
+              "Aine",
+              "Cuisse gauche",
+              "Cuisse droite",
+              "Ischio-jambier gauche",
+              "Ischio-jambier droit",
+              "Quadriceps gauche",
+              "Quadriceps droit",
+              "Adducteurs",
+              "Genou gauche",
+              "Genou droit",
+              "Mollet gauche",
+              "Mollet droit",
+              "Tibia gauche",
+              "Tibia droit",
+              "Cheville gauche",
+              "Cheville droite",
+              "Pied gauche",
+              "Pied droit",
+              "Talon gauche",
+              "Talon droit",
+              "Epaule",
+              "Bras",
+              "Coude",
+              "Poignet",
+              "Main",
+              "Hanche",
+              "Cuisse",
+              "Ischio-jambier",
+              "Quadriceps",
+              "Genou",
+              "Mollet",
+              "Tibia",
+              "Cheville",
+              "Pied",
+              "Talon"
+            ],
             "type": "string"
           },
           "retourEstime": {
             "type": "string"
           },
           "statut": {
+            "enum": [
+              "Indisponible",
+              "Reprise",
+              "Retabli"
+            ],
             "type": "string"
           }
         },

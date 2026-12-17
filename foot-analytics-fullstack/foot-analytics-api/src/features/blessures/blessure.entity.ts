@@ -15,9 +15,7 @@ export class Blessure {
   @Column({ nullable: true }) gravite: string;
   @Column({ nullable: true }) dateDebut: string;
   @Column({ nullable: true }) retourEstime: string;
-  @Column({ nullable: true }) statut: string; // Indisponible/Reprise/Suspendu
-  // Champ texte libre pour notes complementaires : "IRM prevu",
-  // "Recoit physiothérapie", "Reprise progressive", etc.
-  @Column({ type: "text", nullable: true }) details: string;
+  @Column({ nullable: true }) statut: string; // Indisponible/Reprise/Retabli (saisis) ; « Suspendu » existe seulement dans d'anciennes donnees
+  // Aucun champ texte libre : ni diagnostic ni note medicale (voir referentiel-blessures.ts).
   @CreateDateColumn() createdAt: Date;
 }
