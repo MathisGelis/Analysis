@@ -144,6 +144,8 @@ Done when: <verifiable criteria>
 Report: <the exact output format you expect>, 300 words maximum
 ```
 
+If the project uses the doc-fiable plugin (`agent-toolkit.json` at the root, or a `doc-fiable` folder under `.claude/skills`), its comment and documentation rules apply to every agent that writes files, but subagents do not receive them at session start. Add to the Constraints of each `dev-*` and `tester` brief: "Read the `regles.md` of the doc-fiable folder before writing comments or docs." Its checks also run inside the full checks command.
+
 Bad brief: "Implement the challenges feature." Good brief: the template above, filled in with paths, decisions and verifiable criteria.
 
 ## Verdict format (all verifiers)
