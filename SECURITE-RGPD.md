@@ -102,8 +102,17 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
   saison dans une équipe U15 ou plus jeune (`features/acces/mineurs.ts`, ensemble recalculé au plus toutes les 5 minutes).
 - Les autres clubs ne voient que son prénom et l'initiale de son nom (champ `moins15`), via le filtre de visibilité global ; il
   n'est pas retrouvé par son nom (`POST /joueurs/recherche`), ni par la recherche avancée, ni dans le comparateur.
-- Limite connue : prénom + initiale reste une donnée personnelle (pseudonyme), le club et l'équipe à côté peuvent suffire à
-  l'identifier. Choix de l'exploitant, à reprendre dans l'analyse d'impact.
+- Les noms écrits en texte libre (événements des feuilles, listes et phrases du rapport d'avant-match) sont aussi remplacés,
+  y compris dans l'export PowerPoint ou PDF, qui ne passe pas par l'intercepteur (`acces/filtre-compte.ts`).
+- Une équipe de jeunes reste protégée tant que ses joueurs peuvent encore avoir moins de 15 ans (âge maximal de la catégorie
+  augmenté des saisons écoulées). Une date de naissance ne lève jamais la protection d'un joueur aligné en jeunes.
+- Limites connues :
+  - prénom + initiale reste une donnée personnelle (pseudonyme) ; avec le club et l'équipe, l'identification reste possible.
+    Choix de l'exploitant, à reprendre dans l'analyse d'impact ;
+  - un joueur dont la feuille n'a pas de prénom n'est pas reconnu dans les textes libres (un nom de famille seul ressemble à
+    trop d'autres mots), ni un joueur d'un match sans équipe rattachée (`equipeDomId` / `equipeExtId` vides) ;
+  - l'ensemble des joueurs protégés est recalculé au plus toutes les 5 minutes, et après chaque écriture sur une fiche de
+    joueur, une équipe, un match ou un import de feuilles.
 
 ## Registre des violations
 

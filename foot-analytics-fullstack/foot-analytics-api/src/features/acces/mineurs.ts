@@ -129,13 +129,39 @@ export function estJoueurProtege(o: Record<string, unknown>, inst: InstantaneMin
   return !!e && (!clubId || e.clubs.has(clubId));
 }
 
+/** Nombre de mots d'un nom indexe, au plus (« DU PONT Marie-Elodie » : 4 mots une fois les tirets retires). */
+const MOTS_MAX = 5;
+
 /**
- * Un texte libre qui est exactement le nom d'un joueur protege (« MARTIN Lucas », « Lucas Martin ») devient son pseudonyme, sauf
- * pour un compte qui gere tous ses clubs. null : le texte n'est pas un nom protege.
+ * Un texte libre qui contient le nom complet d'un joueur protege (« MARTIN Lucas », « Forte dependance a Lucas Martin ») : le nom y
+ * est remplace par son pseudonyme, sauf pour un compte qui gere tous les clubs du joueur. null : le texte ne contient aucun nom
+ * protege. La recherche se fait sur des suites de mots entiers, sans accent ni casse.
  */
 export function nomLibreProtege(texte: string, inst: InstantaneMineurs, gereClub: (clubId: string) => boolean): string | null {
-  if (texte.length > 80 || !texte.includes(" ") || inst.noms.size === 0) return null;
-  const e = inst.noms.get(cleNom(texte));
-  if (!e || [...e.clubs].every((c) => gereClub(c))) return null;
-  return pseudonyme(e.prenom, e.nom);
+  if (texte.length > 400 || !texte.includes(" ") || inst.noms.size === 0) return null;
+  const mots = [...texte.matchAll(/[\p{L}']+/gu)].map((m) => ({
+    debut: m.index ?? 0,
+    fin: (m.index ?? 0) + m[0].length,
+    cle: cleNom(m[0]),
+  }));
+  if (mots.length < 2) return null;
+  const remplacements: { debut: number; fin: number; par: string }[] = [];
+  for (let i = 0; i < mots.length; i++) {
+    for (let n = Math.min(MOTS_MAX, mots.length - i); n >= 2; n--) {
+      const e = inst.noms.get(
+        mots
+          .slice(i, i + n)
+          .map((m) => m.cle)
+          .join(" "),
+      );
+      if (!e || [...e.clubs].every((c) => gereClub(c))) continue;
+      remplacements.push({ debut: mots[i].debut, fin: mots[i + n - 1].fin, par: pseudonyme(e.prenom, e.nom) });
+      i += n - 1;
+      break;
+    }
+  }
+  if (remplacements.length === 0) return null;
+  let sortie = texte;
+  for (const r of remplacements.reverse()) sortie = sortie.slice(0, r.debut) + r.par + sortie.slice(r.fin);
+  return sortie;
 }

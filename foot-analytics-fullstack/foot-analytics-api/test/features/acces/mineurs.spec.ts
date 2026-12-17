@@ -82,6 +82,13 @@ describe("joueurs de moins de 15 ans des autres clubs : regles", () => {
     expect(nomLibreProtege("MARTIN Lucas", inst, (c) => c === "c1")).toBeNull();
     expect(nomLibreProtege("MARTIN", inst, () => false)).toBeNull();
     expect(nomLibreProtege("Autre Joueur", inst, () => false)).toBeNull();
+    // Dans une phrase (titre d'une faiblesse du rapport d'avant-match), sur des mots entiers seulement.
+    expect(nomLibreProtege("Forte dépendance à Lucas Martin (3 buts)", inst, () => false)).toBe("Forte dépendance à Lucas M. (3 buts)");
+    expect(nomLibreProtege("MARTIN Lucas et MARTIN Lucas", inst, () => false)).toBe("Lucas M. et Lucas M.");
+    expect(nomLibreProtege("LUCASSE MARTINEZ", inst, () => false)).toBeNull();
+    const accents = new Map<string, NomProtege>();
+    indexerNom(accents, "DU PONT", "Élodie", "c1");
+    expect(nomLibreProtege("But de DU PONT Elodie", instantane({ noms: accents }), () => false)).toBe("But de Élodie D.");
   });
 });
 

@@ -20,12 +20,14 @@ export class VisibiliteInterceptor implements NestInterceptor {
   intercept(ctx: ExecutionContext, next: CallHandler): Observable<unknown> {
     const requete = ctx.switchToHttp().getRequest();
     const acces = requete?.acces as ContexteAcces | undefined;
-    // Une ecriture sur les joueurs, les equipes ou un import de feuilles peut changer qui est protege : on recalcule.
+    // Une ecriture qui peut changer qui est protege (fiche de joueur, equipe, match, import de feuilles) : on recalcule. Pas la
+    // saisie du direct, les notes d'apres-match ni les recherches, qui ne changent rien et seraient trop frequentes.
+    const chemin = String(requete?.originalUrl ?? requete?.url ?? "").split("?")[0];
     const ecriture =
-      requete?.method &&
+      !!requete?.method &&
       requete.method !== "GET" &&
-      /\/(joueurs|equipes|fmi|matchs)\b/.test(String(requete.url ?? "")) &&
-      !/recherche/.test(String(requete.url ?? ""));
+      !/\/recherche/.test(chemin) &&
+      (/^\/api\/(joueurs|equipes|fmi)(\/|$)/.test(chemin) || /^\/api\/matchs(\/[^/]+)?$/.test(chemin));
     return next.handle().pipe(
       switchMap((corps) => {
         if (ecriture) this.mineurs.oublier();
