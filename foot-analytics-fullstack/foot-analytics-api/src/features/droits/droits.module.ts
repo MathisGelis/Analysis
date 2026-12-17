@@ -3,6 +3,9 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
+import { BilanMatch } from "@/features/apres-match/bilan-match.entity";
+import { ObservationAdversaire } from "@/features/apres-match/observation-adversaire.entity";
+import { RapportScouting } from "@/features/scouting/rapport-scouting.entity";
 import { NoteJoueurMatch } from "@/features/apres-match/note-joueur-match.entity";
 import { JournalAudit } from "@/features/audit/journal-audit.entity";
 import { Session } from "@/features/auth/session.entity";
@@ -40,6 +43,9 @@ import { DroitsService } from "./droits.service";
       Match,
       Exercice,
       JournalAudit,
+      BilanMatch,
+      ObservationAdversaire,
+      RapportScouting,
     ]),
   ],
   controllers: [DroitsController],

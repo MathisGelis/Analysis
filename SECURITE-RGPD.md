@@ -211,11 +211,25 @@ un aperçu chiffré. Une opposition se traite comme un effacement. Export et eff
   changer `ERASURE_HASH_KEY` après coup : les marqueurs existants ne seraient plus reconnus. Limites : un joueur sans club ni
   licence ne laisse aucun marqueur (le bilan indique 0) ; le marquage n'est pas transactionnel avec une importation en cours
   (une importation lancée à la seconde de l'effacement peut réécrire le nom, la suivante le neutralise).
-- **Limites connues** : non couverts : rapports de scouting (noms de joueurs clés, suspendus, capitaine, dernier onze),
-  commentaires des bilans et observations d'après-match, auteurs (`auteurId`) des notes, bilans et événements d'un compte supprimé ;
-  l'export d'un compte ne contient pas le contenu qu'il a écrit ; les lignes d'un match d'un ancien club du joueur ne sont pas
-  cherchées ; une fiche saisie à la main (sans feuille de match) sous le même nom est une nouvelle fiche, à effacer à son tour.
-  Le journal d'audit est gardé 12 mois : plus court que la durée habituelle de preuve, à décider.
+- **Tables couvertes (#104)** : l'export, l'aperçu et l'effacement d'un joueur couvrent aussi :
+  - les **anciens clubs** : les lignes de feuilles portant sa licence sont prises dans tous les matchs ; dans un ancien club, ses
+    lignes sans licence et ses événements ne sont cherchés par le nom que dans les matchs où sa licence figure (jamais un homonyme
+    d'une autre saison, l'effacement étant irréversible) ; un marqueur de suppression est posé par club ;
+  - les **textes libres** qui le citent par son nom complet (« Prénom NOM » ou « NOM Prénom », casse et accents ignorés, mots
+    entiers) : bilans d'après-match (`positifs`, `aTravailler`, `bilan`), observations sur l'adversaire, rapports de scouting
+    (commentaires, capitaine, suspendus, joueurs clés, forces, faiblesses, résultats, dernier onze). L'effacement remplace le nom par
+    « Anonyme » (un capitaine devenu « Anonyme » est vidé, une entrée de liste qui n'est plus que « Anonyme » disparaît) ; l'export
+    donne seulement l'endroit (table, identifiant, champs), car un texte peut citer d'autres personnes : le texte se communique sur
+    demande, après relecture.
+  - Un **compte** : l'export liste ce qu'il a écrit (bilans, observations, notes de joueurs, événements du direct, comptes créés,
+    rapports de scouting signés de son nom) sans le contenu ; l'effacement retire sa signature (`auteurId`, `createdById`, nom dans le
+    rapport de scouting, cherché dans les rapports de SON club seulement) et laisse le contenu au club.
+- **Exceptions justifiées** : un nom de famille seul dans un texte libre n'est pas retiré (trop de faux positifs, il ressemble à
+  d'autres mots et d'autres personnes), ni les formes abrégées (« J. Dupont », initiales) ; espaces multiples ou insécables et
+  lettres comme « ø » ou « ł » sont reconnus ; les notes de joueurs (`commentaire`) qui citent un autre joueur sont gardées (écrites par un
+  club pour son effectif, supprimées avec leur joueur) ; une fiche saisie à la main (sans feuille de match) sous le même nom est une
+  nouvelle fiche, à effacer à son tour ; l'export d'un joueur sans club ni licence est vide. Le journal d'audit est gardé 12 mois :
+  décision et raison au tableau des durées.
 
 ## Corriger et contester
 

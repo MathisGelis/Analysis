@@ -13,7 +13,10 @@ import { In, Repository } from "typeorm";
 import type { ActeurAudit } from "@/features/audit/journal-audit.service";
 import { JournalAuditService } from "@/features/audit/journal-audit.service";
 import { JournalAudit } from "@/features/audit/journal-audit.entity";
+import { BilanMatch } from "@/features/apres-match/bilan-match.entity";
 import { NoteJoueurMatch } from "@/features/apres-match/note-joueur-match.entity";
+import { ObservationAdversaire } from "@/features/apres-match/observation-adversaire.entity";
+import { RapportScouting } from "@/features/scouting/rapport-scouting.entity";
 import { Session } from "@/features/auth/session.entity";
 import { Blessure } from "@/features/blessures/blessure.entity";
 import { anonymisationJoueur, cleFeuille, NOM_ANONYME } from "@/features/conservation/conservation";
@@ -29,6 +32,8 @@ import { Match } from "@/features/matchs/match.entity";
 import { Tactique } from "@/features/tactiques/tactique.entity";
 import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
 import { cleNom } from "@/features/acces/mineurs";
+
+import { formesDuNom, retirerNom, retirerNomDe } from "./retirer-nom";
 
 const PAQUET = 500;
 const paquets = <T>(liste: readonly T[]): T[][] => {
@@ -75,6 +80,9 @@ export class DroitsService {
     @InjectRepository(JournalAudit) private audit: Repository<JournalAudit>,
     private journal: JournalAuditService,
     private effacements: EffacementsService,
+    @InjectRepository(BilanMatch) private bilansMatch: Repository<BilanMatch>,
+    @InjectRepository(ObservationAdversaire) private observations: Repository<ObservationAdversaire>,
+    @InjectRepository(RapportScouting) private rapports: Repository<RapportScouting>,
   ) {}
 
   /** Une trace d'audit ; `noter` n'echoue jamais, on verifie donc qu'elle est bien en base et on le dit sinon (sans donnee personnelle). */
@@ -132,45 +140,144 @@ export class DroitsService {
   }
 
   /**
-   * Les lignes de feuilles de match (compositions) et les evenements de feuille qui designent ce joueur, dans les matchs de son club.
-   * Une ligne est prise par licence ; sans licence sur la ligne, par club + nom + prenom. Une ligne dont la licence est differente de
-   * celle du joueur n'est jamais prise (homonyme). Un evenement est pris par le nom ecrit dans `joueur` ou `joueur2` : `champs` dit
-   * lequel designe le joueur, pour ne toucher que celui-la.
+   * Les lignes de feuilles de match (compositions) et les evenements de feuille qui designent ce joueur, dans les matchs de son club
+   * ET de ses anciens clubs. Une ligne est prise par licence (dans tous les matchs : la licence suit le joueur) ; sans licence sur la
+   * ligne, ou sans licence pour le joueur, par club + nom + prenom. Une ligne dont la licence est differente de celle du joueur n'est
+   * jamais prise (homonyme). Les anciens clubs se lisent sur les lignes portant sa licence. Un evenement est pris par le nom ecrit
+   * dans `joueur` ou `joueur2`, dans les matchs de ces clubs : `champs` dit lequel designe le joueur, pour ne toucher que celui-la.
    */
   private async feuillesDe(j: Joueur): Promise<{
     compos: Composition[];
     composParLicence: number;
     evenements: { evenement: EvenementMatch; joueur: boolean; joueur2: boolean }[];
+    clubs: string[];
+    matchIds: string[];
   }> {
-    if (!j.clubId || j.nom === NOM_ANONYME) return { compos: [], composParLicence: 0, evenements: [] };
+    const vide = { compos: [], composParLicence: 0, evenements: [], clubs: [] as string[], matchIds: [] as string[] };
+    if (j.nom === NOM_ANONYME || (!j.clubId && !j.licence)) return vide;
+    // Les anciens clubs : le cote de chaque ligne portant sa licence.
+    const clubs = new Set<string>(j.clubId ? [j.clubId] : []);
+    const lignesLicence = j.licence ? await this.compos.find({ where: { licence: j.licence } }) : [];
+    if (lignesLicence.length) {
+      const ids = [...new Set(lignesLicence.map((c) => c.matchId))];
+      for (const lot of paquets(ids))
+        for (const m of await this.matchs.find({ where: { id: In(lot) }, select: { id: true, clubDom: true, clubExt: true } })) {
+          for (const c of lignesLicence.filter((x) => x.matchId === m.id)) clubs.add(c.cote === "dom" ? m.clubDom : m.clubExt);
+        }
+    }
+    if (clubs.size === 0) return vide;
     const matchs = await this.matchs.find({
-      where: [{ clubDom: j.clubId }, { clubExt: j.clubId }],
+      where: [{ clubDom: In([...clubs]) }, { clubExt: In([...clubs]) }],
       select: { id: true, clubDom: true, clubExt: true },
     });
-    const cote = new Map(matchs.map((m) => [m.id, m.clubDom === j.clubId ? "dom" : "ext"]));
-    const cle = cleFeuille(j.clubId, j.nom, j.prenom);
-    const noms = new Set([cleNom(`${j.nom} ${j.prenom ?? ""}`), cleNom(`${j.prenom ?? ""} ${j.nom}`)]);
+    // Club actuel : tous ses matchs. Anciens clubs : seulement les matchs ou sa licence figure (sinon, un homonyme de cet ancien
+    // club, d'une autre saison, serait efface : l'effacement est irreversible).
+    const matchsDeSaLicence = new Set(lignesLicence.map((c) => c.matchId));
+    const club = (matchId: string, cote: string | null | undefined): string | null => {
+      const m = matchs.find((x) => x.id === matchId);
+      const c = cote === "dom" ? m?.clubDom : cote === "ext" ? m?.clubExt : null;
+      if (!c || !clubs.has(c)) return null;
+      return c === j.clubId || matchsDeSaLicence.has(matchId) ? c : null;
+    };
+    const parId = new Map(matchs.map((m) => [m.id, m]));
+    const noms = (c: string) => new Set([cleNom(`${j.nom} ${j.prenom ?? ""}`), cleNom(`${j.prenom ?? ""} ${j.nom}`)]).has(c);
     const compos: Composition[] = [];
     let composParLicence = 0;
     const evenements: { evenement: EvenementMatch; joueur: boolean; joueur2: boolean }[] = [];
-    for (const lot of paquets([...cote.keys()])) {
+    const vus = new Set<string>();
+    // Toutes les lignes portant sa licence, meme dans un match hors de ses clubs connus (ils y sont deja : les clubs viennent d'elles).
+    for (const c of lignesLicence) {
+      if (parId.has(c.matchId) && !vus.has(c.id)) {
+        vus.add(c.id);
+        compos.push(c);
+        composParLicence++;
+      }
+    }
+    for (const lot of paquets(matchs.map((m) => m.id))) {
       for (const c of await this.compos.find({ where: { matchId: In(lot) } })) {
-        if (c.cote !== cote.get(c.matchId)) continue;
-        if (j.licence && c.licence === j.licence) {
+        if (vus.has(c.id)) continue;
+        const dub = club(c.matchId, c.cote);
+        if (!dub) continue;
+        if (j.licence && c.licence && c.licence !== j.licence) continue; // homonyme : une autre licence
+        if ((!c.licence || !j.licence) && cleFeuille(dub, c.nom, c.prenom) === cleFeuille(dub, j.nom, j.prenom)) {
+          vus.add(c.id);
           compos.push(c);
-          composParLicence++;
-        } else if (!c.licence || !j.licence) {
-          if (cleFeuille(j.clubId, c.nom, c.prenom) === cle) compos.push(c);
         }
       }
       for (const e of await this.evenements.find({ where: { matchId: In(lot) } })) {
-        if (e.equipe !== cote.get(e.matchId)) continue;
-        const joueur = noms.has(cleNom(e.joueur));
-        const joueur2 = !!e.joueur2 && noms.has(cleNom(e.joueur2));
+        if (!club(e.matchId, e.equipe)) continue;
+        const joueur = noms(cleNom(e.joueur));
+        const joueur2 = !!e.joueur2 && noms(cleNom(e.joueur2));
         if (joueur || joueur2) evenements.push({ evenement: e, joueur, joueur2 });
       }
     }
-    return { compos, composParLicence, evenements };
+    return { compos, composParLicence, evenements, clubs: [...clubs], matchIds: matchs.map((m) => m.id) };
+  }
+
+  /**
+   * Les textes libres qui citent ce joueur par son nom complet : bilans et observations d'apres-match des matchs de ses clubs, et
+   * rapports de scouting (commentaires, capitaine, suspendus, joueurs cles, forces, faiblesses, resultats, dernier onze). `maj` dit
+   * ce que l'effacement ecrirait ; l'export ne donne que l'endroit (les textes peuvent citer d'autres personnes).
+   */
+  private async textesLibres(j: Joueur, matchIds: string[]) {
+    const formes = formesDuNom(j.nom, j.prenom);
+    const sortie: { table: string; id: string; champs: string[]; maj: Record<string, unknown> }[] = [];
+    if (formes.length === 0 || j.nom === NOM_ANONYME) return sortie;
+    const nettoyer = (ligne: object, champs: string[]) => {
+      const trouves: string[] = [];
+      const maj: Record<string, unknown> = {};
+      for (const champ of champs) {
+        const v = (ligne as Record<string, unknown>)[champ];
+        if (v == null) continue;
+        const r = retirerNomDe(v, formes);
+        if (r.nombre > 0) {
+          trouves.push(champ);
+          maj[champ] = r.valeur;
+        }
+      }
+      return { trouves, maj };
+    };
+    for (const lot of paquets(matchIds)) {
+      for (const b of await this.bilansMatch.find({ where: { matchId: In(lot) } })) {
+        const r = nettoyer(b, ["positifs", "aTravailler", "bilan"]);
+        if (r.trouves.length) sortie.push({ table: "bilansDApresMatch", id: b.id, champs: r.trouves, maj: r.maj });
+      }
+      for (const o of await this.observations.find({ where: { matchId: In(lot) } })) {
+        const r = nettoyer(o, ["valeurs"]);
+        if (r.trouves.length) sortie.push({ table: "observationsSurAdversaire", id: o.id, champs: r.trouves, maj: r.maj });
+      }
+    }
+    for (const rapport of await this.rapports.find({
+      select: {
+        id: true,
+        commentaires: true,
+        capitaine: true,
+        joueursSuspendus: true,
+        joueursCles: true,
+        forces: true,
+        faiblesses: true,
+        resultats: true,
+        dernier11: true,
+      },
+    })) {
+      const r = nettoyer(rapport, [
+        "commentaires",
+        "capitaine",
+        "joueursSuspendus",
+        "joueursCles",
+        "forces",
+        "faiblesses",
+        "resultats",
+        "dernier11",
+      ]);
+      // Une liste de noms : une entree qui n'est plus qu'« Anonyme » disparait ; un capitaine devenu « Anonyme » est vide.
+      for (const champ of ["joueursSuspendus", "joueursCles"]) {
+        if (Array.isArray(r.maj[champ])) r.maj[champ] = (r.maj[champ] as string[]).filter((x) => x.trim() !== "Anonyme");
+      }
+      if (r.maj.capitaine === "Anonyme") r.maj.capitaine = null;
+      if (r.trouves.length) sortie.push({ table: "rapportsDeScouting", id: rapport.id, champs: r.trouves, maj: r.maj });
+    }
+    return sortie;
   }
 
   private async autresDonneesJoueur(id: string) {
@@ -210,11 +317,36 @@ export class DroitsService {
     };
   }
 
+  /** Ce qu'un compte a ecrit : bilans, observations, notes, evenements du direct, comptes crees, rapports de scouting signes de son nom. */
+  private async contenuEcritPar(id: string, u: Utilisateur) {
+    const [bilans, observations, notes, direct, comptesCrees] = await Promise.all([
+      this.bilansMatch.find({ where: { auteurId: id }, select: { id: true, matchId: true } }),
+      this.observations.find({ where: { auteurId: id }, select: { id: true, matchId: true, adversaireId: true } }),
+      this.notes.find({ where: { auteurId: id }, select: { id: true, matchId: true } }),
+      this.direct.find({ where: { auteurId: id }, select: { id: true, matchId: true, type: true, minute: true } }),
+      this.users.count({ where: { createdById: id } }),
+    ]);
+    const formes = formesDuNom(u.nom, u.prenom);
+    const signes =
+      formes.length && u.clubId
+        ? (await this.rapports.find({ where: { clubId: u.clubId } })).filter((r) => r.auteur && retirerNom(r.auteur, formes).nombre > 0)
+        : [];
+    return {
+      bilansDApresMatch: bilans.map((b) => ({ id: b.id, matchId: b.matchId })),
+      observationsSurAdversaire: observations.map((o) => ({ id: o.id, matchId: o.matchId, adversaireId: o.adversaireId })),
+      notesDeJoueurs: notes.map((n) => ({ id: n.id, matchId: n.matchId })),
+      evenementsDuDirect: direct.map((e) => ({ id: e.id, matchId: e.matchId, type: e.type, minute: e.minute })),
+      comptesCrees,
+      rapportsDeScoutingSignes: signes.map((r) => r.id),
+    };
+  }
+
   /* -------------------------------- Export -------------------------------- */
 
   async exporterJoueur(acteur: ActeurAudit, id: string) {
     const j = await this.joueur(id);
     const [feuilles, autres] = await Promise.all([this.feuillesDe(j), this.autresDonneesJoueur(id)]);
+    const textes = await this.textesLibres(j, feuilles.matchIds);
     const traces = await this.audit.find({ where: { cible: `joueur:${id}` }, order: { le: "DESC" }, take: 500 });
     await this.tracer("droits.export_joueur", { acteur, cible: `joueur:${id}`, cibleClubId: j.clubId ?? null });
     return {
@@ -234,6 +366,9 @@ export class DroitsService {
         minute: x.evenement.minute,
         role: x.joueur ? "joueur" : "second joueur",
       })),
+      // Les textes libres qui le citent par son nom complet : l'endroit seulement (un texte peut citer d'autres personnes ; il se
+      // communique sur demande, apres relecture). Un nom de famille seul n'est pas cherche.
+      textesLibresQuiLeCitent: textes.map(({ table, id: ligne, champs }) => ({ table, id: ligne, champs })),
       evenementsDuDirect: autres.direct,
       seancesOuIlEstPresent: autres.seances.map((s) => ({ id: s.id, date: s.date, theme: s.theme })),
       plansDeJeuOuIlFigure: autres.tactiques.map((t) => ({ id: t.id, equipeId: t.equipeId, matchId: t.matchId, formation: t.formation })),
@@ -247,10 +382,11 @@ export class DroitsService {
     // Ni l'empreinte du mot de passe, ni les compteurs techniques de securite : rien d'utile a la personne, tout utile a un attaquant.
     const { passwordHash: _a, versionJeton: _b, echecsConnexion: _c, verrouilleJusqua: _d, ...compte } = u;
     void [_a, _b, _c, _d];
-    const [sessions, exercices, traces] = await Promise.all([
+    const [sessions, exercices, traces, contenu] = await Promise.all([
       this.sessions.count({ where: { utilisateurId: id } }),
       this.exercices.find({ where: { auteurId: id }, select: { id: true, nom: true } }),
       this.audit.find({ where: { utilisateurId: id }, order: { le: "DESC" }, take: 1000 }),
+      this.contenuEcritPar(id, u),
     ]);
     await this.tracer("droits.export_compte", { acteur, cible: `utilisateur:${id}`, cibleClubId: u.clubId ?? null });
     return {
@@ -259,6 +395,8 @@ export class DroitsService {
       compte,
       nombreDeSessions: sessions,
       exercicesEcrits: exercices,
+      // Ce que le compte a ecrit, par endroit (jamais le contenu : il concerne le club et peut citer d'autres personnes).
+      contenuEcrit: contenu,
       tracesDuJournal: traces.map((t) => ({ le: t.le, action: t.action, cible: t.cible, cibleClubId: t.cibleClubId, ip: t.ip })),
     };
   }
@@ -269,6 +407,7 @@ export class DroitsService {
   async effacerJoueur(acteur: ActeurAudit, id: string, simulation: boolean): Promise<{ simulation: boolean; bilan: BilanEffacement }> {
     const j = await this.joueur(id);
     const [feuilles, autres] = await Promise.all([this.feuillesDe(j), this.autresDonneesJoueur(id)]);
+    const textes = await this.textesLibres(j, feuilles.matchIds);
     const bilan: BilanEffacement = {
       fiche: j.nom === NOM_ANONYME && !j.prenom && !j.licence ? 0 : 1,
       blessures: autres.blessures.length,
@@ -281,8 +420,15 @@ export class DroitsService {
       evenementsDuDirect: autres.direct.length,
       seances: autres.seances.length,
       plansDeJeu: autres.tactiques.length,
+      bilansEtObservationsDApresMatch: textes.filter((t) => t.table !== "rapportsDeScouting").length,
+      rapportsDeScouting: textes.filter((t) => t.table === "rapportsDeScouting").length,
     };
     if (!simulation) {
+      for (const t of textes) {
+        const depot =
+          t.table === "bilansDApresMatch" ? this.bilansMatch : t.table === "observationsSurAdversaire" ? this.observations : this.rapports;
+        await depot.update({ id: t.id } as never, t.maj as never);
+      }
       for (const lot of paquets(feuilles.compos.map((c) => c.id)))
         await this.compos.update({ id: In(lot) }, { nom: NOM_ANONYME, prenom: NUL, licence: NUL });
       // Un evenement ne perd que le champ qui designe la personne : effacer un buteur ne touche pas son passeur, et inversement.
@@ -319,12 +465,15 @@ export class DroitsService {
       await this.notes.delete({ joueurId: id });
       await this.saisies.delete({ joueurId: id });
       // Liste de suppression : une nouvelle importation de la meme feuille ne ramenera pas le nom (empreintes seulement).
-      bilan.marqueursDeSuppression = await this.effacements.enregistrer({
-        clubId: j.clubId ?? null,
-        licence: j.licence ?? null,
-        nom: j.nom,
-        prenom: j.prenom ?? null,
-      });
+      // Un marqueur par club connu : le club actuel et les anciens clubs lus sur les feuilles portant sa licence.
+      bilan.marqueursDeSuppression = 0;
+      for (const clubId of feuilles.clubs.length ? feuilles.clubs : [j.clubId ?? null])
+        bilan.marqueursDeSuppression += await this.effacements.enregistrer({
+          clubId,
+          licence: j.licence ?? null,
+          nom: j.nom,
+          prenom: j.prenom ?? null,
+        });
       await this.joueurs.update({ id }, anonymisationJoueur() as never);
       await this.journal.noter("droits.effacement_joueur", {
         acteur,
@@ -348,9 +497,27 @@ export class DroitsService {
       this.sessions.count({ where: { utilisateurId: id } }),
       this.exercices.count({ where: { auteurId: id } }),
     ]);
-    const bilan: BilanEffacement = { compte: 1, sessions, exercicesDeSignes: exercices };
+    const contenu = await this.contenuEcritPar(id, u);
+    const bilan: BilanEffacement = {
+      compte: 1,
+      sessions,
+      exercicesDeSignes: exercices,
+      bilansDApresMatchDesignes: contenu.bilansDApresMatch.length,
+      observationsDesignees: contenu.observationsSurAdversaire.length,
+      notesDeJoueursDesignees: contenu.notesDeJoueurs.length,
+      evenementsDuDirectDesignes: contenu.evenementsDuDirect.length,
+      comptesCreesDesignes: contenu.comptesCrees,
+      rapportsDeScoutingSignes: contenu.rapportsDeScoutingSignes.length,
+    };
     if (!simulation) {
+      // Le contenu reste au club ; la signature disparait (l'identifiant du compte, puis son nom dans les rapports de scouting).
       await this.exercices.update({ auteurId: id }, { auteurId: null, auteurNom: null });
+      await this.bilansMatch.update({ auteurId: id }, { auteurId: null });
+      await this.observations.update({ auteurId: id }, { auteurId: null });
+      await this.notes.update({ auteurId: id }, { auteurId: null });
+      await this.direct.update({ auteurId: id }, { auteurId: null });
+      await this.users.update({ createdById: id }, { createdById: null });
+      for (const rid of contenu.rapportsDeScoutingSignes) await this.rapports.update({ id: rid }, { auteur: NUL });
       await this.sessions.delete({ utilisateurId: id });
       await this.users.delete({ id });
       await this.journal.noter("droits.effacement_compte", {
