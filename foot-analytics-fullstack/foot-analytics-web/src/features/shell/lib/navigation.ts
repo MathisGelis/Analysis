@@ -101,7 +101,7 @@ const TITRES: [string, string][] = [
   ["/effectif", "Effectif"], ["/entrainements", "Entraînements"], ["/medical", "Médical"],
   ["/matchs", "Matchs"], ["/tactique", "Tactique"], ["/arbitres", "Arbitres"],
   ["/rapports", "Rapports"], ["/recherche", "Recherche de joueurs"], ["/comparateur", "Comparateur de joueurs"], ["/import", "Import FMI"],
-  ["/saisons", "Saisons"], ["/joueur", "Fiche joueur"], ["/coachs", "Fiche entraîneur"], ["/admin/ia", "IA"], ["/admin/journal", "Journal d'audit"], ["/admin", "Administration"],
+  ["/saisons", "Saisons"], ["/joueur", "Fiche joueur"], ["/coachs", "Fiche entraîneur"], ["/admin/ia", "IA"], ["/admin/droits", "Droits des personnes"], ["/admin/journal", "Journal d'audit"], ["/admin", "Administration"],
   ["/analytics", "Analytics"],
 ];
 

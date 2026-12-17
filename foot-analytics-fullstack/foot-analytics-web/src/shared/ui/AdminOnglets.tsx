@@ -6,11 +6,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Brain, ScrollText, Users } from "lucide-react";
+import { Brain, Scale, ScrollText, Users } from "lucide-react";
 
 const ONGLETS = [
   { href: "/admin/utilisateurs", label: "Comptes", icon: Users },
   { href: "/admin/journal", label: "Journal", icon: ScrollText },
+  { href: "/admin/droits", label: "Droits", icon: Scale },
   { href: "/admin/ia", label: "IA", icon: Brain },
 ] as const;
 

@@ -708,6 +708,19 @@ export const api = {
       query: { ...filtres, page: filtres.page?.toString(), parPage: filtres.parPage?.toString() },
     })),
 
+  /* ---- Droits des personnes (admin) ---- */
+  droitsChercher: (type: "joueurs" | "comptes", q: string) =>
+    req<{ id: string; nom: string; prenom: string | null; clubId: string | null; reference: string | null; anonymise?: boolean }[]>(
+      route("get", type === "joueurs" ? "/droits/joueurs" : "/droits/comptes", { query: { q } }),
+    ),
+  droitsExporter: (type: "joueurs" | "comptes", id: string) =>
+    req<Record<string, unknown>>(route("get", type === "joueurs" ? "/droits/joueurs/{id}/export" : "/droits/comptes/{id}/export", { path: { id } })),
+  droitsEffacer: (type: "joueurs" | "comptes", id: string, simulation: boolean) =>
+    req<{ simulation: boolean; bilan: Record<string, number> }>(
+      route("post", type === "joueurs" ? "/droits/joueurs/{id}/effacement" : "/droits/comptes/{id}/effacement", { path: { id } }),
+      { body: { simulation } },
+    ),
+
   /* ---- Utilisateurs (admin) ---- */
   utilisateurs: () => req<any[]>(route("get", "/utilisateurs"), { fallback: [] }),
   createUtilisateur: (body: Json) =>

@@ -2582,13 +2582,60 @@ test("comparateur : choix de joueurs du championnat, radar, tableau côte à cô
   await page.context().addCookies(avant.map((c) => ({ name: c.name, value: c.value, url: base })));
 });
 
+test("droits des personnes : retrouver un joueur, apercu, export, effacement confirme, trace au journal", async () => {
+  test.setTimeout(120_000);
+  const { token } = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
+  })).json();
+  const appeler = (chemin: string, init: RequestInit = {}) => fetch(`${API_URL}${chemin}`, {
+    ...init, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
+  });
+  const fixtures = JSON.parse(readFileSync(FIXTURES, "utf8")) as { equipeId: string };
+  const cree = await (await appeler(`/joueurs/equipe/${fixtures.equipeId}/create`, {
+    method: "POST", body: JSON.stringify({ prenom: "Zoltan", nom: "DROITEFFACE", poste: "DC", statutMutation: "Pas mutation" }),
+  })).json();
+  const joueur = cree.joueur ?? cree;
+  expect(joueur.id).toBeTruthy();
+
+  await page.goto("/admin/droits");
+  await expect(page.getByTestId("droits").getByRole("heading", { name: "Droits des personnes" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Nom, prénom ou licence").fill("droiteffa");
+  await page.getByRole("button", { name: "Rechercher" }).click();
+  const resultat = page.getByTestId("droits-resultats").getByRole("button", { name: /DROITEFFACE/ });
+  await expect(resultat).toBeVisible();
+  await resultat.click();
+  await expect(page.getByTestId("droits-apercu")).toContainText("Fiche du joueur");
+
+  // Export : un fichier JSON, sans nom de personne dans son nom.
+  const [telechargement] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Exporter/ }).click()]);
+  expect(telechargement.suggestedFilename()).toMatch(/^export-joueur-[0-9a-f]{8}-\d{4}-\d{2}-\d{2}\.json$/);
+
+  // Effacement : annuler ne change rien, confirmer anonymise.
+  await page.getByRole("button", { name: /Effacer définitivement/ }).click();
+  await page.getByRole("button", { name: "Annuler" }).click();
+  expect((await (await appeler(`/joueurs/${joueur.id}`)).json()).nom).toBe("DROITEFFACE");
+  await page.getByRole("button", { name: /Effacer définitivement/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Effacer|Confirmer|Supprimer/ }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Effacement effectué" })).toBeVisible();
+  expect((await (await appeler(`/joueurs/${joueur.id}`)).json()).nom).toBe("Anonyme");
+
+  // La trace est au journal, sans nom.
+  const journal = await (await appeler("/audit?action=droits.*")).json();
+  const actions = journal.items.map((x: { action: string }) => x.action);
+  expect(actions).toContain("droits.export_joueur");
+  expect(actions).toContain("droits.effacement_joueur");
+  expect(JSON.stringify(journal)).not.toContain("DROITEFFACE");
+});
+
 test("mobile : aucune page ne déborde à 390 px de large, les réglages restent accessibles", async () => {
   test.setTimeout(150_000); // quinze pages a charger l'une apres l'autre
   const taille = page.viewportSize() ?? { width: 1280, height: 720 };
   await page.setViewportSize({ width: 390, height: 844 });
   const largeurPage = () => page.evaluate(() => document.documentElement.scrollWidth);
   try {
-    for (const chemin of ["/", "/classement", "/calendrier", "/effectif", "/entrainements", "/medical", "/matchs", "/tactique", "/arbitres", "/rapports", "/recherche", "/import", "/saisons", "/entrainements/bibliotheque", "/entrainements/semaine", "/comparateur"]) {
+    for (const chemin of ["/", "/classement", "/calendrier", "/effectif", "/entrainements", "/medical", "/matchs", "/tactique", "/arbitres", "/rapports", "/recherche", "/import", "/saisons", "/entrainements/bibliotheque", "/entrainements/semaine", "/comparateur", "/admin/droits"]) {
       await page.goto(chemin);
       await page.waitForLoadState("networkidle");
       expect(await largeurPage(), `${chemin} déborde sur mobile`).toBeLessThanOrEqual(390);
