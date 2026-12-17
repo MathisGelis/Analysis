@@ -11,7 +11,7 @@ const LE = new Date(Date.UTC(2026, 11, 17));
 
 describe("durees de conservation", () => {
   it("valeurs par defaut et reglages, une valeur invalide garde le defaut", () => {
-    expect(dureesConservation({})).toEqual({ santeAnnees: 3, joueurSaisons: 5, compteDesactiveMois: 12 });
+    expect(dureesConservation({})).toEqual({ santeAnnees: 1, joueurSaisons: 5, compteDesactiveMois: 12 });
     expect(
       dureesConservation({ CONSERVATION_SANTE_ANNEES: "2", CONSERVATION_JOUEUR_SAISONS: "abc", CONSERVATION_COMPTE_DESACTIVE_MOIS: "0" }),
     ).toEqual({

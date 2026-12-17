@@ -79,7 +79,7 @@ export default function JoueursEtParents() {
       <section>
         <h2>Combien de temps</h2>
         <ul>
-          <li>Blessures : 3 ans après la fin de la saison où elles ont commencé (ton nom disparaît aussi des blessures notées sur les
+          <li>Blessures : 1 an après la fin de la saison où elles ont commencé (ton nom disparaît aussi des blessures notées sur les
             feuilles de match).</li>
           <li>Fiche d&apos;un joueur sans match, sans équipe ni blessure depuis 5 saisons : anonymisée, il ne reste que des statistiques sans nom.</li>
           <li>Anciens matchs (plus de 5 saisons) : les noms sont retirés, les scores restent.</li>
