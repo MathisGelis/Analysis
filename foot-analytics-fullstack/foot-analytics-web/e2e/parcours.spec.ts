@@ -2527,13 +2527,65 @@ test("planning de semaine : séance planifiée avec exercices, matériel calcul�
   await expect(page.getByTestId("seance-planifiee")).toHaveCount(0);
 });
 
+test("comparateur : choix de joueurs du championnat, radar, tableau côte à côte, sélection dans l'URL", async () => {
+  // Les joueurs du championnat viennent des feuilles de match importees : on se place sur l'equipe 2025-2026 de OL Sud E2E (la feuille
+  // importee plus haut y a joue).
+  const { token } = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
+  })).json();
+  const lire = async (chemin: string) => (await fetch(`${API_URL}${chemin}`, { headers: { Authorization: `Bearer ${token}` } })).json();
+  const saisonsApi: { id: string; nom: string }[] = await lire("/saisons");
+  const equipesApi: { id: string; clubId: string; saisonId: string }[] = await lire("/equipes");
+  const clubsApi: { id: string; nom: string }[] = await lire("/clubs");
+  const s2526 = saisonsApi.find((x) => x.nom === "2025-2026")!;
+  const moi = equipesApi.find((e) => e.saisonId === s2526.id && e.clubId === clubsApi.find((c) => c.nom === "OL Sud E2E")!.id)!;
+  const base = `http://localhost:${WEB_PORT}`;
+  const avant = (await page.context().cookies()).filter((c) => c.name === "ownSaisonId" || c.name === "ownEquipeId");
+  await page.context().addCookies([
+    { name: "ownSaisonId", value: s2526.id, url: base },
+    { name: "ownEquipeId", value: moi.id, url: base },
+  ]);
+  await page.goto("/comparateur");
+  await expect(page.getByTestId("comparateur").getByRole("heading", { name: "Comparateur de joueurs" })).toBeVisible();
+  const propositions = page.getByTestId("propositions");
+  await expect(propositions).toBeVisible();
+  const boutons = propositions.getByRole("button", { name: /^Ajouter / });
+  expect(await boutons.count()).toBeGreaterThanOrEqual(2);
+
+  // Un joueur : pas encore de comparaison ; deux : radar, tableau et lecture.
+  await boutons.first().click();
+  await expect(page.getByTestId("joueur-compare")).toHaveCount(1);
+  await expect(page).toHaveURL(/[?&]j=/);
+  await expect(page.getByTestId("radar-comparaison")).toHaveCount(0);
+  await page.getByTestId("propositions").getByRole("button", { name: /^Ajouter / }).first().click();
+  await expect(page.getByTestId("joueur-compare")).toHaveCount(2);
+  await expect(page.getByTestId("radar-comparaison").or(page.getByTestId("radar-vide"))).toBeVisible();
+  await expect(page.getByTestId("tableau-comparaison")).toContainText("Minutes par match");
+  await expect(page.getByTestId("lecture-comparaison")).toContainText(/profil moyen|Pas assez de minutes|à confirmer/);
+
+  // La sélection survit au rechargement (elle est dans l'URL), « Par 90 min » bascule en totaux.
+  await page.reload();
+  await expect(page.getByTestId("joueur-compare")).toHaveCount(2);
+  await page.getByRole("button", { name: "Totaux" }).click();
+  await expect(page.getByRole("button", { name: "Totaux" })).toHaveAttribute("aria-pressed", "true");
+
+  // Retirer un joueur ramène à un seul : plus de radar.
+  await page.getByTestId("joueur-compare").first().getByRole("button", { name: /^Retirer / }).click();
+  await expect(page.getByTestId("joueur-compare")).toHaveCount(1);
+  await expect(page.getByTestId("radar-comparaison")).toHaveCount(0);
+
+  // On rend les cookies d'equipe et de saison tels qu'ils etaient pour les tests suivants.
+  await page.context().addCookies(avant.map((c) => ({ name: c.name, value: c.value, url: base })));
+});
+
 test("mobile : aucune page ne déborde à 390 px de large, les réglages restent accessibles", async () => {
   test.setTimeout(150_000); // quinze pages a charger l'une apres l'autre
   const taille = page.viewportSize() ?? { width: 1280, height: 720 };
   await page.setViewportSize({ width: 390, height: 844 });
   const largeurPage = () => page.evaluate(() => document.documentElement.scrollWidth);
   try {
-    for (const chemin of ["/", "/classement", "/calendrier", "/effectif", "/entrainements", "/medical", "/matchs", "/tactique", "/arbitres", "/rapports", "/recherche", "/import", "/saisons", "/entrainements/bibliotheque", "/entrainements/semaine"]) {
+    for (const chemin of ["/", "/classement", "/calendrier", "/effectif", "/entrainements", "/medical", "/matchs", "/tactique", "/arbitres", "/rapports", "/recherche", "/import", "/saisons", "/entrainements/bibliotheque", "/entrainements/semaine", "/comparateur"]) {
       await page.goto(chemin);
       await page.waitForLoadState("networkidle");
       expect(await largeurPage(), `${chemin} déborde sur mobile`).toBeLessThanOrEqual(390);
