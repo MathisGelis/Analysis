@@ -87,7 +87,7 @@ test("accès : un visiteur anonyme est renvoye vers /login, et une cible externe
     await expect(p).toHaveURL(`${base}/login?from=%2Fmatchs`);
 
     // Pages legales publiques, liees depuis l'ecran de connexion ; CSP par nonce et noindex sur toutes les pages.
-    for (const [lien, titre] of [["Confidentialité", "Politique de confidentialité"], ["Mentions légales", "Mentions légales"], ["Conditions d'utilisation", "Conditions d'utilisation"], ["Calcul des scores", "Comment sont calculés les scores"]]) {
+    for (const [lien, titre] of [["Confidentialité", "Politique de confidentialité"], ["Mentions légales", "Mentions légales"], ["Conditions d'utilisation", "Conditions d'utilisation"], ["Calcul des scores", "Comment sont calculés les scores"], ["Joueurs et parents", "Joueurs et parents : vos données"]]) {
       await p.goto(`${base}/login`);
       await p.getByRole("navigation", { name: "Informations légales" }).getByRole("link", { name: lien }).click();
       await expect(p.getByRole("heading", { level: 1, name: titre })).toBeVisible();
@@ -987,7 +987,7 @@ test("accessibilite : aucune violation axe sur les pages principales, en thème 
     headers: { Authorization: `Bearer ${token}` },
   })).json();
   const adversaire = clubs.find((c) => c.nom !== "OL Sud E2E");
-  const pages = ["/", "/rapports", "/recherche", "/matchs", "/effectif", "/tactique", "/arbitres", "/classement", "/calendrier", "/medical", "/admin/ia", "/admin/utilisateurs", "/transparence-scores",
+  const pages = ["/", "/rapports", "/recherche", "/matchs", "/effectif", "/tactique", "/arbitres", "/classement", "/calendrier", "/medical", "/admin/ia", "/admin/utilisateurs", "/transparence-scores", "/joueurs-et-parents",
     ...(adversaire ? [`/rapports/prematch/${adversaire.id}`] : [])];
 
   const violations: string[] = [];
