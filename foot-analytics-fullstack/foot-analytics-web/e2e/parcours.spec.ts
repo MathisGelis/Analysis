@@ -535,8 +535,9 @@ test("recherche de joueurs : par saison, poste et situation, lien vers la fiche,
   await expect(async () => {
     if (!/\/recherche/.test(page.url())) await page.goBack();
     await expect(page).toHaveURL(/\/recherche\?/, { timeout: 2_000 });
-  }).toPass({ timeout: 15_000 });
-  await expect(page.getByTestId("rj-table").locator("tbody tr").first()).toContainText(nom);
+    // Une navigation encore en cours peut ramener la fiche apres le retour : on revient jusqu'a voir le tableau.
+    await expect(page.getByTestId("rj-table").locator("tbody tr").first()).toContainText(nom, { timeout: 4_000 });
+  }).toPass({ timeout: 30_000 });
   await expect(page.getByTestId("rj-poste")).toHaveText(/Attaquants/);
 });
 
