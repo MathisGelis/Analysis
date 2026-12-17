@@ -20,6 +20,7 @@ import { EvenementDirect } from "@/features/direct/evenement-direct.entity";
 import { Composition } from "@/features/matchs/composition.entity";
 import { Entrainement } from "@/features/entrainements/entrainement.entity";
 import { Exercice } from "@/features/exercices/exercice.entity";
+import { EffacementJoueur } from "@/features/effacements/effacement-joueur.entity";
 import { DemandeDroit } from "@/features/demandes-droits/demande-droit.entity";
 import { SeancePlanifiee } from "@/features/planning-seances/seance-planifiee.entity";
 import { ObservationAdversaire } from "@/features/apres-match/observation-adversaire.entity";
@@ -59,6 +60,7 @@ export const ALL_ENTITIES = [
   Exercice,
   SeancePlanifiee,
   DemandeDroit,
+  EffacementJoueur,
   Arbitre,
   ArbitreMatch,
   Coach,

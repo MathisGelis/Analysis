@@ -21,6 +21,7 @@ import { In, LessThan, Repository } from "typeorm";
 import { BilanMatch } from "@/features/apres-match/bilan-match.entity";
 import { NoteJoueurMatch } from "@/features/apres-match/note-joueur-match.entity";
 import { ObservationAdversaire } from "@/features/apres-match/observation-adversaire.entity";
+import { EffacementsService } from "@/features/effacements/effacements.service";
 import { JournalAuditService } from "@/features/audit/journal-audit.service";
 import { Session } from "@/features/auth/session.entity";
 import { Blessure } from "@/features/blessures/blessure.entity";
@@ -70,6 +71,8 @@ export interface BilanPurge {
   rapportsScoutingSupprimes: number;
   joueursAnonymises: number;
   comptesSupprimes: number;
+  /** Marqueurs de la liste de suppression arrives a terme (meme duree que les feuilles de match). */
+  marqueursEffacementSupprimes: number;
 }
 
 interface Periode {
@@ -106,6 +109,7 @@ export class ConservationService implements OnApplicationBootstrap, OnModuleDest
     @InjectRepository(Session) private sessions: Repository<Session>,
     @InjectRepository(Exercice) private exercices: Repository<Exercice>,
     private journal: JournalAuditService,
+    private effacements: EffacementsService,
   ) {}
 
   onApplicationBootstrap() {
@@ -136,6 +140,7 @@ export class ConservationService implements OnApplicationBootstrap, OnModuleDest
     const rapportsScoutingSupprimes = await this.purgerScouting(periode, simulation);
     const joueursAnonymises = await this.anonymiserJoueurs(maintenant, durees, periode, simulation);
     const comptes = await this.supprimerComptes(maintenant, durees, simulation);
+    const marqueursEffacementSupprimes = await this.purgerMarqueurs(maintenant, durees, simulation);
     const bilan: BilanPurge = {
       simulation,
       blessuresSupprimees,
@@ -145,6 +150,7 @@ export class ConservationService implements OnApplicationBootstrap, OnModuleDest
       rapportsScoutingSupprimes,
       joueursAnonymises,
       comptesSupprimes: comptes.length,
+      marqueursEffacementSupprimes,
     };
     this.log.log(
       `Purge de conservation${simulation ? " (simulation)" : ""} : ${bilan.blessuresSupprimees} blessure(s), ` +
@@ -157,6 +163,14 @@ export class ConservationService implements OnApplicationBootstrap, OnModuleDest
         await this.journal.noter("compte.suppression", { cible: `utilisateur:${id}`, details: { motif: "conservation" } }, maintenant);
     }
     return bilan;
+  }
+
+  /** Les marqueurs d'effacement sont gardes aussi longtemps que les feuilles de match qu'ils protegent (`joueurSaisons` ans). */
+  private async purgerMarqueurs(maintenant: Date, d: DureesConservation, simulation: boolean): Promise<number> {
+    const avant = new Date(
+      Date.UTC(maintenant.getUTCFullYear() - d.joueurSaisons, maintenant.getUTCMonth(), maintenant.getUTCDate()),
+    ).toISOString();
+    return simulation ? this.effacements.compterAvant(avant) : this.effacements.purger(avant);
   }
 
   private async periode(maintenant: Date, d: DureesConservation): Promise<Periode> {

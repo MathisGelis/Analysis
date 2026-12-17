@@ -17,6 +17,7 @@ export const LIBELLE_BILAN: Record<string, string> = {
   compte: "Compte",
   sessions: "Sessions ouvertes",
   exercicesDeSignes: "Exercices écrits (nom retiré)",
+  marqueursDeSuppression: "Marqueurs de suppression ajoutés (empreintes, sans nom)",
 };
 
 /** Les lignes d'un bilan d'effacement, dans l'ordre de l'API, sans les zeros. */
