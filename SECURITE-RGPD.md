@@ -102,11 +102,19 @@ Purge quotidienne (`features/conservation`), tracée au journal d'audit (nombres
 
 | Donnée | Durée par défaut | Variable |
 |---|---|---|
-| Blessures | 3 ans après la fin de la saison où elles ont commencé | `CONSERVATION_SANTE_ANNEES` |
-| Fiche de joueur sans match ni équipe | anonymisée après 5 saisons | `CONSERVATION_JOUEUR_SAISONS` |
-| Noms sur les feuilles de match | retirés après 5 saisons | `CONSERVATION_JOUEUR_SAISONS` |
-| Comptes désactivés | supprimés 12 mois après la désactivation (jamais un administrateur) | `CONSERVATION_COMPTE_DESACTIVE_MOIS` |
+| Blessures (et blessures des feuilles de match) | 3 ans après la fin de la saison ; jamais une blessure en cours | `CONSERVATION_SANTE_ANNEES` |
+| Noms, licences et motifs sur les feuilles et le direct | retirés après 5 saisons (match sans saison : par sa date) | `CONSERVATION_JOUEUR_SAISONS` |
+| Notes, bilans, observations, plans de jeu, invitations d'un match | supprimés après 5 saisons | `CONSERVATION_JOUEUR_SAISONS` |
+| Plans de jeu, saisies buts/passes, présents aux séances d'une équipe | retirés après 5 saisons | `CONSERVATION_JOUEUR_SAISONS` |
+| Rapports de scouting | supprimés après 5 saisons | `CONSERVATION_JOUEUR_SAISONS` |
+| Fiche de joueur sans match, équipe ni blessure gardée | anonymisée après 5 saisons (créée il y a plus d'un an) | `CONSERVATION_JOUEUR_SAISONS` |
+| Comptes désactivés | supprimés 12 mois après la désactivation (≈ 24 mois sans connexion ; jamais un administrateur) | `CONSERVATION_COMPTE_DESACTIVE_MOIS` |
 | Journal d'audit | 12 mois | `AUDIT_RETENTION_MOIS` |
+
+- La reconstruction des fiches (dérivation) ignore les lignes anonymisées : les totaux de carrière ne couvrent plus que les
+  saisons gardées.
+- Non couverts, à décider : entraîneurs et arbitres (données publiques des compétitions), journal d'audit (identifiants
+  techniques d'un compte supprimé), données dérivées du module IA.
 
 `CONSERVATION_SIMULATION=true` compte sans rien modifier (à utiliser au premier déploiement) ; `CONSERVATION_AUTO=false` coupe
 la planification. Durées choisies par l'exploitant (3 ans pour la santé : suivi des récidives ; 5 saisons pour les joueurs :

@@ -58,12 +58,20 @@ export default function Confidentialite() {
           <li>Sessions : 30 jours sans activité.</li>
           <li>Feuilles de match importées : le fichier PDF n'est jamais conservé, seules les données utiles sont extraites.</li>
           <li>Blessures (données de santé) : supprimées 3 ans après la fin de la saison où elles ont commencé, pour suivre les
-            récidives sur plusieurs saisons.</li>
-          <li>Joueurs : une fiche sans match ni équipe depuis 5 saisons est anonymisée (nom, prénom, licence, date de naissance,
-            morphologie, commentaires et fatigue effacés) ; sur les feuilles de match de plus de 5 saisons, les noms des joueurs
-            sont retirés. Les statistiques d&apos;équipe restent, sans nom.</li>
-          <li>Comptes désactivés : supprimés 12 mois après leur désactivation (les comptes d&apos;administration ne le sont jamais
-            automatiquement).</li>
+            récidives sur plusieurs saisons (jamais une blessure encore en cours) ; les blessures notées sur les feuilles de match
+            perdent le nom du joueur au même terme.</li>
+          <li>Matchs de plus de 5 saisons : les noms, prénoms et licences des joueurs sont retirés des feuilles et du direct ;
+            les notes, bilans, observations, plans de jeu et invitations de ces matchs sont supprimés. Les scores restent.</li>
+          <li>Équipes de plus de 5 saisons : plans de jeu, saisies de buts et passes et listes de présents aux séances retirés.
+            Rapports de scouting de plus de 5 saisons : supprimés.</li>
+          <li>Joueurs : une fiche sans match, sans équipe et sans blessure gardée depuis 5 saisons est anonymisée (identité,
+            licence, date de naissance, morphologie, poste, commentaires, fatigue, discipline et notes effacés) ; il ne reste
+            que des statistiques sans nom.</li>
+          <li>Comptes : désactivés après 12 mois sans connexion, puis supprimés 12 mois après leur désactivation, soit environ
+            24 mois après la dernière connexion ; leur nom est retiré des exercices qu&apos;ils ont écrits. Les comptes
+            d&apos;administration ne sont ni désactivés ni supprimés automatiquement.</li>
+          <li>Entraîneurs et arbitres cités sur les feuilles de match : conservés tant que le service est utilisé (données
+            publiques des compétitions).</li>
         </ul>
       </section>
 

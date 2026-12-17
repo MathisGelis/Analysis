@@ -60,5 +60,36 @@ export function compteASupprimer(u: { role: string; desactiveLe: string | null }
 export const NOM_ANONYME = "Anonyme";
 
 /** La cle d'un joueur sur une feuille de match, quand il n'a pas de licence : son club, son nom et son prenom. */
+const sansAccent = (s: string | null | undefined): string =>
+  (s ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toUpperCase();
+
 export const cleFeuille = (clubId: string | null | undefined, nom: string | null | undefined, prenom: string | null | undefined): string =>
-  `${clubId ?? ""}|${(nom ?? "").trim().toUpperCase()}|${(prenom ?? "").trim().toUpperCase()}`;
+  `${clubId ?? ""}|${sansAccent(nom)}|${sansAccent(prenom)}`;
+
+/** Une blessure encore en cours (indisponible, ou retour estime a venir) n'est jamais supprimee, quelle que soit sa date. */
+export function blessureEnCours(statut: string | null | undefined, retourEstime: string | null | undefined, maintenant: Date): boolean {
+  if ((statut ?? "").toLowerCase().startsWith("indispo")) return true;
+  const retour = parseDateFlexible(retourEstime ?? null);
+  return retour !== null && retour > maintenant.getTime();
+}
+
+/**
+ * Un match sorti de la periode de conservation des joueurs : par sa saison, ou, sans saison (feuille importee dont la saison n'a
+ * pas pu etre deduite), par sa date ; sans date lisible non plus, il est garde.
+ */
+export function matchExpire(
+  m: { saisonId?: string | null; date?: string | null },
+  anneeDeSaison: ReadonlyMap<string, number>,
+  anneeCourante: number,
+  saisons: number,
+): boolean {
+  const annee = m.saisonId ? anneeDeSaison.get(m.saisonId) : undefined;
+  if (annee !== undefined) return saisonExpiree(annee, anneeCourante, saisons);
+  const fin = finDeSaison(m.date ?? null);
+  if (!fin) return false;
+  return saisonExpiree(fin.getUTCFullYear() - 1, anneeCourante, saisons);
+}
