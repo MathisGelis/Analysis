@@ -13,6 +13,8 @@ import { Spinner } from "@/shared/ui/Spinner";
 
 import { libelleScore, partDe, phraseTranches } from "../lib/affichage-jeu";
 import { CarteTirs } from "./CarteTirs";
+import { CourbeXg } from "./CourbeXg";
+import { phraseCalibrage } from "../lib/xg-affichage";
 import { CarteZones } from "./CarteZones";
 import type { Constat, ResumeMatch } from "../lib/jeu-types";
 
@@ -140,6 +142,14 @@ export function ResumeMatchVue({ matchId }: { matchId: string }) {
           </>
         )}
       </section>
+
+      {r.sources.detail && r.tirsDetail && [...r.tirsDetail.nous, ...r.tirsDetail.eux].some((t) => t.xg > 0) && (
+        <section aria-label="Le match en xG" className="panel space-y-2 p-4">
+          <h2 className="font-display text-base font-bold text-ink">Le match en xG</h2>
+          <CourbeXg nous={r.tirsDetail.nous} eux={r.tirsDetail.eux} />
+          <p className="text-xs text-muted" data-testid="note-calibrage">{phraseCalibrage(r.calibrage)} Le xG est une estimation d&apos;après la position du tir et son contexte, pas une mesure.</p>
+        </section>
+      )}
 
       {r.sources.detail && (
         <section aria-label="Carte des tirs" className="panel space-y-2 p-4">

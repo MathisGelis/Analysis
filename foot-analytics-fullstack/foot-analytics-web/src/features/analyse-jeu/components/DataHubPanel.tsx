@@ -14,7 +14,8 @@ import { Spinner } from "@/shared/ui/Spinner";
 
 import type { DataHub, ReponseDataHub } from "../lib/data-hub-types";
 import { CleTriJoueur, nb, pc, signe, trierJoueursHub } from "../lib/format-hub";
-import type { Lieu, PourContre } from "../lib/jeu-types";
+import type { CalibrageXg, Lieu, PourContre } from "../lib/jeu-types";
+import { phraseCalibrage } from "../lib/xg-affichage";
 import { Lectures, SectionAdversaires, SectionConcession, SectionCreation, SectionProfil, SectionRythme } from "./AnalysesHub";
 import { CarteTirs } from "./CarteTirs";
 import { LieuMatch } from "./LieuMatch";
@@ -130,7 +131,7 @@ function Ensemble({ r }: { r: ReponseDataHub }) {
       )}
       <Resultats h={h} />
       <div className="grid items-start gap-4 xl:grid-cols-2">
-        {h.attaque && <Attaque h={h} />}
+        {h.attaque && <Attaque h={h} calibrage={r.calibrage} />}
         <div className="space-y-4">
           {h.defense && <Defense h={h} />}
           {h.coupsDePiedArretes && <Cpa h={h} />}
@@ -166,7 +167,7 @@ function Resultats({ h }: { h: DataHub }) {
   );
 }
 
-function Attaque({ h }: { h: DataHub }) {
+function Attaque({ h, calibrage }: { h: DataHub; calibrage?: CalibrageXg }) {
   const a = h.attaque!;
   return (
     <Bloc titre="Attaque et occasions" testid="hub-attaque">
@@ -185,6 +186,7 @@ function Attaque({ h }: { h: DataHub }) {
         Buts moins xG : <strong className={a.butsMoinsXg >= 0 ? "text-win" : "text-loss"}>{signe(a.butsMoinsXg)}</strong> (positif : plus efficace que les occasions ne le prévoyaient) ·
         xG par tir : {nb(a.xgParTir, 2)}.
       </p>
+      {calibrage && <p className="text-[11px] text-faint" data-testid="note-calibrage">{phraseCalibrage(calibrage)}</p>}
       {h.contextes.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label="Tirs par famille de jeu">
           {h.contextes.map((c) => <li key={c.famille} className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs text-ink">{c.famille} · {c.tirs} tir{c.tirs > 1 ? "s" : ""}{c.buts ? ` · ${c.buts} but${c.buts > 1 ? "s" : ""}` : ""}</li>)}
@@ -244,6 +246,7 @@ const COLONNES: { cle: CleTriJoueur; libelle: string; titre: string; classe?: st
   { cle: "tirs", libelle: "Tirs", titre: "Tirs", classe: "text-center" },
   { cle: "cadres", libelle: "Cad.", titre: "Tirs cadrés", classe: "text-center max-sm:hidden" },
   { cle: "xg", libelle: "xG", titre: "xG estimé", classe: "text-right" },
+  { cle: "ecartXg", libelle: "B−xG", titre: "Buts moins xG : positif = plus efficace que ses occasions ne le prévoyaient", classe: "text-right max-sm:hidden" },
   { cle: "arrets", libelle: "Arr.", titre: "Arrêts", classe: "text-center max-sm:hidden" },
   { cle: "jaunes", libelle: "CJ", titre: "Cartons jaunes", classe: "text-center max-sm:hidden" },
   { cle: "rouges", libelle: "CR", titre: "Cartons rouges", classe: "text-center max-sm:hidden" },
@@ -253,7 +256,7 @@ const COLONNES: { cle: CleTriJoueur; libelle: string; titre: string; classe?: st
 function Joueurs({ h }: { h: DataHub }) {
   const [cle, setCle] = useState<CleTriJoueur>("buts");
   const [sens, setSens] = useState<"asc" | "desc">("desc");
-  const trie = trierJoueursHub(h.joueurs, cle, sens);
+  const trie = trierJoueursHub(h.joueurs.map((j) => ({ ...j, ecartXg: j.xg > 0 ? +(j.buts - j.xg).toFixed(2) : null })), cle, sens);
   const choisir = (c: CleTriJoueur) => { if (c === cle) setSens((s) => (s === "asc" ? "desc" : "asc")); else { setCle(c); setSens("desc"); } };
   return (
     <Bloc titre="Joueurs" testid="hub-joueurs">
@@ -282,6 +285,7 @@ function Joueurs({ h }: { h: DataHub }) {
                 <td className="text-center tabular-nums">{j.tirs || ""}</td>
                 <td className="text-center tabular-nums max-sm:hidden">{j.cadres || ""}</td>
                 <td className="text-right tabular-nums">{j.xg ? nb(j.xg, 2) : ""}</td>
+                <td className={`text-right tabular-nums max-sm:hidden ${j.ecartXg === null ? "" : j.ecartXg >= 0 ? "text-win" : "text-loss"}`}>{j.ecartXg === null ? "" : signe(j.ecartXg)}</td>
                 <td className="text-center tabular-nums max-sm:hidden">{j.arrets || ""}</td>
                 <td className="text-center tabular-nums text-amber max-sm:hidden">{j.jaunes || ""}</td>
                 <td className="text-center tabular-nums text-danger max-sm:hidden">{j.rouges || ""}</td>
@@ -291,7 +295,7 @@ function Joueurs({ h }: { h: DataHub }) {
           </tbody>
         </table>
       </div>
-      <p className="text-[11px] text-faint">M = matchs saisis où le joueur est cité, B = buts, PD = passes décisives, PC = passes clés, Cad. = tirs cadrés, Arr. = arrêts, Fat. = fatigue du moment.</p>
+      <p className="text-[11px] text-faint">M = matchs saisis où le joueur est cité, B = buts, B−xG = buts moins xG (vert : finit mieux que ses occasions), PD = passes décisives, PC = passes clés, Cad. = tirs cadrés, Arr. = arrêts, Fat. = fatigue du moment.</p>
     </Bloc>
   );
 }

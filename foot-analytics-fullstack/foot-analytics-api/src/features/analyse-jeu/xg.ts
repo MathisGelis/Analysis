@@ -61,6 +61,8 @@ export interface TirPourXg {
   /** Position exacte (0 = son but ... 1 = but adverse ; 0 = gauche ... 1 = droite). */
   posX?: number | null;
   posY?: number | null;
+  /** Facteur de calibrage du club (voir calibrage-xg.ts), applique aux tirs positionnes ; absent ou null : modele de reference seul. */
+  calibrage?: number | null;
   resultat?: string | null;
   zoneTier?: number | null;
   zoneCouloir?: number | null;
@@ -84,6 +86,7 @@ export function xgDuTir(t: TirPourXg): number {
           t.zoneCouloir < COULOIRS
         ? XG_ZONE[t.zoneTier][t.zoneCouloir]
         : XG_SANS_ZONE;
+  if (positionne && t.calibrage != null) xg *= t.calibrage;
   for (const c of t.contextes ?? []) xg *= FACTEURS_CONTEXTE[c] ?? 1;
   if (t.resultat === "contre") xg *= 0.5;
   return Math.min(0.95, +xg.toFixed(4));

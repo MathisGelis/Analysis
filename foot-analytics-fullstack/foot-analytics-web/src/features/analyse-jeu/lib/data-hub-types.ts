@@ -43,6 +43,8 @@ export interface DataHub {
 }
 
 export interface ReponseDataHub {
+  /** Calibrage du xG sur les tirs positionnes du club ; absent d'une ancienne reponse. */
+  calibrage?: import("./jeu-types").CalibrageXg;
   filtres: { equipeId?: string; saisonId?: string; lieu: Lieu; derniers: number | null };
   matchsDeLaSaison: number;
   hub: DataHub;
