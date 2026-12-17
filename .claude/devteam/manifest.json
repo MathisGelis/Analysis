@@ -1,5 +1,5 @@
 {
-  "kitVersion": "0.1.3",
+  "kitVersion": "0.2.0",
   "profile": "pro",
   "mode": "committed",
   "layers": [
@@ -11,7 +11,7 @@
     ".claude/agents/chef.md": {
       "kind": "static",
       "template": "agents/chef.md",
-      "sha256": "cdbdc20095ff9662e4bbc8ca633e02e1ff5c8f29bc099127744d8b1335e7e962"
+      "sha256": "7513ff1208a3b1bf5972e95b612a95194e5f68460ad9f7cb8e0f112e6701301a"
     },
     ".claude/agents/Explore.md": {
       "kind": "static",
@@ -135,11 +135,11 @@
     },
     ".claude/devteam/project.md": {
       "kind": "rendered",
-      "sha256": "6749480bdd4dd6aef8c32fc88b262b8f8bccea7aa9e6bf51081fcd00ce55a7a0"
+      "sha256": "f379a688032b08c9381fd074bf1b6365775c35aeb3369011360496285052f0b2"
     },
     ".claude/devteam/checks.sh": {
       "kind": "rendered",
-      "sha256": "5ed2de7ca9edc5124e8976e723383000daca619513ae4bd91a24c2c720d92ec1"
+      "sha256": "2746a1167cabc59f0edfd75dccd71a5b883553eeee2e72c06b75ad8fbb129ccb"
     },
     ".claude/rules/git-workflow.md": {
       "kind": "rendered",
