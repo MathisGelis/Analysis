@@ -74,8 +74,8 @@ export default function Confidentialite() {
           <li>Journal d'audit (dont adresses IP de connexion) : 12 mois.</li>
           <li>Sessions : 30 jours sans activité.</li>
           <li>Feuilles de match importées : le fichier PDF n'est jamais conservé, seules les données utiles sont extraites.</li>
-          <li>Blessures (données de santé) : supprimées 3 ans après la fin de la saison où elles ont commencé, pour suivre les
-            récidives sur plusieurs saisons (jamais une blessure encore en cours) ; les blessures notées sur les feuilles de match
+          <li>Blessures (données de santé) : supprimées 1 an après la fin de la saison où elles ont commencé, pour suivre les
+            récidives d'une saison à l'autre (jamais une blessure encore en cours) ; les blessures notées sur les feuilles de match
             perdent le nom du joueur au même terme.</li>
           <li>Matchs de plus de 5 saisons : les noms, prénoms et licences des joueurs sont retirés des feuilles et du direct ;
             les notes, bilans, observations, plans de jeu et invitations de ces matchs sont supprimés. Les scores restent.</li>

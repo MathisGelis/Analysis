@@ -22,7 +22,7 @@ export interface DureesConservation {
 
 export function dureesConservation(env: Record<string, string | undefined> = process.env): DureesConservation {
   return {
-    santeAnnees: entier(env.CONSERVATION_SANTE_ANNEES, 3, 1),
+    santeAnnees: entier(env.CONSERVATION_SANTE_ANNEES, 1, 1),
     joueurSaisons: entier(env.CONSERVATION_JOUEUR_SAISONS, 5, 1),
     compteDesactiveMois: entier(env.CONSERVATION_COMPTE_DESACTIVE_MOIS, 12, 1),
   };

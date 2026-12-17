@@ -140,7 +140,7 @@ Purge quotidienne (`features/conservation`), tracée au journal d'audit (nombres
 
 | Donnée | Durée par défaut | Variable |
 |---|---|---|
-| Blessures (et blessures des feuilles de match) | 3 ans après la fin de la saison ; jamais une blessure en cours | `CONSERVATION_SANTE_ANNEES` |
+| Blessures (et blessures des feuilles de match) | 1 an après la fin de la saison où elles ont commencé ; jamais une blessure en cours | `CONSERVATION_SANTE_ANNEES` |
 | Noms, licences et motifs sur les feuilles et le direct | retirés après 5 saisons (match sans saison : par sa date) | `CONSERVATION_JOUEUR_SAISONS` |
 | Notes, bilans, observations, plans de jeu, invitations d'un match | supprimés après 5 saisons | `CONSERVATION_JOUEUR_SAISONS` |
 | Plans de jeu, saisies buts/passes, présents aux séances d'une équipe | retirés après 5 saisons | `CONSERVATION_JOUEUR_SAISONS` |
@@ -155,9 +155,28 @@ Purge quotidienne (`features/conservation`), tracée au journal d'audit (nombres
   techniques d'un compte supprimé), données dérivées du module IA.
 
 `CONSERVATION_SIMULATION=true` compte sans rien modifier (à utiliser au premier déploiement) ; `CONSERVATION_AUTO=false` coupe
-la planification. Durées choisies par l'exploitant (3 ans pour la santé : suivi des récidives ; 5 saisons pour les joueurs :
-historique sportif) ; à justifier dans l'analyse d'impact. La page de confidentialité reprend les valeurs par défaut : la
-mettre à jour si une variable est changée.
+la planification. La page de confidentialité reprend les valeurs par défaut : la mettre à jour si une variable est changée.
+
+### Justification des durées
+
+Principe : on garde une donnée le temps nécessaire à sa finalité, pas plus ; chaque durée se règle par variable et se revoit une
+fois par an (revue : décembre de chaque année, par l'éditeur). Décisions prises par l'éditeur (fondateur) le 17/12/2026 ;
+**à faire valider par le conseil juridique** et à reprendre dans l'analyse d'impact (AIPD).
+
+| Donnée | Durée | Raison | Décidé par |
+|---|---|---|---|
+| Blessures (disponibilité : zone, gravité, dates, statut ; aucun diagnostic) | 1 an après la fin de la saison où elles ont commencé (saison en cours + 1 an) | Donnée de santé : la durée la plus courte qui permet de repérer une récidive d'une saison à l'autre et de gérer la reprise. Raccourcie de 3 ans à 1 an. | Éditeur, 17/12/2026 |
+| Noms, licences, motifs sur feuilles de match et direct ; notes, bilans, observations, plans de jeu, invitations | 5 saisons | Historique sportif d'un joueur (parcours, progression, confrontations) et préparation des matchs contre un adversaire connu ; au-delà, seuls les scores restent. | Éditeur, 17/12/2026 |
+| Plans de jeu, saisies buts/passes, présents aux séances d'une équipe | 5 saisons | Même finalité sportive que ci-dessus. | Éditeur, 17/12/2026 |
+| Rapports de scouting | 5 saisons | Une évaluation vieillit vite : au-delà, elle n'aide plus un recrutement et devient une donnée sur une personne sans finalité. | Éditeur, 17/12/2026 |
+| Fiche joueur sans match, équipe ni blessure | anonymisée après 5 saisons | Une fiche sans activité n'a plus de finalité : on ne garde que des statistiques sans nom. | Éditeur, 17/12/2026 |
+| Comptes du staff | désactivés après 12 mois sans connexion, supprimés 12 mois plus tard | Un compte inutilisé est un risque de sécurité ; le délai laisse un retour de saison (arrêt d'un éducateur). Jamais un administrateur. | Éditeur, 17/12/2026 |
+| Sessions | 30 jours sans activité | Sécurité : limite la durée d'un jeton volé. | Éditeur |
+| Journal d'audit (sans nom ni donnée de santé ; IP de connexion seulement) | 12 mois | Enquêter sur un incident récent et détecter les abus ; plus court que la durée de preuve habituelle, choix assumé pour limiter la conservation (adresses IP). À revoir si un litige impose de remonter plus loin. | Éditeur, 17/12/2026 |
+| Registre des demandes de droits | 3 ans après la clôture (purge à automatiser, #105) | Prouver le respect des délais de réponse en cas de contrôle ; sans nom ni texte libre. | Éditeur, 17/12/2026 |
+| Registre des violations | durée de l'activité + prescription | Obligation légale de tenir le registre (RGPD art. 33.5). | Obligation légale |
+| Entraîneurs et arbitres cités sur les feuilles | tant que le service est utilisé | Données publiques des compétitions, non sensibles. | Éditeur (à confirmer par le conseil) |
+| Modèles et données dérivées de l'IA | non décidé | Dépend du choix d'un modèle partagé ou propre au club (#93). | À décider avec #93 |
 
 ## Droits des personnes
 
