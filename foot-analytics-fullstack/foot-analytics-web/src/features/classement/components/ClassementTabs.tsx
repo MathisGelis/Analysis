@@ -17,6 +17,7 @@ import { Select } from "@/shared/ui/Select";
 import { ClassementPredit } from "./ClassementPredit";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { FormeStrip } from "@/shared/ui/Charts";
+import { LegendeScores } from "@/features/transparence/components/LegendeScores";
 import { FatigueBar } from "@/features/joueurs/components/FatigueBar";
 import type { Club, LigneClassement, Issue } from "@/shared/lib/types";
 import { estMatchJoue } from "@/features/matchs/lib/match-joue";
@@ -529,6 +530,7 @@ function PlayerStats({ joueurs, clubs, ownClubId }:
           })}
         </tbody>
       </table>
+      <LegendeScores ids={["note", "fatigue"]} className="mt-3" />
       {rows.length > 100 && (
         <p className="text-[11px] text-faint mt-3 text-center">
           Affichage des 100 premiers ({rows.length} joueurs au total).

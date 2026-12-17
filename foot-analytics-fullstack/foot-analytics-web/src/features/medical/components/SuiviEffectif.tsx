@@ -10,6 +10,7 @@ import { Activity, AlertTriangle, Heart, HeartPulse } from "lucide-react";
 import { FatigueBar } from "@/features/joueurs/components/FatigueBar";
 import { FatigueLegende } from "@/features/joueurs/components/FatiguePanel";
 import { estEstimation, facteursPrincipaux, lireDetailFatigue, niveauFatigue } from "@/features/joueurs/lib/fatigue";
+import { LegendeScores } from "@/features/transparence/components/LegendeScores";
 import { AideDecision } from "@/features/legal/components/AideDecision";
 
 import { blessureEnCours } from "../lib/blessures";
@@ -65,6 +66,7 @@ export function SuiviEffectif({ effectif, blessures, saisonEnCours }: Props) {
           <h2 className="h-section">Fatigue de l&apos;effectif</h2>
           <span className="text-[11px] text-faint">charge d&apos;entraînement + charge en match, 28 derniers jours</span>
         </div>
+        <LegendeScores ids={["fatigue", "acwr"]} className="mb-2" />
         <AideDecision className="mb-3" texte="Estimation de la charge, aide à la décision non contraignante : elle ne remplace ni l'avis médical ni celui du staff." />
         {!saisonEnCours ? (
           <p className="py-4 text-sm text-muted">

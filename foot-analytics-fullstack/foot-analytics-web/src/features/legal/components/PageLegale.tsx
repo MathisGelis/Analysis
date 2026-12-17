@@ -25,7 +25,7 @@ export function PageLegale({ titre, majLe, children }: { titre: string; majLe: s
         </header>
         {children}
       </article>
-      <LiensLegaux className="mt-6 justify-center" />
+      <LiensLegaux className="mt-6 justify-center" etiquette="Pages légales" />
     </div>
   );
 }

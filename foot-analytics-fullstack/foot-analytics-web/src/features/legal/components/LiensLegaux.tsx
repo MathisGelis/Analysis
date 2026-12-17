@@ -5,14 +5,16 @@
 
 import Link from "next/link";
 
-export function LiensLegaux({ className = "" }: { className?: string }) {
+export function LiensLegaux({ className = "", etiquette = "Informations légales" }: { className?: string; etiquette?: string }) {
   return (
-    <nav aria-label="Informations légales" className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-faint ${className}`}>
+    <nav aria-label={etiquette} className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-faint ${className}`}>
       <Link href="/confidentialite" className="hover:text-ink hover:underline">Confidentialité</Link>
       <span aria-hidden>·</span>
       <Link href="/mentions-legales" className="hover:text-ink hover:underline">Mentions légales</Link>
       <span aria-hidden>·</span>
       <Link href="/cgu" className="hover:text-ink hover:underline">Conditions d'utilisation</Link>
+      <span aria-hidden>·</span>
+      <Link href="/transparence-scores" className="hover:text-ink hover:underline">Calcul des scores</Link>
     </nav>
   );
 }
