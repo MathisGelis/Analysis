@@ -77,9 +77,10 @@ export class DroitsService {
 
   /** Une trace d'audit ; `noter` n'echoue jamais, on verifie donc qu'elle est bien en base et on le dit sinon (sans donnee personnelle). */
   private async tracer(action: string, trace: Parameters<JournalAuditService["noter"]>[1]): Promise<void> {
+    const avant = await this.audit.count({ where: { action } });
     await this.journal.noter(action, trace);
-    const ecrite = trace?.cible ? await this.audit.findOne({ where: { action, cible: trace.cible } }) : true;
-    if (!ecrite) this.log.error(`Trace d'audit non ecrite : ${action}. Verifier le journal d'audit.`);
+    if ((await this.audit.count({ where: { action } })) <= avant)
+      this.log.error(`Trace d'audit non ecrite : ${action}. Verifier le journal d'audit.`);
   }
 
   /* ------------------------------ Recherche ------------------------------ */
@@ -241,12 +242,11 @@ export class DroitsService {
   async exporterCompte(acteur: ActeurAudit, id: string) {
     const u = await this.users.findOne({ where: { id } });
     if (!u) throw new NotFoundException("Compte introuvable.");
-    const { passwordHash: _motDePasse, ...compte } = u;
-    void _motDePasse;
+    // Ni l'empreinte du mot de passe, ni les compteurs techniques de securite : rien d'utile a la personne, tout utile a un attaquant.
+    const { passwordHash: _a, versionJeton: _b, echecsConnexion: _c, verrouilleJusqua: _d, ...compte } = u;
+    void [_a, _b, _c, _d];
     const [sessions, exercices, traces] = await Promise.all([
-      this.sessions
-        .find({ where: { utilisateurId: id }, select: { id: true, creeLe: true, expireLe: true, revoqueLe: true } as never })
-        .catch(() => []),
+      this.sessions.count({ where: { utilisateurId: id } }),
       this.exercices.find({ where: { auteurId: id }, select: { id: true, nom: true } }),
       this.audit.find({ where: { utilisateurId: id }, order: { le: "DESC" }, take: 1000 }),
     ]);
@@ -257,7 +257,7 @@ export class DroitsService {
       compte,
       nombreDeSessions: sessions,
       exercicesEcrits: exercices,
-      tracesDuJournal: traces.map((t) => ({ le: t.le, action: t.action, cible: t.cible, cibleClubId: t.cibleClubId })),
+      tracesDuJournal: traces.map((t) => ({ le: t.le, action: t.action, cible: t.cible, cibleClubId: t.cibleClubId, ip: t.ip })),
     };
   }
 

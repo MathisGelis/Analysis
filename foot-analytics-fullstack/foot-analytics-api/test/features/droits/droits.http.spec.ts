@@ -207,6 +207,8 @@ describe("droits des personnes (HTTP)", () => {
     const exp = await a("GET", `/droits/comptes/${ids.compte}/export`);
     expect(exp.statut).toBe(200);
     expect(exp.corps.compte.login).toBe("CDROITS01");
+    expect(typeof exp.corps.nombreDeSessions).toBe("number");
+    expect(exp.corps.compte).not.toHaveProperty("versionJeton");
     expect(JSON.stringify(exp.corps)).not.toMatch(/passwordHash|"x"/);
 
     const apercu = await a("POST", `/droits/comptes/${ids.compte}/effacement`, { simulation: true });
