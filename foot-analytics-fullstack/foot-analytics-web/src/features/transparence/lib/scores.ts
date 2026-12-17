@@ -114,6 +114,33 @@ export const SCORES: readonly ScoreInfo[] = [
     limites: "Le football est incertain : une probabilité de 60 % se trompe 4 fois sur 10. Aide à la décision, non contraignante.",
   },
   {
+    id: "danger",
+    libelle: "Score de danger",
+    provenance: "estimation",
+    explication: "Un repère de 0 à 100 sur la menace offensive d'une équipe d'après ses résultats récents.",
+    methode:
+      "Part de 40, puis ajoute les buts marqués (+15 par but et par match), la stabilité du onze, la fraîcheur des titulaires types (ton club seulement), retire 5 par but encaissé et par match et ajoute 2 par victoire.",
+    limites: "Il résume des résultats passés : il ne dit ni la qualité du jeu ni ce qui se passera. Aide à la préparation, non contraignante.",
+  },
+  {
+    id: "chaos",
+    libelle: "Score de chaos",
+    provenance: "estimation",
+    explication: "Un repère de 0 à 100 sur l'instabilité d'une équipe : onze qui change, résultats irréguliers, changements précoces.",
+    methode: "45 % instabilité du onze, 35 % irrégularité des points d'un match à l'autre, 20 % part de changements avant la 60e minute.",
+    limites: "Sur peu de matchs, il bouge beaucoup. Il décrit une équipe, jamais un joueur.",
+  },
+  {
+    id: "impact",
+    libelle: "Joueurs clés et impact sur les points",
+    provenance: "estimation",
+    explication: "Compare les points obtenus par l'équipe avec et sans un joueur, parmi ses titulaires réguliers.",
+    methode:
+      "Pour chaque titulaire ayant joué au moins la moitié des matchs, points moyens de l'équipe quand il joue moins points moyens quand il est absent, pondérés. Les cinq plus hauts sont les « joueurs clés ».",
+    limites:
+      "C'est une corrélation sur peu de matchs, pas un jugement sur le joueur : adversaires, blessures et hasard pèsent autant. À utiliser pour poser une question au staff, jamais comme une conclusion.",
+  },
+  {
     id: "comparateur",
     libelle: "Rang du comparateur",
     provenance: "estimation",

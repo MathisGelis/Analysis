@@ -218,6 +218,31 @@ un aperçu chiffré. Une opposition se traite comme un effacement. Export et eff
   statut, jamais de nom. Le registre lui-même est conservé 3 ans après la clôture (preuve du respect des délais) : purge à
   automatiser (voir la tâche de conservation).
 
+## Profilage et décisions automatisées
+
+Position : l'application fait du **profilage** à but sportif (indicateurs calculés sur des personnes) mais ne prend **aucune décision
+automatisée** au sens de l'article 22 du RGPD et de l'article 47 de la loi Informatique et Libertés : aucun calcul ne sélectionne,
+n'exclut, ne classe ni ne sanctionne seul ; il n'existe aucune action déclenchée sans une personne du staff.
+
+| Écran | Indicateur | Libellé et garde-fou |
+|---|---|---|
+| Fiche joueur, effectif, classement | fatigue, ACWR, note indicative, indice de discipline | pastille « Estimation », bouton « i » (méthode, limites) ; note et discipline réservées au club du joueur |
+| Rapport d'équipe | danger, chaos, joueurs clés, « joueurs associés à moins de points » | bouton « i » ; le dernier (jugement négatif nommé) est masqué aux autres clubs, texte : corrélation, pas un jugement sur le joueur |
+| Rapport pré-match | onze probable, système probable, projection du résultat, « charge la plus élevée » | pastille « Estimation », mention « aide à la décision, non contraignante », la décision de repos revient au staff |
+| Analyse de jeu | xG, buts moins xG | légende « estimations, pas des vérités », bouton « i » |
+| Comparateur | rang parmi les joueurs du poste | légende et bouton « i » ; moins de 15 ans exclus pour les autres clubs |
+| Page IA | modèle de prédiction | choix humain d'activer ou non le modèle, retour au moteur à règles à tout moment |
+
+- Les termes qui présentaient un jugement ou un ordre ont été retirés (« maillons faibles », « à traiter en priorité », « joueurs à
+  ménager »).
+- **Conditions d'utilisation** (version 2026-12, ré-acceptation demandée) : le club s'engage à ne pas fonder sur ces estimations,
+  seules, une décision à effet important pour un joueur, et à ne pas les utiliser de façon discriminatoire. À reprendre dans le
+  contrat avec les clubs.
+- **À reporter dans l'AIPD** (voir #113) : cette position, la liste des écrans ci-dessus, l'absence de décision automatisée et
+  l'engagement contractuel.
+- Réexaminer cette liste à chaque nouvel indicateur : un indicateur calculé sur un joueur doit avoir une entrée dans le registre
+  `features/transparence/lib/scores.ts` et une mention d'aide à la décision.
+
 ## 10. Pages et mentions
 
 - Pages publiques `/confidentialite`, `/mentions-legales`, `/cgu`, liées depuis l'écran de connexion et le pied de page

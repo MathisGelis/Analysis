@@ -3,7 +3,7 @@
 // Version des conditions d'utilisation : a incrementer a chaque modification du texte (page /cgu). Un compte qui a
 // accepte une version anterieure est invite a accepter la nouvelle a sa prochaine visite.
 
-export const VERSION_CGU = "2026-10";
+export const VERSION_CGU = "2026-12";
 
 /** Le compte doit-il (re)accepter les conditions d'utilisation ? */
 export function doitAccepterCgu(utilisateur: { cguVersion?: string | null } | null | undefined): boolean {
