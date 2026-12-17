@@ -23,6 +23,7 @@ import { AccesGuard } from "@/features/acces/acces.guard";
 import { VisibiliteInterceptor } from "@/features/acces/visibilite.interceptor";
 import { AccesModule } from "@/features/acces/acces.module";
 import { AuthModule } from "@/features/auth/auth.module";
+import { ConservationModule } from "@/features/conservation/conservation.module";
 import { AuthService } from "@/features/auth/auth.service";
 import { JwtAuthGuard } from "@/features/auth/auth.guards";
 import { ClubsModule } from "@/features/clubs/clubs.module";
@@ -78,6 +79,7 @@ export interface AppTest {
 export async function creerAppTest(): Promise<AppTest> {
   process.env.AUTO_SEED = "false"; // pas de donnees de demonstration : le test construit son propre monde
   process.env.ENTRETIEN_AUTO = "false"; // pas d'entretien planifie des comptes : les tests l'appellent a la main
+  process.env.CONSERVATION_AUTO = "false"; // idem pour la purge de conservation
   const { options, supprimer } = await optionsBaseTest();
 
   @Module({
@@ -110,6 +112,7 @@ export async function creerAppTest(): Promise<AppTest> {
       CoachsModule,
       SaisonsModule,
       AuthModule,
+      ConservationModule,
       UtilisateursModule,
       TactiquesModule,
       IaModule,

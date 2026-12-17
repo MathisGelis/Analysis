@@ -118,12 +118,37 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
 
 `docs/rgpd/breach-register.md` : procédure (72 h), modèle de fiche et incidents enregistrés.
 
+## Durées de conservation
+
+Purge quotidienne (`features/conservation`), tracée au journal d'audit (nombres seulement) :
+
+| Donnée | Durée par défaut | Variable |
+|---|---|---|
+| Blessures (et blessures des feuilles de match) | 3 ans après la fin de la saison ; jamais une blessure en cours | `CONSERVATION_SANTE_ANNEES` |
+| Noms, licences et motifs sur les feuilles et le direct | retirés après 5 saisons (match sans saison : par sa date) | `CONSERVATION_JOUEUR_SAISONS` |
+| Notes, bilans, observations, plans de jeu, invitations d'un match | supprimés après 5 saisons | `CONSERVATION_JOUEUR_SAISONS` |
+| Plans de jeu, saisies buts/passes, présents aux séances d'une équipe | retirés après 5 saisons | `CONSERVATION_JOUEUR_SAISONS` |
+| Rapports de scouting | supprimés après 5 saisons | `CONSERVATION_JOUEUR_SAISONS` |
+| Fiche de joueur sans match, équipe ni blessure gardée | anonymisée après 5 saisons (créée il y a plus d'un an) | `CONSERVATION_JOUEUR_SAISONS` |
+| Comptes désactivés | supprimés 12 mois après la désactivation (≈ 24 mois sans connexion ; jamais un administrateur) | `CONSERVATION_COMPTE_DESACTIVE_MOIS` |
+| Journal d'audit | 12 mois | `AUDIT_RETENTION_MOIS` |
+
+- La reconstruction des fiches (dérivation) ignore les lignes anonymisées : les totaux de carrière ne couvrent plus que les
+  saisons gardées.
+- Non couverts, à décider : entraîneurs et arbitres (données publiques des compétitions), journal d'audit (identifiants
+  techniques d'un compte supprimé), données dérivées du module IA.
+
+`CONSERVATION_SIMULATION=true` compte sans rien modifier (à utiliser au premier déploiement) ; `CONSERVATION_AUTO=false` coupe
+la planification. Durées choisies par l'exploitant (3 ans pour la santé : suivi des récidives ; 5 saisons pour les joueurs :
+historique sportif) ; à justifier dans l'analyse d'impact. La page de confidentialité reprend les valeurs par défaut : la
+mettre à jour si une variable est changée.
+
 ## 10. Pages et mentions
 
 - Pages publiques `/confidentialite`, `/mentions-legales`, `/cgu`, liées depuis l'écran de connexion et le pied de page
   de l'application. L'identité de l'éditeur et le contact viennent des variables `LEGAL_*` du front (voir `.env.example`) ;
   tant qu'elles sont vides, la page affiche « à compléter ». **Reste à décider par l'exploitant** : base légale des données de
-  santé, durées de conservation des données des joueurs, garanties de transfert des hébergeurs.
+  santé, garanties de transfert des hébergeurs (les durées de conservation sont dans la section dédiée).
 - Mention « aide à la décision, non contraignante » sur le onze et le système probables, la projection et la fatigue.
 - Aucun cookie non essentiel, aucune mesure d'audience ni pixel.
 

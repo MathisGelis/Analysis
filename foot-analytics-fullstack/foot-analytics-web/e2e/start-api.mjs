@@ -36,6 +36,7 @@ const api = spawn(process.execPath, ["dist/main.js"], {
     LIMITE_CONNEXIONS_MINUTE: "1000",
     LIMITE_CONNEXIONS_LOGIN: "1000",
     ENTRETIEN_AUTO: "false",
+    CONSERVATION_AUTO: "false",
     FMI_PARSER_PATH: process.env.FMI_PARSER_PATH ?? "parser/parse_fmi.py",
     LOG_LEVEL: "warn",
   },

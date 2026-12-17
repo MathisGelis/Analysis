@@ -49,6 +49,7 @@ import { doublonsProgrammes } from "@/features/matchs/programme";
 import { posteFiche } from "@/features/matchs/numeros-postes";
 
 import { compterMotifs, resumeMotifs } from "./motifs";
+import { NOM_ANONYME } from "@/features/conservation/conservation";
 
 // Cache de normalisation : `norm()` est appelee des milliers de fois
 // sur les memes strings (noms de joueurs, surnames d'events). Cacher
@@ -213,7 +214,8 @@ export class DerivationService implements OnApplicationBootstrap {
 
     for (const m of matchs) {
       if (!estMatchJoue(m)) continue; // un match a venir (0-0) ne compte dans aucun cumul
-      const comps = m.compositions ?? [];
+      // Une ligne de feuille anonymisee par la purge de conservation n'est plus un joueur.
+      const comps = (m.compositions ?? []).filter((c) => c.nom !== NOM_ANONYME);
       const evts = m.evenements ?? [];
       const matchDate = parseDateAny(m.date);
 
@@ -430,7 +432,8 @@ export class DerivationService implements OnApplicationBootstrap {
       return discParJoueur.get(k)!;
     };
     for (const m of matchs) {
-      const comps = m.compositions ?? [];
+      // Une ligne de feuille anonymisee par la purge de conservation n'est plus un joueur.
+      const comps = (m.compositions ?? []).filter((c) => c.nom !== NOM_ANONYME);
       for (const e of m.evenements ?? []) {
         if (e.type !== "carton") continue;
         const comp = comps.find((c) => (c as any).cote === e.equipe && nameMatches(e.joueur, c.nom));
