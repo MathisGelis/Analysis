@@ -3,7 +3,7 @@
 
 import {
   Award, Brain, Calendar, CalendarRange, ClipboardList, Dumbbell, FileText, HeartPulse, Layout,
-  LayoutDashboard, Shield, ShieldCheck, Trophy, Upload, UserCog, UserSearch, Users,
+  LayoutDashboard, Shield, ShieldCheck, Trophy, Upload, UserCog, UserSearch, Users, Scale,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -67,6 +67,7 @@ export function construireNavigation(ownClubId: string | null, acces?: ContexteA
       items: [
         { href: "/rapports", label: "Rapports", icon: FileText },
         { href: "/recherche", label: "Recherche joueurs", icon: UserSearch },
+        { href: "/comparateur", label: "Comparateur", icon: Scale },
       ],
     },
     {
@@ -95,7 +96,7 @@ const TITRES: [string, string][] = [
   ["/classement", "Classement"], ["/calendrier", "Calendrier"], ["/club", "Fiche club"],
   ["/effectif", "Effectif"], ["/entrainements", "Entraînements"], ["/medical", "Médical"],
   ["/matchs", "Matchs"], ["/tactique", "Tactique"], ["/arbitres", "Arbitres"],
-  ["/rapports", "Rapports"], ["/recherche", "Recherche de joueurs"], ["/import", "Import FMI"],
+  ["/rapports", "Rapports"], ["/recherche", "Recherche de joueurs"], ["/comparateur", "Comparateur de joueurs"], ["/import", "Import FMI"],
   ["/saisons", "Saisons"], ["/joueur", "Fiche joueur"], ["/coachs", "Fiche entraîneur"], ["/admin/ia", "IA"], ["/admin/journal", "Journal d'audit"], ["/admin", "Administration"],
   ["/analytics", "Analytics"],
 ];

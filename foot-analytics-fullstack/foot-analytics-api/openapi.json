@@ -1674,6 +1674,14 @@
           "periode": {
             "type": "number"
           },
+          "posX": {
+            "nullable": true,
+            "type": "number"
+          },
+          "posY": {
+            "nullable": true,
+            "type": "number"
+          },
           "resultat": {
             "nullable": true,
             "type": "string"
@@ -1715,6 +1723,8 @@
           "zoneTier",
           "zoneCouloir",
           "zoneCadre",
+          "posX",
+          "posY",
           "contextes",
           "auteurId",
           "supprimeLe",
@@ -1778,6 +1788,18 @@
           "periode": {
             "maximum": 4,
             "minimum": 1,
+            "type": "number"
+          },
+          "posX": {
+            "maximum": 1,
+            "minimum": 0,
+            "nullable": true,
+            "type": "number"
+          },
+          "posY": {
+            "maximum": 1,
+            "minimum": 0,
+            "nullable": true,
             "type": "number"
           },
           "resultat": {
@@ -4452,13 +4474,6 @@
         ],
         "responses": {
           "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object"
-                }
-              }
-            },
             "description": ""
           }
         },

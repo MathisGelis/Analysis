@@ -198,6 +198,9 @@ describe("direct : routes", () => {
     expect((await put(tir({ resultat: "non_cadre", zoneCadre: 1 }))).statut).toBe(400); // cadre sans tir cadre
     expect((await put(tir({ zoneCouloir: undefined }))).statut).toBe(400); // tiers sans couloir
     expect((await put(tir({ zoneTier: 3 }))).statut).toBe(400);
+    expect((await put(tir({ posX: 0.9 }))).statut).toBe(400); // position sans posY
+    expect((await put(tir({ posX: 1.4, posY: 0.5 }))).statut).toBe(400); // hors du terrain
+    expect((await put({ cote: "dom", type: "corner", periode: 1, minute: 3, posX: 0.9, posY: 0.5 })).statut).toBe(400); // seul un tir a une position
     expect((await put(tir({ zoneCouloir: 5 }))).statut).toBe(400);
     expect((await put(tir({ type: "dribble" }))).statut).toBe(400);
     expect((await put(tir({ minute: 300 }))).statut).toBe(400);

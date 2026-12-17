@@ -1950,6 +1950,7 @@ test("data hub de mon club : résultats, attaque, cartes des tirs filtrables ave
   await expect(hub).toBeVisible();
   await expect(page.getByTestId("hub-resultats")).toBeVisible();
   await expect(page.getByTestId("hub-attaque")).toContainText("xG estimé");
+  await expect(page.getByTestId("hub-attaque").getByTestId("note-calibrage")).toContainText(/xG calculé par le modèle de référence|xG calibré/);
   await expect(page.getByTestId("hub-defense")).toContainText("Arrêts du gardien");
 
   // La carte des tirs : filtres cadrés / non cadrés / buts, et la cage.
@@ -2112,7 +2113,11 @@ test("direct : un match à venir se joue en saisie (coup d'envoi, but, tir adver
   await expect(feuille.getByRole("heading", { name: "But · notre équipe" })).toBeVisible();
   await feuille.getByRole("button", { name: "Joueur inconnu" }).click();
   await feuille.getByRole("button", { name: "Suivant" }).click();
-  await feuille.getByRole("button", { name: "Offensif · centre" }).click();
+  // Le tir se place sur le demi-terrain a l'echelle : un contact dans l'axe, a une dizaine de metres du but.
+  const terrainTir = feuille.getByRole("button", { name: /^Placer le tir sur le terrain/ });
+  const boite = (await terrainTir.boundingBox())!;
+  await page.mouse.click(boite.x + boite.width * 0.5, boite.y + boite.height * 0.22);
+  await expect(feuille.getByText(/À environ \d+ m du but/)).toBeVisible();
   await feuille.getByRole("button", { name: "Attaque placée" }).click();
   await feuille.getByRole("button", { name: "Cadre haut droit" }).click();
   // Chaque frappe demande son passeur avant d'etre enregistree (« Sans passeur » en un geste), sur tous les tirs.
@@ -2230,6 +2235,10 @@ test("direct : un match à venir se joue en saisie (coup d'envoi, but, tir adver
   await page.getByRole("tab", { name: "Résumé" }).click();
   await expect(page.getByRole("heading", { name: "Le match en chiffres" })).toBeVisible();
   await expect(page.getByRole("img", { name: /Corners : \d pour nous, \d pour eux/ })).toBeVisible();
+  // Le but a ete place sur le demi-terrain : sa position est a l'echelle sur la carte, et le match a sa courbe de xG.
+  await expect(page.getByTestId("courbe-xg")).toBeVisible();
+  await expect(page.getByTestId("note-calibrage")).toContainText("xG");
+  await expect(page.getByTestId("carte-positions")).toBeVisible();
   for (const theme of ["dark", "light"]) expect(await auditer(null, theme), `axe sur le résumé (${theme})`).toEqual([]);
   // L'export du rapport d'après-match : un vrai fichier PowerPoint, nommé d'après la date du match.
   await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
@@ -2518,12 +2527,65 @@ test("planning de semaine : séance planifiée avec exercices, matériel calcul�
   await expect(page.getByTestId("seance-planifiee")).toHaveCount(0);
 });
 
+test("comparateur : choix de joueurs du championnat, radar, tableau côte à côte, sélection dans l'URL", async () => {
+  // Les joueurs du championnat viennent des feuilles de match importees : on se place sur l'equipe 2025-2026 de OL Sud E2E (la feuille
+  // importee plus haut y a joue).
+  const { token } = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
+  })).json();
+  const lire = async (chemin: string) => (await fetch(`${API_URL}${chemin}`, { headers: { Authorization: `Bearer ${token}` } })).json();
+  const saisonsApi: { id: string; nom: string }[] = await lire("/saisons");
+  const equipesApi: { id: string; clubId: string; saisonId: string }[] = await lire("/equipes");
+  const clubsApi: { id: string; nom: string }[] = await lire("/clubs");
+  const s2526 = saisonsApi.find((x) => x.nom === "2025-2026")!;
+  const moi = equipesApi.find((e) => e.saisonId === s2526.id && e.clubId === clubsApi.find((c) => c.nom === "OL Sud E2E")!.id)!;
+  const base = `http://localhost:${WEB_PORT}`;
+  const avant = (await page.context().cookies()).filter((c) => c.name === "ownSaisonId" || c.name === "ownEquipeId");
+  await page.context().addCookies([
+    { name: "ownSaisonId", value: s2526.id, url: base },
+    { name: "ownEquipeId", value: moi.id, url: base },
+  ]);
+  await page.goto("/comparateur");
+  await expect(page.getByTestId("comparateur").getByRole("heading", { name: "Comparateur de joueurs" })).toBeVisible();
+  const propositions = page.getByTestId("propositions");
+  await expect(propositions).toBeVisible();
+  const boutons = propositions.getByRole("button", { name: /^Ajouter / });
+  expect(await boutons.count()).toBeGreaterThanOrEqual(2);
+
+  // Un joueur : pas encore de comparaison ; deux : radar, tableau et lecture.
+  await boutons.first().click();
+  await expect(page.getByTestId("joueur-compare")).toHaveCount(1);
+  await expect(page).toHaveURL(/[?&]j=/);
+  await expect(page.getByTestId("radar-comparaison")).toHaveCount(0);
+  await page.getByTestId("propositions").getByRole("button", { name: /^Ajouter / }).first().click();
+  await expect(page.getByTestId("joueur-compare")).toHaveCount(2);
+  await expect(page.getByTestId("radar-comparaison").or(page.getByTestId("radar-vide"))).toBeVisible();
+  await expect(page.getByTestId("tableau-comparaison")).toContainText("Minutes par match");
+  await expect(page.getByTestId("lecture-comparaison")).toContainText(/profil moyen|Pas assez de minutes|à confirmer/);
+
+  // La sélection survit au rechargement (elle est dans l'URL), « Par 90 min » bascule en totaux.
+  await page.reload();
+  await expect(page.getByTestId("joueur-compare")).toHaveCount(2);
+  await page.getByRole("button", { name: "Totaux" }).click();
+  await expect(page.getByRole("button", { name: "Totaux" })).toHaveAttribute("aria-pressed", "true");
+
+  // Retirer un joueur ramène à un seul : plus de radar.
+  await page.getByTestId("joueur-compare").first().getByRole("button", { name: /^Retirer / }).click();
+  await expect(page.getByTestId("joueur-compare")).toHaveCount(1);
+  await expect(page.getByTestId("radar-comparaison")).toHaveCount(0);
+
+  // On rend les cookies d'equipe et de saison tels qu'ils etaient pour les tests suivants.
+  await page.context().addCookies(avant.map((c) => ({ name: c.name, value: c.value, url: base })));
+});
+
 test("mobile : aucune page ne déborde à 390 px de large, les réglages restent accessibles", async () => {
+  test.setTimeout(150_000); // quinze pages a charger l'une apres l'autre
   const taille = page.viewportSize() ?? { width: 1280, height: 720 };
   await page.setViewportSize({ width: 390, height: 844 });
   const largeurPage = () => page.evaluate(() => document.documentElement.scrollWidth);
   try {
-    for (const chemin of ["/", "/classement", "/calendrier", "/effectif", "/entrainements", "/medical", "/matchs", "/tactique", "/arbitres", "/rapports", "/recherche", "/import", "/saisons", "/entrainements/bibliotheque", "/entrainements/semaine"]) {
+    for (const chemin of ["/", "/classement", "/calendrier", "/effectif", "/entrainements", "/medical", "/matchs", "/tactique", "/arbitres", "/rapports", "/recherche", "/import", "/saisons", "/entrainements/bibliotheque", "/entrainements/semaine", "/comparateur"]) {
       await page.goto(chemin);
       await page.waitForLoadState("networkidle");
       expect(await largeurPage(), `${chemin} déborde sur mobile`).toBeLessThanOrEqual(390);
@@ -2533,8 +2595,7 @@ test("mobile : aucune page ne déborde à 390 px de large, les réglages restent
     await page.goto("/matchs");
     const detail = page.getByRole("link", { name: "Détail" }).first();
     if (await detail.count()) {
-      await detail.click();
-      await page.waitForURL(/\/matchs\/[^/]+$/);
+      await cliquerJusquaNavigation(detail, /\/matchs\/[^/]+$/);
       await page.waitForLoadState("networkidle");
       expect(await largeurPage(), "fiche match : déborde sur mobile").toBeLessThanOrEqual(390);
     }

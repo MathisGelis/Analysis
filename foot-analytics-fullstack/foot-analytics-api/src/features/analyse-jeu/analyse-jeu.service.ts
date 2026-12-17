@@ -2,7 +2,7 @@
 
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, Repository } from "typeorm";
+import { In, IsNull, Not, Repository } from "typeorm";
 
 import { parseDateFlexible } from "@/common/dates";
 import { AccesService } from "@/features/acces/acces.service";
@@ -32,6 +32,7 @@ import { BilanMatch } from "@/features/apres-match/bilan-match.entity";
 import { libelleFormation } from "@/features/matchs/systeme";
 
 import { bilanMiTemps } from "./bilan-mi-temps";
+import { avecCalibrage, Calibrage, calibrageDesTirs } from "./calibrage-xg";
 import { construireRapportApresMatch } from "./rapport-apres-match";
 import { resumerMatch } from "./stats-jeu";
 
@@ -57,8 +58,23 @@ export class AnalyseJeuService {
     private directSvc: DirectService,
   ) {}
 
+  /** Le calibrage du xG d'un club : ses tirs positionnes, toutes saisons, du cote du club dans chaque match. */
+  async calibrage(clubId: string): Promise<Calibrage> {
+    const matchs = await this.matchs.find({
+      where: [{ clubDom: clubId }, { clubExt: clubId }],
+      select: { id: true, clubDom: true, clubExt: true },
+    });
+    if (!matchs.length) return calibrageDesTirs([]);
+    const coteDe = new Map(matchs.map((m) => [m.id, m.clubDom === clubId ? "dom" : "ext"]));
+    const evs = await this.direct.find({ where: { matchId: In([...coteDe.keys()]), posX: Not(IsNull()) } });
+    return calibrageDesTirs(evs.filter((e) => !e.supprimeLe && e.cote === coteDe.get(e.matchId)));
+  }
+
   /** Les matchs joues d'un club (saison, equipe), avec les evenements du direct et de la feuille de match, tels que `cote` (le club) les vit. */
-  private async matchsJeu(clubId: string, p: { equipeId?: string; saisonId?: string }): Promise<{ matchs: MatchJeu[]; bruts: Match[] }> {
+  private async matchsJeu(
+    clubId: string,
+    p: { equipeId?: string; saisonId?: string },
+  ): Promise<{ matchs: MatchJeu[]; bruts: Match[]; calibrage: Calibrage }> {
     const filtreSaison = p.saisonId ? { saisonId: p.saisonId } : {};
     const tous = await this.matchs.find({
       where: [
@@ -68,6 +84,7 @@ export class AnalyseJeuService {
     });
     const bruts = tous.filter((m) => estMatchJoue(m) && (!p.equipeId || m.equipeDomId === p.equipeId || m.equipeExtId === p.equipeId));
     const ids = bruts.map((m) => m.id);
+    const calibrage = await this.calibrage(clubId);
     const [evs, fmi, plans] = ids.length
       ? await Promise.all([
           this.direct.find({ where: { matchId: In(ids) } }),
@@ -107,11 +124,15 @@ export class AnalyseJeuService {
         formation: (domicile ? m.formationDom : m.formationExt) || null,
         bp: domicile ? (m.scoreDom ?? 0) : (m.scoreExt ?? 0),
         bc: domicile ? (m.scoreExt ?? 0) : (m.scoreDom ?? 0),
-        evenements: evs.filter((e) => e.matchId === m.id && !e.supprimeLe),
+        evenements: avecCalibrage(
+          evs.filter((e) => e.matchId === m.id && !e.supprimeLe),
+          mien,
+          calibrage.facteur,
+        ),
         fmi: fmi.filter((e) => e.matchId === m.id).map((e) => ({ type: e.type, sousType: e.sousType, minute: e.minute, equipe: e.equipe })),
       };
     });
-    return { matchs, bruts };
+    return { matchs, bruts, calibrage };
   }
 
   private exigerClub(ctx: ContexteAcces, clubId: string) {
@@ -249,7 +270,7 @@ export class AnalyseJeuService {
   async dataHub(ctx: ContexteAcces, clubId: string, f: FiltresJeu) {
     this.exigerClub(ctx, clubId);
     const portee = await this.acces.portee(ctx, { equipeId: f.equipeId, saisonId: f.saisonId });
-    const { matchs } = await this.matchsJeu(clubId, portee);
+    const { matchs, calibrage } = await this.matchsJeu(clubId, portee);
     const retenus = filtrerMatchs(matchs, f.lieu, f.derniers);
     const hub = dataHub(retenus);
     const analyses = analyserHub(retenus);
@@ -265,6 +286,7 @@ export class AnalyseJeuService {
     return {
       filtres: { ...portee, lieu: f.lieu, derniers: f.derniers },
       matchsDeLaSaison: matchs.length,
+      calibrage,
       hub: {
         ...hub,
         // Les joueurs sont nommes (et rejoints a ce que l'app sait deja : minutes, note, fatigue).
@@ -347,21 +369,37 @@ export class AnalyseJeuService {
   async resume(ctx: ContexteAcces, matchId: string) {
     const m = await this.acces.matchGere(ctx, matchId);
     const [evs, fmi] = await Promise.all([this.direct.find({ where: { matchId } }), this.fmi.find({ where: { matchId } })]);
-    return resumerMatch({
-      nousCote: (await this.directSvc.nous(ctx, m)).cote,
-      evenements: evs.filter((e) => !e.supprimeLe),
+    const nousCote = (await this.directSvc.nous(ctx, m)).cote;
+    const calibrage = await this.calibrage(nousCote === "dom" ? m.clubDom : m.clubExt);
+    const resume = resumerMatch({
+      nousCote,
+      evenements: avecCalibrage(
+        evs.filter((e) => !e.supprimeLe),
+        nousCote,
+        calibrage.facteur,
+      ),
       fmi: fmi.map((e) => ({ type: e.type, sousType: e.sousType, minute: e.minute, equipe: e.equipe })),
       scoreDom: m.scoreDom ?? 0,
       scoreExt: m.scoreExt ?? 0,
       scoreOfficiel: m.statut === "joue",
     });
+    return { ...resume, calibrage };
   }
 
   /** Le bilan de la premiere periode d'un de MES matchs, pour la mi-temps : chiffres, ou l'on concede, joueurs a suivre, pistes. */
   async miTemps(ctx: ContexteAcces, matchId: string) {
     const m = await this.acces.matchGere(ctx, matchId);
     const evs = await this.direct.find({ where: { matchId } });
-    return bilanMiTemps({ nousCote: (await this.directSvc.nous(ctx, m)).cote, evenements: evs.filter((e) => !e.supprimeLe) as never });
+    const nousCote = (await this.directSvc.nous(ctx, m)).cote;
+    const { facteur } = await this.calibrage(nousCote === "dom" ? m.clubDom : m.clubExt);
+    return bilanMiTemps({
+      nousCote,
+      evenements: avecCalibrage(
+        evs.filter((e) => !e.supprimeLe),
+        nousCote,
+        facteur,
+      ) as never,
+    });
   }
 
   /** Le rapport d'apres-match d'un de MES matchs, en PowerPoint ou en PDF : resume, stats, tirs, compo, mouvements, bilan de l'entraineur. */

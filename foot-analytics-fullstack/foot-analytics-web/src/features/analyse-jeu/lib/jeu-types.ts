@@ -3,6 +3,9 @@
 export interface LigneStat { cle: string; libelle: string; nous: number; eux: number }
 export interface Constat { id: string; titre: string; detail: string; ton: "bon" | "alerte" | "neutre" }
 
+/** Le calibrage du xG sur les tirs positionnes du club : un facteur borne, pese par le volume de tirs. */
+export interface CalibrageXg { facteur: number; tirs: number; buts: number; xgBrut: number; fiabilite: "faible" | "moyenne" | "bonne" }
+
 export interface ResumeMatch {
   nousCote: "dom" | "ext";
   score: { nous: number; eux: number };
@@ -17,12 +20,15 @@ export interface ResumeMatch {
   tirsDetail?: { nous: TirCarte[]; eux: TirCarte[] };
   contextes: { nom: string; tirs: number; buts: number }[];
   constats: Constat[];
+  calibrage?: CalibrageXg;
 }
 
 /** Un tir de la carte : resultat, zone du terrain (tiers, couloir), zone du cadre (0 a 5), xG estime. */
 export interface TirCarte {
   type: string; resultat: string; minute: number;
   tier: number | null; couloir: number | null; cadre: number | null; xg: number;
+  /** Position exacte du tir (0 = son but ... 1 = but adverse ; 0 = gauche ... 1 = droite), absente d'un tir saisi par zone. */
+  posX?: number | null; posY?: number | null;
   contextes?: string[];
 }
 

@@ -29,6 +29,14 @@ describe("chrono affiché", () => {
 });
 
 describe("saisie d'un événement", () => {
+  it("la position exacte n'est envoyée que pour un tir ou un coup franc, avec sa zone", () => {
+    const tir = { ...saisieInitiale("tir", "dom", 1, 20), joueurNumero: 9, resultat: "non_cadre", zoneTier: 0, zoneCouloir: 2, posX: 0.9, posY: 0.5 };
+    expect(versEvenement(tir, "abcdefgh")).toMatchObject({ posX: 0.9, posY: 0.5, zoneTier: 0, zoneCouloir: 2 });
+    expect(versEvenement({ ...tir, zoneTier: null, zoneCouloir: null }, "abcdefgh")).toMatchObject({ posX: null, posY: null });
+    const corner = { ...saisieInitiale("corner", "dom", 1, 20), zoneTier: 0, zoneCouloir: 4, posX: 0.9, posY: 0.5 };
+    expect(versEvenement(corner, "abcdefgh")).toMatchObject({ posX: null, posY: null });
+  });
+
   it("un but : résultat déjà choisi, il faut un tir sans cadre inutile", () => {
     const s = { ...saisieInitiale("but", "dom", 1, 34), joueurNumero: 9, joueurNom: "Martin", zoneTier: 0, zoneCouloir: 3, zoneCadre: 2, contextes: ["Attaque placée"] };
     expect(manque(s)).toBeNull();
