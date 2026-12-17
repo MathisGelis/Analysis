@@ -17,6 +17,14 @@ export const LIBELLE_BILAN: Record<string, string> = {
   compte: "Compte",
   sessions: "Sessions ouvertes",
   exercicesDeSignes: "Exercices écrits (nom retiré)",
+  bilansEtObservationsDApresMatch: "Bilans et observations d'après-match qui le citent (nom retiré)",
+  rapportsDeScouting: "Rapports de scouting qui le citent (nom retiré)",
+  bilansDApresMatchDesignes: "Bilans d'après-match signés (signature retirée)",
+  observationsDesignees: "Observations signées (signature retirée)",
+  notesDeJoueursDesignees: "Notes de joueurs signées (signature retirée)",
+  evenementsDuDirectDesignes: "Événements du direct signés (signature retirée)",
+  comptesCreesDesignes: "Comptes créés par lui (référence retirée)",
+  rapportsDeScoutingSignes: "Rapports de scouting signés (nom retiré)",
   marqueursDeSuppression: "Marqueurs de suppression ajoutés (empreintes, sans nom)",
 };
 
