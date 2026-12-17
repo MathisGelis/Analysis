@@ -1,8 +1,10 @@
 // src/features/acces/mineurs.ts
 //
 // Protection des joueurs de moins de 15 ans des AUTRES clubs : un autre club ne voit d'eux que leur prenom et l'initiale de leur
-// nom (« Lucas M. »), jamais leur nom complet ni rien de prive. Un joueur est protege quand sa date de naissance le dit, ou, faute
-// de date, quand il joue dans une equipe de categorie U15 ou plus jeune. Fonctions pures.
+// nom (« Lucas M. »), jamais leur nom complet ni rien de prive. Un joueur est protege quand sa date de naissance le dit, ou quand
+// il a ete aligne dans une equipe de jeunes dont l'age le plus eleve, vieilli des saisons ecoulees, reste sous 15 ans (une U13 d'il
+// y a un an : 12 + 1 = 13 ans au plus aujourd'hui). Une date de naissance ne leve jamais la protection d'un joueur aligne en jeunes
+// (une date fausse ou provisoire ne doit pas l'exposer). Fonctions pures.
 
 import { parseDateFlexible } from "@/common/dates";
 
@@ -21,10 +23,51 @@ export function ageAu(dateNaissance: string | null | undefined, maintenant: Date
   return age;
 }
 
-/** Une categorie d'equipe de jeunes de moins de 15 ans (U6 ... U15). */
-export function categorieProtegee(categorie: string | null | undefined): boolean {
-  const m = /^\s*U\s*-?\s*(\d{1,2})\b/i.exec(categorie ?? "");
-  return !!m && Number(m[1]) <= AGE_PROTEGE;
+/** Les appellations des categories de jeunes sans numero, et l'age le plus eleve qu'on y trouve. */
+const CATEGORIES_NOMMEES: readonly [RegExp, number][] = [
+  [/d[ée]butant|foot animation|baby/i, 7],
+  [/[ée]cole de foot|poussin/i, 9],
+  [/pupille|benjamin/i, 11],
+  [/minime/i, 13],
+];
+
+/** L'age le plus eleve des joueurs d'une categorie de jeunes (« U13 » -> 12), null pour une categorie adulte ou inconnue. */
+export function ageMaxCategorie(categorie: string | null | undefined): number | null {
+  const texte = categorie ?? "";
+  const u = /\bU\s*-?\s*(\d{1,2})\b/i.exec(texte);
+  if (u) return Number(u[1]) - 1;
+  const ans = /\b(\d{1,2})\s*ans\b/i.exec(texte);
+  if (ans) return Number(ans[1]);
+  for (const [motif, age] of CATEGORIES_NOMMEES) if (motif.test(texte)) return age;
+  return null;
+}
+
+/** Une equipe de cette categorie, d'une saison commencee en `anneeSaison`, peut-elle compter des joueurs de moins de 15 ans aujourd'hui ? */
+export function equipeProtegee(
+  categorie: string | null | undefined,
+  anneeSaison: number | null | undefined,
+  anneeCourante: number,
+): boolean {
+  const max = ageMaxCategorie(categorie);
+  if (max === null) return false;
+  return max + Math.max(0, anneeCourante - (anneeSaison ?? anneeCourante)) < AGE_PROTEGE;
+}
+
+/** Le nom d'une personne ramene a une forme comparable : sans accent, en majuscules, espaces et tirets simplifies. */
+export const cleNom = (s: string): string =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z' ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+export interface NomProtege {
+  prenom: string | null;
+  nom: string;
+  /** Les clubs du joueur : il n'est montre en entier qu'a ceux-la. */
+  clubs: Set<string>;
 }
 
 /** Ce que l'API sait des joueurs proteges, recalcule regulierement (voir MineursService). */
@@ -32,26 +75,67 @@ export interface InstantaneMineurs {
   ids: ReadonlySet<string>;
   licences: ReadonlySet<string>;
   equipes: ReadonlySet<string>;
+  /** Par nom complet (« NOM PRENOM » et « PRENOM NOM ») : pour les noms ecrits en texte libre (feuilles, rapports). */
+  noms: ReadonlyMap<string, NomProtege>;
 }
 
-export const INSTANTANE_VIDE: InstantaneMineurs = { ids: new Set(), licences: new Set(), equipes: new Set() };
+export const INSTANTANE_VIDE: InstantaneMineurs = { ids: new Set(), licences: new Set(), equipes: new Set(), noms: new Map() };
 
-/** Un objet de la reponse decrit-il un joueur protege ? (date de naissance, fiche, licence, ou equipe de jeunes). */
-export function estJoueurProtege(o: Record<string, unknown>, inst: InstantaneMineurs, maintenant: Date): boolean {
+/** Ajoute un joueur protege a l'index des noms (les deux ordres). */
+export function indexerNom(
+  noms: Map<string, NomProtege>,
+  nom: string | null | undefined,
+  prenom: string | null | undefined,
+  clubId: string | null | undefined,
+) {
+  // Sans prenom, un nom seul (« MARTIN ») ressemblerait a trop de textes : on ne l'indexe pas.
+  if (!nom?.trim() || !prenom?.trim()) return;
+  for (const forme of [`${nom} ${prenom ?? ""}`, `${prenom ?? ""} ${nom}`]) {
+    const cle = cleNom(forme);
+    if (!cle) continue;
+    const e = noms.get(cle) ?? { prenom: prenom?.trim() || null, nom: nom.trim(), clubs: new Set<string>() };
+    if (clubId) e.clubs.add(clubId);
+    noms.set(cle, e);
+  }
+}
+
+/** « Martin » -> « M. » : le nom se reduit a son initiale. */
+export const initiale = (nom: string): string => {
+  const premiere = nom.trim().charAt(0);
+  return premiere ? `${premiere.toUpperCase()}.` : "";
+};
+
+/** « Lucas M. » ; sans prenom : « M. ». */
+export const pseudonyme = (prenom: string | null | undefined, nom: string): string =>
+  [prenom?.trim(), initiale(nom)].filter(Boolean).join(" ");
+
+/**
+ * Un objet de la reponse (d'un autre club que celui du compte) decrit-il un joueur protege ? Il faut qu'il ressemble a un joueur
+ * (un nom, et un prenom, une licence ou un identifiant de joueur), pour ne pas prendre une equipe ou un club pour un joueur.
+ */
+export function estJoueurProtege(o: Record<string, unknown>, inst: InstantaneMineurs, maintenant: Date, clubId?: string | null): boolean {
   if (typeof o.nom !== "string") return false;
+  const joueur = "prenom" in o || "licence" in o || "joueurId" in o || "dateNaissance" in o || "numeroFavori" in o;
+  if (!joueur) return false;
   if (typeof o.dateNaissance === "string") {
     const age = ageAu(o.dateNaissance, maintenant);
-    if (age !== null) return age < AGE_PROTEGE;
+    if (age !== null && age < AGE_PROTEGE) return true;
   }
   if (typeof o.id === "string" && inst.ids.has(o.id)) return true;
   if (typeof o.joueurId === "string" && inst.ids.has(o.joueurId)) return true;
   if (typeof o.licence === "string" && inst.licences.has(o.licence)) return true;
   if (typeof o.equipeId === "string" && inst.equipes.has(o.equipeId)) return true;
-  return false;
+  const e = inst.noms.get(cleNom(`${o.nom} ${typeof o.prenom === "string" ? o.prenom : ""}`));
+  return !!e && (!clubId || e.clubs.has(clubId));
 }
 
-/** « Martin » -> « M. » : le prenom reste, le nom se reduit a son initiale. */
-export const initiale = (nom: string): string => {
-  const premiere = nom.trim().charAt(0);
-  return premiere ? `${premiere.toUpperCase()}.` : "";
-};
+/**
+ * Un texte libre qui est exactement le nom d'un joueur protege (« MARTIN Lucas », « Lucas Martin ») devient son pseudonyme, sauf
+ * pour un compte qui gere tous ses clubs. null : le texte n'est pas un nom protege.
+ */
+export function nomLibreProtege(texte: string, inst: InstantaneMineurs, gereClub: (clubId: string) => boolean): string | null {
+  if (texte.length > 80 || !texte.includes(" ") || inst.noms.size === 0) return null;
+  const e = inst.noms.get(cleNom(texte));
+  if (!e || [...e.clubs].every((c) => gereClub(c))) return null;
+  return pseudonyme(e.prenom, e.nom);
+}

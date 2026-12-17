@@ -443,8 +443,10 @@ export class PrematchService {
     matchId: string | null,
     pages: readonly PageRapport[],
     format: "pptx" | "pdf" = "pptx",
+    /** Le filtre de visibilite du compte (un fichier ne passe pas par l'intercepteur) : voir acces/filtre-compte.ts. */
+    filtrer: <T>(corps: T) => Promise<T> = async (corps) => corps,
   ): Promise<{ fichier: Uint8Array; nom: string }> {
-    const rapport = await this.rapport(equipeId, adversaireClubId, matchId);
+    const rapport = await filtrer(await this.rapport(equipeId, adversaireClubId, matchId));
     const pptx = genererRapportPptx(lireModele(), contenuRapport(rapport), pages);
     const fichier = format === "pdf" ? await pdfDepuisPptx(pptx) : pptx;
     const adversaire = rapport.adversaire.clubNom

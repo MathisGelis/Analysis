@@ -1,6 +1,8 @@
 // Les joueurs de moins de 15 ans d'un autre club : prenom + initiale partout, introuvables par leur nom, absents de la recherche
 // avancee. Leur propre club et l'administrateur les voient en entier.
 
+import { strFromU8, unzipSync } from "fflate";
+
 import { MineursService } from "@/features/acces/mineurs.service";
 import { Composition } from "@/features/matchs/composition.entity";
 import { AppTest, creerAppTest } from "@test/support/app-test";
@@ -11,6 +13,8 @@ describe("joueurs de moins de 15 ans (HTTP)", () => {
   let m: Monde;
   let date: { id: string };
   let u13: { id: string };
+  let olU13: { id: string };
+  let matchU13: { id: string };
   beforeAll(async () => {
     t = await creerAppTest();
     m = await creerMonde(t);
@@ -32,14 +36,31 @@ describe("joueurs de moins de 15 ans (HTTP)", () => {
       poule: "A",
       competitionLibelle: "U13 D1",
     } as any);
+    olU13 = await t.f.equipe({
+      clubId: m.ol.id,
+      saisonId: m.s26.id,
+      nom: "U13 D1",
+      categorie: "U13",
+      division: "D1",
+      poule: "A",
+      competitionLibelle: "U13 D1",
+    } as any);
     const match = await t.f.match({
       clubDom: m.ol.id,
       clubExt: m.mions.id,
+      equipeDomId: olU13.id,
       equipeExtId: equipeU13.id,
       saisonId: m.s26.id,
       date: "2026-11-01",
       statut: "joue",
+      scoreDom: 0,
+      scoreExt: 2,
     } as any);
+    matchU13 = match;
+    await t.f.evenement({ matchId: match.id, type: "but", minute: 12, joueur: "JEUNENOMB Noa", equipe: "ext" });
+    await t.f.evenement({ matchId: match.id, type: "but", minute: 40, joueur: "PETITNOMA Theo", equipe: "ext" });
+    await t.f.evenement({ matchId: match.id, type: "carton", sousType: "jaune", minute: 50, joueur: "JEUNENOMB Noa", equipe: "ext" });
+    await t.f.compo({ matchId: match.id, cote: "ext", numero: 9, nom: "PETITNOMA", prenom: "Theo", licence: "LICMIN01" });
     const compos = t.ds.getRepository(Composition);
     await compos.save(
       compos.create({
@@ -95,5 +116,44 @@ describe("joueurs de moins de 15 ans (HTTP)", () => {
       `/joueurs?clubId=${m.mions.id}`,
     );
     expect(JSON.stringify(admin.corps)).toContain("JEUNENOMB");
+  });
+
+  it("la feuille d'un match, le rapport d'avant-match et son export n'ont que prenom + initiale", async () => {
+    const ref = await referent(m.ol.id);
+    const a = t.appel(ref);
+    const fiche = await a("GET", `/matchs/${matchU13.id}`);
+    expect(fiche.statut).toBe(200);
+    const texte = JSON.stringify(fiche.corps);
+    expect(texte).not.toMatch(/JEUNENOMB|PETITNOMA/);
+    expect(texte).toContain("Noa J.");
+
+    const rapport = await a("GET", `/analyse/prematch?equipeId=${olU13.id}&adversaireId=${m.mions.id}`);
+    expect(rapport.statut).toBe(200);
+    expect(JSON.stringify(rapport.corps)).not.toMatch(/JEUNENOMB|PETITNOMA/);
+    // Temoin : sans la protection (administrateur), le rapport nomme bien ces joueurs.
+    const admin = await t.compte({ login: `AP${Math.random().toString(36).slice(2, 7)}`, role: "admin" });
+    const brut = await t.appel(admin)("GET", `/analyse/prematch?equipeId=${olU13.id}&adversaireId=${m.mions.id}`);
+    expect(JSON.stringify(brut.corps)).toMatch(/JEUNENOMB/);
+
+    const url = `${await t.app.getUrl()}/api/analyse/prematch/export?equipeId=${olU13.id}&adversaireId=${m.mions.id}`.replace(
+      "[::1]",
+      "localhost",
+    );
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${ref.jeton}` } });
+    expect(res.status).toBe(200);
+    const fichiers = unzipSync(new Uint8Array(await res.arrayBuffer()));
+    const xml = Object.entries(fichiers)
+      .filter(([nom]) => nom.endsWith(".xml"))
+      .map(([, d]) => strFromU8(d))
+      .join("\n");
+    expect(xml).not.toMatch(/JEUNENOMB|PETITNOMA/);
+  });
+
+  it("le club du joueur voit sa feuille de match en entier ; une equipe de jeunes n'est pas prise pour un joueur", async () => {
+    const mions = t.appel(await referent(m.mions.id));
+    expect(JSON.stringify((await mions("GET", `/matchs/${matchU13.id}`)).corps)).toContain("JEUNENOMB Noa");
+    const poule = await t.appel(await referent(m.ol.id))("GET", `/analyse/poule?equipeId=${olU13.id}`);
+    expect(poule.statut).toBe(200);
+    expect(JSON.stringify(poule.corps)).not.toContain("moins15");
   });
 });

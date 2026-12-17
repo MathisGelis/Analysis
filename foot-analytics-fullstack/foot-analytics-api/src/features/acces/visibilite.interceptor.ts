@@ -4,9 +4,8 @@ import { CallHandler, ExecutionContext, Injectable, NestInterceptor, StreamableF
 import { from, Observable, switchMap } from "rxjs";
 
 import type { ContexteAcces } from "./contexte-acces";
-import { estJoueurProtege } from "./mineurs";
+import { filtrerPourCompte } from "./filtre-compte";
 import { MineursService } from "./mineurs.service";
-import { filtrerReponse } from "./visibilite";
 
 /**
  * Filet de securite de la matrice de visibilite (voir visibilite.ts) : sur toute reponse JSON d'une requete
@@ -19,22 +18,19 @@ export class VisibiliteInterceptor implements NestInterceptor {
   constructor(private mineurs: MineursService) {}
 
   intercept(ctx: ExecutionContext, next: CallHandler): Observable<unknown> {
-    const acces = ctx.switchToHttp().getRequest()?.acces as ContexteAcces | undefined;
+    const requete = ctx.switchToHttp().getRequest();
+    const acces = requete?.acces as ContexteAcces | undefined;
+    // Une ecriture sur les joueurs, les equipes ou un import de feuilles peut changer qui est protege : on recalcule.
+    const ecriture =
+      requete?.method &&
+      requete.method !== "GET" &&
+      /\/(joueurs|equipes|fmi|matchs)\b/.test(String(requete.url ?? "")) &&
+      !/recherche/.test(String(requete.url ?? ""));
     return next.handle().pipe(
       switchMap((corps) => {
+        if (ecriture) this.mineurs.oublier();
         if (!acces || acces.admin || corps instanceof StreamableFile || Buffer.isBuffer(corps)) return [corps];
-        return from(
-          this.mineurs.instantane().then((inst) => {
-            const maintenant = new Date();
-            return filtrerReponse(
-              corps,
-              (clubId) => acces.gereClub(clubId),
-              {},
-              0,
-              (o) => estJoueurProtege(o, inst, maintenant),
-            );
-          }),
-        );
+        return from(filtrerPourCompte(acces, corps, this.mineurs));
       }),
     );
   }

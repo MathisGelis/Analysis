@@ -83,6 +83,7 @@ export class AnalyseJeuController {
     return this.svc.adversaire(ctx, equipeId, adversaireId);
   }
 
+  @ApiOkResponse({ type: ResultatLibreDto })
   @Get("matchs/:matchId/resume") resume(@Acces() ctx: ContexteAcces, @Param("matchId") matchId: string) {
     return this.svc.resume(ctx, matchId);
   }

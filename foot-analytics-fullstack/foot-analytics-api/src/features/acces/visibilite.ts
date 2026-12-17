@@ -117,21 +117,30 @@ function clubDe(o: Record<string, unknown>, parent: Contexte): { connu: boolean;
  * "ext" sous un match), sinon a celui de l'objet qui le contient (le onze d'un adversaire, ses entraineurs...).
  * Un objet dont le club est inconnu (ni clubId, ni parent porteur d'un club) n'est pas modifie.
  */
+/** La protection des joueurs de moins de 15 ans des autres clubs (voir mineurs.ts), appliquee par le meme parcours. */
+export interface ProtectionMineurs {
+  /** Un objet d'un autre club, de ce club, est-il un joueur protege ? */
+  objet: (objet: Record<string, unknown>, clubId: string | null | undefined) => boolean;
+  /** Un texte libre qui est le nom complet d'un joueur protege : son pseudonyme ; sinon null. */
+  texte: (texte: string) => string | null;
+}
+
 export function filtrerReponse<T>(
   valeur: T,
   gereClub: (clubId: string | null | undefined) => boolean,
   parent: Contexte = {},
   profondeur = 0,
-  protege?: (objet: Record<string, unknown>) => boolean,
+  protection?: ProtectionMineurs,
 ): T {
   if (profondeur > 12 || valeur === null || valeur === undefined) return valeur;
-  if (Array.isArray(valeur)) return valeur.map((v) => filtrerReponse(v, gereClub, parent, profondeur + 1, protege)) as T;
+  if (typeof valeur === "string") return (protection?.texte(valeur) ?? valeur) as T;
+  if (Array.isArray(valeur)) return valeur.map((v) => filtrerReponse(v, gereClub, parent, profondeur + 1, protection)) as T;
   if (!estObjetSimple(valeur)) return valeur;
   const { connu, club } = clubDe(valeur, parent);
   const prive = connu && !gereClub(club);
   // Un joueur de moins de 15 ans d'un autre club : son nom se reduit a son initiale (voir mineurs.ts). Decide avant de masquer
   // ses champs prives, puisque sa date de naissance et sa licence servent a le reconnaitre.
-  const mineur = prive && !!protege && protege(valeur);
+  const mineur = prive && !!protection && protection.objet(valeur, club);
   const enfants: Contexte = connu ? { club } : { ...parent };
   if ("clubDom" in valeur && "clubExt" in valeur) {
     enfants.match = { dom: valeur.clubDom as Club, ext: valeur.clubExt as Club };
@@ -139,7 +148,7 @@ export function filtrerReponse<T>(
   }
   const sortie: Record<string, unknown> = {};
   for (const [cle, v] of Object.entries(valeur)) {
-    sortie[cle] = prive && PRIVES.has(cle) ? null : filtrerReponse(v, gereClub, enfants, profondeur + 1, protege);
+    sortie[cle] = prive && PRIVES.has(cle) ? null : filtrerReponse(v, gereClub, enfants, profondeur + 1, protection);
   }
   if (mineur) {
     sortie.nom = initiale(String(valeur.nom));
