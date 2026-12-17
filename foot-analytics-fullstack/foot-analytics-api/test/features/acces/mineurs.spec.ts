@@ -89,6 +89,9 @@ describe("joueurs de moins de 15 ans des autres clubs : regles", () => {
     const accents = new Map<string, NomProtege>();
     indexerNom(accents, "DU PONT", "Élodie", "c1");
     expect(nomLibreProtege("But de DU PONT Elodie", instantane({ noms: accents }), () => false)).toBe("But de Élodie D.");
+    const apostrophe = new Map<string, NomProtege>();
+    indexerNom(apostrophe, "D'ALMEIDA", "Noé", "c1");
+    expect(nomLibreProtege("Carton pour D\u2019ALMEIDA Noé", instantane({ noms: apostrophe }), () => false)).toBe("Carton pour Noé D.");
   });
 });
 

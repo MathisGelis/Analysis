@@ -84,7 +84,8 @@ export class AnalyseJeuController {
   }
 
   @ApiOkResponse({ type: ResultatLibreDto })
-  @Get("matchs/:matchId/resume") resume(@Acces() ctx: ContexteAcces, @Param("matchId") matchId: string) {
+  @Get("matchs/:matchId/resume")
+  resume(@Acces() ctx: ContexteAcces, @Param("matchId") matchId: string) {
     return this.svc.resume(ctx, matchId);
   }
   /** Le rapport d'apres-match en PowerPoint (defaut) ou en PDF. */

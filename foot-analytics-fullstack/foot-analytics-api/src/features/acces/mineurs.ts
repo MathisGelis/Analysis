@@ -58,6 +58,7 @@ export const cleNom = (s: string): string =>
   s
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\u2019/g, "'")
     .toUpperCase()
     .replace(/[^A-Z' ]+/g, " ")
     .replace(/\s+/g, " ")
@@ -139,7 +140,7 @@ const MOTS_MAX = 5;
  */
 export function nomLibreProtege(texte: string, inst: InstantaneMineurs, gereClub: (clubId: string) => boolean): string | null {
   if (texte.length > 400 || !texte.includes(" ") || inst.noms.size === 0) return null;
-  const mots = [...texte.matchAll(/[\p{L}']+/gu)].map((m) => ({
+  const mots = [...texte.matchAll(/[\p{L}'\u2019]+/gu)].map((m) => ({
     debut: m.index ?? 0,
     fin: (m.index ?? 0) + m[0].length,
     cle: cleNom(m[0]),
