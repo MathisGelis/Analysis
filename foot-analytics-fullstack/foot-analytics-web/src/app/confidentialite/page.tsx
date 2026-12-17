@@ -3,6 +3,8 @@
 // Politique de confidentialite : publique (sans connexion), liee depuis l'ecran de connexion, la coquille et les fiches
 // joueurs. Les informations propres a l'exploitant (responsable de traitement, contact, durees) sont a completer.
 
+import Link from "next/link";
+
 import { ACompleter, PageLegale } from "@/features/legal/components/PageLegale";
 import { COOKIES } from "@/features/legal/lib/legal";
 import { identiteEditeur } from "@/features/legal/lib/identite";
@@ -12,7 +14,12 @@ export const metadata = { title: "Confidentialité · Foot Analytics" };
 export default function Confidentialite() {
   const id = identiteEditeur();
   return (
-    <PageLegale titre="Politique de confidentialité" majLe="octobre 2026">
+    <PageLegale titre="Politique de confidentialité" majLe="décembre 2026">
+      <p className="rounded-lg border border-line p-3 text-xs">
+        Tu es joueur ou parent ? Une <Link href="/joueurs-et-parents" className="text-accent underline">page en langage simple</Link> explique
+        ce qui est enregistré sur toi et comment agir.
+      </p>
+
       <section>
         <h2>Responsable du traitement</h2>
         <p>
