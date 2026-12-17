@@ -241,7 +241,12 @@ export class JoueursController {
   @ApiOkResponse({ type: [ResultatLibreDto] })
   @Get(":id/historique")
   async historique(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
-    return ctx.filtrerSaison(await this.svc.historique(id), (h: { saisonId: string | null }) => h.saisonId);
+    const saisons = ctx.filtrerSaison(await this.svc.historique(id), (h: { saisonId: string | null }) => h.saisonId);
+    // Les totaux d'une saison n'ont pas de clubId (le filtre de visibilite ne les reconnait pas) : la note indicative, evaluation
+    // calculee par l'app, n'y reste que si TOUTES les lignes de la saison sont d'un club que le compte gere.
+    return saisons.map((s: { totaux: { noteMoyenne: number | null }; lignes: { clubId?: string | null }[] }) =>
+      ctx.admin || s.lignes.every((l) => ctx.gereClub(l.clubId)) ? s : { ...s, totaux: { ...s.totaux, noteMoyenne: null } },
+    );
   }
 
   @Post()

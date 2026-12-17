@@ -441,6 +441,11 @@ function PlayerStats({ joueurs, clubs, ownClubId }:
     },
   );
 
+  // La note indicative est une evaluation calculee par l'app : seuls les joueurs de MON club en ont une (les autres clubs ne la voient
+  // jamais). Sans joueur de mon club dans la liste, la colonne disparait.
+  const avecNote = rows.some((r) => r.noteMoyenne != null);
+  const colonnes = PLAYER_COLS.filter((c) => c.key !== "noteMoyenne" || avecNote);
+
   if (rows.length === 0) {
     return <div className="panel-inset p-4 text-sm text-muted">
       Aucun joueur. Importez des FMI ou complétez l'effectif depuis la page Effectif.
@@ -453,7 +458,7 @@ function PlayerStats({ joueurs, clubs, ownClubId }:
       <table className="table-fm">
         <thead>
           <tr>
-            {PLAYER_COLS.map((c) => (
+            {colonnes.map((c) => (
               <th key={c.key} className={`${c.align ?? ""} ${c.secondaire ? "max-sm:hidden" : ""}`}>
                 <SortHeader
                   label={c.label}
@@ -510,9 +515,11 @@ function PlayerStats({ joueurs, clubs, ownClubId }:
               </td>
               <td className="text-center tabular-nums text-amber max-sm:hidden">{j.cartonsJaunes || ""}</td>
               <td className="text-center tabular-nums text-danger max-sm:hidden">{j.cartonsRouges || ""}</td>
-              <td className="text-right font-semibold text-accent tabular-nums">
-                {j.noteMoyenne != null ? j.noteMoyenne.toFixed(1) : "—"}
-              </td>
+              {avecNote && (
+                <td className="text-right font-semibold text-accent tabular-nums">
+                  {j.noteMoyenne != null ? j.noteMoyenne.toFixed(1) : "—"}
+                </td>
+              )}
               <td className="text-right max-sm:hidden">
                 <div className="inline-flex justify-end">
                   <FatigueBar score={j.scoreFatigue} detail={j.fatigueDetail} largeur="w-12" />

@@ -48,7 +48,8 @@ export default function Confidentialite() {
           Les comptes d'un club voient les données de leur club. Un autre club ne voit d'un joueur que son identité
           sportive (nom, prénom, poste), ses statistiques de match, ses cartons et suspensions et son historique de clubs :
           jamais son numéro de licence, sa date de naissance, sa morphologie, ses données de santé, de fatigue ou de
-          présence, ni les commentaires du staff.
+          présence, ni les commentaires du staff, ni les évaluations calculées par l&apos;application (note indicative, profil et
+          indice de discipline), qui restent réservées au club du joueur.
         </p>
         <p>
           Un joueur de moins de 15 ans (date de naissance connue, ou équipe U15 et plus jeune) n&apos;apparaît pour un autre club

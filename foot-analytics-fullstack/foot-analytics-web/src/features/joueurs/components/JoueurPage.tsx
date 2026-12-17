@@ -155,7 +155,9 @@ export default async function JoueurPage({
                 : "Pas de charge récente"} />
             )
           } />
-          <Card label="Note moyenne" big={
+          {/* La note est une evaluation calculee par l'app : reservee au club du joueur. */}
+          {j.clubId === clubProprId && (
+            <Card label="Note moyenne" big={
             totaux.noteMoyenne != null ? (
               <div className="font-display text-5xl font-black text-accent">
                 {totaux.noteMoyenne.toFixed(1)}
@@ -164,6 +166,7 @@ export default async function JoueurPage({
               <Indisponible pourquoi="Aucun match cette saison" />
             )
           } />
+          )}
           <Card label="Charge 7 jours" big={
             saisonActive && j.chargeAcute7j != null ? (
               <div className="flex flex-col items-center">
@@ -231,16 +234,19 @@ export default async function JoueurPage({
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               <Kpi label="Cartons jaunes" value={totaux.cartonsJaunes} icon={<span className="w-2.5 h-3 bg-amber rounded-sm"/>}/>
               <Kpi label="Cartons rouges" value={totaux.cartonsRouges} icon={<span className="w-2.5 h-3 bg-danger rounded-sm"/>}/>
-              <Kpi
-                label="Indice discipline"
-                value={`${discipline}/100`}
-                icon={<AlertTriangle size={14}/>}
-                accent={
-                  discipline >= 80 ? "accent"
-                  : discipline >= 60 ? "amber"
-                  : "danger"
-                }
-              />
+              {/* Indice calcule par l'app : une evaluation, reservee au club du joueur (les cartons restent des faits visibles de tous). */}
+              {j.clubId === clubProprId && (
+                <Kpi
+                  label="Indice discipline"
+                  value={`${discipline}/100`}
+                  icon={<AlertTriangle size={14}/>}
+                  accent={
+                    discipline >= 80 ? "accent"
+                    : discipline >= 60 ? "amber"
+                    : "danger"
+                  }
+                />
+              )}
             </div>
 
             {/* Terrain + derniers matchs */}

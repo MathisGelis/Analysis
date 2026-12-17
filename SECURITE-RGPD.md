@@ -70,6 +70,10 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
 - Matrice de visibilité définie à un seul endroit (`features/acces/visibilite.ts`), appliquée par les contrôleurs et par
   un **intercepteur global** sur toutes les réponses : licence, date de naissance, morphologie, santé, fatigue, présences
   et commentaires ne sortent jamais pour un autre club.
+- **Évaluations calculées par l'application** (note indicative, profil et score de discipline, indice de discipline de la fiche) :
+  réservées au club du joueur, pour **tous** les joueurs, mineurs ou non (`features/acces/visibilite.ts`). Un autre club garde les
+  faits (statistiques de match, cartons, suspensions). Les autres estimations affichées sur un joueur d'un autre club (probabilité de
+  titularisation, impact « avec / sans », « joueurs clés ») restent à trancher avec les modes de scouting (issue #99).
 - Aucune donnée personnelle dans les URL (recherches en `POST`), `noindex`, liste des joueurs un club à la fois,
   recherche par licence limitée à son club, limite de requêtes par compte, détection des parcours massifs.
 - **Recherche avancée** (`/recherche`) : critères et résultats limités aux données de championnat (poste, matchs joués,

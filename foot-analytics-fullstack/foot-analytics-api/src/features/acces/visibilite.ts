@@ -9,7 +9,8 @@
 //   Donnee                                         | Mon club              | Autre club
 //   -----------------------------------------------+-----------------------+-----------
 //   Nom, prenom, poste                             | oui                   | oui
-//   Stats de match, cartons, suspensions           | oui                   | oui
+//   Stats de match (faits), cartons, suspensions   | oui                   | oui
+//   Evaluations calculees par l'app (note, profil) | oui (comptes du club) | jamais
 //   Scouting, tactique, historique de clubs        | oui                   | oui
 //   Numero de licence                              | oui                   | non
 //   Date de naissance, taille, poids, pied fort    | oui                   | jamais
@@ -33,10 +34,17 @@ export const MATRICE_VISIBILITE: readonly LigneMatrice[] = [
   { donnee: "Identite sportive", champs: ["nom", "prenom", "poste", "postes", "numeroFavori"], autreClub: "partage" },
   {
     donnee: "Stats de match",
-    champs: ["matchs", "titularisations", "minutes", "buts", "passesDecisives", "noteMoyenne"],
+    champs: ["matchs", "titularisations", "minutes", "buts", "passesDecisives"],
     autreClub: "partage",
   },
-  { donnee: "Cartons et suspensions", champs: ["cartonsJaunes", "cartonsRouges", "typeDiscipline"], autreClub: "partage" },
+  { donnee: "Cartons et suspensions", champs: ["cartonsJaunes", "cartonsRouges"], autreClub: "partage" },
+  {
+    // Des evaluations construites par l'application a partir de plusieurs sources : un autre club n'en voit jamais, pour aucun
+    // joueur. Il garde les faits (stats de match, cartons) ; l'evaluation reste l'affaire du club du joueur.
+    donnee: "Evaluations calculees par l'app",
+    champs: ["noteMoyenne", "typeDiscipline", "scoreDiscipline"],
+    autreClub: "club",
+  },
   { donnee: "Numero de licence", champs: ["licence"], autreClub: "club" },
   { donnee: "Date de naissance et morphologie", champs: ["dateNaissance", "tailleCm", "poidsKg", "piedFort"], autreClub: "club" },
   {
