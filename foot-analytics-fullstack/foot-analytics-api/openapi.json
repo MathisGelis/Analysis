@@ -1203,6 +1203,40 @@
         ],
         "type": "object"
       },
+      "EnregistrerDemandeDto": {
+        "properties": {
+          "cibleId": {
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string"
+          },
+          "objet": {
+            "enum": [
+              "joueur",
+              "compte",
+              "score",
+              "feuille-match",
+              "autre"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "acces",
+              "rectification",
+              "effacement",
+              "opposition",
+              "contestation"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "objet"
+        ],
+        "type": "object"
+      },
       "EnregistrerExerciceDto": {
         "properties": {
           "categories": {
@@ -2461,6 +2495,23 @@
         ],
         "type": "object"
       },
+      "MajDemandeDto": {
+        "properties": {
+          "statut": {
+            "enum": [
+              "recue",
+              "en_cours",
+              "traitee",
+              "refusee"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "statut"
+        ],
+        "type": "object"
+      },
       "Match": {
         "properties": {
           "arbitre": {
@@ -3365,6 +3416,30 @@
           "refreshToken",
           "expiresIn",
           "user"
+        ],
+        "type": "object"
+      },
+      "SignalerErreurDto": {
+        "properties": {
+          "categorie": {
+            "enum": [
+              "identite",
+              "poste",
+              "statistiques",
+              "cartons",
+              "score",
+              "autre"
+            ],
+            "type": "string"
+          },
+          "joueurId": {
+            "maxLength": 80,
+            "type": "string"
+          }
+        },
+        "required": [
+          "joueurId",
+          "categorie"
         ],
         "type": "object"
       },
@@ -6646,6 +6721,162 @@
         ],
         "tags": [
           "Coachs"
+        ]
+      }
+    },
+    "/demandes-droits": {
+      "get": {
+        "operationId": "DemandesDroits_lister",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "statut",
+            "required": false,
+            "schema": {
+              "enum": [
+                "recue",
+                "en_cours",
+                "traitee",
+                "refusee"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DemandesDroits"
+        ]
+      },
+      "post": {
+        "operationId": "DemandesDroits_enregistrer",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnregistrerDemandeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DemandesDroits"
+        ]
+      }
+    },
+    "/demandes-droits/signalements": {
+      "post": {
+        "operationId": "DemandesDroits_signaler",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignalerErreurDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DemandesDroits"
+        ]
+      }
+    },
+    "/demandes-droits/{id}": {
+      "patch": {
+        "operationId": "DemandesDroits_changerStatut",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MajDemandeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DemandesDroits"
         ]
       }
     },

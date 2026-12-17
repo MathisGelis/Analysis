@@ -320,6 +320,12 @@ async function uploadApi<T>(r: Route, fd: FormData): Promise<T> {
 const portee2 = (p: { equipeId?: string | null; saisonId?: string | null }) =>
   ({ equipeId: p.equipeId || undefined, saisonId: p.saisonId || undefined });
 
+/** Une ligne du registre des demandes de droits (aucun nom, aucun texte libre). */
+export interface DemandeDroitLigne {
+  id: string; reference: string; type: string; objet: string; cibleId: string | null; categorie: string | null;
+  origine: string; statut: string; recueLe: string; echeance: string; traiteeLe: string | null; enRetard: boolean;
+}
+
 export const api = {
   // Clubs
   clubs: () => req<Club[]>(route("get", "/clubs"), { fallback: DEMO_CLUBS }),
@@ -721,6 +727,16 @@ export const api = {
       route("post", type === "joueurs" ? "/droits/joueurs/{id}/effacement" : "/droits/comptes/{id}/effacement", { path: { id } }),
       { body: { simulation } },
     ),
+
+  /* ---- Demandes de droits et signalements ---- */
+  signalerErreurJoueur: (joueurId: string, categorie: string) =>
+    req<{ reference: string }>(route("post", "/demandes-droits/signalements"), { body: { joueurId, categorie } }),
+  demandesDroits: (statut?: "recue" | "en_cours" | "traitee" | "refusee") =>
+    req<DemandeDroitLigne[]>(route("get", "/demandes-droits", statut ? { query: { statut } } : {})),
+  enregistrerDemandeDroit: (type: string, objet: string, cibleId?: string) =>
+    req<DemandeDroitLigne>(route("post", "/demandes-droits"), { body: { type, objet, ...(cibleId ? { cibleId } : {}) } }),
+  changerStatutDemande: (id: string, statut: string) =>
+    req<DemandeDroitLigne>(route("patch", "/demandes-droits/{id}", { path: { id } }), { body: { statut } }),
 
   /* ---- Utilisateurs (admin) ---- */
   utilisateurs: () => req<any[]>(route("get", "/utilisateurs"), { fallback: [] }),

@@ -23,6 +23,7 @@ import { BlessuresEditeur } from "@/features/medical/components/BlessuresEditeur
 import { JoueurEditButton } from "./JoueurEditButton";
 import { InfoScore } from "@/features/transparence/components/InfoScore";
 import { FatiguePanel, FatigueLegende } from "./FatiguePanel";
+import { SignalerErreur } from "./SignalerErreur";
 import { TerrainPostes } from "./TerrainPostes";
 import { HistoriqueClub } from "./HistoriqueClub";
 import { JoueurTabs } from "./JoueurTabs";
@@ -384,6 +385,7 @@ export default async function JoueurPage({
           <HistoriqueClub historique={historique} clubs={clubs} />
         }
       />
+      <div className="flex justify-end"><SignalerErreur joueurId={j.id} /></div>
     </div>
   );
 }

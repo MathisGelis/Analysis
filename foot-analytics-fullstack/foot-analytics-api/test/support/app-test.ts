@@ -24,6 +24,7 @@ import { VisibiliteInterceptor } from "@/features/acces/visibilite.interceptor";
 import { AccesModule } from "@/features/acces/acces.module";
 import { AuthModule } from "@/features/auth/auth.module";
 import { ConservationModule } from "@/features/conservation/conservation.module";
+import { DemandesDroitsModule } from "@/features/demandes-droits/demandes-droits.module";
 import { DroitsModule } from "@/features/droits/droits.module";
 import { AuthService } from "@/features/auth/auth.service";
 import { JwtAuthGuard } from "@/features/auth/auth.guards";
@@ -115,6 +116,7 @@ export async function creerAppTest(): Promise<AppTest> {
       AuthModule,
       ConservationModule,
       DroitsModule,
+      DemandesDroitsModule,
       UtilisateursModule,
       TactiquesModule,
       IaModule,

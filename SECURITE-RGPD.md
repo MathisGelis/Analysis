@@ -180,6 +180,25 @@ un aperçu chiffré. Une opposition se traite comme un effacement. Export et eff
   l'export d'un compte ne contient pas le contenu qu'il a écrit ; les lignes d'un match d'un ancien club du joueur ne sont pas
   cherchées. Le journal d'audit est gardé 12 mois : plus court que la durée habituelle de preuve, à décider.
 
+## Corriger et contester
+
+- **Registre des demandes** (`features/demandes-droits`, `/admin/droits`) : chaque demande d'une personne (accès, rectification,
+  effacement, opposition, contestation d'un calcul), reçue par e-mail, est enregistrée par l'administrateur avec une
+  **référence** (`DR-2026-0007`), un type, un objet, une **échéance à 30 jours**, un statut (reçue, en cours, traitée, refusée)
+  et sa date de clôture. Vocabulaire fermé : ni nom, ni texte libre ; la personne est retrouvée par la référence qu'on lui a donnée.
+  Une demande en retard est signalée en rouge. Une demande close ne se rouvre pas.
+- **Signaler une erreur** : tout compte du staff peut signaler une erreur sur une fiche joueur (bouton « Signaler une erreur »,
+  une catégorie à choisir). Utile pour les données issues des feuilles de match, que le club ne possède pas : l'administrateur
+  vérifie, corrige à la source ou répond, puis clôt.
+- **Corrections par le club** : les faits que le club possède (fiche saisie, blessures, présences, notes) se corrigent directement
+  dans l'application, avec les droits habituels du compte.
+- **Contester un score ou une prédiction** : la personne écrit au contact RGPD (page « Joueurs et parents ») ; l'administrateur
+  enregistre une demande de type « contestation », un humain réexamine avec le staff concerné et répond **sous un mois**
+  (prolongeable de deux mois si la demande est complexe, la personne étant prévenue dans le mois). Aucun calcul ne décide seul.
+- **Traces** : création, signalement et changement de statut vont au journal d'audit (`demande_droit.*`), avec la référence et le
+  statut, jamais de nom. Le registre lui-même est conservé 3 ans après la clôture (preuve du respect des délais) : purge à
+  automatiser (voir la tâche de conservation).
+
 ## 10. Pages et mentions
 
 - Pages publiques `/confidentialite`, `/mentions-legales`, `/cgu`, liées depuis l'écran de connexion et le pied de page
