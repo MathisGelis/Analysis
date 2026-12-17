@@ -21,6 +21,8 @@ export interface EvenementJeu {
   zoneCadre?: number | null;
   posX?: number | null;
   posY?: number | null;
+  /** Facteur de calibrage du club sur le xG des tirs positionnes de notre cote (voir calibrage-xg.ts). */
+  calibrage?: number | null;
   contextes?: string[] | null;
   joueurId?: string | null;
   joueur2Id?: string | null;

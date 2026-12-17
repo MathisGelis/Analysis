@@ -1950,6 +1950,7 @@ test("data hub de mon club : résultats, attaque, cartes des tirs filtrables ave
   await expect(hub).toBeVisible();
   await expect(page.getByTestId("hub-resultats")).toBeVisible();
   await expect(page.getByTestId("hub-attaque")).toContainText("xG estimé");
+  await expect(page.getByTestId("hub-attaque").getByTestId("note-calibrage")).toContainText(/xG calculé par le modèle de référence|xG calibré/);
   await expect(page.getByTestId("hub-defense")).toContainText("Arrêts du gardien");
 
   // La carte des tirs : filtres cadrés / non cadrés / buts, et la cage.
@@ -2234,6 +2235,10 @@ test("direct : un match à venir se joue en saisie (coup d'envoi, but, tir adver
   await page.getByRole("tab", { name: "Résumé" }).click();
   await expect(page.getByRole("heading", { name: "Le match en chiffres" })).toBeVisible();
   await expect(page.getByRole("img", { name: /Corners : \d pour nous, \d pour eux/ })).toBeVisible();
+  // Le but a ete place sur le demi-terrain : sa position est a l'echelle sur la carte, et le match a sa courbe de xG.
+  await expect(page.getByTestId("courbe-xg")).toBeVisible();
+  await expect(page.getByTestId("note-calibrage")).toContainText("xG");
+  await expect(page.getByTestId("carte-positions")).toBeVisible();
   for (const theme of ["dark", "light"]) expect(await auditer(null, theme), `axe sur le résumé (${theme})`).toEqual([]);
   // L'export du rapport d'après-match : un vrai fichier PowerPoint, nommé d'après la date du match.
   await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
@@ -2538,8 +2543,7 @@ test("mobile : aucune page ne déborde à 390 px de large, les réglages restent
     await page.goto("/matchs");
     const detail = page.getByRole("link", { name: "Détail" }).first();
     if (await detail.count()) {
-      await detail.click();
-      await page.waitForURL(/\/matchs\/[^/]+$/);
+      await cliquerJusquaNavigation(detail, /\/matchs\/[^/]+$/);
       await page.waitForLoadState("networkidle");
       expect(await largeurPage(), "fiche match : déborde sur mobile").toBeLessThanOrEqual(390);
     }
