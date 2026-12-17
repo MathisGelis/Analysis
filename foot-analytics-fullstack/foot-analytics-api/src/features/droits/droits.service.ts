@@ -6,7 +6,7 @@
 // evenements anonymises, presences et plans de jeu epures. Compte : suppression avec ses sessions, nom retire de ses exercices.
 // Chaque export et chaque effacement laisse une trace au journal d'audit (identifiants techniques, jamais de nom).
 
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 
@@ -37,6 +37,9 @@ const paquets = <T>(liste: readonly T[]): T[][] => {
 };
 const NUL = null as never;
 
+/** Echappe les jokers de LIKE (% et _) : une recherche de deux caracteres ne doit pas lister toute la base. */
+const echapper = (t: string): string => t.replace(/[\\%_]/g, (c) => `\\${c}`);
+
 export interface ResultatRecherche {
   id: string;
   nom: string;
@@ -52,6 +55,8 @@ export type BilanEffacement = Record<string, number>;
 
 @Injectable()
 export class DroitsService {
+  private readonly log = new Logger(DroitsService.name);
+
   constructor(
     @InjectRepository(Joueur) private joueurs: Repository<Joueur>,
     @InjectRepository(Utilisateur) private users: Repository<Utilisateur>,
@@ -70,6 +75,13 @@ export class DroitsService {
     private journal: JournalAuditService,
   ) {}
 
+  /** Une trace d'audit ; `noter` n'echoue jamais, on verifie donc qu'elle est bien en base et on le dit sinon (sans donnee personnelle). */
+  private async tracer(action: string, trace: Parameters<JournalAuditService["noter"]>[1]): Promise<void> {
+    await this.journal.noter(action, trace);
+    const ecrite = trace?.cible ? await this.audit.findOne({ where: { action, cible: trace.cible } }) : true;
+    if (!ecrite) this.log.error(`Trace d'audit non ecrite : ${action}. Verifier le journal d'audit.`);
+  }
+
   /* ------------------------------ Recherche ------------------------------ */
 
   async chercherJoueurs(q: string): Promise<ResultatRecherche[]> {
@@ -77,7 +89,10 @@ export class DroitsService {
     if (t.length < 2) throw new BadRequestException("Tape au moins deux lettres du nom ou du prénom, ou un numéro de licence.");
     const lignes = await this.joueurs
       .createQueryBuilder("j")
-      .where("LOWER(j.nom) LIKE :q OR LOWER(COALESCE(j.prenom, '')) LIKE :q OR LOWER(COALESCE(j.licence, '')) LIKE :q", { q: `%${t}%` })
+      .where(
+        "LOWER(j.nom) LIKE :q ESCAPE '\\' OR LOWER(COALESCE(j.prenom, '')) LIKE :q ESCAPE '\\' OR LOWER(COALESCE(j.licence, '')) LIKE :q ESCAPE '\\'",
+        { q: `%${echapper(t)}%` },
+      )
       .orderBy("j.nom", "ASC")
       .limit(30)
       .getMany();
@@ -96,7 +111,9 @@ export class DroitsService {
     if (t.length < 2) throw new BadRequestException("Tape au moins deux lettres du nom ou de l'identifiant.");
     const lignes = await this.users
       .createQueryBuilder("u")
-      .where("LOWER(u.nom) LIKE :q OR LOWER(u.prenom) LIKE :q OR LOWER(u.login) LIKE :q", { q: `%${t}%` })
+      .where("LOWER(u.nom) LIKE :q ESCAPE '\\' OR LOWER(u.prenom) LIKE :q ESCAPE '\\' OR LOWER(u.login) LIKE :q ESCAPE '\\'", {
+        q: `%${echapper(t)}%`,
+      })
       .orderBy("u.nom", "ASC")
       .limit(30)
       .getMany();
@@ -111,9 +128,18 @@ export class DroitsService {
     return j;
   }
 
-  /** Les lignes de feuilles de match (compositions) et les evenements de feuille qui designent ce joueur, dans les matchs de son club. */
-  private async feuillesDe(j: Joueur): Promise<{ compos: Composition[]; evenements: EvenementMatch[] }> {
-    if (!j.clubId || j.nom === NOM_ANONYME) return { compos: [], evenements: [] };
+  /**
+   * Les lignes de feuilles de match (compositions) et les evenements de feuille qui designent ce joueur, dans les matchs de son club.
+   * Une ligne est prise par licence ; sans licence sur la ligne, par club + nom + prenom. Une ligne dont la licence est differente de
+   * celle du joueur n'est jamais prise (homonyme). Un evenement est pris par le nom ecrit dans `joueur` ou `joueur2` : `champs` dit
+   * lequel designe le joueur, pour ne toucher que celui-la.
+   */
+  private async feuillesDe(j: Joueur): Promise<{
+    compos: Composition[];
+    composParLicence: number;
+    evenements: { evenement: EvenementMatch; joueur: boolean; joueur2: boolean }[];
+  }> {
+    if (!j.clubId || j.nom === NOM_ANONYME) return { compos: [], composParLicence: 0, evenements: [] };
     const matchs = await this.matchs.find({
       where: [{ clubDom: j.clubId }, { clubExt: j.clubId }],
       select: { id: true, clubDom: true, clubExt: true },
@@ -122,28 +148,51 @@ export class DroitsService {
     const cle = cleFeuille(j.clubId, j.nom, j.prenom);
     const noms = new Set([cleNom(`${j.nom} ${j.prenom ?? ""}`), cleNom(`${j.prenom ?? ""} ${j.nom}`)]);
     const compos: Composition[] = [];
-    const evenements: EvenementMatch[] = [];
+    let composParLicence = 0;
+    const evenements: { evenement: EvenementMatch; joueur: boolean; joueur2: boolean }[] = [];
     for (const lot of paquets([...cote.keys()])) {
       for (const c of await this.compos.find({ where: { matchId: In(lot) } })) {
         if (c.cote !== cote.get(c.matchId)) continue;
-        if ((j.licence && c.licence === j.licence) || cleFeuille(j.clubId, c.nom, c.prenom) === cle) compos.push(c);
+        if (j.licence && c.licence === j.licence) {
+          compos.push(c);
+          composParLicence++;
+        } else if (!c.licence || !j.licence) {
+          if (cleFeuille(j.clubId, c.nom, c.prenom) === cle) compos.push(c);
+        }
       }
       for (const e of await this.evenements.find({ where: { matchId: In(lot) } })) {
         if (e.equipe !== cote.get(e.matchId)) continue;
-        if (noms.has(cleNom(e.joueur)) || (e.joueur2 && noms.has(cleNom(e.joueur2)))) evenements.push(e);
+        const joueur = noms.has(cleNom(e.joueur));
+        const joueur2 = !!e.joueur2 && noms.has(cleNom(e.joueur2));
+        if (joueur || joueur2) evenements.push({ evenement: e, joueur, joueur2 });
       }
     }
-    return { compos, evenements };
+    return { compos, composParLicence, evenements };
   }
 
   private async autresDonneesJoueur(id: string) {
+    // Les listes d'identifiants (presents, plans de jeu) sont filtrees en base par LIKE, puis verifiees en memoire : pas de balayage
+    // complet des tables a chaque clic.
+    const contient = echapper(id);
     const [blessures, notes, saisies, direct, seances, tactiques] = await Promise.all([
       this.blessures.find({ where: { joueurId: id } }),
       this.notes.find({ where: { joueurId: id } }),
       this.saisies.find({ where: { joueurId: id } }),
       this.direct.find({ where: [{ joueurId: id }, { joueur2Id: id }] }),
-      this.seances.find(),
-      this.tactiques.find(),
+      this.seances
+        .createQueryBuilder("s")
+        .where("s.joueursPresents LIKE :id ESCAPE '\\'", { id: `%${contient}%` })
+        .getMany(),
+      this.tactiques
+        .createQueryBuilder("t")
+        .where(
+          "t.titulaires LIKE :id ESCAPE '\\' OR t.remplacants LIKE :id ESCAPE '\\' OR t.capitaineId = :brut OR t.numeros LIKE :id ESCAPE '\\'",
+          {
+            id: `%${contient}%`,
+            brut: id,
+          },
+        )
+        .getMany(),
     ]);
     return {
       blessures,
@@ -164,7 +213,7 @@ export class DroitsService {
     const j = await this.joueur(id);
     const [feuilles, autres] = await Promise.all([this.feuillesDe(j), this.autresDonneesJoueur(id)]);
     const traces = await this.audit.find({ where: { cible: `joueur:${id}` }, order: { le: "DESC" }, take: 500 });
-    await this.journal.noter("droits.export_joueur", { acteur, cible: `joueur:${id}`, cibleClubId: j.clubId ?? null });
+    await this.tracer("droits.export_joueur", { acteur, cible: `joueur:${id}`, cibleClubId: j.clubId ?? null });
     return {
       exporteLe: new Date().toISOString(),
       personne: "joueur",
@@ -173,11 +222,19 @@ export class DroitsService {
       notesApresMatch: autres.notes,
       saisiesButsEtPasses: autres.saisies,
       lignesDeFeuillesDeMatch: feuilles.compos,
-      evenementsDeFeuillesDeMatch: feuilles.evenements,
+      // Seul le champ qui designe cette personne, jamais le nom de l'autre joueur ni le motif (autres personnes).
+      evenementsDeFeuillesDeMatch: feuilles.evenements.map((x) => ({
+        id: x.evenement.id,
+        matchId: x.evenement.matchId,
+        type: x.evenement.type,
+        sousType: x.evenement.sousType,
+        minute: x.evenement.minute,
+        role: x.joueur ? "joueur" : "second joueur",
+      })),
       evenementsDuDirect: autres.direct,
       seancesOuIlEstPresent: autres.seances.map((s) => ({ id: s.id, date: s.date, theme: s.theme })),
       plansDeJeuOuIlFigure: autres.tactiques.map((t) => ({ id: t.id, equipeId: t.equipeId, matchId: t.matchId, formation: t.formation })),
-      tracesDuJournal: traces.map((t) => ({ le: t.le, action: t.action, utilisateurId: t.utilisateurId })),
+      tracesDuJournal: traces.map((t) => ({ le: t.le, action: t.action })),
     };
   }
 
@@ -193,12 +250,12 @@ export class DroitsService {
       this.exercices.find({ where: { auteurId: id }, select: { id: true, nom: true } }),
       this.audit.find({ where: { utilisateurId: id }, order: { le: "DESC" }, take: 1000 }),
     ]);
-    await this.journal.noter("droits.export_compte", { acteur, cible: `utilisateur:${id}`, cibleClubId: u.clubId ?? null });
+    await this.tracer("droits.export_compte", { acteur, cible: `utilisateur:${id}`, cibleClubId: u.clubId ?? null });
     return {
       exporteLe: new Date().toISOString(),
       personne: "compte",
       compte,
-      nombreDeSessions: sessions.length,
+      nombreDeSessions: sessions,
       exercicesEcrits: exercices,
       tracesDuJournal: traces.map((t) => ({ le: t.le, action: t.action, cible: t.cible, cibleClubId: t.cibleClubId })),
     };
@@ -216,6 +273,8 @@ export class DroitsService {
       notesApresMatch: autres.notes.length,
       saisiesButsEtPasses: autres.saisies.length,
       lignesDeFeuillesDeMatch: feuilles.compos.length,
+      // dont reconnues seulement par leur nom (pas de licence) : a verifier avant de confirmer (homonymes).
+      lignesReconnuesParLeNomSeulement: feuilles.compos.length - feuilles.composParLicence,
       evenementsDeFeuillesDeMatch: feuilles.evenements.length,
       evenementsDuDirect: autres.direct.length,
       seances: autres.seances.length,
@@ -224,8 +283,13 @@ export class DroitsService {
     if (!simulation) {
       for (const lot of paquets(feuilles.compos.map((c) => c.id)))
         await this.compos.update({ id: In(lot) }, { nom: NOM_ANONYME, prenom: NUL, licence: NUL });
-      for (const lot of paquets(feuilles.evenements.map((e) => e.id)))
-        await this.evenements.update({ id: In(lot) }, { joueur: NOM_ANONYME, joueur2: NUL, motif: NUL });
+      // Un evenement ne perd que le champ qui designe la personne : effacer un buteur ne touche pas son passeur, et inversement.
+      for (const x of feuilles.evenements) {
+        await this.evenements.update(
+          { id: x.evenement.id },
+          { ...(x.joueur ? { joueur: NOM_ANONYME, motif: NUL } : {}), ...(x.joueur2 ? { joueur2: NUL } : {}) },
+        );
+      }
       for (const e of autres.direct) {
         await this.direct.update(
           { id: e.id },

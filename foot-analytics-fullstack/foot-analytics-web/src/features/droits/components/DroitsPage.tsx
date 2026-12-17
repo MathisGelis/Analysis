@@ -70,7 +70,7 @@ export default function DroitsPage() {
       lien.download = nomFichierExport(type, choisie.id, new Date());
       lien.click();
       URL.revokeObjectURL(lien.href);
-      notifier.succes("Export téléchargé.");
+      notifier.succes("Export téléchargé : il contient des données personnelles, supprime-le dès qu'il a été transmis.");
     } catch (err) {
       notifier.erreur(messageApi(err, "Export impossible"));
     } finally {

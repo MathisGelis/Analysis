@@ -1012,16 +1012,16 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/droits/comptes": {
+    "/droits/comptes/recherche": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["Droits_comptes"];
+        get?: never;
         put?: never;
-        post?: never;
+        post: operations["Droits_comptes"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1060,16 +1060,16 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/droits/joueurs": {
+    "/droits/joueurs/recherche": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["Droits_joueurs"];
+        get?: never;
         put?: never;
-        post?: never;
+        post: operations["Droits_joueurs"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2892,6 +2892,7 @@ export interface components {
         RechercheCoachDto: {
             q: string;
         };
+        RechercheDroitsDto: Record<string, never>;
         RechercheDto: {
             q: string;
         };
@@ -4889,14 +4890,16 @@ export interface operations {
     };
     Droits_comptes: {
         parameters: {
-            query?: {
-                q?: unknown;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RechercheDroitsDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -4956,14 +4959,16 @@ export interface operations {
     };
     Droits_joueurs: {
         parameters: {
-            query?: {
-                q?: unknown;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RechercheDroitsDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {

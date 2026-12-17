@@ -3210,6 +3210,10 @@
         ],
         "type": "object"
       },
+      "RechercheDroitsDto": {
+        "properties": {},
+        "type": "object"
+      },
       "RechercheDto": {
         "properties": {
           "q": {
@@ -7157,17 +7161,20 @@
         ]
       }
     },
-    "/droits/comptes": {
-      "get": {
+    "/droits/comptes/recherche": {
+      "post": {
         "operationId": "Droits_comptes",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "q",
-            "required": false,
-            "schema": {}
-          }
-        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RechercheDroitsDto"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
@@ -7270,17 +7277,20 @@
         ]
       }
     },
-    "/droits/joueurs": {
-      "get": {
+    "/droits/joueurs/recherche": {
+      "post": {
         "operationId": "Droits_joueurs",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "q",
-            "required": false,
-            "schema": {}
-          }
-        ],
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RechercheDroitsDto"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {

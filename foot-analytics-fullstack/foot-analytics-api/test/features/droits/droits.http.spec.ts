@@ -43,16 +43,14 @@ describe("droits des personnes (HTTP)", () => {
       .getRepository(Entrainement)
       .insert({ id: "seance-droits", equipeId: m.sen26.id, date: "2026-10-01", joueursPresents: [j.id, "autre-joueur"] } as any);
     ids.seance = "seance-droits";
-    await ds
-      .getRepository(Tactique)
-      .insert({
-        id: "tactique-droits",
-        equipeId: m.sen26.id,
-        formation: "4-4-2",
-        titulaires: [j.id, "autre-joueur"],
-        remplacants: [],
-        capitaineId: j.id,
-      } as any);
+    await ds.getRepository(Tactique).insert({
+      id: "tactique-droits",
+      equipeId: m.sen26.id,
+      formation: "4-4-2",
+      titulaires: [j.id, "autre-joueur"],
+      remplacants: [],
+      capitaineId: j.id,
+    } as any);
     ids.tactique = "tactique-droits";
     // Un autre joueur du meme club, qui ne doit pas bouger.
     ids.autre = (await f.joueur({ nom: "VOISIN", prenom: "Zoe", clubId: m.ol.id, licence: "LICDROIT2" } as any)).id;
@@ -64,20 +62,20 @@ describe("droits des personnes (HTTP)", () => {
   it("réservé à l'administrateur", async () => {
     const referent = await t.compte({ login: "RDROITS01", role: "referent", clubId: m.ol.id });
     const a = t.appel(referent);
-    expect((await a("GET", "/droits/joueurs?q=demandeur")).statut).toBe(403);
+    expect((await a("POST", "/droits/joueurs/recherche", { q: "demandeur" })).statut).toBe(403);
     expect((await a("GET", `/droits/joueurs/${ids.joueur}/export`)).statut).toBe(403);
     expect((await a("POST", `/droits/joueurs/${ids.joueur}/effacement`, { simulation: false })).statut).toBe(403);
-    expect((await t.appel()("GET", "/droits/joueurs?q=demandeur")).statut).toBe(401);
+    expect((await t.appel()("POST", "/droits/joueurs/recherche", { q: "demandeur" })).statut).toBe(401);
   });
 
   it("retrouve un joueur par nom, prénom ou licence ; refuse une recherche trop courte", async () => {
     const a = t.appel(admin);
     for (const q of ["demandeur", "ALIX", "LICDROIT1"]) {
-      const r = await a("GET", `/droits/joueurs?q=${q}`);
+      const r = await a("POST", "/droits/joueurs/recherche", { q });
       expect(r.statut).toBe(200);
       expect(r.corps.map((x: any) => x.id)).toContain(ids.joueur);
     }
-    expect((await a("GET", "/droits/joueurs?q=d")).statut).toBe(400);
+    expect((await a("POST", "/droits/joueurs/recherche", { q: "d" })).statut).toBe(400);
   });
 
   it("exporte tout ce qui concerne le joueur, et laisse une trace", async () => {
@@ -142,7 +140,59 @@ describe("droits des personnes (HTTP)", () => {
     // Un second passage ne trouve plus rien a effacer.
     const second = await t.appel(admin)("POST", `/droits/joueurs/${ids.joueur}/effacement`, { simulation: true });
     expect(Object.values(second.corps.bilan as Record<string, number>).every((n) => n === 0)).toBe(true);
-    expect((await t.appel(admin)("GET", "/droits/joueurs?q=LICDROIT1")).corps).toHaveLength(0);
+    expect((await t.appel(admin)("POST", "/droits/joueurs/recherche", { q: "LICDROIT1" })).corps).toHaveLength(0);
+  });
+
+  it("les jokers de recherche sont des caractères comme les autres", async () => {
+    const a = t.appel(admin);
+    expect((await a("POST", "/droits/joueurs/recherche", { q: "%%" })).corps).toHaveLength(0);
+    expect((await a("POST", "/droits/joueurs/recherche", { q: "__" })).corps).toHaveLength(0);
+    expect((await a("POST", "/droits/joueurs/recherche", { q: "d" })).statut).toBe(400);
+  });
+
+  it("un homonyme, un buteur et son passeur : on n'efface que la bonne personne et le bon champ", async () => {
+    const a = t.appel(admin);
+    const { f, ds } = t;
+    const buteur = await f.joueur({ nom: "BUTEUR", prenom: "Hugo", clubId: m.ol.id, licence: "LICBUT001" } as any);
+    // Un homonyme du meme club, avec une autre licence : sa ligne de feuille ne doit pas partir.
+    await f.joueur({ nom: "BUTEUR", prenom: "Hugo", clubId: m.ol.id, licence: "LICBUT002" } as any);
+    const mon = await f.compo({ matchId: m.m26.id, cote: "dom", nom: "BUTEUR", prenom: "Hugo", licence: "LICBUT001" });
+    const homonyme = await f.compo({ matchId: m.m26.id, cote: "dom", nom: "BUTEUR", prenom: "Hugo", licence: "LICBUT002" });
+    const sansLicence = await f.compo({ matchId: m.m26.id, cote: "dom", nom: "BUTEUR", prenom: "Hugo", licence: null as any });
+    const passe = await f.evenement({
+      matchId: m.m26.id,
+      type: "but",
+      joueur: "BUTEUR Hugo",
+      joueur2: "PASSEUR Ines",
+      equipe: "dom",
+      motif: "frappe",
+    } as any);
+    const assist = await f.evenement({
+      matchId: m.m26.id,
+      type: "but",
+      joueur: "AUTRE Marc",
+      joueur2: "BUTEUR Hugo",
+      equipe: "dom",
+    } as any);
+
+    const apercu = await a("POST", `/droits/joueurs/${buteur.id}/effacement`, { simulation: true });
+    expect(apercu.corps.bilan.lignesDeFeuillesDeMatch).toBe(2); // sa licence + la ligne sans licence
+    expect(apercu.corps.bilan.lignesReconnuesParLeNomSeulement).toBe(1);
+
+    // L'export ne livre ni le nom de l'autre joueur ni le motif.
+    const exp = await a("GET", `/droits/joueurs/${buteur.id}/export`);
+    const texte = JSON.stringify(exp.corps.evenementsDeFeuillesDeMatch);
+    expect(texte).not.toMatch(/PASSEUR|AUTRE|frappe/);
+    expect(exp.corps.evenementsDeFeuillesDeMatch).toHaveLength(2);
+
+    await a("POST", `/droits/joueurs/${buteur.id}/effacement`, { simulation: false });
+    expect(await ds.getRepository(Composition).findOneBy({ id: mon.id })).toMatchObject({ nom: "Anonyme" });
+    expect(await ds.getRepository(Composition).findOneBy({ id: sansLicence.id })).toMatchObject({ nom: "Anonyme" });
+    expect(await ds.getRepository(Composition).findOneBy({ id: homonyme.id })).toMatchObject({ nom: "BUTEUR", licence: "LICBUT002" });
+    const p = await ds.getRepository(EvenementMatch).findOneBy({ id: passe.id });
+    expect(p).toMatchObject({ joueur: "Anonyme", joueur2: "PASSEUR Ines", motif: null });
+    const q = await ds.getRepository(EvenementMatch).findOneBy({ id: assist.id });
+    expect(q).toMatchObject({ joueur: "AUTRE Marc", joueur2: null });
   });
 
   it("joueur inconnu : 404", async () => {
@@ -152,7 +202,7 @@ describe("droits des personnes (HTTP)", () => {
 
   it("compte : export sans mot de passe, effacement, jamais un administrateur", async () => {
     const a = t.appel(admin);
-    const trouve = await a("GET", "/droits/comptes?q=CDROITS01");
+    const trouve = await a("POST", "/droits/comptes/recherche", { q: "CDROITS01" });
     expect(trouve.corps.map((x: any) => x.id)).toContain(ids.compte);
     const exp = await a("GET", `/droits/comptes/${ids.compte}/export`);
     expect(exp.statut).toBe(200);

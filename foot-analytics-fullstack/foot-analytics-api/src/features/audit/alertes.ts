@@ -44,6 +44,14 @@ export const REGLES_ALERTE: RegleAlerte[] = [
     libelle: "Exports en serie",
   },
   {
+    alerte: "alerte.exports_droits_massifs",
+    surveille: ["droits.export_joueur", "droits.export_compte"],
+    parCompte: true,
+    fenetreMin: 60,
+    seuil: 10,
+    libelle: "Exports de donnees de personnes en serie (droits des personnes)",
+  },
+  {
     alerte: "alerte.echecs_connexion",
     surveille: ["connexion.echec"],
     parCompte: false,
