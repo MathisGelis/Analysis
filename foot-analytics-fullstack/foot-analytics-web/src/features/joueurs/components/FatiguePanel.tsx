@@ -6,6 +6,9 @@
 
 import { AlertTriangle, Info } from "lucide-react";
 
+import { InfoScore } from "@/features/transparence/components/InfoScore";
+import { ProvenanceBadge } from "@/features/transparence/components/ProvenanceBadge";
+
 import {
   estEstimation, FOND_NIVEAU, LIBELLE_NIVEAU, niveauFatigue, PASTILLE_NIVEAU, TEXTE_NIVEAU,
   type FatigueDetail,
@@ -39,6 +42,8 @@ export function FatiguePanel({
         <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${PASTILLE_NIVEAU[niveau]}`}>
           {LIBELLE_NIVEAU[niveau]}
         </span>
+        <ProvenanceBadge provenance="estimation" />
+        <InfoScore id="fatigue" />
         {estEstimation(detail) && (
           <span className="badge" title="Calculé sur les matchs seuls, ou avec moins de 2 semaines d'historique">Estimation</span>
         )}

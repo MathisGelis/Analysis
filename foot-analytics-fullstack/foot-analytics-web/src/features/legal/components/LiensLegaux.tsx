@@ -14,6 +14,8 @@ export function LiensLegaux({ className = "", etiquette = "Informations légales
       <span aria-hidden>·</span>
       <Link href="/cgu" className="hover:text-ink hover:underline">Conditions d'utilisation</Link>
       <span aria-hidden>·</span>
+      <Link href="/transparence-scores" className="hover:text-ink hover:underline">Calcul des scores</Link>
+      <span aria-hidden>·</span>
       <Link href="/joueurs-et-parents" className="hover:text-ink hover:underline">Joueurs et parents</Link>
     </nav>
   );

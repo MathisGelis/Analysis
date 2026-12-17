@@ -17,6 +17,8 @@ import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { InsightsGrid } from "@/features/analyse/components/InsightsGrid";
 import { OngletsDossier } from "@/features/rapports/components/OngletsDossier";
 import { Pitch } from "@/shared/ui/Pitch";
+import { InfoScore } from "@/features/transparence/components/InfoScore";
+import { LegendeScores } from "@/features/transparence/components/LegendeScores";
 import { AideDecision } from "@/features/legal/components/AideDecision";
 
 import { joueursSurTerrain, libellesPostes } from "../lib/onze-terrain";
@@ -138,6 +140,7 @@ export default async function RapportPrematch({
         <Section titre="Projection du résultat" icone={<Target size={11} className="text-accent" />}
           aide={r.projection?.source === "ia" ? "score prédit par l'IA, appris sur les résultats passés" : "modèle de Poisson sur les moyennes de buts des deux équipes"}>
           <ProjectionResultat r={r} />
+          <LegendeScores ids={["projection"]} className="mt-3" />
           <AideDecision className="mt-3" />
         </Section>
         <Section titre="Chez nous : joueurs à ménager" icone={<HeartPulse size={11} className="text-accent" />}
@@ -220,7 +223,7 @@ export default async function RapportPrematch({
           </Section>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <Section titre="Onze probable" icone={<Users size={11} className="text-accent" />}
+            <Section titre={<>Onze probable <InfoScore id="compo-probable" /></>} icone={<Users size={11} className="text-accent" />}
               aide={a.compoProbableSource === "modele"
                 ? `prédit par l'IA (${a.compoProbableModele ?? "modèle actif"}) : la chance de chaque joueur de commencer`
                 : r.numeros?.fiabilite.exploitable ? `un joueur par numéro de maillot, sur ses ${r.numeros.matchs} dernières feuilles` : "titulaires les plus utilisés, par poste"}>
@@ -331,7 +334,7 @@ export default async function RapportPrematch({
 
 function Section({
   titre, icone, aide, children,
-}: { titre: string; icone: React.ReactNode; aide?: React.ReactNode; children: React.ReactNode }) {
+}: { titre: React.ReactNode; icone: React.ReactNode; aide?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="panel p-5">
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">

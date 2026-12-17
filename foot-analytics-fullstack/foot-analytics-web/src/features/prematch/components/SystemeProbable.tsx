@@ -8,6 +8,9 @@
 import Link from "next/link";
 import { Info } from "lucide-react";
 
+import { InfoScore } from "@/features/transparence/components/InfoScore";
+import { ProvenanceBadge } from "@/features/transparence/components/ProvenanceBadge";
+
 import type { RapportPrematch } from "@/features/prematch/lib/prematch-types";
 
 const FIABILITE = {
@@ -78,6 +81,8 @@ export function SystemeProbable({
         <div className="min-w-0 space-y-1.5 text-xs text-muted">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`badge ${f.classe}`}>{f.libelle}</span>
+            <ProvenanceBadge provenance="estimation" />
+            <InfoScore id="systeme-probable" />
             <span className="badge badge-sky">{SOURCE[p.source]}</span>
             {p.modele && <span className="badge badge-accent" title="Le dispositif est choisi par le modèle de l'IA actif">Prédit par l'IA ({p.modele.nom})</span>}
             <span>{p.confiance} % · {base}</span>
