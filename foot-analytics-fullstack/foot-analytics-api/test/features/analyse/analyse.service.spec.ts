@@ -84,7 +84,7 @@ describe("AnalyseService.rapportClub", () => {
 
   it("les joueurs absents du perimetre ne figurent pas dans le tableau d'impact", async () => {
     const c = await contexte();
-    const r = await svc.rapportClub(c.moi.id, { equipeId: c.seniors25.id });
+    const r = await svc.rapportClub(c.moi.id, { equipeId: c.seniors25.id }, { donneesPrivees: true, equipesGerees: null });
     expect(r.impacts.map((i) => i.nom)).toEqual(["SENIOR"]);
   });
 
@@ -145,9 +145,47 @@ describe("AnalyseService.rapportClub", () => {
     await f.compo({ matchId: m.id, cote: "dom", nom: "ZED", prenom: "Zoe" });
     await f.compo({ matchId: m.id, cote: "dom", nom: "ABEL", prenom: "Ali" });
 
-    const r = await svc.rapportClub(moi.id, { equipeId: eq.id });
+    const r = await svc.rapportClub(moi.id, { equipeId: eq.id }, { donneesPrivees: true, equipesGerees: null });
 
     expect(r.impacts.map((i) => i.nom)).toEqual(["ABEL", "ZED"]);
+  });
+
+  it("les joueurs associes a moins de points (jugement negatif nomme) ne sont montres qu'au club du joueur", async () => {
+    const moi = await f.club("OL Sud");
+    const adv = await f.club("Adverse");
+    const s = await f.saison("2025-2026", 2025);
+    const eq = await f.equipe({ clubId: moi.id, nom: "Seniors", categorie: "Seniors", saisonId: s.id });
+    const advEq = await f.equipe({ clubId: adv.id, nom: "Adverse", categorie: "Seniors", saisonId: s.id });
+    await f.joueur({ nom: "MALCHANCE", prenom: "Ali", clubId: moi.id });
+    for (const [i, [sd, se, avec]] of (
+      [
+        [0, 2, true],
+        [0, 1, true],
+        [3, 0, false],
+      ] as const
+    ).entries()) {
+      const m = await f.match({
+        clubDom: moi.id,
+        clubExt: adv.id,
+        equipeDomId: eq.id,
+        equipeExtId: advEq.id,
+        saisonId: s.id,
+        scoreDom: sd,
+        scoreExt: se,
+        date: `2025-10-0${i + 1}`,
+      });
+      await f.compo({ matchId: m.id, cote: "dom", nom: avec ? "MALCHANCE" : "AUTRE", prenom: avec ? "Ali" : "Bob" });
+    }
+
+    const club = await svc.rapportClub(moi.id, { equipeId: eq.id }, { donneesPrivees: true, equipesGerees: null });
+    const adversaire = await svc.rapportClub(moi.id, { equipeId: eq.id }, { donneesPrivees: false });
+
+    expect(club.impactsFaibles.map((i) => i.nom)).toEqual(["MALCHANCE"]);
+    expect(adversaire.impactsFaibles).toEqual([]);
+    expect(adversaire.impacts.every((i) => i.impactPondere > 0)).toBe(true);
+    expect(JSON.stringify(adversaire.impacts)).not.toContain("MALCHANCE");
+    expect(club.impacts.some((i) => i.impactPondere < 0)).toBe(true);
+    expect(JSON.stringify(adversaire.impactsFaibles)).not.toContain("MALCHANCE");
   });
 
   it("compo probable : un joueur par numero de maillot (postes 1 a 11), lu sur les feuilles recentes", async () => {

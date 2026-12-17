@@ -234,7 +234,8 @@ export class AnalyseService {
       .slice(0, 5);
     // Maillons faibles : titulaires reguliers (>= moitie des matchs) dont
     // l'equipe perd des points quand ils sont la (impact pondere negatif).
-    const impactsFaibles = [...impacts]
+    // Un jugement negatif sur des joueurs nommes : reserve au club du joueur (comme les autres evaluations calculees).
+    const impactsFaibles = (options.donneesPrivees ? [...impacts] : [])
       .filter((i) => i.matchsAvec >= seuilCles && i.matchsSans >= 1 && i.impactPondere < 0)
       .sort((a, b) => a.impactPondere - b.impactPondere || parNom(a, b))
       .slice(0, 5);
@@ -853,7 +854,8 @@ export class AnalyseService {
         poule: equipeRef?.poule ?? null,
       },
       tendances,
-      impacts: impacts.slice(0, 30),
+      // Pour un autre club : seulement les impacts positifs (ceux des joueurs cles) ; jamais un impact negatif nomme.
+      impacts: (options.donneesPrivees ? impacts : impacts.filter((i) => i.impactPondere > 0)).slice(0, 30),
       joueursCles,
       impactsFaibles,
       stabilite: { global: stabGlobal, parLigne: stabPerLigne },

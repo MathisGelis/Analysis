@@ -33,6 +33,11 @@ export default function Cgu() {
           Onze et système probables, scores, fatigue estimée et analyses sont des estimations statistiques : une aide à la
           décision, non contraignante. Les choix sportifs restent ceux du staff.
         </p>
+        <p>
+          L'application ne décide jamais seule. Le club s'engage à ne pas fonder sur ces estimations, à elles seules, une décision
+          qui a des effets importants pour un joueur (exclusion, non-sélection, sanction, refus d'une licence ou d'un transfert), à
+          les confronter à son propre jugement, et à ne pas les utiliser de manière discriminatoire.
+        </p>
       </section>
       <section>
         <h2>Traçabilité et comptes</h2>

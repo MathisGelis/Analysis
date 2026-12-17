@@ -52,6 +52,19 @@ export default function Confidentialite() {
       </section>
 
       <section>
+        <h2>Calculs, profilage et décisions</h2>
+        <p>
+          L'application calcule des indicateurs à partir des feuilles de match et des saisies du staff (fatigue estimée, onze et
+          système probables, projection d'un match, scores de danger et de chaos d'une équipe, rang dans le comparateur). C'est une
+          forme de profilage, au sens du RGPD, à but sportif. Aucune décision n'est prise automatiquement : ces chiffres sont des
+          aides, chaque décision (sélection, repos, recrutement) reste prise par une personne du staff. Les évaluations d'un joueur
+          (note indicative, profil de discipline, impact négatif d'un joueur sur les points de l'équipe) ne sont visibles que de son club.
+          Chaque chiffre est expliqué sur la page <Link href="/transparence-scores" className="text-accent underline">comment sont calculés les scores</Link>.
+          Tu peux contester un calcul qui te concerne (voir « Vos droits »).
+        </p>
+      </section>
+
+      <section>
         <h2>Qui voit quoi</h2>
         <p>
           Les comptes d'un club voient les données de leur club. Un autre club ne voit d'un joueur que son identité

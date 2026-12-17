@@ -799,7 +799,7 @@ test("système de jeu : saisi sur la fiche du match, repris par la prediction et
   // Les predictions font partie du rapport pre-match (projection, systeme, onze), sans exemple fictif ; l'ancienne page
   // Predictions renvoie vers les rapports.
   await expect(page.getByRole("heading", { name: "Projection du résultat" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Chez nous : joueurs à ménager" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chez nous : charge la plus élevée" })).toBeVisible();
   await expect(page.getByText("Chaponnay")).toHaveCount(0);
   await page.goto("/ia");
   await expect(page).toHaveURL(/\/rapports$/);

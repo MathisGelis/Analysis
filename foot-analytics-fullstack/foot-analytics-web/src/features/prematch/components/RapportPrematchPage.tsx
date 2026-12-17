@@ -143,8 +143,8 @@ export default async function RapportPrematch({
           <LegendeScores ids={["projection"]} className="mt-3" />
           <AideDecision className="mt-3" />
         </Section>
-        <Section titre="Chez nous : joueurs à ménager" icone={<HeartPulse size={11} className="text-accent" />}
-          aide="les plus fatigués de l'effectif, charge des 28 derniers jours">
+        <Section titre="Chez nous : charge la plus élevée" icone={<HeartPulse size={11} className="text-accent" />}
+          aide="les plus chargés de l'effectif sur les 28 derniers jours : une estimation, c'est le staff qui décide du repos">
           <JoueursAMenager joueurs={aMenager as any} saisonActive={!!saison?.actif} />
         </Section>
       </div>
