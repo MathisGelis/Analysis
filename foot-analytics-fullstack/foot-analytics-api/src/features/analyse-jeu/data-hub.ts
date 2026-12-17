@@ -49,6 +49,8 @@ export interface StatsJoueur {
     tier: number | null;
     couloir: number | null;
     cadre: number | null;
+    posX?: number | null;
+    posY?: number | null;
     xg: number;
     contextes: string[];
   }[];
@@ -217,6 +219,8 @@ export function statsJoueur(matchs: MatchJeu[], joueurId: string, presences?: Re
             tier: e.zoneTier ?? null,
             couloir: e.zoneCouloir ?? null,
             cadre: e.zoneCadre ?? null,
+            posX: e.posX ?? null,
+            posY: e.posY ?? null,
             xg,
             contextes: e.contextes ?? [],
           });
@@ -405,6 +409,8 @@ export interface TirHub {
   tier: number | null;
   couloir: number | null;
   cadre: number | null;
+  posX?: number | null;
+  posY?: number | null;
   xg: number;
 }
 
@@ -415,6 +421,8 @@ const versTirHub = (e: EvenementJeu): TirHub => ({
   tier: e.zoneTier ?? null,
   couloir: e.zoneCouloir ?? null,
   cadre: e.zoneCadre ?? null,
+  posX: e.posX ?? null,
+  posY: e.posY ?? null,
   xg: xgDuTir(e),
 });
 const GROSSE_OCCASION = 0.3;

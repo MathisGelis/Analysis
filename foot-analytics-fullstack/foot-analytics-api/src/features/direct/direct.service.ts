@@ -261,6 +261,8 @@ export class DirectService {
       zoneTier: dto.zoneTier ?? null,
       zoneCouloir: dto.zoneCouloir ?? null,
       zoneCadre: dto.zoneCadre ?? null,
+      posX: dto.posX ?? null,
+      posY: dto.posY ?? null,
       // Un changement de systeme garde l'arrangement des postes tel quel (ordre, postes vides) ; les autres evenements, des libelles courts sans doublon.
       contextes:
         dto.type === "systeme"
@@ -334,6 +336,8 @@ export class DirectService {
             zoneTier: null,
             zoneCouloir: null,
             zoneCadre: null,
+            posX: null,
+            posY: null,
             contextes: [],
             auteurId: second.auteurId,
             supprimeLe: null,
@@ -405,6 +409,9 @@ export class DirectService {
     }
     if ((dto.zoneTier == null) !== (dto.zoneCouloir == null))
       throw new BadRequestException("La zone se donne en entier : tiers et couloir.");
+    if ((dto.posX == null) !== (dto.posY == null)) throw new BadRequestException("La position se donne en entier : posX et posY.");
+    if (dto.posX != null && !["tir", "coup_franc"].includes(dto.type))
+      throw new BadRequestException("Seul un tir ou un coup franc a une position exacte.");
   }
 
   private noter(ctx: ContexteAcces, m: Match, action: string, details: Record<string, unknown>, maintenant: number, origine?: Origine) {

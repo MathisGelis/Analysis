@@ -2,7 +2,7 @@ import { arretsDuMatch } from "@/features/analyse-jeu/arrets";
 import { dataHub, statsJoueur } from "@/features/analyse-jeu/data-hub";
 import { MatchJeu } from "@/features/analyse-jeu/jeu-equipe";
 import { resumerMatch } from "@/features/analyse-jeu/stats-jeu";
-import { xgDuTir, xgTotal, XG_PENALTY } from "@/features/analyse-jeu/xg";
+import { geometrieTir, xgDePosition, xgDuTir, xgTotal, XG_PENALTY } from "@/features/analyse-jeu/xg";
 
 let n = 0;
 const ev = (e: object) => ({ cote: "dom" as const, minute: 10 + ++n, ...e }) as any;
@@ -146,5 +146,46 @@ describe("stats d'un joueur et data hub", () => {
     expect(h.attaque).toBeNull();
     expect(h.defense).toBeNull();
     expect(h.couverture.saisis).toBe(0);
+  });
+});
+
+describe("xG d'un tir positionne", () => {
+  it("la geometrie : distance et angle d'ouverture depuis la position saisie", () => {
+    const penalty = geometrieTir(1 - 11 / 105, 0.5);
+    expect(penalty.distance).toBeCloseTo(11, 1);
+    expect(penalty.angle).toBeGreaterThan(0.6);
+    const angleFerme = geometrieTir(1 - 5 / 105, 0.02).angle;
+    expect(angleFerme).toBeLessThan(penalty.angle);
+  });
+
+  it("plus pres et plus dans l'axe vaut plus ; la valeur reste une probabilite", () => {
+    const point = xgDePosition(1 - 11 / 105, 0.5);
+    expect(point).toBeGreaterThan(0.3);
+    expect(point).toBeLessThan(0.5);
+    expect(xgDePosition(1 - 25 / 105, 0.5)).toBeLessThan(0.1);
+    expect(xgDePosition(1 - 11 / 105, 0.5)).toBeGreaterThan(xgDePosition(1 - 11 / 105, 0.1));
+    for (const [x, y] of [
+      [0, 0],
+      [1, 1],
+      [1, 0.5],
+      [0.5, 0.5],
+    ]) {
+      const v = xgDePosition(x, y);
+      expect(v).toBeGreaterThan(0);
+      expect(v).toBeLessThan(1);
+    }
+  });
+
+  it("la position remplace la zone ; un tir sans position garde le tableau par zone ; contexte et coup franc l'ajustent", () => {
+    const zone = xgDuTir({ type: "tir", zoneTier: 0, zoneCouloir: 2 });
+    const positionne = xgDuTir({ type: "tir", zoneTier: 0, zoneCouloir: 2, posX: 1 - 6 / 105, posY: 0.5 });
+    expect(positionne).toBeGreaterThan(zone);
+    expect(xgDuTir({ type: "tir", zoneTier: 0, zoneCouloir: 2 })).toBe(zone);
+    const base = xgDuTir({ type: "tir", posX: 0.85, posY: 0.5 });
+    expect(xgDuTir({ type: "tir", posX: 0.85, posY: 0.5, contextes: ["1 contre 1"] })).toBeGreaterThan(base);
+    expect(xgDuTir({ type: "coup_franc", posX: 0.85, posY: 0.5 })).toBeCloseTo(base * 0.7, 3);
+    expect(xgDuTir({ type: "tir", posX: 0.85, posY: 0.5, resultat: "contre" })).toBeCloseTo(base / 2, 3);
+    expect(xgDuTir({ type: "penalty", posX: 0.5, posY: 0.5 })).toBe(XG_PENALTY);
+    expect(xgDuTir({ type: "corner", posX: 0.9, posY: 0.5 })).toBe(0);
   });
 });

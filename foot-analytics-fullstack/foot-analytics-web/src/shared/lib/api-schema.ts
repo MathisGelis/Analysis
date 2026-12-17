@@ -2446,6 +2446,8 @@ export interface components {
             /** Format: date-time */
             modifieLe: string;
             periode: number;
+            posX: number | null;
+            posY: number | null;
             resultat: string | null;
             supprimeLe: string | null;
             type: string;
@@ -2465,6 +2467,8 @@ export interface components {
             joueurNumero?: number | null;
             minute: number;
             periode: number;
+            posX?: number | null;
+            posY?: number | null;
             resultat?: string | null;
             /** @enum {string} */
             type: "tir" | "arret" | "corner" | "coup_franc" | "penalty" | "faute" | "hors_jeu" | "carton_jaune" | "carton_rouge" | "remplacement" | "blessure" | "systeme";

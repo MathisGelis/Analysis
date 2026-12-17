@@ -2112,7 +2112,11 @@ test("direct : un match à venir se joue en saisie (coup d'envoi, but, tir adver
   await expect(feuille.getByRole("heading", { name: "But · notre équipe" })).toBeVisible();
   await feuille.getByRole("button", { name: "Joueur inconnu" }).click();
   await feuille.getByRole("button", { name: "Suivant" }).click();
-  await feuille.getByRole("button", { name: "Offensif · centre" }).click();
+  // Le tir se place sur le demi-terrain a l'echelle : un contact dans l'axe, a une dizaine de metres du but.
+  const terrainTir = feuille.getByRole("button", { name: /^Placer le tir sur le terrain/ });
+  const boite = (await terrainTir.boundingBox())!;
+  await page.mouse.click(boite.x + boite.width * 0.5, boite.y + boite.height * 0.22);
+  await expect(feuille.getByText(/À environ \d+ m du but/)).toBeVisible();
   await feuille.getByRole("button", { name: "Attaque placée" }).click();
   await feuille.getByRole("button", { name: "Cadre haut droit" }).click();
   // Chaque frappe demande son passeur avant d'etre enregistree (« Sans passeur » en un geste), sur tous les tirs.
@@ -2519,6 +2523,7 @@ test("planning de semaine : séance planifiée avec exercices, matériel calcul�
 });
 
 test("mobile : aucune page ne déborde à 390 px de large, les réglages restent accessibles", async () => {
+  test.setTimeout(150_000); // quinze pages a charger l'une apres l'autre
   const taille = page.viewportSize() ?? { width: 1280, height: 720 };
   await page.setViewportSize({ width: 390, height: 844 });
   const largeurPage = () => page.evaluate(() => document.documentElement.scrollWidth);

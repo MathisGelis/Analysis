@@ -1,4 +1,19 @@
-import { ArrayMaxSize, IsArray, IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from "class-validator";
+// src/features/direct/direct.dto.ts
+
+import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsInt,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  MaxLength,
+  Min,
+} from "class-validator";
 
 import { ACTIONS_CHRONO, ActionChrono } from "./chrono";
 import { COULOIRS, TIERS, TYPES_EVENEMENT, ZONES_CADRE } from "./types";
@@ -27,6 +42,10 @@ export class EvenementDirectDto {
   @IsOptional() @IsInt() @Min(0) @Max(TIERS - 1) zoneTier?: number | null;
   @IsOptional() @IsInt() @Min(0) @Max(COULOIRS - 1) zoneCouloir?: number | null;
   @IsOptional() @IsInt() @Min(0) @Max(ZONES_CADRE - 1) zoneCadre?: number | null;
+  /** Position exacte d'un tir : 0 = son but, 1 = le but adverse. */
+  @IsOptional() @IsNumber() @Min(0) @Max(1) posX?: number | null;
+  /** Position exacte d'un tir : 0 = gauche, 1 = droite (vu de l'equipe qui joue). */
+  @IsOptional() @IsNumber() @Min(0) @Max(1) posY?: number | null;
   @IsOptional() @IsArray() @ArrayMaxSize(11) @IsString({ each: true }) @MaxLength(40, { each: true }) contextes?: string[];
 }
 
