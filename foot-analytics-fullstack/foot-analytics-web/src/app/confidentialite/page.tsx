@@ -76,7 +76,8 @@ export default function Confidentialite() {
         <p>
           Un joueur de moins de 15 ans (date de naissance connue, ou équipe U15 et plus jeune) n&apos;apparaît pour un autre club
           que sous son prénom et l&apos;initiale de son nom. Il ne peut pas être retrouvé par son nom, ni par la recherche de
-          joueurs par critères, ni dans le comparateur.
+          joueurs par critères, ni dans le comparateur. Ce n&apos;est pas une anonymisation : avec le club et l&apos;équipe, une
+          personne qui le connaît peut le reconnaître. C&apos;est une réduction de l&apos;exposition, pas une disparition.
         </p>
       </section>
 

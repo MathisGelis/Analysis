@@ -71,8 +71,8 @@ export default function JoueursEtParents() {
         <h2>Si tu as moins de 15 ans</h2>
         <p>
           Pour les autres clubs, tu n&apos;apparais que sous ton prénom et l&apos;initiale de ton nom. On ne peut pas te retrouver par ton
-          nom, ni par la recherche de joueurs, ni dans le comparateur. Tes parents ou représentants légaux peuvent exercer tes
-          droits à ta place.
+          nom, ni par la recherche de joueurs, ni dans le comparateur. Ce n&apos;est pas un anonymat complet : quelqu&apos;un qui te connaît et sait dans quel club tu joues peut te
+          reconnaître. Tes parents ou représentants légaux peuvent exercer tes droits à ta place, y compris pour demander plus de discrétion.
         </p>
       </section>
 
