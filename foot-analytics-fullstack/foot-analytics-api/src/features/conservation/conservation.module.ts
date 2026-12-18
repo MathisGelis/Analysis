@@ -23,6 +23,8 @@ import { Match } from "@/features/matchs/match.entity";
 import { Saison } from "@/features/saisons/saison.entity";
 import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
 
+import { IaEntrainement } from "@/features/ia/ia-entrainement.entity";
+import { DemandeDroit } from "@/features/demandes-droits/demande-droit.entity";
 import { EffacementsModule } from "@/features/effacements/effacements.module";
 import { ConservationService } from "./conservation.service";
 
@@ -31,6 +33,8 @@ import { ConservationService } from "./conservation.service";
     EffacementsModule,
     TypeOrmModule.forFeature([
       Blessure,
+      DemandeDroit,
+      IaEntrainement,
       Saison,
       Match,
       Equipe,

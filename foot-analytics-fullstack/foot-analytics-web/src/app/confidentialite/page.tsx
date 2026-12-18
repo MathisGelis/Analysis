@@ -101,6 +101,8 @@ export default function Confidentialite() {
           <li>Comptes : désactivés après 12 mois sans connexion, puis supprimés 12 mois après leur désactivation, soit environ
             24 mois après la dernière connexion ; leur nom est retiré des exercices qu&apos;ils ont écrits. Les comptes
             d&apos;administration ne sont ni désactivés ni supprimés automatiquement.</li>
+          <li>Invitations à saisir un match en direct : supprimées 30 jours après leur expiration. Résultats d&apos;entraînement de l&apos;IA citant des joueurs : vidés après 90 jours. Demandes d&apos;exercice de droits :
+            supprimées 3 ans après leur clôture (référence, type et dates, sans nom).</li>
           <li>Personne effacée : après un effacement, des empreintes pseudonymisées (sans nom ni licence, impossibles à relire sans la clé du serveur) sont
             gardées 5 ans, pour qu&apos;une nouvelle importation de la même feuille de match ne ramène pas le nom.</li>
           <li>Entraîneurs et arbitres cités sur les feuilles de match : conservés tant que le service est utilisé (données
