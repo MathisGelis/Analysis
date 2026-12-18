@@ -5,7 +5,6 @@ import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsInt, IsOptional, IsString,
 
 import { CATEGORIES_EXERCICE, IDS_THEMES } from "./referentiel-exercices";
 
-
 export class SousThemeDto {
   @ApiProperty() id: string;
   @ApiProperty() nom: string;
