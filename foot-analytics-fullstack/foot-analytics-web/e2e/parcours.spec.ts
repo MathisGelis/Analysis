@@ -701,6 +701,20 @@ test("rapports : un point d'entree unique, un dossier par club, anciennes pages 
     }),
   })).ok).toBe(true);
 
+  // Diagnostic, imprime seulement si la navigation echoue : requetes de la page pre-match et erreurs du navigateur.
+  const journal: string[] = [];
+  const t0 = Date.now();
+  const noter = (m: string) => journal.push(`${((Date.now() - t0) / 1000).toFixed(1)}s ${m}`);
+  const surRequete = (r: Request) => { if (/_rsc|prematch|own-equipe|own-club|\/rapports$/.test(r.url())) noter(`-> ${r.method()} ${r.url()}${r.headers()["next-router-prefetch"] ? " (prefetch)" : ""}`); };
+  const surReponse = (r: Response) => { if (/_rsc|prematch|own-equipe|own-club|\/rapports$/.test(r.url())) noter(`<- ${r.status()} ${r.url()}`); };
+  const surEchec = (r: Request) => noter(`x ${r.url()} ${r.failure()?.errorText}`);
+  const surConsole = (m: ConsoleMessage) => { if (m.type() === "error" || m.type() === "warning") noter(`console ${m.type()} ${m.text()}`); };
+  const surErreur = (e: Error) => noter(`pageerror ${e.message}`);
+  page.on("request", surRequete);
+  page.on("response", surReponse);
+  page.on("requestfailed", surEchec);
+  page.on("console", surConsole);
+  page.on("pageerror", surErreur);
   await page.goto("/rapports");
   await page.waitForLoadState("networkidle"); // page hydratee avant de cliquer ses liens
   await expect(page.getByRole("heading", { level: 1, name: /^Rapports/ })).toBeVisible();
@@ -717,20 +731,6 @@ test("rapports : un point d'entree unique, un dossier par club, anciennes pages 
   await expect(adv.getByRole("link", { name: "Scouting : Club Dossier" })).toHaveAttribute("href", `/club/${club.id}/scouting`);
 
   // Les trois documents sont relies par les memes onglets : on passe de l'un a l'autre sans repasser par la liste.
-  // Diagnostic, imprime seulement si la navigation echoue : requetes de la page pre-match et erreurs du navigateur.
-  const journal: string[] = [];
-  const t0 = Date.now();
-  const noter = (m: string) => journal.push(`${((Date.now() - t0) / 1000).toFixed(1)}s ${m}`);
-  const surRequete = (r: Request) => { if (r.url().includes("prematch")) noter(`-> ${r.method()} ${r.url()}`); };
-  const surReponse = (r: Response) => { if (r.url().includes("prematch")) noter(`<- ${r.status()} ${r.url()}`); };
-  const surEchec = (r: Request) => noter(`x ${r.url()} ${r.failure()?.errorText}`);
-  const surConsole = (m: ConsoleMessage) => { if (m.type() === "error" || m.type() === "warning") noter(`console ${m.type()} ${m.text()}`); };
-  const surErreur = (e: Error) => noter(`pageerror ${e.message}`);
-  page.on("request", surRequete);
-  page.on("response", surReponse);
-  page.on("requestfailed", surEchec);
-  page.on("console", surConsole);
-  page.on("pageerror", surErreur);
   // Instrumentation de la page : historique du routeur et requetes fetch (statut, taille, abandon et sa raison).
   await page.evaluate(() => {
     const w = window as unknown as { __diag: string[] };
