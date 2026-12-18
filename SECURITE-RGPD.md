@@ -85,13 +85,17 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
 
 ## Données de santé : disponibilité seulement
 
-- Une blessure = une zone du corps (liste), une gravité (Légère, Moyenne, Grave), un statut (Indisponible, Reprise, Rétabli) et des
-  dates. **Aucun texte libre ni diagnostic** : le champ de commentaire est supprimé (migration `SanteSansTexteLibre`, irréversible
+- Une blessure = une zone du corps (liste), un statut (Indisponible, Reprise, Rétabli) et des dates. **Ni gravité, ni texte libre,
+  ni diagnostic** : la gravité est supprimée (migration `BlessuresSansGravite`, irréversible par choix, décision de l'éditeur du
+  18/12/2026, issue #142) : le champ de commentaire est supprimé (migration `SanteSansTexteLibre`, irréversible
   par choix) et les valeurs sont validées contre des listes (`features/blessures/referentiel-blessures.ts`). Les structures qui valent
   diagnostic (ligament, ménisque) ne sont plus proposées ; les anciennes saisies sont ramenées au genou, ou effacées si elles ne
   correspondent à aucune zone de la liste.
-- Disponibilité (statut, dates, retour estimé) : tout le staff du club. Zone et gravité : référents et administrateurs seulement
-  (`ROLES_DETAIL_MEDICAL`, appliqué à toutes les réponses de `/blessures`). La réponse « chevauchement » ne rend jamais la zone.
+- Zone, statut et dates (début, retour estimé) : les comptes qui **gèrent l'équipe du joueur** (administrateur, référent du club,
+  éducateur attitré à l'équipe), pas les éducateurs des autres équipes du club ni les autres clubs (ADR 0003, appliqué à toutes les
+  routes de `/blessures`). Depuis le 18/12/2026 la zone n'est plus réservée aux référents : un éducateur doit pouvoir lire « cheville,
+  une semaine » pour composer son équipe (besoin d'en connaître). La réponse « chevauchement » ne rend toujours pas la zone.
+  À faire valider par le conseil juridique avec la base légale des données de santé (#112, #106).
 - **Autres textes libres (#117)** : chaque champ libre qui parle d'un joueur porte la mention « Aucune information de santé ici »
   (`shared/ui/AvertissementSante.tsx`) ; si le texte contient un mot médical évident (entorse, IRM, kiné, traitement…,
   `shared/lib/sante-texte.ts`), la mention devient un avertissement qui renvoie au suivi des blessures. Jamais bloquant, rien
@@ -201,7 +205,7 @@ fois par an (revue : décembre de chaque année, par l'éditeur). Décisions pri
 
 | Donnée | Durée | Raison | Décidé par |
 |---|---|---|---|
-| Blessures (disponibilité : zone, gravité, dates, statut ; aucun diagnostic) | 1 an après la fin de la saison où elles ont commencé (saison en cours + 1 an) | Donnée de santé : la durée la plus courte qui permet de repérer une récidive d'une saison à l'autre et de gérer la reprise. Raccourcie de 3 ans à 1 an. | Éditeur, 17/12/2026 |
+| Blessures (disponibilité : zone, dates, statut ; ni gravité ni diagnostic) | 1 an après la fin de la saison où elles ont commencé (saison en cours + 1 an) | Donnée de santé : la durée la plus courte qui permet de repérer une récidive d'une saison à l'autre et de gérer la reprise. Raccourcie de 3 ans à 1 an. | Éditeur, 17/12/2026 |
 | Noms, licences, motifs sur feuilles de match et direct ; notes, bilans, observations, plans de jeu, invitations | 5 saisons | Historique sportif d'un joueur (parcours, progression, confrontations) et préparation des matchs contre un adversaire connu ; au-delà, seuls les scores restent. | Éditeur, 17/12/2026 |
 | Plans de jeu, saisies buts/passes, présents aux séances d'une équipe | 5 saisons | Même finalité sportive que ci-dessus. | Éditeur, 17/12/2026 |
 | Rapports de scouting | 5 saisons | Une évaluation vieillit vite : au-delà, elle n'aide plus un recrutement et devient une donnée sur une personne sans finalité. | Éditeur, 17/12/2026 |

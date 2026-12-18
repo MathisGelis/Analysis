@@ -49,12 +49,12 @@ describe("API : blessures limitees aux equipes gerees", () => {
     expect(ids(r)).not.toContain(m.blessureMions.id);
   });
 
-  it("la zone et la gravite ne sont montrees qu'aux referents et a l'administrateur ; la disponibilite, a tout le staff", async () => {
+  it("la zone, les dates et le statut sont vus par tout compte qui gere l'equipe du joueur ; aucune gravite n'existe", async () => {
     const s = await scene();
-    await t.ds.getRepository(Blessure).update(s.blessureA.id, { gravite: "Grave", retourEstime: "2026-11-15" });
+    await t.ds.getRepository(Blessure).update(s.blessureA.id, { retourEstime: "2026-11-15" });
     const referent = await t.compte({ login: "RREFA", role: "referent", clubId: m.ol.id });
     for (const [compte, voitLeDetail] of [
-      [s.educA, false],
+      [s.educA, true],
       [referent, true],
       [s.adminClub, true],
     ] as const) {
@@ -63,20 +63,26 @@ describe("API : blessures limitees aux equipes gerees", () => {
       for (const b of [liste, une]) {
         expect(b).toMatchObject({ statut: "Indisponible", dateDebut: "2026-10-01", retourEstime: "2026-11-15" }); // disponibilite : pour tous
         expect(b.localisation).toBe(voitLeDetail ? "Mollet" : null);
-        expect(b.gravite).toBe(voitLeDetail ? "Grave" : null);
+        expect(b).not.toHaveProperty("gravite");
       }
     }
-    // Les reponses d'ecriture ne rendent pas non plus le detail a un educateur.
+    // Un educateur de l'equipe enregistre une zone et la relit ; une gravite envoyee est ecartee et jamais stockee ni rendue.
     const cree = await t.appel(s.educA)("POST", "/blessures", {
       ...corpsNeuf(s.joueurA.id),
       localisation: "Genou gauche",
-      gravite: "Legere",
+      gravite: "Grave",
       dateDebut: "2026-12-01",
       retourEstime: "2026-12-05",
     });
     expect(cree.statut).toBe(201);
-    expect(cree.corps).toMatchObject({ localisation: null, gravite: null, statut: "Indisponible" });
-    expect((await t.ds.getRepository(Blessure).findOneBy({ id: cree.corps.id }))?.localisation).toBe("Genou gauche"); // bien enregistre
+    expect(cree.corps).toMatchObject({
+      localisation: "Genou gauche",
+      statut: "Indisponible",
+      dateDebut: "2026-12-01",
+      retourEstime: "2026-12-05",
+    });
+    expect(cree.corps).not.toHaveProperty("gravite");
+    expect((await t.ds.getRepository(Blessure).findOneBy({ id: cree.corps.id }))?.localisation).toBe("Genou gauche");
   });
 
   it("lecture de la blessure d'un joueur de l'equipe B : refusee, sans fuite de donnee", async () => {

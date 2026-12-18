@@ -51,11 +51,6 @@ export function ResumeSaison({ saison, effectif, blessures, noms, maintenant }: 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <Bloc titre="Ou" aide="nombre de blessures et jours manqués par localisation" testid="par-localisation">
               <RepartitionBarres lignes={resume.parLocalisation} vide="Aucune localisation renseignee." />
-              {resume.parGravite.length > 0 && (
-                <p className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-line pt-3 text-[11px] text-muted">
-                  Gravité : {resume.parGravite.map((g) => <span key={g.cle} className="badge text-[10px]!">{g.libelle} · {g.n}</span>)}
-                </p>
-              )}
             </Bloc>
             <Bloc titre="Quand" aide="blessures par mois, d'août à juillet" testid="par-mois">
               <BlessuresParMois mois={resume.parMois} />

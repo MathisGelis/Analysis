@@ -196,9 +196,6 @@
           "dateDebut": {
             "type": "string"
           },
-          "gravite": {
-            "type": "string"
-          },
           "id": {
             "type": "string"
           },
@@ -220,7 +217,6 @@
           "joueurId",
           "clubId",
           "localisation",
-          "gravite",
           "dateDebut",
           "retourEstime",
           "statut",
@@ -3916,14 +3912,6 @@
           },
           "forcer": {
             "type": "boolean"
-          },
-          "gravite": {
-            "enum": [
-              "Legere",
-              "Moyenne",
-              "Grave"
-            ],
-            "type": "string"
           },
           "joueurId": {
             "type": "string"
