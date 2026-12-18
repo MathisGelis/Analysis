@@ -717,9 +717,7 @@ test("rapports : un point d'entree unique, un dossier par club, anciennes pages 
   await expect(adv.getByRole("link", { name: "Scouting : Club Dossier" })).toHaveAttribute("href", `/club/${club.id}/scouting`);
 
   // Les trois documents sont relies par les memes onglets : on passe de l'un a l'autre sans repasser par la liste.
-  // Le pre-match s'ouvre par son adresse (verifiee ci-dessus) : sur la CI seulement, le clic sur ce lien ne valide jamais la
-  // navigation (issue #139) ; en production il fonctionne. Les onglets entre documents, eux, restent cliques.
-  await page.goto(`/rapports/prematch/${club.id}`);
+  await cliquerJusquaNavigation(adv.getByRole("link", { name: "Pré-match : Club Dossier" }), /\/rapports\/prematch\//);
   const onglets = page.getByRole("navigation", { name: "Documents du club" });
   await expect(onglets.getByRole("link", { name: "Pré-match" })).toHaveAttribute("aria-current", "page");
   await cliquerJusquaNavigation(onglets.getByRole("link", { name: "Scouting" }), /\/club\/.+\/scouting$/);
