@@ -24,7 +24,7 @@ import { saisonPassee, type DerniereSaison } from "@/features/joueurs/lib/parcou
 
 const POSTES = ["G", "DC", "DD", "DG", "MD", "MC", "MO", "AD", "AG", "BU"];
 const PIEDS = ["", "Droit", "Gauche", "Mixte"];
-const STATUTS_MUTATION = ["Pas mutation", "Mutation", "Mutation hors delai"];
+const STATUTS_MUTATION = ["Non connu", "Pas mutation", "Mutation", "Mutation hors delai"];
 const OPTIONS_POSTES = [{ valeur: "", libelle: "—" }, ...optionsSimples(POSTES)];
 const OPTIONS_PIEDS = PIEDS.map((p) => ({ valeur: p, libelle: p || "—" }));
 const OPTIONS_STATUTS = optionsSimples(STATUTS_MUTATION);
@@ -250,7 +250,7 @@ function NouveauPanel({
     piedFort: "",
     tailleCm: "",
     poidsKg: "",
-    statutMutation: "Pas mutation",
+    statutMutation: "Non connu",
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);

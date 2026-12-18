@@ -294,6 +294,22 @@ describe("DerivationService - cartons et arbitres", () => {
       expect((await fiche("VOULU")).statutMutation).toBe("Pas mutation");
     });
 
+    it("joueur de mon club sans aucun club precedent connu : Non connu, y compris un ancien Pas mutation pose par defaut ; une saisie reste", async () => {
+      const c = await contexte();
+      const neuf = { nom: "NOUVEAU", prenom: "Ali", licence: "404" };
+      const defaut = { nom: "ANCIENDEFAUT", prenom: "Bob", licence: "405" };
+      const voulu = { nom: "CHOISI", prenom: "Cal", licence: "406" };
+      await f.joueur({ ...defaut, clubId: c.ol.id, statutMutation: "Pas mutation" }); // defaut de l'epoque, jamais saisi
+      await f.joueur({ ...voulu, clubId: c.ol.id, statutMutation: "Pas mutation", statutMutationSaisi: true });
+      for (const p of [neuf, defaut, voulu]) await c.jouer(c.ol, c.s26, "06/09/2026", p);
+
+      await svc.recomputeJoueurs();
+
+      expect((await fiche("NOUVEAU")).statutMutation).toBe("Non connu");
+      expect((await fiche("ANCIENDEFAUT")).statutMutation).toBe("Non connu");
+      expect((await fiche("CHOISI")).statutMutation).toBe("Pas mutation");
+    });
+
     it("un Pas mutation non saisi (calcule ou par defaut) devient Mutation quand le club change", async () => {
       const c = await contexte();
       const arrive = { nom: "ARRIVE", prenom: "Tom", licence: "303" };

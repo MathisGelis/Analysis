@@ -119,7 +119,7 @@ export function statutSaisi(actuel: string | null | undefined, drapeau: boolean 
  * Statut de mutation par defaut d'un joueur d'apres son parcours de clubs :
  *  - meme club cette saison et la precedente : Pas mutation, toujours (sans changement de club il n'y a pas de mutation) ;
  *  - club different de la saison precedente : Mutation, sauf saisie du staff (par exemple Mutation hors delai) ;
- *  - parcours insuffisant : la valeur en place ; `parDefaut` remplace une valeur absente ou "Non connu".
+ *  - parcours insuffisant : la saisie du staff si elle existe, sinon `parDefaut` ("Non connu" : sans club precedent connu, on ne sait pas).
  */
 export function statutMutationDeduit(p: {
   actuel: string | null | undefined;
@@ -129,8 +129,8 @@ export function statutMutationDeduit(p: {
 }): string {
   if (p.changement === "meme_club") return PAS_MUTATION;
   if (p.changement === "club_different") return p.saisi && p.actuel ? p.actuel : MUTATION;
-  // Parcours insuffisant : on garde ce qui est en place. "Non connu" n'est qu'un defaut (il ne vaut que pour les
-  // adversaires) : il laisse la place au defaut du moment, par exemple Pas mutation pour un joueur de mon club.
+  // Parcours insuffisant (pas de club precedent connu) : seule une saisie du staff est gardee. Sinon on ne sait pas s'il y a eu
+  // mutation : `parDefaut` (« Non connu », pour tous les joueurs, le mien compris), jamais un « Pas mutation » suppose.
   if (p.saisi && p.actuel) return p.actuel;
-  return p.actuel && p.actuel !== NON_CONNU ? p.actuel : p.parDefaut;
+  return p.parDefaut;
 }
