@@ -1017,6 +1017,19 @@ test("tactique : sans composition enregistrée, le dispositif de départ est cel
   for (const id of matchs) await appeler(`/matchs/${id}`, { method: "DELETE" });
 });
 
+test("aide : depuis le menu, recherche d'une question, reponse et lien", async () => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await cliquerJusquaNavigation(page.getByRole("link", { name: "Aide et tutoriels" }).first(), /\/aide/);
+  await expect(page.getByRole("heading", { name: "Questions fréquentes" })).toBeVisible();
+  await page.getByTestId("aide-recherche").fill("blessure");
+  await expect(page.getByTestId("aide-declarer-blessure")).toBeVisible();
+  await expect(page.getByTestId("aide-importer-feuille")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Ouvrir le médical" })).toBeVisible();
+  await page.getByTestId("aide-recherche").fill("zzzz");
+  await expect(page.getByTestId("aide-vide")).toBeVisible();
+});
+
 test("accessibilite : aucune violation axe sur les pages principales, en thème nuit et jour", async () => {
   test.setTimeout(360_000);
   const axe = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
@@ -1029,7 +1042,7 @@ test("accessibilite : aucune violation axe sur les pages principales, en thème 
     headers: { Authorization: `Bearer ${token}` },
   })).json();
   const adversaire = clubs.find((c) => c.nom !== "OL Sud E2E");
-  const pages = ["/", "/rapports", "/recherche", "/matchs", "/effectif", "/tactique", "/arbitres", "/classement", "/calendrier", "/medical", "/admin/ia", "/admin/utilisateurs", "/transparence-scores", "/joueurs-et-parents",
+  const pages = ["/", "/rapports", "/recherche", "/matchs", "/effectif", "/tactique", "/arbitres", "/classement", "/calendrier", "/medical", "/admin/ia", "/admin/utilisateurs", "/transparence-scores", "/joueurs-et-parents", "/aide",
     ...(adversaire ? [`/rapports/prematch/${adversaire.id}`] : [])];
 
   const violations: string[] = [];
@@ -1104,7 +1117,7 @@ test("accessibilité mobile : aucune violation axe, tiroir du menu fermé inerte
   const p = await ctx.newPage();
   try {
     const violations: string[] = [];
-    for (const chemin of ["/", "/effectif", "/matchs", "/calendrier", "/classement", "/admin/utilisateurs"]) {
+    for (const chemin of ["/", "/effectif", "/matchs", "/calendrier", "/classement", "/admin/utilisateurs", "/aide"]) {
       await p.goto(chemin);
       await p.waitForLoadState("networkidle");
       await p.evaluate(axe);

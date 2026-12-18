@@ -67,7 +67,7 @@ describe("construireNavigation selon le compte et la saison", () => {
 
   it("même un éducateur sur une saison passée garde chaque section (aucune ne reste vide)", () => {
     const sections = construireNavigation("c", { role: "user", mode: "passee" });
-    expect(sections.map((s) => s.section)).toEqual(["Vue d'ensemble", "Mon équipe", "Match", "Analyse", "Données"]);
+    expect(sections.map((s) => s.section)).toEqual(["Vue d'ensemble", "Mon équipe", "Match", "Analyse", "Données", "Aide"]);
     expect(sections.every((s) => s.items.length > 0)).toBe(true);
     expect(sections.find((s) => s.section === "Vue d'ensemble")?.items.map((l) => l.label)).toEqual(["Dashboard", "Classement"]);
     expect(sections.find((s) => s.section === "Match")?.items.map((l) => l.label)).toEqual(["Matchs", "Arbitres"]);

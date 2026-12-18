@@ -6,7 +6,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { KeyRound, LogOut, Moon, Sun, X, Monitor } from "lucide-react";
+import { CircleHelp, KeyRound, LogOut, Moon, Sun, X, Monitor } from "lucide-react";
 
 import { deconnecter } from "@/features/auth/lib/auth";
 import { useTheme } from "@/features/shell/lib/theme-context";
@@ -141,6 +141,13 @@ export function SettingsDrawer({
               />
             </div>
 
+          </section>
+
+          <section>
+            <div className="h-section mb-3">Aide</div>
+            <Link href="/aide" className="btn w-full justify-start" onClick={onClose}>
+              <CircleHelp size={14}/> Questions fréquentes et tutoriels
+            </Link>
           </section>
 
           {/* Section : compte et securite */}
