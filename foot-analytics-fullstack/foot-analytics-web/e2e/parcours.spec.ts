@@ -731,10 +731,42 @@ test("rapports : un point d'entree unique, un dossier par club, anciennes pages 
   page.on("requestfailed", surEchec);
   page.on("console", surConsole);
   page.on("pageerror", surErreur);
+  // Instrumentation de la page : historique du routeur et requetes fetch (statut, taille, abandon et sa raison).
+  await page.evaluate(() => {
+    const w = window as unknown as { __diag: string[] };
+    w.__diag = [];
+    const t = () => (performance.now() / 1000).toFixed(2);
+    for (const nom of ["pushState", "replaceState"] as const) {
+      const orig = history[nom].bind(history);
+      history[nom] = (etat: unknown, titre: string, url?: string | URL | null) => {
+        w.__diag.push(`${t()} history.${nom} ${String(url)}`);
+        return orig(etat, titre, url);
+      };
+    }
+    window.addEventListener("popstate", () => w.__diag.push(`${t()} popstate ${location.href}`));
+    const origFetch = window.fetch.bind(window);
+    window.fetch = async (entree: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof entree === "string" ? entree : entree instanceof URL ? entree.href : entree.url;
+      const rsc = url.includes("_rsc") || JSON.stringify(init?.headers ?? {}).includes("RSC");
+      if (rsc) init?.signal?.addEventListener("abort", () => w.__diag.push(`${t()} fetch abort ${url} raison=${String((init?.signal as AbortSignal).reason)}`));
+      try {
+        const rep = await origFetch(entree, init);
+        if (rsc) {
+          w.__diag.push(`${t()} fetch ${rep.status} ${url}`);
+          rep.clone().text().then((x) => w.__diag.push(`${t()} corps ${x.length} car. : ${x.slice(0, 300).replace(/\s+/g, " ")}`)).catch((err) => w.__diag.push(`${t()} corps illisible ${String(err)}`));
+        }
+        return rep;
+      } catch (err) {
+        if (rsc) w.__diag.push(`${t()} fetch erreur ${url} ${String(err)}`);
+        throw err;
+      }
+    };
+  });
   try {
     await cliquerJusquaNavigation(adv.getByRole("link", { name: "Pré-match : Club Dossier" }), /\/rapports\/prematch\//);
   } catch (e) {
-    console.log(`[diagnostic rapports] ${journal.length} evenement(s)\n${journal.join("\n")}`);
+    const diagPage = await page.evaluate(() => (window as unknown as { __diag?: string[] }).__diag ?? []).catch(() => ["(page illisible)"]);
+    console.log(`[diagnostic rapports] ${journal.length} evenement(s)\n${journal.join("\n")}\n[page]\n${diagPage.join("\n")}`);
     throw e;
   } finally {
     page.off("request", surRequete);
