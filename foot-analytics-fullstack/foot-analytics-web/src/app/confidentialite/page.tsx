@@ -21,33 +21,64 @@ export default function Confidentialite() {
       </p>
 
       <section>
-        <h2>Responsable du traitement</h2>
+        <h2>Qui est responsable de quoi</h2>
         <p>
-          {id.nom ? `${id.nom}${id.adresse ? `, ${id.adresse}` : ""}` : <ACompleter>nom et adresse de l&apos;éditeur</ACompleter>}.
+          Foot Analytics fait trois choses distinctes, et le rôle de l&apos;éditeur n&apos;est pas le même dans chacune.
+          Éditeur : {id.nom ? `${id.nom}${id.adresse ? `, ${id.adresse}` : ""}` : <ACompleter>nom et adresse de l&apos;éditeur</ACompleter>}.
           Contact pour toute question sur vos données : {id.contactRgpd ?? <ACompleter>adresse e-mail dédiée</ACompleter>}.
+        </p>
+        <ul>
+          <li><strong>Gestion du club</strong> (effectif, présences, blessures, séances, plans de jeu) : <strong>le club est responsable
+            du traitement</strong> pour son effectif ; l&apos;éditeur est son <strong>sous-traitant</strong>. Il n&apos;agit que sur instruction
+            du club, dans le cadre d&apos;un contrat de sous-traitance.</li>
+          <li><strong>Base de la compétition</strong> (feuilles de match officielles, comparaisons entre clubs) : <strong>l&apos;éditeur est
+            responsable du traitement</strong> pour cette activité ; les clubs utilisateurs reçoivent ces données selon les règles de
+            la section « Qui voit quoi ».</li>
+          <li><strong>Comptes, sécurité et abonnement</strong> : <strong>l&apos;éditeur est responsable du traitement</strong>.
+            Aucun paiement en ligne n&apos;est géré dans l&apos;application aujourd&apos;hui ; ce paragraphe sera complété à l&apos;ouverture
+            d&apos;un abonnement <ACompleter>données de facturation, durée, base légale</ACompleter>.</li>
+        </ul>
+        <p>
+          <ACompleter>répartition des rôles à confirmer par le conseil juridique avant la mise en service</ACompleter>.
         </p>
       </section>
 
       <section>
-        <h2>Données traitées et finalités</h2>
+        <h2>Gestion du club : données et finalités</h2>
         <ul>
           <li><strong>Préparation sportive du club</strong> : effectif (nom, prénom, poste, numéro), statistiques de match,
-            cartons et suspensions, séances et presences, plans de jeu.</li>
+            cartons et suspensions, séances et présences, plans de jeu.</li>
           <li><strong>Suivi physique et médical</strong> : blessures (zone du corps, gravité, dates, statut) et fatigue estimée. Aucun diagnostic ni commentaire médical n&apos;est enregistré :
             seule la disponibilité du joueur est suivie. La zone et la gravité ne sont visibles que des référents du club ; les autres
             comptes du club ne voient que le statut et les dates.
             Ces données de santé ne sont visibles que des comptes du club qui les a saisies ; elles ne suivent pas un joueur
             qui change de club et ne sortent dans aucune statistique, recherche ni export.</li>
-          <li><strong>Analyse du championnat (scouting)</strong> : données des feuilles de match officielles (compositions,
-            buts, cartons, arbitres, encadrement), y compris la recherche de joueurs par critères pour le recrutement (poste,
-            niveau joué, présence sur les feuilles d'une saison). Ces recherches n'utilisent aucune donnée privée d'un club
-            et sont tracées.</li>
-          <li><strong>Comptes et sécurité</strong> : identifiant, nom, prénom, rôle, club ; journal d'audit des connexions et
-            des opérations sensibles (avec l'adresse IP pour les connexions).</li>
         </ul>
         <p>
-          Base légale : intérêt légitime du club à organiser son activité sportive ; pour les données de santé,
+          Le club choisit sa base légale et informe ses joueurs (et leurs parents pour les mineurs) : intérêt légitime du club à
+          organiser son activité sportive ; pour les données de santé,
           <ACompleter>base légale retenue (consentement explicite du joueur ou de son représentant légal...)</ACompleter>.
+        </p>
+      </section>
+
+      <section>
+        <h2>Base de la compétition : données et finalités</h2>
+        <p>
+          Données des feuilles de match officielles (compositions, buts, cartons, arbitres, encadrement), y compris la recherche de
+          joueurs par critères pour le recrutement (poste, niveau joué, présence sur les feuilles d&apos;une saison). Ces recherches
+          n&apos;utilisent aucune donnée privée d&apos;un club et sont tracées. Les personnes citées sur une feuille n&apos;ont pas donné
+          leurs données à l&apos;éditeur (collecte indirecte) : la page <Link href="/joueurs-et-parents" className="text-accent underline">Joueurs et parents</Link> leur
+          explique ce qui est enregistré et comment agir. Base légale : intérêt légitime à préparer les matchs et à repérer des
+          joueurs, sur des données déjà publiques dans la compétition <ACompleter>à confirmer avec le conseil juridique</ACompleter>.
+        </p>
+      </section>
+
+      <section>
+        <h2>Comptes et sécurité : données et finalités</h2>
+        <p>
+          Identifiant, nom, prénom, rôle, club ; journal d&apos;audit des connexions et des opérations sensibles (avec l&apos;adresse IP pour
+          les connexions). Finalité : fournir l&apos;accès au service et le protéger. Base légale : exécution du contrat et intérêt
+          légitime de sécurité.
         </p>
       </section>
 
@@ -135,8 +166,10 @@ export default function Confidentialite() {
         <h2>Vos droits</h2>
         <p>
           Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité
-          sur vos données. Pour l'exercer, contactez le responsable du traitement (ci-dessus). Vous pouvez aussi introduire
-          une réclamation auprès de la CNIL (cnil.fr).
+          sur vos données. Pour les données de gestion d&apos;un club, adressez-vous d&apos;abord à votre club, qui en est responsable :
+          l&apos;éditeur l&apos;aide à répondre (outils d&apos;accès, d&apos;export et d&apos;effacement) et lui transmet toute demande qu&apos;il reçoit.
+          Pour la base de la compétition et pour les comptes, écrivez à l&apos;éditeur (contact ci-dessus) : une personne, jamais un calcul,
+          vous répond sous un mois. Vous pouvez aussi introduire une réclamation auprès de la CNIL (cnil.fr).
         </p>
       </section>
     </PageLegale>

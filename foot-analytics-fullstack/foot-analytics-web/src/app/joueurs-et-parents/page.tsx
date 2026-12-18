@@ -27,9 +27,10 @@ export default function JoueursEtParents() {
       <section>
         <h2>Qui s&apos;occupe de tes données</h2>
         <p>
-          Le responsable du traitement est indiqué dans la <Link href="/confidentialite" className="text-accent underline">politique de confidentialité</Link> :
-          c&apos;est à lui que tu t&apos;adresses pour tes droits (voir « Comment agir »). Les clubs utilisateurs saisissent les informations de
-          leur effectif dans l&apos;outil, et seuls les comptes de ton club y accèdent.
+          <strong>Ton club</strong> est responsable des informations de son effectif (présences, blessures, séances) : il les saisit
+          dans l&apos;outil, et seuls les comptes de ton club y accèdent. <strong>L&apos;éditeur de l&apos;outil</strong> agit pour lui, et
+          est responsable de la base des feuilles de match de la compétition et des comptes. Qui fait quoi, en détail :
+          <Link href="/confidentialite" className="text-accent underline"> politique de confidentialité</Link>. Pour tes droits, voir « Comment agir ».
         </p>
       </section>
 

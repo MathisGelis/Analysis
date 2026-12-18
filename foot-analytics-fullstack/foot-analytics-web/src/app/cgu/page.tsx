@@ -28,6 +28,21 @@ export default function Cgu() {
         </ul>
       </section>
       <section>
+        <h2>Rôles de chacun</h2>
+        <p>
+          Pour les données de son effectif (joueurs, présences, blessures, séances, plans de jeu), le club est responsable du
+          traitement et l&apos;éditeur son sous-traitant, dans le cadre d&apos;un contrat de sous-traitance (modèle disponible sur
+          demande). Le club informe ses joueurs et leurs parents, choisit la base légale de ses traitements (dont celle des données
+          de santé) et n&apos;enregistre en santé que la disponibilité d&apos;un joueur, jamais un diagnostic.
+        </p>
+        <p>
+          L&apos;accès aux données de la compétition (feuilles de match des autres clubs, comparaisons) est un service distinct, dont
+          l&apos;éditeur est responsable du traitement. Il sert à préparer les matchs et à repérer des joueurs : il ne s&apos;extrait pas
+          en masse, ne se diffuse pas hors du staff et respecte les règles de visibilité de l&apos;application. Le mode inter-clubs fait
+          l&apos;objet de conditions spécifiques avant son ouverture.
+        </p>
+      </section>
+      <section>
         <h2>Statistiques et prédictions</h2>
         <p>
           Onze et système probables, scores, fatigue estimée et analyses sont des estimations statistiques : une aide à la
