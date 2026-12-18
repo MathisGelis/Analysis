@@ -19,7 +19,7 @@ import type { Joueur } from "@/shared/lib/types";
 import { AvertissementSante } from "@/shared/ui/AvertissementSante";
 
 const POSTES = ["GB", "DD", "DC", "DG", "MD", "MC", "MO", "AT", "AG", "AD", "MIL"];
-const STATUTS_MINE = ["Pas mutation", "Mutation", "Mutation hors delai"];
+const STATUTS_MINE = ["Non connu", "Pas mutation", "Mutation", "Mutation hors delai"];
 const STATUTS_OTHERS = ["Non connu", "Pas mutation", "Mutation", "Mutation hors delai"];
 const PIEDS = ["droit", "gauche", "ambidextre"];
 const OPTIONS_POSTES = optionsSimples(POSTES);
@@ -36,7 +36,7 @@ export function JoueurEditButton({ joueur }: { joueur: Joueur }) {
   const [form, setForm] = useState({
     poste: joueur.poste ?? "MIL",
     numeroFavori: joueur.numeroFavori ?? undefined,
-    statutMutation: joueur.statutMutation ?? (isMine ? "Pas mutation" : "Non connu"),
+    statutMutation: joueur.statutMutation ?? "Non connu",
     commentaire: joueur.commentaire ?? "",
     tailleCm: joueur.tailleCm ?? undefined,
     poidsKg: joueur.poidsKg ?? undefined,

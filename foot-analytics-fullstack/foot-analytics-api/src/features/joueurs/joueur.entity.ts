@@ -25,8 +25,7 @@ export class Joueur {
   @Column({ type: "simple-array", nullable: true }) equipesAttachees: string[];
   @Column({ nullable: true }) poste: string;
   @Column({ type: "int", nullable: true }) numeroFavori: number;
-  // "Pas mutation" (defaut pour mon club), "Mutation", "Mutation hors delai",
-  // ou "Non connu" (uniquement adversaires).
+  // "Non connu" (defaut : sans club precedent connu on ne sait pas), "Pas mutation", "Mutation" ou "Mutation hors delai".
   @Column({ nullable: true }) statutMutation: string;
   // Vrai quand le staff a MODIFIE le statut a la main : le calcul automatique (club different de la saison
   // precedente => Mutation) ne le remplace plus.

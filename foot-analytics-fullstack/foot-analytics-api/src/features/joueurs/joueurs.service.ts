@@ -781,7 +781,7 @@ export class JoueursService {
       actuel: j.statutMutation,
       saisi: statutSaisi(j.statutMutation, j.statutMutationSaisi),
       changement: changementDeClub(apps.get(j.id) ?? [], saisons),
-      parDefaut: j.statutMutation ?? "Non connu",
+      parDefaut: "Non connu",
     });
     if (statut === j.statutMutation) return j;
     j.statutMutation = statut;
@@ -847,6 +847,8 @@ export class JoueursService {
       numeroFavori: data.numeroFavori ?? undefined,
       licence: data.licence ?? undefined,
       statutMutation: data.statutMutation ?? undefined,
+      // Un statut choisi a la creation (autre que « Non connu ») est une saisie du staff : le calcul automatique le respecte.
+      statutMutationSaisi: !!data.statutMutation && data.statutMutation !== "Non connu",
       commentaire: data.commentaire ?? undefined,
       dateNaissance: data.dateNaissance ?? undefined,
       tailleCm: data.tailleCm ?? undefined,
@@ -1169,7 +1171,7 @@ export class JoueursService {
   }
 
   async create(dto: CreateJoueurDto) {
-    const j = this.repo.create(dto);
+    const j = this.repo.create({ ...dto, statutMutationSaisi: !!dto.statutMutation && dto.statutMutation !== "Non connu" });
     const cree = await this.repo.save(j);
     this.indexNoms.invalider();
     return cree;

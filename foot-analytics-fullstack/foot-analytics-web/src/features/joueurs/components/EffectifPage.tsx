@@ -331,7 +331,7 @@ function JoueurForm({
     prenom: joueur?.prenom ?? "",
     poste: joueur?.poste ?? "MIL",
     numeroFavori: joueur?.numeroFavori ?? undefined,
-    statutMutation: joueur?.statutMutation ?? "Pas mutation",
+    statutMutation: joueur?.statutMutation ?? "Non connu",
     commentaire: joueur?.commentaire ?? "",
   });
   const [saving, setSaving] = useState(false);
