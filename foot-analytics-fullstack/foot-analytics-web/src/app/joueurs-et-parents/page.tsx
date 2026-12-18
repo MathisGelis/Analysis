@@ -40,8 +40,8 @@ export default function JoueursEtParents() {
           <li><strong>Ton club</strong> : nom, prénom, poste, numéro, date de naissance, numéro de licence, morphologie, statistiques
             de match, cartons, présence aux séances, commentaires du staff, ainsi que des estimations calculées (note indicative,
             profil de discipline, fatigue). Ces informations ne sont visibles que de ton club.</li>
-          <li><strong>Ta disponibilité</strong> : si tu es blessé, la zone du corps, la gravité, les dates et le statut. Aucun
-            diagnostic ni commentaire médical n&apos;est enregistré. Seuls les référents de ton club voient la zone et la gravité.</li>
+          <li><strong>Ta disponibilité</strong> : si tu es blessé, la zone du corps, les dates et le statut. Aucun
+            diagnostic ni commentaire médical n&apos;est enregistré. Seuls les éducateurs de ton équipe et les référents de ton club les voient.</li>
           <li><strong>Les feuilles de match officielles</strong> : si tu figures sur la feuille d&apos;un match, tes nom, prénom,
             poste et cartons sont lus par l&apos;application, même si ton club n&apos;utilise pas Foot Analytics. Ces feuilles sont
             déjà publiques dans les compétitions. Le fichier PDF n&apos;est jamais conservé.</li>
@@ -60,8 +60,7 @@ export default function JoueursEtParents() {
       <section>
         <h2>Qui voit quoi</h2>
         <ul>
-          <li><strong>Ton club</strong> voit les informations de ton club, sauf la zone et la gravité d&apos;une blessure, réservées aux
-            référents du club.</li>
+          <li><strong>Ton club</strong> voit les informations de ton club, sauf les blessures, réservées à l&apos;encadrement de ton équipe.</li>
           <li><strong>Un autre club</strong> ne voit que ton identité sportive (nom, prénom, poste), tes statistiques de match, tes
             cartons et ton historique de clubs. Jamais ta date de naissance, ta licence, ta santé, ta fatigue, ni les notes ou
             commentaires du staff.</li>

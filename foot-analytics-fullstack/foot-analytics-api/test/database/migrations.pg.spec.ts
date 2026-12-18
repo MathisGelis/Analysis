@@ -3,6 +3,7 @@ import { DataSource } from "typeorm";
 
 import { OPTIONS_ENTITES } from "@/database/entities";
 import { MIGRATIONS } from "@/database/postgres";
+import { SanteSansTexteLibre1797600000000 } from "@/database/migrations/1797600000000-SanteSansTexteLibre";
 import { refuserBaseHebergee } from "@test/support/test-db";
 
 // Ces tests exigent un Postgres (TEST_DATABASE_URL) ; sans lui, ils sont ignores.
@@ -58,6 +59,7 @@ sur("migrations Postgres", () => {
 
   it("SanteSansTexteLibre : les valeurs libres d'une blessure reviennent aux listes, le commentaire disparait", async () => {
     await ds.runMigrations();
+    await ds.undoLastMigration(); // BlessuresSansGravite (posee apres) : la colonne `gravite` existe de nouveau
     await ds.undoLastMigration(); // EffacementsJoueurs (posee apres)
     await ds.undoLastMigration(); // DemandesDroits (posee apres)
     await ds.undoLastMigration(); // revient avant SanteSansTexteLibre : la colonne `details` existe de nouveau
@@ -73,7 +75,10 @@ sur("migrations Postgres", () => {
     await ajouter("b5", "Epaule gauche", "Grave", "Suspendu", null);
     await ajouter("b6", "Genou", null, null, null);
 
-    await ds.runMigrations();
+    // On rejoue cette seule migration (la suivante supprime la colonne `gravite` que ce test lit encore).
+    const executeur = ds.createQueryRunner();
+    await new SanteSansTexteLibre1797600000000().up(executeur);
+    await executeur.release();
 
     const lignes: { id: string; localisation: string | null; gravite: string | null; statut: string | null }[] = await ds.query(
       `SELECT "id", "localisation", "gravite", "statut" FROM "blessures" ORDER BY "id"`,
@@ -89,6 +94,16 @@ sur("migrations Postgres", () => {
       `SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'blessures'`,
     );
     expect(colonnes.map((c) => c.column_name)).not.toContain("details");
+  });
+
+  it("BlessuresSansGravite : la colonne de gravite disparait, la zone, les dates et le statut restent", async () => {
+    await ds.runMigrations();
+    const colonnes: { column_name: string }[] = await ds.query(
+      `SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'blessures'`,
+    );
+    const noms = colonnes.map((c) => c.column_name);
+    expect(noms).not.toContain("gravite");
+    expect(noms).toEqual(expect.arrayContaining(["localisation", "dateDebut", "retourEstime", "statut"]));
   });
 
   it("chaque table est verrouillee : RLS active, aucun privilege pour anon ni authenticated", async () => {

@@ -54,9 +54,9 @@ describe("joursDansLaSaison", () => {
 
 describe("resumerBlessures", () => {
   const blessures: BlessureSaison[] = [
-    b("1", "a", { localisation: "Cheville", gravite: "Legere", dateDebut: "2025-09-10", retourEstime: "2025-09-20", statut: "Rétabli" }),    // 10 j
-    b("2", "a", { localisation: "cheville", gravite: "Moyenne", dateDebut: "2025-11-05", retourEstime: "2025-11-25", statut: "Rétabli" }),    // 20 j, rechute
-    b("3", "b", { localisation: "Genou", gravite: "Grave", dateDebut: "2025-11-20", retourEstime: "2026-01-19", statut: "Rétabli" }),         // 60 j
+    b("1", "a", { localisation: "Cheville", dateDebut: "2025-09-10", retourEstime: "2025-09-20", statut: "Rétabli" }),    // 10 j
+    b("2", "a", { localisation: "cheville", dateDebut: "2025-11-05", retourEstime: "2025-11-25", statut: "Rétabli" }),    // 20 j, rechute
+    b("3", "b", { localisation: "Genou", dateDebut: "2025-11-20", retourEstime: "2026-01-19", statut: "Rétabli" }),         // 60 j
     b("4", "c", { localisation: "Ischio", dateDebut: "2026-02-15", statut: "Indisponible" }),                                                  // en cours : 14 j
     b("5", "c", { dateDebut: "2026-03-01", retourEstime: "2026-03-05", statut: "Reprise" }),                                                   // sans localisation
   ];
@@ -74,11 +74,6 @@ describe("resumerBlessures", () => {
     expect(r.parLocalisation.map((l) => [l.libelle, l.n, l.jours])).toEqual([
       ["Cheville", 2, 30], ["Genou", 1, 60], ["Ischio", 1, 14], ["Non précisée", 1, 4],
     ]);
-  });
-
-  it("par gravité : seulement quand elle est renseignee", () => {
-    expect(r.parGravite.map((l) => [l.libelle, l.n])).toEqual([["Grave", 1], ["Moyenne", 1], ["Legere", 1]]);       // a nombre egal, la plus longue d'abord
-    expect(resumerBlessures([b("9", "a", { dateDebut: "2025-09-10" })], 2025, NOW).parGravite).toEqual([]);
   });
 
   it("par mois : douze mois d'août à juillet", () => {

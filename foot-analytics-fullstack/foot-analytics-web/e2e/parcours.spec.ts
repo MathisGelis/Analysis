@@ -387,8 +387,8 @@ test("médical : blessures puis fatigue sur la saison en cours, résumé des ble
   const blessure = (joueurId: string, nom: string, extra: Record<string, unknown>) => appeler("/blessures", {
     method: "POST", body: JSON.stringify({ joueurId, joueurNom: nom, ...extra }),
   });
-  expect((await blessure(joueur.id, nomJoueur, { localisation: "Cheville", gravite: "Legere", dateDebut: "2026-09-10", retourEstime: "2026-09-24", statut: "Retabli" })).ok).toBe(true);
-  expect((await blessure(joueur.id, nomJoueur, { localisation: "Cheville", gravite: "Moyenne", dateDebut: "2026-11-02", statut: "Indisponible" })).ok).toBe(true);
+  expect((await blessure(joueur.id, nomJoueur, { localisation: "Cheville", dateDebut: "2026-09-10", retourEstime: "2026-09-24", statut: "Retabli" })).ok).toBe(true);
+  expect((await blessure(joueur.id, nomJoueur, { localisation: "Cheville", dateDebut: "2026-11-02", statut: "Indisponible" })).ok).toBe(true);
   // Une blessure d'une autre saison ne compte pas dans celle-ci.
   expect((await blessure(joueur.id, nomJoueur, { localisation: "Epaule", dateDebut: "2025-10-01", retourEstime: "2025-10-15", statut: "Retabli" })).ok).toBe(true);
 
@@ -408,7 +408,7 @@ test("médical : blessures puis fatigue sur la saison en cours, résumé des ble
   // Pas de commentaire libre : ni zone de texte, ni diagnostic propose (ligament, menisque) ; un avertissement le rappelle.
   await expect(modaleBlessure.locator("textarea")).toHaveCount(0);
   await expect(modaleBlessure.getByTestId("avertissement-sante")).toContainText("Ne note aucun diagnostic");
-  await expect(modaleBlessure.getByRole("combobox", { name: "Gravité" })).toBeVisible();
+  await expect(modaleBlessure.getByRole("combobox", { name: "Gravité" })).toHaveCount(0); // plus de gravite : zone, dates, statut
   const largeurModale = await modaleBlessure.evaluate((m) => ({ debordement: m.scrollWidth - m.clientWidth, droite: m.getBoundingClientRect().right, ecran: innerWidth }));
   expect(largeurModale.debordement).toBeLessThanOrEqual(1);
   expect(largeurModale.droite).toBeLessThanOrEqual(largeurModale.ecran);
@@ -427,8 +427,8 @@ test("médical : blessures puis fatigue sur la saison en cours, résumé des ble
   })).json();
   const archive = cree.joueur ?? cree;
   expect(archive.id).toBeTruthy();
-  expect((await blessure(archive.id, "Gil ARCHIVE", { localisation: "Genou", gravite: "Grave", dateDebut: "2024-10-05", retourEstime: "2024-11-19", statut: "Retabli" })).ok).toBe(true);
-  expect((await blessure(archive.id, "Gil ARCHIVE", { localisation: "Genou", gravite: "Moyenne", dateDebut: "2025-02-03", retourEstime: "2025-02-10", statut: "Retabli" })).ok).toBe(true);
+  expect((await blessure(archive.id, "Gil ARCHIVE", { localisation: "Genou", dateDebut: "2024-10-05", retourEstime: "2024-11-19", statut: "Retabli" })).ok).toBe(true);
+  expect((await blessure(archive.id, "Gil ARCHIVE", { localisation: "Genou", dateDebut: "2025-02-03", retourEstime: "2025-02-10", statut: "Retabli" })).ok).toBe(true);
   await ouvrirSelecteur(page);
   await page.getByRole("button", { name: /^2024-2025/ }).click();
   await expect(selecteur(page)).toContainText("2024-2025");
