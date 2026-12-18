@@ -12,7 +12,6 @@ export class Blessure {
   @Index() @Column({ name: "joueur_id" }) joueurId: string;
   @Index() @Column({ type: "varchar", nullable: true }) clubId: string | null;
   @Column({ nullable: true }) localisation: string;
-  @Column({ nullable: true }) gravite: string;
   @Column({ nullable: true }) dateDebut: string;
   @Column({ nullable: true }) retourEstime: string;
   @Column({ nullable: true }) statut: string; // Indisponible/Reprise/Retabli (saisis) ; « Suspendu » existe seulement dans d'anciennes donnees

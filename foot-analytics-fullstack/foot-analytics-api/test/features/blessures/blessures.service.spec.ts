@@ -73,8 +73,8 @@ describe("BlessuresService - chevauchements", () => {
 
   it("modifier une blessure ne la compare pas a elle-meme", async () => {
     const b = await svc.create(mars);
-    const maj = await svc.update(b.id, { gravite: "Moyenne", retourEstime: "2026-04-05" });
-    expect(maj.gravite).toBe("Moyenne");
+    const maj = await svc.update(b.id, { statut: "Reprise", retourEstime: "2026-04-05" });
+    expect(maj).toMatchObject({ statut: "Reprise", retourEstime: "2026-04-05" });
   });
 
   it("modifier une blessure vers une periode qui en chevauche une autre est refuse", async () => {

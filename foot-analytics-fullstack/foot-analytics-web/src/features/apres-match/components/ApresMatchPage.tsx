@@ -246,7 +246,7 @@ function Blessures({ etat }: { etat: EtatApresMatch }) {
             ))}
           </ul>
         )}
-      <p className="px-1 text-xs text-muted">La blessure confirmée (localisation, gravité, retour estimé) se saisit dans le <Link href="/medical" className="underline">module Médical</Link>, réservé au staff.</p>
+      <p className="px-1 text-xs text-muted">La blessure confirmée (localisation, retour estimé) se saisit dans le <Link href="/medical" className="underline">module Médical</Link>, réservé au staff.</p>
     </>
   );
 }

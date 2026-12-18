@@ -16,7 +16,7 @@ Summary of the measures in place, for the legal adviser and the clubs. The detai
 ## Separation between clubs
 
 - One visibility matrix (`features/acces/visibilite.ts`) applied by controllers and by a global interceptor on all responses.
-- Injuries belong to the club that entered them. Zone and severity only for referents and administrators of the club.
+- Injuries belong to the club that entered them. Zone, dates and status only for accounts that manage the player's team (assigned educator, referent, administrator); there is no severity field.
 - Under-15 players of other clubs shown as "First name N.", not searchable by name.
 - Isolation tests cover every read route for each role of two clubs, plus the PowerPoint export.
 
