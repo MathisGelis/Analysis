@@ -7,7 +7,7 @@
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Shield, Users } from "lucide-react";
+import { ArrowRight, Shield, Users } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
 import { resolveEquipePropre } from "@/features/equipes/lib/resolve-equipe-propre";
@@ -15,6 +15,7 @@ import { parsePortee } from "@/features/arbitres/lib/arbitre-portee";
 import { decimal } from "@/features/analyse/lib/tendances-format";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { ClubNom } from "@/features/clubs/components/ClubNom";
+import { LienRetour } from "@/features/shell/components/LienRetour";
 
 export default async function CoachDetail({
   params, searchParams,
@@ -35,9 +36,7 @@ export default async function CoachDetail({
   return (
     <div className="space-y-6 fade-up">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href={fiche.clubActuelId ? `/rapports/equipe/${fiche.clubActuelId}` : "/rapports"} className="flex items-center gap-1 text-xs text-muted hover:text-ink">
-          <ArrowLeft size={12} /> Retour au rapport d'équipe
-        </Link>
+        <LienRetour repli={fiche.clubActuelId ? `/rapports/equipe/${fiche.clubActuelId}` : "/rapports"} libelle="au rapport d'équipe" />
         <nav className="flex gap-1 text-xs" aria-label="Portée de la fiche">
           <Link href={href("saison")} scroll={false} className={`btn ${portee === "saison" ? "btn-accent" : "btn-ghost"}`}>
             Saison {saison?.nom ?? "courante"}

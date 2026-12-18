@@ -12,7 +12,7 @@ import { Abr, LegendeColonnes } from "@/shared/ui/LegendeColonnes";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
-  Activity, AlertTriangle, ArrowLeft, ArrowRight, Award, BarChart3, Clock, Crosshair, Flame, Info,
+  Activity, AlertTriangle, ArrowRight, Award, BarChart3, Clock, Crosshair, Flame, Info,
   MapPin, RotateCcw, Sparkles, TrendingDown, TrendingUp, Users, Zap,
 } from "lucide-react";
 
@@ -41,6 +41,7 @@ import { MomentsButs } from "./MomentsButs";
 import { DisciplineCard } from "./DisciplineCard";
 import { RotationCard } from "./RotationCard";
 import { PastilleSens } from "./PastilleSens";
+import { LienRetour } from "@/features/shell/components/LienRetour";
 
 export default async function RapportEquipe({
   params,
@@ -85,9 +86,7 @@ export default async function RapportEquipe({
   return (
     <div className="space-y-6 fade-up">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/rapports" className="text-xs text-muted hover:text-ink flex items-center gap-1">
-          <ArrowLeft size={12}/> Retour rapports
-        </Link>
+        <LienRetour repli="/rapports" libelle="aux rapports" />
         <OngletsDossier clubId={idClub} courant="equipe" monClub={maEquipe?.clubId === idClub} prematchOuvert={prematch.restriction === null} />
         <span className="badge">{rapport.matchsAnalyses} matchs analyses</span>
       </div>

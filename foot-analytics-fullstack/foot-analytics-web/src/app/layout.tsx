@@ -18,6 +18,7 @@ import { cookies, headers } from "next/headers";
 import { AppShell } from "@/features/shell/components/AppShell";
 import { EnregistrementPwa } from "@/features/shell/components/EnregistrementPwa";
 import { NavProgress } from "@/features/shell/components/NavProgress";
+import { SuiviNavigation } from "@/features/shell/components/SuiviNavigation";
 import { FeedbackProvider } from "@/shared/lib/feedback-context";
 import { ThemeProvider } from "@/features/shell/lib/theme-context";
 import { getServerDesign, getServerTheme, themeBootstrapScript } from "@/features/shell/lib/theme-server";
@@ -112,6 +113,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <FeedbackProvider>
               <ImportProvider>
               <NavProgress />
+              {connecte && <SuiviNavigation />}
               <EnregistrementPwa />
               {connecte ? (
                 <AppShell sidebarRepliee={sidebarRepliee}>

@@ -537,15 +537,19 @@ test("recherche de joueurs : par saison, poste et situation, lien vers la fiche,
   const premier = lignes.first().getByRole("link");
   const nom = (await premier.textContent())!.trim();
   await cliquerJusquaNavigation(premier, /\/joueur\//);
-  // Un clic repete pendant une navigation lente (cliquerJusquaNavigation) peut empiler deux fois la fiche : on revient
-  // en arriere jusqu'a la recherche.
-  await expect(async () => {
-    if (!/\/recherche/.test(page.url())) await page.goBack();
-    await expect(page).toHaveURL(/\/recherche\?/, { timeout: 2_000 });
-    // Une navigation encore en cours peut ramener la fiche apres le retour : on revient jusqu'a voir le tableau.
-    await expect(page.getByTestId("rj-table").locator("tbody tr").first()).toContainText(nom, { timeout: 4_000 });
-  }).toPass({ timeout: 30_000 });
+  // La fleche de retour de la fiche ramene a la recherche d'ou l'on vient, avec ses criteres et ses resultats.
+  const retour = page.getByTestId("lien-retour");
+  await expect(retour).toContainText("Retour à la recherche");
+  await cliquerJusquaNavigation(retour, /\/recherche\?/);
+  await expect(page.getByTestId("rj-table").locator("tbody tr").first()).toContainText(nom);
   await expect(page.getByTestId("rj-poste")).toHaveText(/Attaquants/);
+  await expect(page).toHaveURL(/saison=.+&cible=.+&situation=sans_club/);
+
+  // La recherche reste la derniere de l'onglet : on la retrouve en revenant par le menu, sans la refaire.
+  await cliquerJusquaNavigation(nav.getByRole("link", { name: "Effectif", exact: true }), /\/effectif/);
+  await cliquerJusquaNavigation(nav.getByRole("link", { name: "Recherche joueurs", exact: true }), /\/recherche/);
+  await expect(page.getByTestId("rj-poste")).toHaveText(/Attaquants/);
+  await expect(page.getByTestId("rj-table").locator("tbody tr").first()).toContainText(nom);
 });
 
 test("rapport d'équipe : sans match analyse sur la saison, la page l'explique sans planter ni inventer de tendance", async () => {
