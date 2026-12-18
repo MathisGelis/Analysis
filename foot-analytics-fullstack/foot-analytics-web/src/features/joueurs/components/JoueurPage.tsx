@@ -79,6 +79,8 @@ export default async function JoueurPage({
 
   const discipline = indiceDiscipline(totaux);
   const clubProprId = await getOwnClubIdServer();
+  // Fatigue, charge et suivi medical sont ceux du club du joueur : rien de tout cela sur la fiche d'un joueur d'un autre club.
+  const estMonClub = j.clubId === clubProprId;
 
   return (
     <div className="space-y-6 fade-up">
@@ -142,6 +144,8 @@ export default async function JoueurPage({
         </div>
 
         <div className="relative col-span-12 grid grid-cols-1 gap-3 min-[480px]:grid-cols-3 md:col-span-6">
+          {estMonClub ? (
+            <>
           <Card label="Fatigue" info="fatigue" big={
             fatigue != null && niveau ? (
               <div className="flex flex-col items-center gap-1">
@@ -181,10 +185,20 @@ export default async function JoueurPage({
               <Indisponible pourquoi={saisonActive ? "Pas de charge suivie" : "Mesure de la saison en cours"} />
             )
           } />
+            </>
+          ) : (
+            <>
+              {/* Autre club : les faits des feuilles de match seulement. */}
+              <Card label="Matchs joués" big={<div className="font-display text-5xl font-black tabular-nums text-ink">{totaux.matchs}</div>} />
+              <Card label="Minutes" big={<div className="font-display text-5xl font-black tabular-nums text-ink">{totaux.minutes}</div>} />
+              <Card label="Buts" big={<div className="font-display text-5xl font-black tabular-nums text-ink">{totaux.buts}</div>} />
+            </>
+          )}
         </div>
       </header>
 
       <JoueurTabs
+        avecMedical={estMonClub}
         infosContent={
           <section className="space-y-5">
             {/* MORPHO + STATUT */}
