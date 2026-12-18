@@ -36,6 +36,9 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: entetesSecurite(process.env.NODE_ENV === "production") },
+      // Moteur de lecture des photos de feuilles (public/ocr), hors middleware : sa propre politique, qui lui interdit tout appel
+      // hors du site (la photo et le texte lus ne peuvent pas en sortir).
+      { source: "/ocr/:path*", headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'" }] },
       // Service worker : toujours revalide, pour qu'une nouvelle version soit prise des la visite suivante.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];

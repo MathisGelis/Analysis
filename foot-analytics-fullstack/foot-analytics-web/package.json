@@ -14,17 +14,20 @@
     "test:e2e": "playwright test",
     "perf:longtasks": "playwright test -c playwright.perf.config.ts",
     "test": "vitest run",
-    "api:generate": "openapi-typescript ../foot-analytics-api/openapi.json -o src/shared/lib/api-schema.ts"
+    "api:generate": "openapi-typescript ../foot-analytics-api/openapi.json -o src/shared/lib/api-schema.ts",
+    "postinstall": "node scripts/copier-ocr.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",
     "@fontsource-variable/instrument-sans": "^5.3.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@tesseract.js-data/fra": "^1.0.0",
     "lucide-react": "1.49.0",
     "next": "15.5.29",
     "openapi-fetch": "^0.17.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "^5.23.3",

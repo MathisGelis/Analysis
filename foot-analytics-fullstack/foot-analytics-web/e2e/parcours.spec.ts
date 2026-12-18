@@ -480,6 +480,25 @@ test("import FMI : la feuille est importée puis consultable", async () => {
   await expect(page.getByText("2–0")).toBeVisible();
 });
 
+test("import d'une photo de feuille papier : lue dans le navigateur, formulaire pre-rempli, rien d'envoye", async () => {
+  const envoyes: string[] = [];
+  const origine = new URL(process.env.E2E_BASE_URL ?? "http://localhost:3100").origin;
+  const ecouter = (r: import("@playwright/test").Request) => { if (r.method() !== "GET" || r.postData() || !(r.url().startsWith(origine) || r.url().startsWith("blob:"))) envoyes.push(`${r.method()} ${r.url()}`); };
+  page.on("request", ecouter);
+
+  await page.goto("/import");
+  await page.waitForLoadState("networkidle");
+  await page.locator("input[type=file]").first().setInputFiles(path.resolve(__dirname, "fixtures/feuille-synthetique.png"));
+  await expect(page).toHaveURL(/\/import\/papier/);
+  await expect(page.getByTestId("papier-lecture-faite")).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByTestId("papier-recevante").getByLabel("Licence ligne 1", { exact: true })).toHaveValue("700001");
+  await expect(page.getByTestId("papier-recevante").getByLabel("Licence ligne 3", { exact: true })).toHaveValue("700003");
+  await expect(page.getByLabel("Numéro de match")).toHaveValue("99123456");
+
+  page.off("request", ecouter);
+  expect(envoyes, "aucune requete ne sort du site et aucune ne porte de corps").toEqual([]);
+});
+
 test("import FMI : la liste d'import survit a une navigation vers une autre page et au retour", async () => {
   test.skip(!pdfplumberDisponible(), "PYTHON_BIN avec pdfplumber requis pour parser les PDF");
 

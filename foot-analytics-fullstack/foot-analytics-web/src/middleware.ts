@@ -43,7 +43,7 @@ const PAGES_PUBLIQUES = ["/login", "/change-password", "/confidentialite", "/men
 export const config = {
   matcher: [
     "/api/backend/:path*",
-    "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|assets|icons/|manifest.webmanifest|sw.js|offline.html).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|robots.txt|assets|icons/|manifest.webmanifest|sw.js|offline.html|ocr/).*)",
   ],
 };
 

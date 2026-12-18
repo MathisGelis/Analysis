@@ -65,3 +65,40 @@ describe("feuille papier", () => {
     expect(JSON.stringify(c)).not.toMatch(/gravite|type_blessure/);
   });
 });
+
+import { analyserTexte, appliquerLecture } from "@/features/fmi/lib/ocr-feuille";
+
+describe("lecture de la photo", () => {
+  const texte = [
+    "Match n° 99123456 Date 18/01/2026 15h00",
+    "FC Synthetique Alpha - AS Synthetique Beta 2-1",
+    "1 700001 MARTEL Alpha",
+    "2 700002 DURAND Beta",
+    "ligne sans rapport",
+    "3 700003 LEROY",
+  ].join("\n");
+
+  it("reconnait numero, date, heure, score et lignes de joueur", () => {
+    const l = analyserTexte(texte);
+    expect(l.champs).toMatchObject({ numeroMatch: "99123456", date: "2026-01-18", heure: "15:00", scoreRecevant: "2", scoreVisiteur: "1" });
+    expect(l.nbJoueurs).toBe(3);
+    expect(l.recevante[0]).toMatchObject({ numero: "1", licence: "700001", nom: "MARTEL", prenom: "Alpha" });
+  });
+
+  it("ne remplit que ce qui est reconnu, sans ecraser la saisie", () => {
+    const f = formulaireVide();
+    f.numeroMatch = "11111111";
+    f.recevante[0].nom = "DEJA";
+    const r = appliquerLecture(f, analyserTexte(texte));
+    expect(r.numeroMatch).toBe("11111111");
+    expect(r.recevante[0].nom).toBe("DEJA");
+    expect(r.recevante[1].nom).toBe("DURAND");
+    expect(r.equipeRecevante).toBe("");
+  });
+
+  it("un texte vide ne donne rien", () => {
+    const l = analyserTexte("");
+    expect(l.nbJoueurs).toBe(0);
+    expect(l.champs).toEqual({});
+  });
+});

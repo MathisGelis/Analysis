@@ -128,8 +128,8 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
   blessure lue sur une feuille de match n'est plus conservée.
 - Import : PDF en mémoire puis dossier temporaire supprimé ; provenance sur chaque match (date, compte importateur) ;
   trace `fmi.import` sans donnée personnelle ; diagnostic brut d'une feuille réservé à l'administrateur.
-- Feuille de match **papier** (`/import/papier`, `POST /fmi/papier`) : la photo ou le scan est affiché depuis une adresse locale du
-  navigateur, **jamais envoyé, stocké ni lu par un service externe** (pas d'OCR distant). Seuls les champs saisis dans le
+- Feuille de match **papier** (dépôt d'une image sur `/import`, saisie sur `/import/papier`, `POST /fmi/papier`) : la photo ou le scan est affiché depuis une adresse locale du
+  navigateur et lu **dans le navigateur** (tesseract.js, WebAssembly ; moteur et langue servis par le site, `public/ocr/`, copiés à l'installation), **jamais envoyé, stocké ni lu par un service externe**. La photo passe d'une page à l'autre en mémoire seulement. La lecture pré-remplit, une personne relit tout. Seuls les champs saisis dans le
   formulaire partent, avec les mêmes contrôles d'accès, la même provenance et la même trace `fmi.import` (source `papier`,
   sans nom) qu'une feuille numérique. Aucun brouillon n'est gardé (ni stockage local ni adresse). La case « blessé » ne retient que le
   fait, jamais le type de blessure.

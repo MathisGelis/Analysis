@@ -9,6 +9,7 @@
 
 import { useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Check, CloudUpload, File as FileIcon, FilesIcon, FileText, FolderUp,
   RefreshCw, X,
@@ -16,6 +17,7 @@ import {
 
 import { useReconstruction } from "@/features/fmi/lib/reconstruire-si-admin";
 import { useImports } from "@/features/fmi/lib/import-context";
+import { confierPhoto } from "@/features/fmi/lib/photo-papier";
 
 const LIBELLE_ECHEC: Record<string, string> = {
   parse_impossible: "PDF illisible",
@@ -29,12 +31,25 @@ export default function ImportPage() {
   const { estAdmin } = useReconstruction();
   const folderInput = useRef<HTMLInputElement>(null);
 
+  const router = useRouter();
+
+  // Un seul depot pour tout : un PDF part a l'import FMI ; une photo ou un scan (feuille papier) ouvre la saisie assistee,
+  // ou la photo est lue dans le navigateur puis relue par une personne.
+  function deposer(fichiers: File[]) {
+    const image = fichiers.find((f) => f.type.startsWith("image/"));
+    const pdfs = fichiers.filter((f) => !f.type.startsWith("image/"));
+    if (pdfs.length) void enqueue(pdfs);
+    if (image) {
+      confierPhoto(image);
+      router.push("/import/papier");
+    }
+  }
   function onDrop(e: React.DragEvent) {
     e.preventDefault();
-    void enqueue(Array.from(e.dataTransfer.files));
+    deposer(Array.from(e.dataTransfer.files));
   }
   function onPickFiles(e: React.ChangeEvent<HTMLInputElement>) {
-    if (e.target.files) void enqueue(Array.from(e.target.files));
+    if (e.target.files) deposer(Array.from(e.target.files));
   }
 
   // Dossier complet : les memes envois un par un.
@@ -52,7 +67,6 @@ export default function ImportPage() {
           <h1 className="font-display text-2xl font-bold text-ink">Import FMI</h1>
         </div>
         <div className="flex items-center gap-2">
-          <Link className="btn text-xs" href="/import/papier" data-testid="lien-feuille-papier"><FileText size={12} /> Feuille papier</Link>
           {estAdmin && <button className="btn text-xs" onClick={rebuildNow} disabled={busy}>
             <RefreshCw size={12} /> Recalculer effectifs + classement
           </button>}
@@ -68,13 +82,13 @@ export default function ImportPage() {
           className="panel p-8 border-dashed border-2 border-line hover:border-accent/60 transition text-center"
         >
           <CloudUpload size={32} className="text-accent mx-auto mb-2" strokeWidth={1.4} />
-          <div className="font-display font-bold text-ink">Fichiers PDF</div>
+          <div className="font-display font-bold text-ink">Feuilles de match</div>
           <p className="text-xs text-muted mt-1 mb-3">
-            Glissez-déposez, ou sélectionnez une ou plusieurs feuilles
+            PDF (FMI) ou photo / scan d'une feuille papier : glissez-déposez ou sélectionnez
           </p>
           <label className="btn btn-primary cursor-pointer">
             <FileIcon size={14} /> Choisir des fichiers
-            <input type="file" accept=".pdf" multiple onChange={onPickFiles} className="hidden" disabled={busy} />
+            <input type="file" accept=".pdf,image/*" multiple onChange={onPickFiles} className="hidden" disabled={busy} />
           </label>
         </div>
 

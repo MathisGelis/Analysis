@@ -8,12 +8,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ImageUp, RotateCw, ZoomIn, ZoomOut } from "lucide-react";
+import { ImageUp, RotateCw, ScanText, ZoomIn, ZoomOut } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
 import { useFeedback } from "@/shared/lib/feedback-context";
 import { DatePicker } from "@/shared/ui/DatePicker";
 import { Select } from "@/shared/ui/Select";
+import { appliquerLecture, lirePhoto } from "@/features/fmi/lib/ocr-feuille";
+import { reprendrePhoto } from "@/features/fmi/lib/photo-papier";
 import {
   avertissements, erreursBloquantes, formulaireVide, NB_TITULAIRES, versCorps,
   type Carton, type FormulairePapier, type LigneJoueur,
@@ -33,12 +35,15 @@ export default function PapierPage() {
   const [zoom, setZoom] = useState(1);
   const [angle, setAngle] = useState(0);
   const fichier = useRef<HTMLInputElement>(null);
+  const image = useRef<File | null>(null);
+  const [lecture, setLecture] = useState<{ etat: "attente" | "en_cours" | "fait" | "echec"; pourcent: number; nb: number }>({ etat: "attente", pourcent: 0, nb: 0 });
 
   const bloquantes = useMemo(() => erreursBloquantes(f), [f]);
   const alertes = useMemo(() => avertissements(f), [f]);
 
   // Adresse locale de la photo : liberee au changement et au demontage.
   useEffect(() => () => { if (photo) URL.revokeObjectURL(photo); }, [photo]);
+  useEffect(() => () => { image.current = null; }, []);
   // Quitter la page perd la saisie : on prévient tant qu'elle n'est pas envoyée.
   useEffect(() => {
     if (!sale) return;
@@ -52,12 +57,39 @@ export default function PapierPage() {
     setSale(true);
   }
 
+  function afficher(fi: File) {
+    image.current = fi;
+    setPhoto(URL.createObjectURL(fi));
+    setZoom(1); setAngle(0);
+    setLecture({ etat: "attente", pourcent: 0, nb: 0 });
+  }
+
   function choisirPhoto(e: React.ChangeEvent<HTMLInputElement>) {
     const fi = e.target.files?.[0];
     if (!fi) return;
     if (!fi.type.startsWith("image/")) { notifier.erreur("Choisissez une image (photo ou scan de la feuille)."); return; }
-    setPhoto(URL.createObjectURL(fi));
-    setZoom(1); setAngle(0);
+    afficher(fi);
+  }
+
+  // Photo deposee sur la page d'import : reprise en memoire, puis lue automatiquement.
+  useEffect(() => {
+    const fi = reprendrePhoto();
+    if (fi) { afficher(fi); void lire(fi); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Lecture automatique (dans le navigateur, sans envoi) : elle pre-remplit, les champs restent a relire.
+  async function lire(fi: File | null = image.current) {
+    if (!fi) return;
+    setLecture({ etat: "en_cours", pourcent: 0, nb: 0 });
+    try {
+      const l = await lirePhoto(fi, (pourcent) => setLecture((x) => ({ ...x, pourcent })));
+      setF((prev) => appliquerLecture(prev, l));
+      setSale(true);
+      setLecture({ etat: "fait", pourcent: 100, nb: l.nbJoueurs });
+    } catch {
+      setLecture({ etat: "echec", pourcent: 0, nb: 0 });
+    }
   }
 
   async function envoyer() {
@@ -150,8 +182,8 @@ export default function PapierPage() {
         <div className="h-section">Feuilles de match</div>
         <h1 className="font-display text-2xl font-bold text-ink">Feuille papier</h1>
         <p className="text-sm text-muted max-w-3xl">
-          Affichez la photo de la feuille à côté du formulaire et recopiez-la. La photo reste dans votre navigateur : elle n&apos;est ni envoyée ni conservée.
-          Seuls les champs saisis ci-dessous sont enregistrés, comme pour une feuille FMI numérique. <Link className="underline" href="/import">Import FMI numérique</Link>
+          Affichez la photo de la feuille à côté du formulaire et recopiez-la. La photo est lue dans votre navigateur pour pré-remplir le formulaire : elle n&apos;est ni envoyée ni conservée.
+          Seuls les champs saisis ci-dessous sont enregistrés, comme pour une feuille FMI numérique. <Link className="underline" href="/import">Retour à l&apos;import</Link>
         </p>
       </header>
 
@@ -160,10 +192,18 @@ export default function PapierPage() {
           <div className="flex items-center gap-2">
             <button type="button" className="btn text-xs" onClick={() => fichier.current?.click()}><ImageUp size={14} /> Afficher une photo</button>
             <input ref={fichier} type="file" accept="image/*" className="hidden" onChange={choisirPhoto} data-testid="papier-fichier" />
+            <button type="button" className="btn text-xs" disabled={!photo || lecture.etat === "en_cours"} onClick={() => void lire()} data-testid="papier-lire"><ScanText size={14} /> Lire la photo</button>
             <button type="button" className="btn text-xs" aria-label="Agrandir" onClick={() => setZoom((z) => Math.min(4, z + 0.25))}><ZoomIn size={14} /></button>
             <button type="button" className="btn text-xs" aria-label="Réduire" onClick={() => setZoom((z) => Math.max(0.25, z - 0.25))}><ZoomOut size={14} /></button>
             <button type="button" className="btn text-xs" aria-label="Pivoter" onClick={() => setAngle((a) => (a + 90) % 360)}><RotateCw size={14} /></button>
           </div>
+          {lecture.etat === "en_cours" && <p className="text-xs text-muted" role="status">Lecture de la photo… {lecture.pourcent} %</p>}
+          {lecture.etat === "fait" && (
+            <p className="text-xs text-muted" role="status" data-testid="papier-lecture-faite">
+              Lecture terminée : {lecture.nb} joueur(s) reconnu(s). L&apos;écriture à la main est souvent mal lue : relisez chaque champ, et vérifiez que chaque joueur est dans la bonne équipe.
+            </p>
+          )}
+          {lecture.etat === "echec" && <p className="text-xs text-red-600" role="alert">La lecture automatique a échoué : saisissez la feuille à la main.</p>}
           <div className="overflow-auto max-h-[70vh] rounded border border-line bg-surface">
             {photo ? (
               // eslint-disable-next-line @next/next/no-img-element
