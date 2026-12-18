@@ -284,7 +284,7 @@ n'exclut, ne classe ni ne sanctionne seul ; il n'existe aucune action déclench�
 
 - Les termes qui présentaient un jugement ou un ordre ont été retirés (« maillons faibles », « à traiter en priorité », « joueurs à
   ménager »).
-- **Conditions d'utilisation** (version 2026-12, ré-acceptation demandée) : le club s'engage à ne pas fonder sur ces estimations,
+- **Conditions d'utilisation** (version 2026-12-18, ré-acceptation demandée) : le club s'engage à ne pas fonder sur ces estimations,
   seules, une décision à effet important pour un joueur, et à ne pas les utiliser de façon discriminatoire. À reprendre dans le
   contrat avec les clubs.
 - **À reporter dans l'AIPD** (voir #113) : cette position, la liste des écrans ci-dessus, l'absence de décision automatisée et
