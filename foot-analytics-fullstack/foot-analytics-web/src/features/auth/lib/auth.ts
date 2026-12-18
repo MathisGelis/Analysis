@@ -34,7 +34,10 @@ export function oublierAncienStockage(): void {
 /** Cote client : efface la liste des imports FMI gardee dans sessionStorage (cle de features/fmi/lib/import-store.ts). */
 function oublierImportsFmi(): void {
   if (typeof window === "undefined") return;
-  try { sessionStorage.removeItem("fa:fmi-imports:v1"); } catch { /* stockage indisponible */ }
+  try {
+    sessionStorage.removeItem("fa:fmi-imports:v1");
+    sessionStorage.removeItem("fa:recherche-joueurs:v1"); // derniere recherche de joueurs (features/recherche-joueurs)
+  } catch { /* stockage indisponible */ }
 }
 
 /** Cote client : ferme la session (ou toutes les sessions du compte) puis retourne a l'ecran de connexion. */
