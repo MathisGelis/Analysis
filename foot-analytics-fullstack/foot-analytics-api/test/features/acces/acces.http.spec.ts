@@ -1,5 +1,5 @@
 // Les comptes face a l'API REELLE : jetons signes, gardes globaux, base de test. Chaque describe pose un aspect de la
-// politique d'acces et verifie ce que renvoie l'API, pas ce que le front voudrait afficher.
+// politique d'acces (features/acces/contexte-acces.ts) et verifie ce que renvoie l'API, pas ce que le front voudrait afficher.
 
 import { Arbitre } from "@/features/arbitres/arbitre.entity";
 import { ArbitreMatch } from "@/features/arbitres/arbitre-match.entity";
@@ -398,7 +398,7 @@ describe("API : acces", () => {
       const creee = await t.appel(p.libre)("POST", "/blessures", neuve);
       expect(creee.statut).toBe(201);
       expect((await t.appel(p.libre)("PATCH", `/blessures/${creee.corps.id}`, { ...neuve, joueurId: m.joueurMions.id })).statut).toBe(403);
-      expect((await t.appel(p.libre)("PATCH", `/blessures/${m.blessureMions.id}`, { ...neuve, details: "x" })).statut).toBe(404);
+      expect((await t.appel(p.libre)("PATCH", `/blessures/${m.blessureMions.id}`, { ...neuve })).statut).toBe(404);
       expect((await t.appel(p.libre)("DELETE", `/blessures/${m.blessureMions.id}`)).statut).toBe(404);
       expect(creee.corps.clubId).toBe(m.ol.id); // propriete du club qui l'a saisie
       expect((await t.appel(p.libre)("DELETE", `/blessures/${creee.corps.id}`)).statut).toBe(200);

@@ -1,6 +1,20 @@
 "use client";
-// Les evenements "Autre" et les jours d'entrainement recurrents sont gardes par le serveur, par equipe
-// (les memes sur tous les appareils). Les boutons +E / +M / +A, visibles au survol, ouvrent chacun leur modale.
+// src/features/calendrier/components/CalendrierPage.tsx
+//
+// Calendrier mensuel interactif :
+//  - Navigation mois (<- ->) + bouton "Aujourd'hui"
+//  - Jour actuel mis en evidence (border accent)
+//  - Matchs reels (api.matchs) de l'equipe propre
+//  - Entrainements reels (api.entrainements) de l'equipe propre
+//  - Evenements "Autre" (reunions, deplacements, etc.) gardes par le serveur, par equipe
+//  - Jours d'entrainement prevus recurrents (gardes par le serveur, par equipe : les memes sur tous les appareils)
+//
+// CREATION : 3 boutons distincts au survol (+E entrainement, +M match,
+// +A autre). Chacun ouvre sa propre modale dediee.
+//  - Entrainement -> reutilise <SeanceModal/> (la MEME que /entrainements)
+//  - Match -> <MatchModal/> : type championnat/coupe/amical + adversaire
+//    texte libre (datalist clubs)
+//  - Autre -> <AutreEventModal/> : titre, description, heure
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -25,6 +39,7 @@ import { estMatchJoue } from "@/features/matchs/lib/match-joue";
 import { cleAutres, clePlanning, lireAutresLocaux, lirePlanningLocal } from "../lib/ancien-stockage";
 import { AdversairePicker } from "./AdversairePicker";
 import { CalendrierFffPanneau } from "./CalendrierFffPanneau";
+import { AvertissementSante } from "@/shared/ui/AvertissementSante";
 
 const JOURS_FR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const MOIS_FR = [
@@ -791,6 +806,7 @@ function AutreEventModal({
           <textarea className="inp min-h-[90px]" value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Lieu, participants, sujets..."/>
+          <AvertissementSante texte={description} className="mt-1" />
         </Section>
 
         {error && (

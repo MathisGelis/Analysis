@@ -49,6 +49,36 @@ describe("API : blessures limitees aux equipes gerees", () => {
     expect(ids(r)).not.toContain(m.blessureMions.id);
   });
 
+  it("la zone et la gravite ne sont montrees qu'aux referents et a l'administrateur ; la disponibilite, a tout le staff", async () => {
+    const s = await scene();
+    await t.ds.getRepository(Blessure).update(s.blessureA.id, { gravite: "Grave", retourEstime: "2026-11-15" });
+    const referent = await t.compte({ login: "RREFA", role: "referent", clubId: m.ol.id });
+    for (const [compte, voitLeDetail] of [
+      [s.educA, false],
+      [referent, true],
+      [s.adminClub, true],
+    ] as const) {
+      const liste = (await t.appel(compte)("GET", "/blessures")).corps.find((b: any) => b.id === s.blessureA.id);
+      const une = (await t.appel(compte)("GET", `/blessures/${s.blessureA.id}`)).corps;
+      for (const b of [liste, une]) {
+        expect(b).toMatchObject({ statut: "Indisponible", dateDebut: "2026-10-01", retourEstime: "2026-11-15" }); // disponibilite : pour tous
+        expect(b.localisation).toBe(voitLeDetail ? "Mollet" : null);
+        expect(b.gravite).toBe(voitLeDetail ? "Grave" : null);
+      }
+    }
+    // Les reponses d'ecriture ne rendent pas non plus le detail a un educateur.
+    const cree = await t.appel(s.educA)("POST", "/blessures", {
+      ...corpsNeuf(s.joueurA.id),
+      localisation: "Genou gauche",
+      gravite: "Legere",
+      dateDebut: "2026-12-01",
+      retourEstime: "2026-12-05",
+    });
+    expect(cree.statut).toBe(201);
+    expect(cree.corps).toMatchObject({ localisation: null, gravite: null, statut: "Indisponible" });
+    expect((await t.ds.getRepository(Blessure).findOneBy({ id: cree.corps.id }))?.localisation).toBe("Genou gauche"); // bien enregistre
+  });
+
   it("lecture de la blessure d'un joueur de l'equipe B : refusee, sans fuite de donnee", async () => {
     const s = await scene();
     const r = await t.appel(s.educA)("GET", `/blessures/${s.blessureB.id}`);
@@ -59,7 +89,10 @@ describe("API : blessures limitees aux equipes gerees", () => {
 
   it("modification de la blessure d'un joueur de l'equipe B : refusee et rien ne change", async () => {
     const s = await scene();
-    const r = await t.appel(s.educA)("PATCH", `/blessures/${s.blessureB.id}`, { ...corpsNeuf(s.joueurB.id), localisation: "Piratee" });
+    const r = await t.appel(s.educA)("PATCH", `/blessures/${s.blessureB.id}`, {
+      ...corpsNeuf(s.joueurB.id),
+      localisation: "Cheville gauche",
+    });
     horsPortee(r.statut);
     expect((await t.ds.getRepository(Blessure).findOneByOrFail({ id: s.blessureB.id })).localisation).toBe("Hanche");
   });
@@ -153,9 +186,7 @@ describe("API : blessures limitees aux equipes gerees", () => {
   it("les donnees d'un autre club restent invisibles pour un educateur de l'equipe A", async () => {
     const s = await scene();
     horsPortee((await t.appel(s.educA)("GET", `/blessures/${m.blessureMions.id}`)).statut);
-    horsPortee(
-      (await t.appel(s.educA)("PATCH", `/blessures/${m.blessureMions.id}`, { ...corpsNeuf(m.joueurMions.id), details: "x" })).statut,
-    );
+    horsPortee((await t.appel(s.educA)("PATCH", `/blessures/${m.blessureMions.id}`, { ...corpsNeuf(m.joueurMions.id) })).statut);
     horsPortee((await t.appel(s.educA)("DELETE", `/blessures/${m.blessureMions.id}`)).statut);
     expect((await t.appel(s.educA)("GET", `/blessures?joueurId=${m.joueurMions.id}`)).corps).not.toEqual(
       expect.arrayContaining([expect.objectContaining({ id: m.blessureMions.id })]),

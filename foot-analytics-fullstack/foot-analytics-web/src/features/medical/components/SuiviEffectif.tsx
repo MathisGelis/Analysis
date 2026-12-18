@@ -1,12 +1,16 @@
-// Saison en cours ou a venir : blessures d'abord (elles changent la composition d'equipe), puis fatigue de l'effectif
-// (charge d'entrainement et de match sur 28 jours). Sans rien a montrer, la section le dit au lieu de disparaitre ;
-// sur une saison a venir, elle explique que la fatigue n'existe pas encore.
+// src/features/medical/components/SuiviEffectif.tsx
+//
+// MEDICAL SUR LA SAISON EN COURS (ou a venir) : les blessures d'abord (c'est ce qui change la composition d'equipe), puis la
+// fatigue de l'effectif (charge d'entrainement + charge en match sur 28 jours). La fatigue est TOUJOURS affichee sur la saison
+// en cours : quand il n'y a rien a montrer (aucune charge recente, effectif vide), la section le dit au lieu de disparaitre.
+// Sur une saison a venir, la fatigue n'existe pas encore : la section l'explique.
 
 import { Activity, AlertTriangle, Heart, HeartPulse } from "lucide-react";
 
 import { FatigueBar } from "@/features/joueurs/components/FatigueBar";
 import { FatigueLegende } from "@/features/joueurs/components/FatiguePanel";
 import { estEstimation, facteursPrincipaux, lireDetailFatigue, niveauFatigue } from "@/features/joueurs/lib/fatigue";
+import { LegendeScores } from "@/features/transparence/components/LegendeScores";
 import { AideDecision } from "@/features/legal/components/AideDecision";
 
 import { blessureEnCours } from "../lib/blessures";
@@ -62,6 +66,7 @@ export function SuiviEffectif({ effectif, blessures, saisonEnCours }: Props) {
           <h2 className="h-section">Fatigue de l&apos;effectif</h2>
           <span className="text-[11px] text-faint">charge d&apos;entraînement + charge en match, 28 derniers jours</span>
         </div>
+        <LegendeScores ids={["fatigue", "acwr"]} className="mb-2" />
         <AideDecision className="mb-3" texte="Estimation de la charge, aide à la décision non contraignante : elle ne remplace ni l'avis médical ni celui du staff." />
         {!saisonEnCours ? (
           <p className="py-4 text-sm text-muted">

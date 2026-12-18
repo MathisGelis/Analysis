@@ -1,3 +1,5 @@
+// src/features/joueurs/joueurs.controller.ts
+
 import { ApiBadRequestResponse, ApiBody, ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
 import { ResultatLibreDto, StatEquipeReponseDto, SuppressionDto } from "@/openapi/reponses.dto";
 import { Joueur } from "@/features/joueurs/joueur.entity";
@@ -32,6 +34,8 @@ import {
   UpdateJoueurDto,
 } from "./joueurs.dto";
 import { JoueursService } from "./joueurs.service";
+import { MineursService } from "@/features/acces/mineurs.service";
+import { estJoueurProtege } from "@/features/acces/mineurs";
 
 @Controller("joueurs")
 export class JoueursController {
@@ -39,6 +43,7 @@ export class JoueursController {
     private svc: JoueursService,
     private acces: AccesService,
     private journal: JournalAuditService,
+    private mineurs: MineursService,
   ) {}
 
   /** Masque une liste de joueurs : la portee des equipes gerees est calculee une seule fois pour toute la liste. */
@@ -70,8 +75,10 @@ export class JoueursController {
     return await this.masquer(ctx, await this.svc.effectif(equipeId));
   }
 
-  // Stats joueurs du championnat (meme saison, competition et poule que l'equipe donnee) : QUE les joueurs ayant joue au
-  // moins un match du championnat, avec leurs stats restreintes a ces matchs.
+  // Stats joueurs du championnat (= meme saison + competition + poule
+  // que l'equipe donnee). Ne renvoie QUE les joueurs ayant joue au
+  // moins 1 match du championnat, avec leurs stats restreintes a ces
+  // matchs (vs stats globales toutes saisons confondues).
   @ApiOkResponse({ type: [ResultatLibreDto] })
   @Get("championnat")
   async championnat(@Acces() ctx: ContexteAcces, @Query("equipeId") equipeId: string) {
@@ -85,7 +92,14 @@ export class JoueursController {
   @Post("recherche")
   @HttpCode(200)
   async search(@Acces() ctx: ContexteAcces, @Body() dto: RechercheDto) {
-    return await this.masquer(ctx, await this.svc.search(dto.q ?? "", 20, { licencesDuClub: ctx.admin ? undefined : ctx.clubId }));
+    const trouves = await this.svc.search(dto.q ?? "", 20, { licencesDuClub: ctx.admin ? undefined : ctx.clubId });
+    // Un joueur de moins de 15 ans d'un autre club ne se trouve pas par son nom : le resultat revelerait son nom de famille.
+    const inst = ctx.admin ? null : await this.mineurs.instantane();
+    const maintenant = new Date();
+    const visibles = inst
+      ? trouves.filter((j) => ctx.gereClub(j.clubId) || !estJoueurProtege(j as unknown as Record<string, unknown>, inst, maintenant))
+      : trouves;
+    return await this.masquer(ctx, visibles);
   }
 
   /** Valeurs du formulaire de recherche avancee : saisons ouvertes au compte, niveaux (categorie, division) de chacune. */
@@ -105,7 +119,13 @@ export class JoueursController {
     if (!ctx.voitSaison(dto.saisonId) || (dto.situationSaisonId && !ctx.voitSaison(dto.situationSaisonId))) {
       throw new NotFoundException("Saison introuvable");
     }
-    const r = await this.svc.rechercheAvancee(dto);
+    const brut = await this.svc.rechercheAvancee(dto);
+    // Les joueurs de moins de 15 ans des autres clubs ne sont pas des cibles de recherche (voir acces/mineurs.ts).
+    const inst = ctx.admin ? null : await this.mineurs.instantane();
+    const protege = (x: (typeof brut.resultats)[number]) =>
+      !!inst && !ctx.gereClub(x.periode.clubId) && (inst.ids.has(x.joueurId) || x.periode.equipes.some((e) => inst.equipes.has(e.id)));
+    const retires = brut.resultats.filter(protege).length;
+    const r = retires ? { ...brut, total: Math.max(0, brut.total - retires), resultats: brut.resultats.filter((x) => !protege(x)) } : brut;
     await this.journal.noter("joueur.recherche_avancee", {
       acteur: ctx.compte,
       cibleClubId: dto.clubId ?? null,
@@ -221,7 +241,12 @@ export class JoueursController {
   @ApiOkResponse({ type: [ResultatLibreDto] })
   @Get(":id/historique")
   async historique(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
-    return ctx.filtrerSaison(await this.svc.historique(id), (h: { saisonId: string | null }) => h.saisonId);
+    const saisons = ctx.filtrerSaison(await this.svc.historique(id), (h: { saisonId: string | null }) => h.saisonId);
+    // Les totaux d'une saison n'ont pas de clubId (le filtre de visibilite ne les reconnait pas) : la note indicative, evaluation
+    // calculee par l'app, n'y reste que si TOUTES les lignes de la saison sont d'un club que le compte gere.
+    return saisons.map((s: { totaux: { noteMoyenne: number | null }; lignes: { clubId?: string | null }[] }) =>
+      ctx.admin || s.lignes.every((l) => ctx.gereClub(l.clubId)) ? s : { ...s, totaux: { ...s.totaux, noteMoyenne: null } },
+    );
   }
 
   @Post()

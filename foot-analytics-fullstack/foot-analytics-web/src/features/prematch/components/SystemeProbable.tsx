@@ -1,9 +1,15 @@
-// Systeme de jeu probable de l'adversaire. La feuille FMI ne contient aucun dispositif : l'estimation vient des dispositifs renseignes
-// par le staff (recents d'abord) et/ou des CHANGEMENTS DE NUMERO de maillot (un 2 qui devient 4 dit une defense a 4...). Elle dit sa
-// source, sa confiance et ses indices ; sans aucun des deux, elle le dit au lieu de supposer un 4-4-2.
+// src/features/prematch/components/SystemeProbable.tsx
+//
+// Systeme de jeu probable de l'adversaire. La feuille de match FMI ne contient aucun dispositif : l'estimation vient des
+// dispositifs que le staff a RENSEIGNES sur ses matchs (les plus recents pesant plus) et/ou des CHANGEMENTS DE NUMERO de
+// maillot (un 2 qui devient 4 dit une defense a 4, un attaquant 9 puis 10 deux attaquants...). Elle dit d'ou elle vient,
+// avec quelle confiance et sur quels indices. Sans aucune des deux, elle le dit au lieu de supposer un 4-4-2.
 
 import Link from "next/link";
 import { Info } from "lucide-react";
+
+import { InfoScore } from "@/features/transparence/components/InfoScore";
+import { ProvenanceBadge } from "@/features/transparence/components/ProvenanceBadge";
 
 import type { RapportPrematch } from "@/features/prematch/lib/prematch-types";
 
@@ -75,6 +81,8 @@ export function SystemeProbable({
         <div className="min-w-0 space-y-1.5 text-xs text-muted">
           <div className="flex flex-wrap items-center gap-2">
             <span className={`badge ${f.classe}`}>{f.libelle}</span>
+            <ProvenanceBadge provenance="estimation" />
+            <InfoScore id="systeme-probable" />
             <span className="badge badge-sky">{SOURCE[p.source]}</span>
             {p.modele && <span className="badge badge-accent" title="Le dispositif est choisi par le modèle de l'IA actif">Prédit par l'IA ({p.modele.nom})</span>}
             <span>{p.confiance} % · {base}</span>

@@ -1,6 +1,11 @@
-// Entites TypeORM, compatibles SQLite (dev) et Postgres/Supabase (prod) : pas de types PG-specifiques (text[], jsonb),
-// tableaux en "simple-array", payloads en "simple-json". Cles primaires = chaines opaques (UUID v4 de GenerateurIdentifiants),
-// pas le type `uuid` : un identifiant inconnu (URL, cookie, cle "sans relation") donne un 404, jamais une erreur SQL.
+// src/database/entities.ts
+//
+// Entites TypeORM. Compatibles SQLite (dev, zero config) et Postgres/Supabase (prod).
+// Les cles primaires sont des chaines opaques (UUID v4 generes par GenerateurIdentifiants) et non le type
+// `uuid` de Postgres : les cles etrangeres "sans relation" (equipeId, joueurId...) et les identifiants
+// d'URL ou de cookie restent ainsi comparables partout, et un identifiant inconnu est un 404, jamais une erreur SQL.
+// On evite les types PG-specifiques (text[], jsonb) : les tableaux sont
+// stockes en "simple-array", les payloads en "simple-json" (portable).
 
 import { Arbitre } from "@/features/arbitres/arbitre.entity";
 import { ArbitreMatch } from "@/features/arbitres/arbitre-match.entity";
@@ -15,6 +20,8 @@ import { EvenementDirect } from "@/features/direct/evenement-direct.entity";
 import { Composition } from "@/features/matchs/composition.entity";
 import { Entrainement } from "@/features/entrainements/entrainement.entity";
 import { Exercice } from "@/features/exercices/exercice.entity";
+import { EffacementJoueur } from "@/features/effacements/effacement-joueur.entity";
+import { DemandeDroit } from "@/features/demandes-droits/demande-droit.entity";
 import { SeancePlanifiee } from "@/features/planning-seances/seance-planifiee.entity";
 import { ObservationAdversaire } from "@/features/apres-match/observation-adversaire.entity";
 import { EvenementEquipe, PlanningEquipe } from "@/features/planning-equipe/planning-equipe.entity";
@@ -52,6 +59,8 @@ export const ALL_ENTITIES = [
   PointsFairPlay,
   Exercice,
   SeancePlanifiee,
+  DemandeDroit,
+  EffacementJoueur,
   Arbitre,
   ArbitreMatch,
   Coach,

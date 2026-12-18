@@ -1,3 +1,5 @@
+// test/support/monde.ts
+//
 // Un petit championnat pour les tests d'acces : deux clubs (le mien, "OL", et un adversaire, "Mions"), trois saisons
 // (2024-2025 et 2025-2026 passees, 2026-2027 actuelle), les equipes, un match par saison, des joueurs, des seances,
 // des blessures et un classement. Les saisons passees sont celles qu'un educateur restreint ne doit pas voir.
@@ -69,6 +71,9 @@ export async function creerMonde(t: AppTest) {
     commentaire: "gaucher, rapide",
     tailleCm: 181,
     scoreFatigue: 70,
+    noteMoyenne: 6.8,
+    typeDiscipline: "Brutal",
+    scoreDiscipline: 40,
     buts: 4,
     matchs: 12,
   } as any);
@@ -77,6 +82,9 @@ export async function creerMonde(t: AppTest) {
     prenom: "Paul",
     clubId: mions.id,
     commentaire: "note privee de Mions",
+    noteMoyenne: 7.3,
+    typeDiscipline: "Antisportif",
+    scoreDiscipline: 55,
     tailleCm: 178,
     buts: 2,
     matchs: 9,

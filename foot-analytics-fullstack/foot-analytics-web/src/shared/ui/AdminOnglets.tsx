@@ -1,14 +1,17 @@
 "use client";
-// Onglets de l'espace d'administration (pages distinctes, donc de vrais liens) : comptes, journal d'audit et IA.
+// src/shared/ui/AdminOnglets.tsx
+//
+// Onglets de l'espace d'administration (pages distinctes, donc de vrais liens) : les comptes, le journal d'audit et l'IA.
 // Reserve a l'administrateur : le referent n'a que la gestion de ses educateurs.
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Brain, ScrollText, Users } from "lucide-react";
+import { Brain, Scale, ScrollText, Users } from "lucide-react";
 
 const ONGLETS = [
   { href: "/admin/utilisateurs", label: "Comptes", icon: Users },
   { href: "/admin/journal", label: "Journal", icon: ScrollText },
+  { href: "/admin/droits", label: "Droits", icon: Scale },
   { href: "/admin/ia", label: "IA", icon: Brain },
 ] as const;
 

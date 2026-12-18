@@ -1,5 +1,9 @@
-// Rapport PRE-MATCH en un clic : mon equipe contre le club `clubId`, sur la saison choisie, lisible en deux minutes et
-// imprimable. Donnees de GET /analyse/prematch ; rien n'est invente, chaque piste cite son chiffre.
+// src/features/prematch/components/RapportPrematchPage.tsx
+//
+// Rapport PRE-MATCH en un clic : mon equipe contre le club `clubId`, sur la saison choisie.
+// Une seule page, lisible en deux minutes avant le match et imprimable (bouton "Imprimer / PDF") :
+// pistes pour le match, comparatif, face-a-face, ce qu'il faut savoir de l'adversaire, arbitre.
+// Les donnees viennent de GET /analyse/prematch ; rien n'est invente, chaque piste cite son chiffre.
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,6 +17,8 @@ import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { InsightsGrid } from "@/features/analyse/components/InsightsGrid";
 import { OngletsDossier } from "@/features/rapports/components/OngletsDossier";
 import { Pitch } from "@/shared/ui/Pitch";
+import { InfoScore } from "@/features/transparence/components/InfoScore";
+import { LegendeScores } from "@/features/transparence/components/LegendeScores";
 import { AideDecision } from "@/features/legal/components/AideDecision";
 
 import { joueursSurTerrain, libellesPostes } from "../lib/onze-terrain";
@@ -134,10 +140,11 @@ export default async function RapportPrematch({
         <Section titre="Projection du résultat" icone={<Target size={11} className="text-accent" />}
           aide={r.projection?.source === "ia" ? "score prédit par l'IA, appris sur les résultats passés" : "modèle de Poisson sur les moyennes de buts des deux équipes"}>
           <ProjectionResultat r={r} />
+          <LegendeScores ids={["projection"]} className="mt-3" />
           <AideDecision className="mt-3" />
         </Section>
-        <Section titre="Chez nous : joueurs à ménager" icone={<HeartPulse size={11} className="text-accent" />}
-          aide="les plus fatigués de l'effectif, charge des 28 derniers jours">
+        <Section titre="Chez nous : charge la plus élevée" icone={<HeartPulse size={11} className="text-accent" />}
+          aide="les plus chargés de l'effectif sur les 28 derniers jours : une estimation, c'est le staff qui décide du repos">
           <JoueursAMenager joueurs={aMenager as any} saisonActive={!!saison?.actif} />
         </Section>
       </div>
@@ -216,7 +223,7 @@ export default async function RapportPrematch({
           </Section>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <Section titre="Onze probable" icone={<Users size={11} className="text-accent" />}
+            <Section titre={<>Onze probable <InfoScore id="compo-probable" /></>} icone={<Users size={11} className="text-accent" />}
               aide={a.compoProbableSource === "modele"
                 ? `prédit par l'IA (${a.compoProbableModele ?? "modèle actif"}) : la chance de chaque joueur de commencer`
                 : r.numeros?.fiabilite.exploitable ? `un joueur par numéro de maillot, sur ses ${r.numeros.matchs} dernières feuilles` : "titulaires les plus utilisés, par poste"}>
@@ -327,7 +334,7 @@ export default async function RapportPrematch({
 
 function Section({
   titre, icone, aide, children,
-}: { titre: string; icone: React.ReactNode; aide?: React.ReactNode; children: React.ReactNode }) {
+}: { titre: React.ReactNode; icone: React.ReactNode; aide?: React.ReactNode; children: React.ReactNode }) {
   return (
     <section className="panel p-5">
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">

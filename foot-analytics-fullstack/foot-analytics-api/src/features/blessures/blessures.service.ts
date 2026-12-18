@@ -1,3 +1,5 @@
+// src/features/blessures/blessures.service.ts
+
 import { ConflictException, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
@@ -47,11 +49,13 @@ export class BlessuresService {
   }
 
   /**
-   * Refuse (409) une blessure qui chevauche une autre du meme joueur, sauf `forcer: true` : deux blessures simultanees existent (cheville + epaule)
-   * mais c'est surtout un doublon de saisie, donc on demande confirmation.
+   * Refuse (409) une blessure qui chevauche une autre du meme joueur, sauf
+   * `forcer: true`. Deux blessures simultanees sont possibles (cheville +
+   * epaule) mais le plus souvent c'est un doublon de saisie : on demande
+   * confirmation plutot que de trancher.
    */
   private async verifierChevauchement(
-    periode: Pick<Blessure, "joueurId" | "dateDebut" | "retourEstime" | "statut" | "localisation">,
+    periode: Pick<Blessure, "joueurId" | "dateDebut" | "retourEstime" | "statut">,
     forcer: boolean | undefined,
     exclureId?: string,
   ) {
@@ -61,14 +65,9 @@ export class BlessuresService {
     throw new ConflictException({
       code: "BLESSURE_CHEVAUCHANTE",
       message: "Cette blessure chevauche une blessure existante du meme joueur.",
-      conflits: conflits.map((c) => ({
-        id: c.id,
-        localisation: c.localisation,
-        dateDebut: c.dateDebut,
-        retourEstime: c.retourEstime,
-        statut: c.statut,
-        memeZone: !!periode.localisation && (c.localisation ?? "").toLowerCase() === periode.localisation.toLowerCase(),
-      })),
+      // Dates et statut seulement : la zone d'une blessure existante n'est jamais rendue ici (un compte qui n'a pas le droit de la lire
+      // pourrait la deviner en provoquant des conflits).
+      conflits: conflits.map((c) => ({ id: c.id, dateDebut: c.dateDebut, retourEstime: c.retourEstime, statut: c.statut })),
     });
   }
 

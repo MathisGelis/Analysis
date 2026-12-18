@@ -191,33 +191,52 @@ describe("durcissement #48 (HTTP)", () => {
   });
 
   describe("limites des textes libres", () => {
-    it("blessure : details de 2001 caracteres -> 400, de 2000 -> accepte", async () => {
+    it("blessure : aucun texte libre ni valeur hors liste (zone, gravite, statut)", async () => {
       const club = await t.f.club("OL Sud");
       const joueur = await t.f.joueur({ nom: "GENERE", prenom: "Alex", clubId: club.id } as any);
       const admin = await t.compte({ login: "AADMIN", role: "admin" });
-      const corps = (details: string) => ({
+      const corps = (extra: object) => ({
         joueurId: joueur.id,
         localisation: "Dos",
         dateDebut: "2026-10-10",
         statut: "Indisponible",
         forcer: true,
-        details,
+        ...extra,
       });
       const a = t.appel(admin);
-      expect((await a("POST", "/blessures", corps("x".repeat(2001)))).statut).toBe(400);
-      const ok = await a("POST", "/blessures", corps("x".repeat(2000)));
+      expect((await a("POST", "/blessures", corps({ localisation: "Ligament croise gauche" }))).statut).toBe(400); // une structure vaut diagnostic
+      expect((await a("POST", "/blessures", corps({ localisation: "Rupture du ligament croise anterieur" }))).statut).toBe(400);
+      expect((await a("POST", "/blessures", corps({ gravite: "tres tres grave" }))).statut).toBe(400);
+      expect((await a("POST", "/blessures", corps({ statut: "Suspendu" }))).statut).toBe(400); // reserve a l'application
+      const ok = await a("POST", "/blessures", corps({ localisation: "Genou gauche", gravite: "Moyenne" }));
       expect(ok.statut).toBe(201);
-      expect((await a("PATCH", `/blessures/${ok.corps.id}`, corps("y".repeat(2001)))).statut).toBe(400);
-      expect((await a("PATCH", `/blessures/${ok.corps.id}`, corps("y".repeat(2000)))).statut).toBe(200);
+      // Un champ de texte libre n'existe plus : il n'est ni accepte ni conserve.
+      const avecTexte = await a("PATCH", `/blessures/${ok.corps.id}`, { details: "IRM prevu, diagnostic ..." });
+      expect(avecTexte.corps).not.toHaveProperty("details");
     });
 
-    it("joueur : commentaire de 2001 caracteres -> 400, de 2000 -> accepte", async () => {
+    it("joueur : commentaire de 201 caracteres -> 400, de 200 -> accepte (#117 : court, sans sante)", async () => {
       const club = await t.f.club("OL Sud");
       const joueur = await t.f.joueur({ nom: "GENERE", prenom: "Alex", clubId: club.id } as any);
       const admin = await t.compte({ login: "AADMIN", role: "admin" });
       const a = t.appel(admin);
-      expect((await a("PATCH", `/joueurs/${joueur.id}`, { commentaire: "c".repeat(2001) })).statut).toBe(400);
-      expect((await a("PATCH", `/joueurs/${joueur.id}`, { commentaire: "c".repeat(2000) })).statut).toBe(200);
+      expect((await a("PATCH", `/joueurs/${joueur.id}`, { commentaire: "c".repeat(201) })).statut).toBe(400);
+      expect((await a("PATCH", `/joueurs/${joueur.id}`, { commentaire: "c".repeat(200) })).statut).toBe(200);
+    });
+
+    it("theme de seance > 120, consignes de plan de jeu > 600, commentaire de note > 300 : refuses (#117)", async () => {
+      const { validate } = await import("class-validator");
+      const { plainToInstance } = await import("class-transformer");
+      const { EnregistrerTactiqueDto } = await import("@/features/tactiques/tactiques.dto");
+      const { NoteJoueurDto } = await import("@/features/apres-match/apres-match.dto");
+      const { CreateEntrainementDto } = await import("@/features/entrainements/entrainements.dto");
+      const dto = async (cls: any, v: object) => (await validate(plainToInstance(cls, v), { skipMissingProperties: true })).length;
+      expect(await dto(EnregistrerTactiqueDto, { notes: "n".repeat(601) })).toBeGreaterThan(0);
+      expect(await dto(EnregistrerTactiqueDto, { notes: "n".repeat(600) })).toBe(0);
+      expect(await dto(NoteJoueurDto, { commentaire: "n".repeat(301) })).toBeGreaterThan(0);
+      expect(await dto(NoteJoueurDto, { commentaire: "n".repeat(300) })).toBe(0);
+      expect(await dto(CreateEntrainementDto, { theme: "t".repeat(121) })).toBeGreaterThan(0);
+      expect(await dto(CreateEntrainementDto, { theme: "t".repeat(120) })).toBe(0);
     });
   });
 });

@@ -1,6 +1,11 @@
 "use client";
-// Modale unique de creation / edition d'une seance, partagee par /entrainements et /calendrier pour que les deux pages
-// restent synchronisees (champs, apercu de charge, selection des presents).
+// src/features/entrainements/components/SeanceModal.tsx
+//
+// Modale unique de creation / edition d'une seance d'entrainement.
+// Utilisee a la fois par /entrainements (liste + edition) et par
+// /calendrier (creation in-place). Garder un seul composant assure
+// que les deux pages restent toujours synchronisees (champs, UX,
+// preview de charge, selection des presents...).
 
 import { useState } from "react";
 import { Check, Save, Users, X } from "lucide-react";
@@ -115,7 +120,9 @@ export function SeanceModal({
         total: effectif.length,
       };
       if (isEdit) {
-        await api.updateEntrainement(seance!.id, payload);
+        // Theme inchange : non renvoye (un ancien theme plus long que la limite actuelle ne bloque pas la modification).
+        const { theme, ...sansTheme } = payload;
+        await api.updateEntrainement(seance!.id, theme === (seance!.theme ?? "") ? sansTheme : payload);
       } else {
         await api.createEntrainement(payload);
       }
@@ -164,7 +171,7 @@ export function SeanceModal({
             onChange={(e) => set("terrain", e.target.value)}/>
         </Field>
         <Field label="Thème">
-          <input className="inp" value={form.theme}
+          <input className="inp" value={form.theme} maxLength={120}
             placeholder="Sortie de balle / pressing"
             onChange={(e) => set("theme", e.target.value)}/>
         </Field>

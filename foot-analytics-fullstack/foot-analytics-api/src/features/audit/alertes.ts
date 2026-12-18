@@ -1,6 +1,11 @@
-// Regles d'alerte du journal d'audit (pures) : un comportement anormal laisse une trace "alerte.*", signalee aux administrateurs (page Journal, webhook ALERTE_WEBHOOK_URL).
-// Surveilles : consultations massives de fiches d'autres clubs, recherches avancees en serie (chacune rend jusqu'a 100 joueurs de tous les clubs) et exports PowerPoint en serie,
-// par compte ; echecs de connexion en rafale, tous comptes confondus (force brute, dictionnaire).
+// src/features/audit/alertes.ts
+//
+// Regles d'alerte du journal d'audit (pures) : un comportement anormal laisse une trace "alerte.*" dans le journal,
+// signalee aux administrateurs (page Journal, et webhook ALERTE_WEBHOOK_URL s'il est defini).
+//   - consultations massives de fiches de joueurs d'autres clubs par un meme compte (extraction) ;
+//   - recherches avancees de joueurs en serie par un meme compte (chacune rend jusqu'a 100 joueurs de tous les clubs) ;
+//   - exports PowerPoint en serie par un meme compte ;
+//   - echecs de connexion en rafale, tous comptes confondus (force brute, attaque par dictionnaire).
 
 export interface RegleAlerte {
   alerte: string;
@@ -37,6 +42,14 @@ export const REGLES_ALERTE: RegleAlerte[] = [
     fenetreMin: 60,
     seuil: 20,
     libelle: "Exports en serie",
+  },
+  {
+    alerte: "alerte.exports_droits_massifs",
+    surveille: ["droits.export_joueur", "droits.export_compte"],
+    parCompte: true,
+    fenetreMin: 60,
+    seuil: 10,
+    libelle: "Exports de donnees de personnes en serie (droits des personnes)",
   },
   {
     alerte: "alerte.echecs_connexion",

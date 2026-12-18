@@ -1,6 +1,10 @@
+// src/features/classement/components/ClassementTabs.tsx
 "use client";
 
-// Onglets : table FFF triable, classement predit, stats equipes (agregats par club), stats joueurs trans-clubs.
+// Trois onglets sur la page classement :
+//   1. Classement : table FFF avec tri par colonne (clic sur l'entete).
+//   2. Stats equipes : agreges par club (BM, BC, dom/ext, cartons, forme).
+//   3. Stats joueurs : top joueurs trans-clubs (matchs, forme, buts, etc).
 
 import { useEffect, useMemo, useState, useRef } from "react";
 import Link from "next/link";
@@ -13,6 +17,7 @@ import { Select } from "@/shared/ui/Select";
 import { ClassementPredit } from "./ClassementPredit";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { FormeStrip } from "@/shared/ui/Charts";
+import { LegendeScores } from "@/features/transparence/components/LegendeScores";
 import { FatigueBar } from "@/features/joueurs/components/FatigueBar";
 import type { Club, LigneClassement, Issue } from "@/shared/lib/types";
 import { estMatchJoue } from "@/features/matchs/lib/match-joue";
@@ -437,6 +442,11 @@ function PlayerStats({ joueurs, clubs, ownClubId }:
     },
   );
 
+  // La note indicative est une evaluation calculee par l'app : seuls les joueurs de MON club en ont une (les autres clubs ne la voient
+  // jamais). Sans joueur de mon club dans la liste, la colonne disparait.
+  const avecNote = rows.some((r) => r.noteMoyenne != null);
+  const colonnes = PLAYER_COLS.filter((c) => c.key !== "noteMoyenne" || avecNote);
+
   if (rows.length === 0) {
     return <div className="panel-inset p-4 text-sm text-muted">
       Aucun joueur. Importez des FMI ou complétez l'effectif depuis la page Effectif.
@@ -449,7 +459,7 @@ function PlayerStats({ joueurs, clubs, ownClubId }:
       <table className="table-fm">
         <thead>
           <tr>
-            {PLAYER_COLS.map((c) => (
+            {colonnes.map((c) => (
               <th key={c.key} className={`${c.align ?? ""} ${c.secondaire ? "max-sm:hidden" : ""}`}>
                 <SortHeader
                   label={c.label}
@@ -467,8 +477,12 @@ function PlayerStats({ joueurs, clubs, ownClubId }:
             // les feuilles de match mais absent de la table des profils :
             // pas de fiche vers laquelle pointer.
             const cle = j.id || `${j.licence ?? ""}|${j.nom}|${j.prenom}`;
-            // Pour un joueur adverse, buts et passes ne refletent que nos confrontations directes : un 0 serait trompeur,
-            // on affiche "—". Pour nos joueurs, le 0 est une stat reelle.
+            // Pour les joueurs adverses, les stats offensives (buts /
+            // passes decisives) ne refletent que ce qu'on a observe lors
+            // de nos confrontations directes. Une valeur 0 est trompeuse
+            // (peut etre meilleur buteur de sa propre equipe). On affiche
+            // donc "—" plutot que 0 pour les joueurs des autres clubs.
+            // Pour nos propres joueurs, on garde le 0 (stat reelle).
             const isMine = j.clubId === ownClubId;
             const showOff = (v: number | undefined) =>
               isMine ? (v || "") : ((v ?? 0) > 0 ? v : "—");
@@ -502,9 +516,11 @@ function PlayerStats({ joueurs, clubs, ownClubId }:
               </td>
               <td className="text-center tabular-nums text-amber max-sm:hidden">{j.cartonsJaunes || ""}</td>
               <td className="text-center tabular-nums text-danger max-sm:hidden">{j.cartonsRouges || ""}</td>
-              <td className="text-right font-semibold text-accent tabular-nums">
-                {j.noteMoyenne != null ? j.noteMoyenne.toFixed(1) : "—"}
-              </td>
+              {avecNote && (
+                <td className="text-right font-semibold text-accent tabular-nums">
+                  {j.noteMoyenne != null ? j.noteMoyenne.toFixed(1) : "—"}
+                </td>
+              )}
               <td className="text-right max-sm:hidden">
                 <div className="inline-flex justify-end">
                   <FatigueBar score={j.scoreFatigue} detail={j.fatigueDetail} largeur="w-12" />
@@ -514,6 +530,7 @@ function PlayerStats({ joueurs, clubs, ownClubId }:
           })}
         </tbody>
       </table>
+      <LegendeScores ids={["note", "fatigue"]} className="mt-3" />
       {rows.length > 100 && (
         <p className="text-[11px] text-faint mt-3 text-center">
           Affichage des 100 premiers ({rows.length} joueurs au total).
