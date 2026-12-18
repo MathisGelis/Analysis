@@ -552,6 +552,38 @@ test("recherche de joueurs : par saison, poste et situation, lien vers la fiche,
   await expect(page.getByTestId("rj-table").locator("tbody tr").first()).toContainText(nom);
 });
 
+test("fiche joueur : un joueur d'un autre club n'a ni onglet Médical ni cartes Fatigue et Charge, un joueur de mon club les a", async () => {
+  test.skip(!pdfplumberDisponible(), "PYTHON_BIN avec pdfplumber requis : les joueurs adverses viennent de la FMI importée");
+  const { token } = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
+  })).json();
+  const appeler = (chemin: string) => fetch(`${API_URL}${chemin}`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => r.json());
+  const fixtures = JSON.parse(readFileSync(FIXTURES, "utf8")) as { clubId: string };
+  const clubs: { id: string }[] = await appeler("/clubs");
+  let adverse: { id: string } | undefined;
+  for (const c of clubs.filter((x) => x.id !== fixtures.clubId)) {
+    adverse = (await appeler(`/joueurs?clubId=${c.id}`))[0];
+    if (adverse) break;
+  }
+  const mien = (await appeler(`/joueurs?clubId=${fixtures.clubId}`))[0];
+  expect(adverse, "un joueur d'un autre club (feuille FMI importee)").toBeTruthy();
+  expect(mien, "un joueur de mon club").toBeTruthy();
+
+  await page.goto(`/joueur/${adverse!.id}`);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Stats" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Médical" })).toHaveCount(0);
+  await expect(page.getByText("Charge 7 jours")).toHaveCount(0);
+  await expect(page.getByText("Fatigue", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Matchs joués").first()).toBeVisible(); // les faits des feuilles restent
+
+  await page.goto(`/joueur/${mien!.id}`);
+  await expect(page.getByRole("tab", { name: "Médical" })).toBeVisible();
+  await expect(page.getByText("Charge 7 jours")).toBeVisible();
+  await expect(page.getByText("Fatigue", { exact: true }).first()).toBeVisible();
+});
+
 test("rapport d'équipe : sans match analyse sur la saison, la page l'explique sans planter ni inventer de tendance", async () => {
   await page.goto("/rapports");
   await cliquerJusquaNavigation(page.getByRole("link", { name: /^Analyse d'équipe : OL Sud E2E/ }), /\/rapports\/equipe\//);

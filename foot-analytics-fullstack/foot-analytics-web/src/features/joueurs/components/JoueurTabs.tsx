@@ -25,14 +25,17 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export function JoueurTabs({
-  infosContent, statsContent, medicalContent, historiqueContent,
+  infosContent, statsContent, medicalContent, historiqueContent, avecMedical = true,
 }: {
   infosContent: React.ReactNode;
   statsContent: React.ReactNode;
   medicalContent: React.ReactNode;
   historiqueContent: React.ReactNode;
+  /** Faux pour un joueur d'un autre club : la sante et la charge sont celles de SON club, il n'y a rien a montrer ici. */
+  avecMedical?: boolean;
 }) {
   const [active, setActive] = useState<TabId>("stats");
+  const onglets = avecMedical ? TABS : TABS.filter((t) => t.id !== "medical");
 
   const content: Record<TabId, React.ReactNode> = {
     infos: infosContent,
@@ -43,7 +46,7 @@ export function JoueurTabs({
 
   return (
     <div className="space-y-5">
-      <TabBar onglets={TABS} actif={active} onChange={setActive} label="Sections de la fiche joueur" />
+      <TabBar onglets={onglets} actif={active} onChange={setActive} label="Sections de la fiche joueur" />
 
       {/* Contenu de l'onglet actif */}
       <div className="fade-up">{content[active]}</div>
