@@ -42,16 +42,19 @@ async function choisir(declencheur: Locator, libelle: string | RegExp) {
 /**
  * Clique un lien jusqu'a ce que la page change d'URL. Juste apres un chargement, un clic sur un lien Next est parfois perdu
  * (la page se rafraichit pour reparer la selection d'equipe / de saison pendant l'hydratation) : on reclique, sans pour
- * autant masquer un vrai lien casse (l'echec survient apres 40 s).
+ * autant masquer un vrai lien casse (l'echec survient apres 60 s).
  */
 async function cliquerJusquaNavigation(lien: Locator, url: RegExp) {
-  // Chaque essai attend 8 s : une page rendue par le serveur (rapport d'avant-match) peut depasser 2 a 3 s, et recliquer pendant
-  // son chargement relancerait la navigation au lieu de la laisser aboutir.
+  // Chaque essai attend 20 s : une page rendue par le serveur (rapport d'avant-match d'un club neuf) peut depasser 8 s sur la CI,
+  // et recliquer pendant son chargement relancerait la navigation au lieu de la laisser aboutir.
+  let essai = 0;
   await expect(async () => {
     if (url.test(lien.page().url())) return;
+    // Un nouvel essai ferme d'abord un tiroir ou une fenetre restes ouverts (ils capteraient le clic).
+    if (essai++ > 0) await lien.page().keyboard.press("Escape");
     await lien.click();
-    await expect(lien.page()).toHaveURL(url, { timeout: 8_000 });
-  }).toPass({ timeout: 40_000 });
+    await expect(lien.page()).toHaveURL(url, { timeout: 20_000 });
+  }).toPass({ timeout: 60_000 });
 }
 
 /**
@@ -630,8 +633,9 @@ test("rapport pré-match : bouton Exporter, aperçu, PDF et PowerPoint identique
   await expect(page.getByText("Pages · 15 pages sur 16")).toBeVisible();
 
   // Le PDF (format par defaut) : un vrai PDF, de quinze pages, tire du meme PowerPoint.
+  // On attend LE fichier voulu, par son nom : un telechargement en retard (apercu) ne doit pas etre pris pour lui.
   const [pdf] = await Promise.all([
-    page.waitForEvent("download"),
+    page.waitForEvent("download", { predicate: (d) => /^avant-match-.+\.pdf$/.test(d.suggestedFilename()) }),
     page.getByRole("button", { name: "Télécharger le PDF" }).click(),
   ]);
   expect(pdf.suggestedFilename()).toMatch(/^avant-match-.+\.pdf$/);
@@ -644,7 +648,7 @@ test("rapport pré-match : bouton Exporter, aperçu, PDF et PowerPoint identique
   await page.getByRole("button", { name: "Exporter", exact: true }).click();
   await page.getByRole("button", { name: "PowerPoint", exact: true }).click();
   const [telechargement] = await Promise.all([
-    page.waitForEvent("download"),
+    page.waitForEvent("download", { predicate: (d) => d.suggestedFilename().endsWith(".pptx") }),
     page.getByRole("button", { name: "Télécharger le PowerPoint" }).click(),
   ]);
   expect(telechargement.suggestedFilename()).toMatch(/^avant-match-.+\.pptx$/);
@@ -671,6 +675,7 @@ test("rapport pré-match : bouton Exporter, aperçu, PDF et PowerPoint identique
 
 test("rapports : un point d'entree unique, un dossier par club, anciennes pages scouting et prédictions redirigees", async () => {
   test.skip(!pdfplumberDisponible(), "PYTHON_BIN avec pdfplumber requis : l'adversaire vient de la FMI importée");
+  test.setTimeout(180_000); // pages rendues par le serveur, lentes sur la CI
 
   const { token } = await (await fetch(`${API_URL}/auth/login`, {
     method: "POST", headers: { "Content-Type": "application/json" },
@@ -697,6 +702,7 @@ test("rapports : un point d'entree unique, un dossier par club, anciennes pages 
   })).ok).toBe(true);
 
   await page.goto("/rapports");
+  await page.waitForLoadState("networkidle"); // page hydratee avant de cliquer ses liens
   await expect(page.getByRole("heading", { level: 1, name: /^Rapports/ })).toBeVisible();
   await expect(page.getByTestId("prochain-match")).toContainText("Aucun match programmé");
   const dossiers = page.getByTestId("dossiers-clubs");

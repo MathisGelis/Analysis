@@ -30,7 +30,7 @@
     "@eslint-react/eslint-plugin": "^5.23.3",
     "@eslint/compat": "^2.1.1",
     "@next/eslint-plugin-next": "15.5.27",
-    "@playwright/test": "~1.56.1",
+    "@playwright/test": "~1.66.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "22.20.4",
     "@types/react": "19.3.0",
