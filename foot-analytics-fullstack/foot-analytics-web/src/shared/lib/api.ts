@@ -166,7 +166,9 @@ function route<P extends keyof paths & string, M extends Methode & keyof paths[P
 
 const client = createClient<paths>();
 
-let lectureMemo: ((url: string) => Promise<{ statut: number; texte: string }>) | null = null;
+// Cle = adresse ET en-tetes de l'appelant : la fonction memorisee est creee une seule fois, elle ne doit jamais garder les
+// en-tetes (donc le jeton) de la premiere requete qui l'a creee.
+let lectureMemo: ((url: string, entetes: string) => Promise<{ statut: number; texte: string }>) | null = null;
 
 /** Reponse brute d'un appel (le corps n'est pas lu) + texte du corps d'erreur quand le statut n'est pas 2xx. */
 async function appelBrut(r: Route, body?: unknown, sansMemo = false): Promise<{ response: Response; texteErreur: string }> {
@@ -180,12 +182,12 @@ async function appelBrut(r: Route, body?: unknown, sansMemo = false): Promise<{ 
     if (!sansMemo && estServeur() && rq.method === "GET") {
       if (!lectureMemo) {
         const { cache } = await import("react");
-        lectureMemo = cache(async (url: string) => {
-          const rep = await fetch(url, { cache: "no-store", headers: Object.fromEntries(rq.headers) });
+        lectureMemo = cache(async (url: string, entetes: string) => {
+          const rep = await fetch(url, { cache: "no-store", headers: JSON.parse(entetes) as Record<string, string> });
           return { statut: rep.status, texte: await rep.text() };
         });
       }
-      const { statut, texte } = await lectureMemo(rq.url);
+      const { statut, texte } = await lectureMemo(rq.url, JSON.stringify(Object.fromEntries(rq.headers)));
       if (statut < 200 || statut > 299) texteErreur = texte;
       // Chaque appelant recoit sa propre Response.
       return new Response(statut === 204 || statut === 205 ? null : texte, { status: statut });
