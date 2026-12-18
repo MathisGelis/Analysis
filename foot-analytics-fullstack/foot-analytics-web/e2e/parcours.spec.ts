@@ -1,7 +1,7 @@
 // Parcours critiques, dans l'ordre : chaque test s'appuie sur l'etat laisse par
 // le precedent (connexion -> saison vide -> effectif -> import -> archive).
 
-import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type ConsoleMessage, type Locator, type Page, type Request, type Response } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -717,7 +717,32 @@ test("rapports : un point d'entree unique, un dossier par club, anciennes pages 
   await expect(adv.getByRole("link", { name: "Scouting : Club Dossier" })).toHaveAttribute("href", `/club/${club.id}/scouting`);
 
   // Les trois documents sont relies par les memes onglets : on passe de l'un a l'autre sans repasser par la liste.
-  await cliquerJusquaNavigation(adv.getByRole("link", { name: "Pré-match : Club Dossier" }), /\/rapports\/prematch\//);
+  // Diagnostic, imprime seulement si la navigation echoue : requetes de la page pre-match et erreurs du navigateur.
+  const journal: string[] = [];
+  const t0 = Date.now();
+  const noter = (m: string) => journal.push(`${((Date.now() - t0) / 1000).toFixed(1)}s ${m}`);
+  const surRequete = (r: Request) => { if (r.url().includes("prematch")) noter(`-> ${r.method()} ${r.url()}`); };
+  const surReponse = (r: Response) => { if (r.url().includes("prematch")) noter(`<- ${r.status()} ${r.url()}`); };
+  const surEchec = (r: Request) => noter(`x ${r.url()} ${r.failure()?.errorText}`);
+  const surConsole = (m: ConsoleMessage) => { if (m.type() === "error" || m.type() === "warning") noter(`console ${m.type()} ${m.text()}`); };
+  const surErreur = (e: Error) => noter(`pageerror ${e.message}`);
+  page.on("request", surRequete);
+  page.on("response", surReponse);
+  page.on("requestfailed", surEchec);
+  page.on("console", surConsole);
+  page.on("pageerror", surErreur);
+  try {
+    await cliquerJusquaNavigation(adv.getByRole("link", { name: "Pré-match : Club Dossier" }), /\/rapports\/prematch\//);
+  } catch (e) {
+    console.log(`[diagnostic rapports] ${journal.length} evenement(s)\n${journal.join("\n")}`);
+    throw e;
+  } finally {
+    page.off("request", surRequete);
+    page.off("response", surReponse);
+    page.off("requestfailed", surEchec);
+    page.off("console", surConsole);
+    page.off("pageerror", surErreur);
+  }
   const onglets = page.getByRole("navigation", { name: "Documents du club" });
   await expect(onglets.getByRole("link", { name: "Pré-match" })).toHaveAttribute("aria-current", "page");
   await cliquerJusquaNavigation(onglets.getByRole("link", { name: "Scouting" }), /\/club\/.+\/scouting$/);
