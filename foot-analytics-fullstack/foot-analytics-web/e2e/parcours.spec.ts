@@ -2713,3 +2713,57 @@ function pdfplumberDisponible(): boolean {
     return false;
   }
 }
+
+test("deux comptes l'un apres l'autre : chacun voit son propre profil, rendu par le serveur (jamais le jeton d'un autre)", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const appeler = (jeton: string, chemin: string, init: RequestInit = {}) => fetch(`${API_URL}${chemin}`, {
+    ...init, headers: { "Content-Type": "application/json", Authorization: `Bearer ${jeton}`, ...(init.headers ?? {}) },
+  });
+  const { token } = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
+  })).json();
+  const admin = await (await appeler(token, "/auth/me")).json();
+  const [club] = await (await appeler(token, "/clubs")).json();
+  const educ = await (await appeler(token, "/utilisateurs", { method: "POST", body: JSON.stringify({ prenom: "Nina", nom: "Verif", role: "user", clubId: club.id }) })).json();
+  const connexion = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login: educ.login, password: educ.initialPassword }),
+  })).json();
+  const change = await (await appeler(connexion.token, "/auth/change-password", { method: "POST", body: JSON.stringify({ oldPassword: educ.initialPassword, newPassword: MDP_COMPTE }) })).json();
+  await appeler(change.token, "/auth/cgu", { method: "POST", body: JSON.stringify({ version: VERSION_CGU }) });
+
+  const connecter = async (login: string, motDePasse: string) => {
+    const ctx = await browser.newContext();
+    const p = await ctx.newPage();
+    await p.goto("/login");
+    await p.locator("input[placeholder=MLEMAIRE]").fill(login);
+    await p.locator("input[type=password]").fill(motDePasse);
+    await p.locator("button[type=submit]").click();
+    await p.waitForURL((u) => u.pathname === "/");
+    return { ctx, p };
+  };
+  const nomAdmin = `${admin.prenom} ${admin.nom}`;
+  const a = await connecter("AADMIN", MOT_DE_PASSE);
+  const b = await connecter(educ.login, MDP_COMPTE);
+  try {
+    // L'administrateur, puis l'educateur, puis de nouveau l'administrateur : chaque page rendue par le serveur porte son compte.
+    await a.p.goto("/");
+    await expect(a.p.getByText(nomAdmin).first()).toBeVisible();
+    await expect(a.p.getByTitle("Changer de club entraîné")).toBeVisible();
+
+    await b.p.goto("/");
+    await expect(b.p.getByText("Nina Verif").first()).toBeVisible();
+    await expect(b.p.getByTitle("Club verrouillé par tes droits d'accès")).toBeVisible();
+    await expect(b.p.getByText(nomAdmin)).toHaveCount(0);
+
+    await a.p.goto("/");
+    await expect(a.p.getByText(nomAdmin).first()).toBeVisible();
+    await expect(a.p.getByText("Nina Verif")).toHaveCount(0);
+    await expect(a.p.getByTitle("Changer de club entraîné")).toBeVisible();
+    await a.p.goto("/saisons");
+    await expect(a.p.getByText(/réservé à l'administrateur/)).toHaveCount(0);
+  } finally {
+    await a.ctx.close();
+    await b.ctx.close();
+  }
+});
