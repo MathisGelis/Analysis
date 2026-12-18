@@ -7,7 +7,7 @@
 
 import {
   Award, Brain, Calendar, CalendarRange, ClipboardList, Dumbbell, FileText, HeartPulse, Layout,
-  LayoutDashboard, Shield, ShieldCheck, Trophy, Upload, UserCog, UserSearch, Users, Scale,
+  CircleHelp, LayoutDashboard, Shield, ShieldCheck, Trophy, Upload, UserCog, UserSearch, Users, Scale,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -83,6 +83,7 @@ export function construireNavigation(ownClubId: string | null, acces?: ContexteA
         { href: "/admin/ia", label: "IA", icon: Brain },
       ],
     },
+    { section: "Aide", items: [{ href: "/aide", label: "Aide et tutoriels", icon: CircleHelp }] },
   ];
   if (!acces) return sections;
   return sections
@@ -102,7 +103,7 @@ const TITRES: [string, string][] = [
   ["/matchs", "Matchs"], ["/tactique", "Tactique"], ["/arbitres", "Arbitres"],
   ["/rapports", "Rapports"], ["/recherche", "Recherche de joueurs"], ["/comparateur", "Comparateur de joueurs"], ["/import", "Import FMI"],
   ["/saisons", "Saisons"], ["/joueur", "Fiche joueur"], ["/coachs", "Fiche entraîneur"], ["/admin/ia", "IA"], ["/admin/droits", "Droits des personnes"], ["/admin/journal", "Journal d'audit"], ["/admin", "Administration"],
-  ["/analytics", "Analytics"],
+  ["/analytics", "Analytics"], ["/aide", "Aide"],
 ];
 
 /** Titre affiche dans la barre du haut pour un chemin. */
