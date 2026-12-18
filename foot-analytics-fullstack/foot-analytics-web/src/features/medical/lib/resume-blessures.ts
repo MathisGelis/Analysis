@@ -10,7 +10,6 @@ export interface BlessureSaison {
   id: string;
   joueurId: string;
   localisation?: string | null;
-  gravite?: string | null;
   dateDebut?: string | null;
   retourEstime?: string | null;
   statut?: string | null;
@@ -72,7 +71,6 @@ export interface ResumeBlessures {
   dureeMoyenne: number | null;
   plusLongue: { joueurId: string; nom: string; localisation: string; jours: number } | null;
   parLocalisation: LigneRepartition[];
-  parGravite: LigneRepartition[];
   /** Douze mois, d'aout a juillet. */
   parMois: { mois: string; libelle: string; n: number }[];
   parJoueur: LigneJoueur[];
@@ -145,7 +143,6 @@ export function resumerBlessures(
     dureeMoyenne: terminees.length ? Math.round(terminees.reduce((s, x) => s + x.jours, 0) / terminees.length) : null,
     plusLongue: plus && plus.jours > 0 ? { joueurId: plus.b.joueurId, nom: nomDe(plus.b), localisation: majuscule((plus.b.localisation ?? "").trim()) || "Non precisee", jours: plus.jours } : null,
     parLocalisation: repartir(avecJours.map(({ b, jours }) => ({ cle: cle(b.localisation) || "?", libelle: majuscule((b.localisation ?? "").trim()) || "Non précisée", jours }))),
-    parGravite: repartir(avecJours.filter(({ b }) => cle(b.gravite)).map(({ b, jours }) => ({ cle: cle(b.gravite), libelle: majuscule((b.gravite ?? "").trim()), jours }))),
     parMois,
     parJoueur: [...joueurs.values()].sort((a, b) => b.n - a.n || b.jours - a.jours || a.nom.localeCompare(b.nom)),
     rechutes: [...paires.values()].filter((p) => p.n >= 2).sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom)),

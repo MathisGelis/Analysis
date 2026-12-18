@@ -18,7 +18,7 @@ accounts, computation of indicators, import of match sheets, exports. Duration: 
 
 ## 3. Data and people
 
-- Data: identity and sports data of the squad, attendance, injury availability (zone, severity, status, dates; no
+- Data: identity and sports data of the squad, attendance, injury availability (zone, status, dates; no
   diagnosis), staff comments, load estimates; staff accounts.
 - People: players of the controller, including minors; staff users.
 
