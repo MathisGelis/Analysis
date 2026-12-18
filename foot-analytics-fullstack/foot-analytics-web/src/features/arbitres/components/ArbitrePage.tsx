@@ -9,7 +9,7 @@
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Award, Star } from "lucide-react";
+import { Award, Star } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
@@ -20,6 +20,7 @@ import {
 
 import { estMatchJoue } from "@/features/matchs/lib/match-joue";
 import { MotifsCartons } from "./MotifsCartons";
+import { LienRetour } from "@/features/shell/components/LienRetour";
 
 const ROLE_LIBELLE: Record<string, string> = {
   principal: "Principal",
@@ -90,9 +91,7 @@ export default async function ArbitreDetail({
   return (
     <div className="space-y-6 fade-up">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <Link href="/arbitres" className="text-xs text-muted hover:text-ink flex items-center gap-1">
-          <ArrowLeft size={12}/> Retour arbitres
-        </Link>
+        <LienRetour repli="/arbitres" libelle="aux arbitres" />
         <nav className="flex gap-1 text-xs" aria-label="Portée de la fiche">
           <Link href={hrefPortee("saison")} scroll={false}
             className={`btn ${portee === "saison" ? "btn-accent" : "btn-ghost"}`}>

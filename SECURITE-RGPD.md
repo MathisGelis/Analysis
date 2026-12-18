@@ -27,6 +27,10 @@ clone existant du dépôt doit être supprimé et recloné (les anciens commits 
 - Jetons dans des cookies **HttpOnly / Secure / SameSite=Lax** posés par le **serveur Next** (BFF) : l'API est sur un
   autre site (Render) et un cookie posé par elle serait un cookie tiers, bloqué par les navigateurs. Plus rien dans le
   `localStorage` (les anciennes clés sont effacées au chargement).
+- Stockage de l'onglet (`sessionStorage`, vidé à la fermeture de l'onglet et à la déconnexion, `features/auth/lib/auth.ts`) : la liste des
+  imports FMI (métadonnées d'affichage), les **derniers critères de la recherche de joueurs** (saison, poste, club, situation : jamais un
+  nom ni un résultat, la recherche se relance au retour) et la **pile des pages visitées** (adresses et paramètres, `features/shell/lib/historique.ts`)
+  qui sert à la flèche « Retour ». Aucune donnée personnelle n'y est écrite.
 - Jeton d'accès 15 min + jeton de rafraîchissement opaque (30 jours glissants), **rotation** à chaque usage, empreintes
   seulement en base (table `sessions`), **rejeu détecté** (toute la famille révoquée).
 - **Révocation** : version de jeton par compte (déconnexion de tous les appareils, mot de passe changé, compte désactivé).

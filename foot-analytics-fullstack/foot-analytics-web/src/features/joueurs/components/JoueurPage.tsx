@@ -5,7 +5,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
-  Activity, AlertTriangle, ArrowLeft, Calendar, Dumbbell, Footprints,
+  Activity, AlertTriangle, Calendar, Dumbbell, Footprints,
   Ruler, Scale, Star, Target,
 } from "lucide-react";
 
@@ -28,6 +28,7 @@ import { TerrainPostes } from "./TerrainPostes";
 import { HistoriqueClub } from "./HistoriqueClub";
 import { JoueurTabs } from "./JoueurTabs";
 import { CorpsHumain } from "./CorpsHumain";
+import { LienRetour } from "@/features/shell/components/LienRetour";
 
 export default async function JoueurPage({
   params, searchParams,
@@ -83,9 +84,7 @@ export default async function JoueurPage({
   return (
     <div className="space-y-6 fade-up">
       <div className="flex items-center justify-between">
-        <Link href="/effectif" className="text-xs text-muted hover:text-ink flex items-center gap-1">
-          <ArrowLeft size={12}/> Retour effectif
-        </Link>
+        <LienRetour repli="/effectif" libelle="à l'effectif" />
         <JoueurEditButton joueur={j} />
       </div>
 

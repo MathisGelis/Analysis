@@ -7,7 +7,7 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Activity, AlertTriangle, ArrowLeft, CalendarDays, Crosshair, Flag, HeartPulse, History, Info, MapPin, RotateCcw, Shield, Sparkles, Target, Users } from "lucide-react";
+import { Activity, AlertTriangle, CalendarDays, Crosshair, Flag, HeartPulse, History, Info, MapPin, RotateCcw, Shield, Sparkles, Target, Users } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
 import { resolveEquipePropre } from "@/features/equipes/lib/resolve-equipe-propre";
@@ -30,6 +30,7 @@ import { JoueursAMenager } from "./JoueursAMenager";
 import { ProjectionResultat } from "./ProjectionResultat";
 import { JeuAdversaire } from "@/features/analyse-jeu/components/JeuAdversaire";
 import { SystemeProbable } from "./SystemeProbable";
+import { LienRetour } from "@/features/shell/components/LienRetour";
 
 export default async function RapportPrematch({
   params, searchParams,
@@ -68,9 +69,7 @@ export default async function RapportPrematch({
   return (
     <div className="space-y-5 fade-up">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href="/rapports" className="flex items-center gap-1 text-xs text-muted hover:text-ink">
-          <ArrowLeft size={12} /> Retour rapports
-        </Link>
+        <LienRetour repli="/rapports" libelle="aux rapports" />
         <OngletsDossier clubId={adversaireClubId} courant="prematch" prematchOuvert matchId={match?.id ?? null} />
         <div className="flex items-center gap-2">
           <ExportRapport equipeId={maEquipe.id} adversaireId={adversaireClubId} matchId={match?.id ?? null} pages={pagesExport} />
@@ -368,7 +367,7 @@ function Chiffre({
 function Vide({ titre, children }: { titre: string; children: React.ReactNode }) {
   return (
     <div className="space-y-4 fade-up">
-      <Link href="/rapports" className="flex items-center gap-1 text-xs text-muted hover:text-ink"><ArrowLeft size={12} /> Retour rapports</Link>
+      <LienRetour repli="/rapports" libelle="aux rapports" />
       <section className="panel space-y-2 p-8 text-center">
         <div className="font-display text-lg font-bold text-ink">{titre}</div>
         <p className="mx-auto max-w-xl text-sm text-muted">{children}</p>

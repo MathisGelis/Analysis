@@ -37,6 +37,7 @@ function oublierImportsFmi(): void {
   try {
     sessionStorage.removeItem("fa:fmi-imports:v1");
     sessionStorage.removeItem("fa:recherche-joueurs:v1"); // derniere recherche de joueurs (features/recherche-joueurs)
+    sessionStorage.removeItem("fa:navigation:v1"); // pile des pages visitees (features/shell/lib/historique.ts)
   } catch { /* stockage indisponible */ }
 }
 

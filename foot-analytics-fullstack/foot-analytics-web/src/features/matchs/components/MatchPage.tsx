@@ -6,7 +6,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
-  ArrowLeft, Calendar, Clock, ClipboardCheck, FileText, Goal, MapPin, Radio, Target, User, Users,
+  Calendar, Clock, ClipboardCheck, FileText, Goal, MapPin, Radio, Target, User, Users,
 } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
@@ -22,6 +22,7 @@ import { ArbitresMatchBlock } from "./ArbitresMatchBlock";
 import { MatchActions } from "./MatchActions";
 import { SystemeMatch } from "./SystemeMatch";
 import { libelleFormation } from "@/shared/lib/formation";
+import { LienRetour } from "@/features/shell/components/LienRetour";
 
 /** Un match sans feuille n'a pas de score : le statut remplace le "resultat final". */
 const LIBELLE_STATUT: Record<string, string> = { prevu: "À venir", a_venir: "À venir", reporte: "Reporté", annule: "Annulé" };
@@ -102,9 +103,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
   return (
     <div className="space-y-6 fade-up">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/matchs" className="text-xs text-muted hover:text-ink flex items-center gap-1">
-          <ArrowLeft size={12}/> Retour aux matchs
-        </Link>
+        <LienRetour repli="/matchs" libelle="aux matchs" />
         <div className="flex flex-wrap items-center gap-2">
           {/* Un seul point d'entree : « Direct ». Il mene a l'avant-match tant que le onze n'est pas fait, puis au direct, puis a l'apres-match. */}
           {peutNoter && match.droits?.modifier !== false && statut !== "reporte" && statut !== "annule" && (
