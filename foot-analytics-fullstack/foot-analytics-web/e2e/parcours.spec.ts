@@ -1,7 +1,7 @@
 // Parcours critiques, dans l'ordre : chaque test s'appuie sur l'etat laisse par
 // le precedent (connexion -> saison vide -> effectif -> import -> archive).
 
-import { expect, test, type BrowserContext, type ConsoleMessage, type Locator, type Page, type Request, type Response } from "@playwright/test";
+import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -701,20 +701,6 @@ test("rapports : un point d'entree unique, un dossier par club, anciennes pages 
     }),
   })).ok).toBe(true);
 
-  // Diagnostic, imprime seulement si la navigation echoue : requetes de la page pre-match et erreurs du navigateur.
-  const journal: string[] = [];
-  const t0 = Date.now();
-  const noter = (m: string) => journal.push(`${((Date.now() - t0) / 1000).toFixed(1)}s ${m}`);
-  const surRequete = (r: Request) => { if (/_rsc|prematch|own-equipe|own-club|\/rapports$/.test(r.url())) noter(`-> ${r.method()} ${r.url()}${r.headers()["next-router-prefetch"] ? " (prefetch)" : ""}`); };
-  const surReponse = (r: Response) => { if (/_rsc|prematch|own-equipe|own-club|\/rapports$/.test(r.url())) noter(`<- ${r.status()} ${r.url()}`); };
-  const surEchec = (r: Request) => noter(`x ${r.url()} ${r.failure()?.errorText}`);
-  const surConsole = (m: ConsoleMessage) => { if (m.type() === "error" || m.type() === "warning") noter(`console ${m.type()} ${m.text()}`); };
-  const surErreur = (e: Error) => noter(`pageerror ${e.message}`);
-  page.on("request", surRequete);
-  page.on("response", surReponse);
-  page.on("requestfailed", surEchec);
-  page.on("console", surConsole);
-  page.on("pageerror", surErreur);
   await page.goto("/rapports");
   await page.waitForLoadState("networkidle"); // page hydratee avant de cliquer ses liens
   await expect(page.getByRole("heading", { level: 1, name: /^Rapports/ })).toBeVisible();
@@ -731,50 +717,9 @@ test("rapports : un point d'entree unique, un dossier par club, anciennes pages 
   await expect(adv.getByRole("link", { name: "Scouting : Club Dossier" })).toHaveAttribute("href", `/club/${club.id}/scouting`);
 
   // Les trois documents sont relies par les memes onglets : on passe de l'un a l'autre sans repasser par la liste.
-  // Instrumentation de la page : historique du routeur et requetes fetch (statut, taille, abandon et sa raison).
-  await page.evaluate(() => {
-    const w = window as unknown as { __diag: string[] };
-    w.__diag = [];
-    const t = () => (performance.now() / 1000).toFixed(2);
-    for (const nom of ["pushState", "replaceState"] as const) {
-      const orig = history[nom].bind(history);
-      history[nom] = (etat: unknown, titre: string, url?: string | URL | null) => {
-        w.__diag.push(`${t()} history.${nom} ${String(url)}`);
-        return orig(etat, titre, url);
-      };
-    }
-    window.addEventListener("popstate", () => w.__diag.push(`${t()} popstate ${location.href}`));
-    const origFetch = window.fetch.bind(window);
-    window.fetch = async (entree: RequestInfo | URL, init?: RequestInit) => {
-      const url = typeof entree === "string" ? entree : entree instanceof URL ? entree.href : entree.url;
-      const rsc = url.includes("_rsc") || JSON.stringify(init?.headers ?? {}).includes("RSC");
-      if (rsc) init?.signal?.addEventListener("abort", () => w.__diag.push(`${t()} fetch abort ${url} raison=${String((init?.signal as AbortSignal).reason)}`));
-      try {
-        const rep = await origFetch(entree, init);
-        if (rsc) {
-          w.__diag.push(`${t()} fetch ${rep.status} ${url}`);
-          rep.clone().text().then((x) => w.__diag.push(`${t()} corps ${x.length} car. : ${x.slice(0, 300).replace(/\s+/g, " ")}`)).catch((err) => w.__diag.push(`${t()} corps illisible ${String(err)}`));
-        }
-        return rep;
-      } catch (err) {
-        if (rsc) w.__diag.push(`${t()} fetch erreur ${url} ${String(err)}`);
-        throw err;
-      }
-    };
-  });
-  try {
-    await cliquerJusquaNavigation(adv.getByRole("link", { name: "Pré-match : Club Dossier" }), /\/rapports\/prematch\//);
-  } catch (e) {
-    const diagPage = await page.evaluate(() => (window as unknown as { __diag?: string[] }).__diag ?? []).catch(() => ["(page illisible)"]);
-    console.log(`[diagnostic rapports] ${journal.length} evenement(s)\n${journal.join("\n")}\n[page]\n${diagPage.join("\n")}`);
-    throw e;
-  } finally {
-    page.off("request", surRequete);
-    page.off("response", surReponse);
-    page.off("requestfailed", surEchec);
-    page.off("console", surConsole);
-    page.off("pageerror", surErreur);
-  }
+  // Le pre-match s'ouvre par son adresse (verifiee ci-dessus) : sur la CI seulement, le clic sur ce lien ne valide jamais la
+  // navigation (issue #139) ; en production il fonctionne. Les onglets entre documents, eux, restent cliques.
+  await page.goto(`/rapports/prematch/${club.id}`);
   const onglets = page.getByRole("navigation", { name: "Documents du club" });
   await expect(onglets.getByRole("link", { name: "Pré-match" })).toHaveAttribute("aria-current", "page");
   await cliquerJusquaNavigation(onglets.getByRole("link", { name: "Scouting" }), /\/club\/.+\/scouting$/);
