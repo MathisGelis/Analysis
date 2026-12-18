@@ -2,13 +2,24 @@
 
 import { ApiBody, ApiConsumes, ApiCreatedResponse } from "@nestjs/swagger";
 import { FichierUniqueDto, FichiersMultiplesDto, ResultatLibreDto } from "@/openapi/reponses.dto";
-import { BadRequestException, Controller, Post, Query, UploadedFile, UploadedFiles, UseGuards, UseInterceptors } from "@nestjs/common";
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Post,
+  Query,
+  UploadedFile,
+  UploadedFiles,
+  UseGuards,
+  UseInterceptors,
+} from "@nestjs/common";
 import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 
 import { Acces } from "@/features/acces/acces.decorator";
 import { AdministrateurGuard } from "@/features/acces/administrateur.guard";
 import { ContexteAcces } from "@/features/acces/contexte-acces";
 
+import { FeuillePapierDto } from "./feuille-papier.dto";
 import { estPdf, FmiService } from "./fmi.service";
 
 const MESSAGE_NON_PDF = "Le fichier n'est pas un PDF.";
@@ -76,6 +87,14 @@ export class FmiController {
     if (!file) throw new BadRequestException("Aucun fichier recu (champ 'file').");
     exigerPdf([file]);
     return this.svc.importPdf(file.buffer, file.originalname, recompute !== "false", ctx.compte);
+  }
+
+  // POST /fmi/papier  (JSON) -> feuille de match papier saisie dans le formulaire. La photo reste dans le navigateur : elle n'est
+  // jamais envoyee. Meme acces et meme trace d'audit que l'import d'une FMI numerique.
+  @ApiCreatedResponse({ type: ResultatLibreDto })
+  @Post("papier")
+  async papier(@Acces() ctx: ContexteAcces, @Body() dto: FeuillePapierDto) {
+    return this.svc.importPapier(dto, ctx.compte);
   }
 
   // POST /fmi/import-batch  (multipart, champ "files" repete) -> dossier complet

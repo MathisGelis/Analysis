@@ -7,7 +7,17 @@
 // automatiquement a partir des matchs (sauf si recompute=false, utile pour
 // les gros lots ou l'on recalcule une seule fois a la fin).
 
-import { BadRequestException, GatewayTimeoutException, Injectable, Logger, Optional, ServiceUnavailableException } from "@nestjs/common";
+import { FeuillePapierDto } from "./feuille-papier.dto";
+import { feuillePapierVersParse } from "./feuille-papier";
+import {
+  BadRequestException,
+  ConflictException,
+  GatewayTimeoutException,
+  Injectable,
+  Logger,
+  Optional,
+  ServiceUnavailableException,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { mkdtemp, writeFile, rm } from "fs/promises";
 import { tmpdir } from "os";
@@ -84,12 +94,18 @@ export class FmiService {
    * Provenance d'une feuille importee : date d'import et compte importateur sur le match, et une trace d'audit sans
    * donnee personnelle (numero de la rencontre, identifiant du match, nouvelle feuille ou mise a jour).
    */
-  private async noterProvenance(match: { id: string; numeroFmi?: string | null }, reimport: boolean, acteur?: ActeurAudit | null) {
+  private async noterProvenance(
+    match: { id: string; numeroFmi?: string | null },
+    reimport: boolean,
+    acteur?: ActeurAudit | null,
+    source: "pdf" | "papier" = "pdf",
+    extra: Record<string, unknown> = {},
+  ) {
     await this.matchs.noterImportFmi(match.id, acteur?.id ?? null);
     await this.journal?.noter("fmi.import", {
       acteur,
       cible: `match:${match.id}`,
-      details: { numeroFmi: match.numeroFmi ?? null, miseAJour: reimport },
+      details: { numeroFmi: match.numeroFmi ?? null, miseAJour: reimport, source, ...extra },
     });
   }
 
@@ -670,6 +686,48 @@ export class FmiService {
     });
     this.fileEcritures = execution.catch(() => undefined);
     return execution;
+  }
+
+  /**
+   * Une feuille PAPIER saisie dans le formulaire (la photo n'est pas envoyee) : on la met dans la forme de la sortie du parseur
+   * puis elle suit exactement le meme chemin qu'une FMI numerique (match, compositions, evenements, arbitres, encadrement, derivation).
+   */
+  async importPapier(dto: FeuillePapierDto, acteur?: ActeurAudit | null) {
+    const parsed = feuillePapierVersParse(dto);
+    // Date reelle et plausible : une date absurde creerait une saison parasite.
+    const [jj, mm, aaaa] = parsed.date.split("/").map(Number);
+    const d = new Date(Date.UTC(aaaa, mm - 1, jj));
+    const ecart = Math.abs(aaaa - new Date().getUTCFullYear());
+    if (d.getUTCFullYear() !== aaaa || d.getUTCMonth() !== mm - 1 || d.getUTCDate() !== jj || ecart > 2) {
+      throw new BadRequestException("Date du match invalide ou trop eloignee.");
+    }
+    // Une feuille saisie a la main ne remplace pas un match deja importe (feuille numerique ou autre saisie) : seul un administrateur
+    // corrige un match existant, sinon un compte pourrait effacer buts et remplacements d'un match d'un autre club.
+    const existant = await this.matchs.findByNumeroFmi(parsed.numero_match);
+    if (existant?.fmiImporteeLe && acteur?.role !== "admin") {
+      throw new ConflictException("Ce match a deja ete importe : seul un administrateur peut le corriger avec une feuille papier.");
+    }
+    const rapport = { avertissements: ["feuille papier saisie a la main : relue par le compte qui l'a enregistree"] as string[] };
+    const match = await this.enFile(async () => {
+      const m = await this.importParsed(parsed, undefined, rapport);
+      await this.noterProvenance(
+        m,
+        (m as any).__reimport === true,
+        acteur,
+        "papier",
+        existant ? { ecrase: true, ancienScore: `${existant.scoreDom}-${existant.scoreExt}` } : undefined,
+      );
+      await this.derivation.rebuildAll();
+      return m;
+    });
+    return {
+      ok: true,
+      reimport: (match as any).__reimport === true,
+      matchId: match.id,
+      numeroFmi: match.numeroFmi,
+      resume: this.resume(match),
+      avertissements: rapport.avertissements,
+    };
   }
 
   /** Import d'une seule feuille. recompute=true -> derive effectifs+classement. */

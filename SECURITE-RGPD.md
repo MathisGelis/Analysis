@@ -128,6 +128,13 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
   blessure lue sur une feuille de match n'est plus conservée.
 - Import : PDF en mémoire puis dossier temporaire supprimé ; provenance sur chaque match (date, compte importateur) ;
   trace `fmi.import` sans donnée personnelle ; diagnostic brut d'une feuille réservé à l'administrateur.
+- Feuille de match **papier** (`/import/papier`, `POST /fmi/papier`) : la photo ou le scan est affiché depuis une adresse locale du
+  navigateur, **jamais envoyé, stocké ni lu par un service externe** (pas d'OCR distant). Seuls les champs saisis dans le
+  formulaire partent, avec les mêmes contrôles d'accès, la même provenance et la même trace `fmi.import` (source `papier`,
+  sans nom) qu'une feuille numérique. Aucun brouillon n'est gardé (ni stockage local ni adresse). La case « blessé » ne retient que le
+  fait, jamais le type de blessure.
+  Une feuille papier ne remplace jamais un match déjà importé, sauf pour un administrateur (la trace garde alors `ecrase` et l'ancien score) ;
+  la date doit être réelle et à moins de deux ans.
 
 ## Calendrier FFF
 

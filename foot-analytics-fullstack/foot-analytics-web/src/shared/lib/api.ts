@@ -468,6 +468,9 @@ export const api = {
     return uploadApi<any>(route("post", "/fmi/import", { query: recompute ? {} : { recompute: "false" } }), fd);
   },
 
+  // Feuille de match papier saisie dans le formulaire (la photo ne quitte jamais le navigateur).
+  importerFeuillePapier: (body: Json) => req<any>(route("post", "/fmi/papier"), { body }),
+
   // Calendrier FFF d'une equipe : adresse du fichier .ics (myFFF), synchronisation, ou fichier depose a la main.
   definirCalendrierFff: (equipeId: string, url: string | null) =>
     req<{ calendrierUrl: string | null; calendrierSynchroLe: string | null }>(

@@ -2127,6 +2127,103 @@
         ],
         "type": "object"
       },
+      "FeuillePapierDto": {
+        "properties": {
+          "bancRecevant": {
+            "items": {
+              "$ref": "#/components/schemas/MembreBancPapierDto"
+            },
+            "maxItems": 10,
+            "type": "array"
+          },
+          "bancVisiteur": {
+            "items": {
+              "$ref": "#/components/schemas/MembreBancPapierDto"
+            },
+            "maxItems": 10,
+            "type": "array"
+          },
+          "competition": {
+            "maxLength": 120,
+            "type": "string"
+          },
+          "compoRecevante": {
+            "items": {
+              "$ref": "#/components/schemas/LigneJoueurPapierDto"
+            },
+            "maxItems": 25,
+            "type": "array"
+          },
+          "compoVisiteuse": {
+            "items": {
+              "$ref": "#/components/schemas/LigneJoueurPapierDto"
+            },
+            "maxItems": 25,
+            "type": "array"
+          },
+          "date": {
+            "type": "string"
+          },
+          "equipeRecevante": {
+            "maxLength": 80,
+            "minLength": 2,
+            "type": "string"
+          },
+          "equipeVisiteuse": {
+            "maxLength": 80,
+            "minLength": 2,
+            "type": "string"
+          },
+          "heure": {
+            "pattern": "^\\d{1,2}[:hH]\\d{2}$",
+            "type": "string"
+          },
+          "journee": {
+            "maxLength": 20,
+            "type": "string"
+          },
+          "numeroMatch": {
+            "pattern": "^\\d{5,12}$",
+            "type": "string"
+          },
+          "officiels": {
+            "items": {
+              "$ref": "#/components/schemas/OfficielPapierDto"
+            },
+            "maxItems": 6,
+            "type": "array"
+          },
+          "poule": {
+            "maxLength": 20,
+            "type": "string"
+          },
+          "scoreRecevant": {
+            "maximum": 99,
+            "minimum": 0,
+            "type": "number"
+          },
+          "scoreVisiteur": {
+            "maximum": 99,
+            "minimum": 0,
+            "type": "number"
+          },
+          "terrain": {
+            "maxLength": 80,
+            "type": "string"
+          }
+        },
+        "required": [
+          "numeroMatch",
+          "date",
+          "equipeRecevante",
+          "equipeVisiteuse",
+          "scoreRecevant",
+          "scoreVisiteur",
+          "compoRecevante",
+          "compoVisiteuse"
+        ],
+        "type": "object"
+      },
       "FichierUniqueDto": {
         "properties": {
           "file": {
@@ -2473,6 +2570,53 @@
           "sanctions",
           "total",
           "pointsPerdus"
+        ],
+        "type": "object"
+      },
+      "LigneJoueurPapierDto": {
+        "properties": {
+          "blesse": {
+            "type": "boolean"
+          },
+          "capitaine": {
+            "type": "boolean"
+          },
+          "carton": {
+            "enum": [
+              "jaune",
+              "rouge"
+            ],
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "minuteCarton": {
+            "maximum": 130,
+            "minimum": 0,
+            "type": "number"
+          },
+          "nom": {
+            "maxLength": 60,
+            "minLength": 1,
+            "type": "string"
+          },
+          "numero": {
+            "maximum": 99,
+            "minimum": 1,
+            "type": "number"
+          },
+          "prenom": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "titulaire": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nom",
+          "titulaire"
         ],
         "type": "object"
       },
@@ -2915,6 +3059,32 @@
         ],
         "type": "object"
       },
+      "MembreBancPapierDto": {
+        "properties": {
+          "fonction": {
+            "enum": [
+              "D",
+              "E",
+              "M",
+              "R"
+            ],
+            "type": "string"
+          },
+          "licence": {
+            "type": "string"
+          },
+          "nomComplet": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "nomComplet",
+          "fonction"
+        ],
+        "type": "object"
+      },
       "ModifierSeancePlanifieeDto": {
         "properties": {
           "blocs": {
@@ -2956,6 +3126,32 @@
             "type": "number"
           }
         },
+        "type": "object"
+      },
+      "OfficielPapierDto": {
+        "properties": {
+          "licence": {
+            "type": "string"
+          },
+          "nomComplet": {
+            "maxLength": 80,
+            "minLength": 1,
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "centre",
+              "assistant1",
+              "assistant2",
+              "remplacant"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "nomComplet"
+        ],
         "type": "object"
       },
       "OuvrirDto": {
@@ -8492,6 +8688,42 @@
             "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/FichiersMultiplesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Fmi"
+        ]
+      }
+    },
+    "/fmi/papier": {
+      "post": {
+        "operationId": "Fmi_papier",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeuillePapierDto"
               }
             }
           },

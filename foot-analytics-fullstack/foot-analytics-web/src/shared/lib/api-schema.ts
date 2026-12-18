@@ -1364,6 +1364,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/fmi/papier": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Fmi_papier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/fmi/parse": {
         parameters: {
             query?: never;
@@ -2681,6 +2697,24 @@ export interface components {
             nom: string;
             sousThemes: components["schemas"]["SousThemeDto"][];
         };
+        FeuillePapierDto: {
+            bancRecevant?: components["schemas"]["MembreBancPapierDto"][];
+            bancVisiteur?: components["schemas"]["MembreBancPapierDto"][];
+            competition?: string;
+            compoRecevante: components["schemas"]["LigneJoueurPapierDto"][];
+            compoVisiteuse: components["schemas"]["LigneJoueurPapierDto"][];
+            date: string;
+            equipeRecevante: string;
+            equipeVisiteuse: string;
+            heure?: string;
+            journee?: string;
+            numeroMatch: string;
+            officiels?: components["schemas"]["OfficielPapierDto"][];
+            poule?: string;
+            scoreRecevant: number;
+            scoreVisiteur: number;
+            terrain?: string;
+        };
         FichierUniqueDto: {
             /** Format: binary */
             file: string;
@@ -2767,6 +2801,18 @@ export interface components {
             pointsPerdus: number;
             sanctions: number[];
             total: number;
+        };
+        LigneJoueurPapierDto: {
+            blesse?: boolean;
+            capitaine?: boolean;
+            /** @enum {string} */
+            carton?: "jaune" | "rouge";
+            licence?: string;
+            minuteCarton?: number;
+            nom: string;
+            numero?: number;
+            prenom?: string;
+            titulaire: boolean;
         };
         LoginDto: {
             login: string;
@@ -2872,6 +2918,12 @@ export interface components {
             statut: string;
             terrain: string;
         };
+        MembreBancPapierDto: {
+            /** @enum {string} */
+            fonction: "D" | "E" | "M" | "R";
+            licence?: string;
+            nomComplet: string;
+        };
         ModifierSeancePlanifieeDto: {
             blocs?: components["schemas"]["BlocSeanceDto"][];
             dureePrevueMin?: number;
@@ -2883,6 +2935,12 @@ export interface components {
         NoteJoueurDto: {
             commentaire?: string | null;
             note?: number | null;
+        };
+        OfficielPapierDto: {
+            licence?: string;
+            nomComplet: string;
+            /** @enum {string} */
+            role: "centre" | "assistant1" | "assistant2" | "remplacant";
         };
         OuvrirDto: Record<string, never>;
         PageRapportDto: {
@@ -5678,6 +5736,29 @@ export interface operations {
         requestBody: {
             content: {
                 "multipart/form-data": components["schemas"]["FichiersMultiplesDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Fmi_papier: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeuillePapierDto"];
             };
         };
         responses: {

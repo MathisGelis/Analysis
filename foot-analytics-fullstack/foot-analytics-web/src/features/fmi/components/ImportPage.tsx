@@ -52,6 +52,7 @@ export default function ImportPage() {
           <h1 className="font-display text-2xl font-bold text-ink">Import FMI</h1>
         </div>
         <div className="flex items-center gap-2">
+          <Link className="btn text-xs" href="/import/papier" data-testid="lien-feuille-papier"><FileText size={12} /> Feuille papier</Link>
           {estAdmin && <button className="btn text-xs" onClick={rebuildNow} disabled={busy}>
             <RefreshCw size={12} /> Recalculer effectifs + classement
           </button>}
