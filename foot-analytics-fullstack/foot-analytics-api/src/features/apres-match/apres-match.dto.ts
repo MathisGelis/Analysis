@@ -25,7 +25,7 @@ class DemiPoint implements ValidatorConstraintInterface {
 
 export class NoteJoueurDto {
   @IsOptional() @IsNumber() @Min(0) @Max(10) @Validate(DemiPoint) note?: number | null;
-  @IsOptional() @IsString() @MaxLength(500) commentaire?: string | null;
+  @IsOptional() @IsString() @MaxLength(300) commentaire?: string | null;
 }
 
 export class BilanDto {

@@ -39,6 +39,7 @@ import { estMatchJoue } from "@/features/matchs/lib/match-joue";
 import { cleAutres, clePlanning, lireAutresLocaux, lirePlanningLocal } from "../lib/ancien-stockage";
 import { AdversairePicker } from "./AdversairePicker";
 import { CalendrierFffPanneau } from "./CalendrierFffPanneau";
+import { AvertissementSante } from "@/shared/ui/AvertissementSante";
 
 const JOURS_FR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const MOIS_FR = [
@@ -805,6 +806,7 @@ function AutreEventModal({
           <textarea className="inp min-h-[90px]" value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Lieu, participants, sujets..."/>
+          <AvertissementSante texte={description} className="mt-1" />
         </Section>
 
         {error && (

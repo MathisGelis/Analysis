@@ -18,6 +18,7 @@ import {
   pourEnvoi, sectionRemplie, type ChampObservation, type EtatObservations, type JoueurObserve, type Observations, type SectionObservation, type ValeursSection,
 } from "../lib/observations";
 import { useSauvegardeDifferee } from "./useSauvegardeDifferee";
+import { AvertissementSante } from "@/shared/ui/AvertissementSante";
 
 export function ObservationsAdversaire({ matchId, sauvegarde, onErreur }: {
   matchId: string;
@@ -150,6 +151,7 @@ function ChampJoueurs({ champ, nom, valeurs, onChange }: {
           <button type="button" aria-label={`Retirer le joueur ${i + 1}`} onClick={() => maj(brouillon.filter((_, k) => k !== i))} className="btn !h-11 !w-11 shrink-0 !p-0"><X size={16} aria-hidden /></button>
         </div>
       ))}
+      {brouillon.length > 0 && <AvertissementSante texte={brouillon.map((j) => j.commentaire ?? "").join(" ")} />}
       {erreur && brouillon.length > 0 && <p role="alert" className="text-xs text-amber">{erreur}</p>}
       {brouillon.length < MAX_JOUEURS && (
         <button type="button" onClick={() => setBrouillon(ajouterJoueur(brouillon))} className="btn !h-10 text-[13px]"><Plus size={14} aria-hidden /> Ajouter un joueur</button>

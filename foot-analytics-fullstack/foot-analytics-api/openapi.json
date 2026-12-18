@@ -846,6 +846,7 @@
             "type": "string"
           },
           "theme": {
+            "maxLength": 120,
             "type": "string"
           },
           "total": {
@@ -864,7 +865,7 @@
             "type": "string"
           },
           "commentaire": {
-            "maxLength": 2000,
+            "maxLength": 200,
             "type": "string"
           },
           "dateNaissance": {
@@ -941,7 +942,7 @@
             "type": "string"
           },
           "commentaire": {
-            "maxLength": 2000,
+            "maxLength": 200,
             "type": "string"
           },
           "dateNaissance": {
@@ -1469,6 +1470,7 @@
             "type": "string"
           },
           "notes": {
+            "maxLength": 600,
             "nullable": true,
             "type": "string"
           },
@@ -2947,7 +2949,7 @@
       "NoteJoueurDto": {
         "properties": {
           "commentaire": {
-            "maxLength": 500,
+            "maxLength": 300,
             "nullable": true,
             "type": "string"
           },
@@ -3698,7 +3700,7 @@
             "type": "string"
           },
           "commentaire": {
-            "maxLength": 2000,
+            "maxLength": 200,
             "type": "string"
           },
           "dateNaissance": {
