@@ -37,8 +37,8 @@ export function analyserTexte(texte: string): LectureFeuille {
       continue;
     }
 
-    // Ligne de joueur : [numero] licence NOM Prenom (6 a 9 chiffres pour la licence).
-    const joueur = /^(?:(\d{1,2})\s+)?(\d{6,9})\s+([A-Za-zÀ-ÿ'’-]{2,})(?:\s+([A-Za-zÀ-ÿ'’-]{2,}))?/.exec(ligne);
+    // Ligne de joueur : [numero] licence NOM Prenom (6 a 12 chiffres pour la licence).
+    const joueur = /^(?:(\d{1,2})\s+)?(\d{6,12})\s+([A-Za-zÀ-ÿ'’-]{2,})(?:\s+([A-Za-zÀ-ÿ'’-]{2,}))?/.exec(ligne);
     if (joueur) {
       joueurs.push({ numero: joueur[1], licence: joueur[2], nom: joueur[3].toUpperCase(), prenom: joueur[4] ?? "" });
       continue;
