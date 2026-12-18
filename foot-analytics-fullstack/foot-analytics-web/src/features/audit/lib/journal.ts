@@ -1,3 +1,5 @@
+// src/features/audit/lib/journal.ts
+//
 // Journal d'audit (administration) : libelles des actions, categories de filtre et mise en forme (fonctions pures).
 
 export interface TraceAudit {
@@ -35,6 +37,11 @@ const LIBELLES: Record<string, string> = {
   "export.pptx": "Export PowerPoint",
   "joueur.consultation_autre_club": "Fiche d'un joueur d'un autre club",
   "joueur.recherche_avancee": "Recherche avancée de joueurs",
+  "droits.export_joueur": "Droit d'accès : export des données d'un joueur",
+  "droits.export_compte": "Droit d'accès : export des données d'un compte",
+  "droits.effacement_joueur": "Droit à l'effacement : joueur effacé",
+  "droits.effacement_compte": "Droit à l'effacement : compte effacé",
+  "conservation.purge": "Purge de conservation des données",
   "fmi.import": "Import de feuille de match",
   "calendrier.synchronisation": "Synchronisation du calendrier FFF",
   "donnees.reinitialisation": "Données de démonstration rechargées",
@@ -62,6 +69,8 @@ export const CATEGORIES: { valeur: string; libelle: string }[] = [
   { valeur: "export.*", libelle: "Exports" },
   { valeur: "joueur.consultation_autre_club", libelle: "Fiches d'autres clubs" },
   { valeur: "joueur.recherche_avancee", libelle: "Recherches avancées" },
+  { valeur: "droits.*", libelle: "Droits des personnes" },
+  { valeur: "conservation.*", libelle: "Purge de conservation" },
   { valeur: "fmi.*", libelle: "Imports FMI" },
   { valeur: "calendrier.*", libelle: "Calendriers FFF" },
 ];

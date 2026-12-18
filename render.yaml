@@ -20,6 +20,8 @@ services:
         sync: false
       - key: JWT_SECRET            # genere par Render (long, aleatoire)
         generateValue: true
+      - key: ERASURE_HASH_KEY      # cle des empreintes de la liste de suppression (#103) : ne jamais la changer apres coup
+        generateValue: true
       - key: CORS_ORIGIN           # URL du front Vercel, sans slash final (ex : https://foot-analytics.vercel.app)
         sync: false
       - key: BFF_SECRET            # secret partage avec le front (meme valeur dans Vercel) : adresse IP reelle des visiteurs

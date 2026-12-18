@@ -25,9 +25,10 @@ export default async function ComparateurPage({ searchParams }: { searchParams: 
     );
   }
 
-  const brut = (await api.joueursChampionnat(equipe.id)) as JoueurChamp[];
-  // Seulement ce que le comparateur lit : le reste de la fiche ne quitte pas le serveur.
-  const pool: JoueurChamp[] = brut.map((p) => ({
+  const brut = (await api.joueursChampionnat(equipe.id)) as (JoueurChamp & { moins15?: boolean })[];
+  // Seulement ce que le comparateur lit : le reste de la fiche ne quitte pas le serveur. Un joueur de moins de 15 ans d'un autre
+  // club (que l'API ne nomme que par son prenom et une initiale) n'est pas comparable.
+  const pool: JoueurChamp[] = brut.filter((p) => !p.moins15).map((p) => ({
     id: p.id ?? null, licence: p.licence ?? null, nom: p.nom, prenom: p.prenom ?? null, clubId: p.clubId, poste: p.poste ?? null, numeroFavori: p.numeroFavori ?? null,
     matchs: p.matchs ?? 0, titularisations: p.titularisations ?? 0, minutes: p.minutes ?? 0, buts: p.buts ?? 0, passesDecisives: p.passesDecisives ?? 0,
     cartonsJaunes: p.cartonsJaunes ?? 0, cartonsRouges: p.cartonsRouges ?? 0,

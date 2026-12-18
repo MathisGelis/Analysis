@@ -1,6 +1,14 @@
-// Client du backend NestJS sur openapi-fetch et les types generes (`npm run api:generate`). Navigateur : tout passe par le
-// relais /api/backend (meme origine), qui ajoute le jeton du cookie HttpOnly ; cote serveur : appel direct de l'API.
-// Chaque lecture a un repli sur les donnees de demo si le backend est arrete ; les mutations requierent le backend.
+// src/shared/lib/api.ts
+//
+// Client d'acces au backend NestJS (foot-analytics-api), construit sur openapi-fetch et sur les types generes depuis le
+// contrat OpenAPI (api-schema.ts, `npm run api:generate`).
+// - Dans le navigateur : tout passe par le relais /api/backend du serveur Next (meme origine), qui ajoute le jeton
+//   d'acces du cookie HttpOnly (voir middleware.ts). Le navigateur ne connait ni le jeton ni l'adresse de l'API.
+// - Cote serveur (Server Components) : appel direct de l'API (API_URL, a defaut NEXT_PUBLIC_API_URL), avec le jeton
+//   lu dans le cookie.
+// - Chaque lecture a un repli ("fallback") sur les donnees locales de demo
+//   pour que l'app reste affichable meme si le backend n'est pas demarre.
+// - Les mutations (POST/PATCH/DELETE) requierent le backend.
 
 import createClient from "openapi-fetch";
 
@@ -61,8 +69,13 @@ function raisonApi(corps: any): string {
 }
 
 /**
- * Erreur HTTP de l'API. `corps` garde le JSON renvoye par Nest (ex. `{ code: "BLESSURE_CHEVAUCHANTE", conflits }` sur un
- * 409). Le `message` est la RAISON donnee par l'API ; faute de raison, le message technique (statut + chemin).
+ * Erreur HTTP de l'API. `corps` contient le JSON renvoye par Nest quand il y
+ * en a un (ex. { code: "BLESSURE_CHEVAUCHANTE", conflits: [...] } sur un 409),
+ * pour que l'UI puisse reagir autrement que par un message generique.
+ *
+ * Le `message` est la RAISON donnee par l'API ("Ce match ne concerne pas ton club.") : tout ecran qui affiche
+ * `e.message` explique donc un refus au lieu d'un "API 403 sur /matchs/..." muet. Faute de raison, le message
+ * technique reste (statut + chemin, aussi disponibles en `statut` et `chemin`).
  */
 export class ApiError extends Error {
   constructor(
@@ -199,7 +212,11 @@ async function appelBrut(r: Route, body?: unknown, sansMemo = false): Promise<{ 
   return { response, texteErreur };
 }
 
-/** Lit le corps d'une reponse OK : 204 -> undefined ; corps vide -> `vide` (null par defaut). */
+/**
+ * Lit le corps d'une reponse OK. Gere les cas sans JSON :
+ *  - 204 (delete, no-content) -> undefined
+ *  - corps vide (Nest qui renvoie `null` directement) -> `vide` (null par defaut)
+ */
 async function parseJson<T>(res: Response, vide: T | null = null): Promise<T> {
   if (res.status === 204) return undefined as T;
   const text = await res.text();
@@ -223,8 +240,10 @@ async function req<T>(
   const chemin = r.chemin;
   const lecture = r.methode === "get";
   try {
-    // Une lecture en echec passager (API qui se reveille, coupure, limite de debit) est retentee quelques fois, sans la
-    // memoisation de la requete de page. Jamais pour une ecriture : la rejouer pourrait l'appliquer deux fois.
+    // Une lecture qui echoue pour une raison passagere (API qui se reveille, redemarrage, coupure reseau, limite de debit)
+    // est retentee quelques fois avant d'abandonner : un seul raté ne doit ni vider la page ni afficher l'ecran d'erreur.
+    // Les reprises contournent la memoisation de la requete de page (sinon elles reliraient la meme reponse en echec).
+    // Jamais pour une ecriture : la rejouer pourrait l'appliquer deux fois.
     for (let essai = 0; ; essai++) {
       try {
         const { response: res, texteErreur } = await appelBrut(r, body, essai > 0);
@@ -302,6 +321,12 @@ async function uploadApi<T>(r: Route, fd: FormData): Promise<T> {
 /** Filtre de portee (equipe, saison) : les valeurs vides sont omises de la requete. */
 const portee2 = (p: { equipeId?: string | null; saisonId?: string | null }) =>
   ({ equipeId: p.equipeId || undefined, saisonId: p.saisonId || undefined });
+
+/** Une ligne du registre des demandes de droits (aucun nom, aucun texte libre). */
+export interface DemandeDroitLigne {
+  id: string; reference: string; type: string; objet: string; cibleId: string | null; categorie: string | null;
+  origine: string; statut: string; recueLe: string; echeance: string; traiteeLe: string | null; enRetard: boolean;
+}
 
 export const api = {
   // Clubs
@@ -424,7 +449,7 @@ export const api = {
 
   updateMatch: (id: string, body: Json) =>
     req<Match>(route("patch", "/matchs/{id}", { path: { id } }), { body }),
-  /** Saisir les systemes de jeu d'un match ("" efface) : ouvert a tous pour un dispositif vide. */
+  /** Saisir les systemes de jeu d'un match ("" efface) : ouvert a tous pour un dispositif vide, voir `Match.droits`. */
   updateDispositifs: (id: string, body: { formationDom?: string; formationExt?: string }) =>
     req<Match>(route("patch", "/matchs/{id}/dispositifs", { path: { id } }), { body }),
   createMatch: (body: Json) =>
@@ -433,8 +458,10 @@ export const api = {
   updateRapport: (id: string, body: Json) =>
     req<RapportScouting>(route("patch", "/scouting/{id}", { path: { id } }), { body }),
 
-  // Import FMI (upload multipart) : pas de Content-Type, le navigateur fixe la boundary. recompute=false evite la
-  // reconstruction effectifs/classement a chaque fichier ; en lot, on appelle rebuildDerivation() a la fin.
+  // Import FMI (upload multipart). On n'envoie pas de Content-Type :
+  // le navigateur fixe la boundary multipart lui-meme.
+  // recompute=false : on n'effectue pas la reconstruction effectifs/classement
+  // a chaque fichier (utile en lot, on appelle rebuildDerivation() a la fin).
   importFmi: (file: File, recompute = true) => {
     const fd = new FormData();
     fd.append("file", file);
@@ -477,8 +504,8 @@ export const api = {
     req<SeancePlanifiee>(route("patch", "/planning-seances/{id}", { path: { id } }), { body }),
   supprimerSeancePlanifiee: (id: string) => req<{ ok: boolean }>(route("delete", "/planning-seances/{id}", { path: { id } })),
 
-  // Reconstruit effectifs (tous clubs) + classement en tache de fond suivie jusqu'a la fin : une requete de plus de 2 minutes
-  // serait coupee par le relais Vercel.
+  // Reconstruit effectifs (tous clubs) + classement, en tache de fond suivie jusqu'a la fin (voir
+  // features/fmi/lib/reconstruction.ts : une requete de plus de 2 minutes serait coupee par le relais Vercel).
   rebuildDerivation: () => reconstruire({
     lancer: () => req<EtatReconstruction>(route("post", "/derivation/rebuild/tache")),
     lire: (id) => req<EtatReconstruction>(route("get", "/derivation/rebuild/tache/{id}", { path: { id } })),
@@ -688,6 +715,30 @@ export const api = {
     req<PageJournal>(route("get", "/audit", {
       query: { ...filtres, page: filtres.page?.toString(), parPage: filtres.parPage?.toString() },
     })),
+
+  /* ---- Droits des personnes (admin) ---- */
+  droitsChercher: (type: "joueurs" | "comptes", q: string) =>
+    req<{ id: string; nom: string; prenom: string | null; clubId: string | null; reference: string | null; anonymise?: boolean }[]>(
+      route("post", type === "joueurs" ? "/droits/joueurs/recherche" : "/droits/comptes/recherche"),
+      { body: { q } },
+    ),
+  droitsExporter: (type: "joueurs" | "comptes", id: string) =>
+    req<Record<string, unknown>>(route("get", type === "joueurs" ? "/droits/joueurs/{id}/export" : "/droits/comptes/{id}/export", { path: { id } })),
+  droitsEffacer: (type: "joueurs" | "comptes", id: string, simulation: boolean) =>
+    req<{ simulation: boolean; bilan: Record<string, number> }>(
+      route("post", type === "joueurs" ? "/droits/joueurs/{id}/effacement" : "/droits/comptes/{id}/effacement", { path: { id } }),
+      { body: { simulation } },
+    ),
+
+  /* ---- Demandes de droits et signalements ---- */
+  signalerErreurJoueur: (joueurId: string, categorie: string) =>
+    req<{ reference: string }>(route("post", "/demandes-droits/signalements"), { body: { joueurId, categorie } }),
+  demandesDroits: (statut?: "recue" | "en_cours" | "traitee" | "refusee") =>
+    req<DemandeDroitLigne[]>(route("get", "/demandes-droits", statut ? { query: { statut } } : {})),
+  enregistrerDemandeDroit: (type: string, objet: string, cibleId?: string) =>
+    req<DemandeDroitLigne>(route("post", "/demandes-droits"), { body: { type, objet, ...(cibleId ? { cibleId } : {}) } }),
+  changerStatutDemande: (id: string, statut: string) =>
+    req<DemandeDroitLigne>(route("patch", "/demandes-droits/{id}", { path: { id } }), { body: { statut } }),
 
   /* ---- Utilisateurs (admin) ---- */
   utilisateurs: () => req<any[]>(route("get", "/utilisateurs"), { fallback: [] }),

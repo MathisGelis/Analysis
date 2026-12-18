@@ -27,14 +27,21 @@ describe("BlessuresService - chevauchements", () => {
     const tentative = svc.create({ ...mars, localisation: "Epaule gauche", dateDebut: "2026-03-20", retourEstime: "2026-04-10" });
     await expect(tentative).rejects.toBeInstanceOf(ConflictException);
     await expect(tentative).rejects.toMatchObject({
-      response: { code: "BLESSURE_CHEVAUCHANTE", conflits: [expect.objectContaining({ memeZone: false })] },
+      response: {
+        code: "BLESSURE_CHEVAUCHANTE",
+        conflits: [expect.objectContaining({ dateDebut: "2026-03-01", statut: expect.any(String) })],
+      },
     });
   });
 
-  it("signale memeZone quand la localisation est identique (probable doublon)", async () => {
+  it("le conflit ne rend jamais la zone de la blessure existante (ni de quoi la deviner)", async () => {
     await svc.create(mars);
-    await expect(svc.create({ ...mars, dateDebut: "2026-03-10", retourEstime: "2026-03-12" })).rejects.toMatchObject({
-      response: { conflits: [expect.objectContaining({ memeZone: true })] },
+    const tentative = svc.create({ ...mars, dateDebut: "2026-03-10", retourEstime: "2026-03-12" });
+    await expect(tentative).rejects.toBeInstanceOf(ConflictException);
+    await tentative.catch((e) => {
+      const conflit = e.getResponse().conflits[0];
+      expect(Object.keys(conflit).sort()).toEqual(["dateDebut", "id", "retourEstime", "statut"]);
+      expect(JSON.stringify(conflit)).not.toContain(mars.localisation as string);
     });
   });
 
@@ -66,8 +73,8 @@ describe("BlessuresService - chevauchements", () => {
 
   it("modifier une blessure ne la compare pas a elle-meme", async () => {
     const b = await svc.create(mars);
-    const maj = await svc.update(b.id, { details: "IRM prevu", retourEstime: "2026-04-05" });
-    expect(maj.details).toBe("IRM prevu");
+    const maj = await svc.update(b.id, { gravite: "Moyenne", retourEstime: "2026-04-05" });
+    expect(maj.gravite).toBe("Moyenne");
   });
 
   it("modifier une blessure vers une periode qui en chevauche une autre est refuse", async () => {

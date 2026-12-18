@@ -1,5 +1,12 @@
-// Rapport d'analyse d'equipe (/api/analyse/club/:clubId?equipeId=&saisonId=), restreint a l'equipe du club consultee sur
-// la saison choisie. Les constats sont ecrits par le moteur de tendances cote serveur.
+// src/features/analyse/components/RapportEquipePage.tsx
+//
+// Rapport d'analyse d'equipe genere depuis le backend
+// (/api/analyse/club/:clubId?equipeId=&saisonId=), restreint a l'equipe du club
+// consultee sur la saison choisie dans le selecteur.
+//
+// Lecture en trois temps : ce qu'il faut retenir (constats ecrits par le moteur de
+// tendances), les courbes de dynamique (forme, attaque, defense, lieux, adversaires,
+// discipline), puis le detail de l'effectif (joueurs cles, rotation, compo, staff, impact).
 
 import { Abr, LegendeColonnes } from "@/shared/ui/LegendeColonnes";
 import { notFound } from "next/navigation";
@@ -21,6 +28,7 @@ import { DonutStat } from "@/shared/ui/Charts";
 import { OngletsDossier } from "@/features/rapports/components/OngletsDossier";
 import { verdictPage } from "@/features/shell/lib/garde-page";
 import { AideDecision } from "@/features/legal/components/AideDecision";
+import { InfoScore } from "@/features/transparence/components/InfoScore";
 
 import { CourbeGlissante } from "./CourbeGlissante";
 import { InsightsGrid } from "./InsightsGrid";
@@ -111,11 +119,11 @@ export default async function RapportEquipe({
           </div>
         </div>
         <div className="col-span-12 lg:col-span-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <ScoreCard label="Danger" note="menace de l'équipe" value={rapport.scoreDanger}
+          <ScoreCard label="Danger" info="danger" note="menace de l'équipe" value={rapport.scoreDanger}
             icon={<Flame size={14}/>} color="rgb(var(--danger))" />
-          <ScoreCard label="Chaos" note="instabilité du onze" value={rapport.scoreChaos}
+          <ScoreCard label="Chaos" info="chaos" note="instabilité du onze" value={rapport.scoreChaos}
             icon={<RotateCcw size={14}/>} color="rgb(var(--amber))" />
-          <ScoreCard label="Fatigue" note={niveauFatigueEquipe ? `${LIBELLE_NIVEAU[niveauFatigueEquipe]} · titulaires` : "titulaires types"} value={rapport.fatigueMoy}
+          <ScoreCard label="Fatigue" info="fatigue" note={niveauFatigueEquipe ? `${LIBELLE_NIVEAU[niveauFatigueEquipe]} · titulaires` : "titulaires types"} value={rapport.fatigueMoy}
             absent="Mesure du moment : disponible sur la saison en cours, avec des séances ou des matchs récents."
             icon={<Activity size={14}/>} color={niveauFatigueEquipe ? COULEUR_NIVEAU[niveauFatigueEquipe] : "rgb(var(--accent))"} />
           <ScoreCard label="Dynamique" note={jugeable ? t.forme.libelle : "trop tôt"} value={t.forme.score}
@@ -295,6 +303,7 @@ export default async function RapportEquipe({
           <div className="h-section mb-3 flex items-center gap-2">
             <Award size={11} className="text-accent"/>
             Joueurs clés
+            <InfoScore id="impact" />
             <span className="text-[10px] text-faint normal-case font-normal tracking-normal ml-1">
               (titulaires réguliers à fort impact positif)
             </span>
@@ -342,15 +351,16 @@ export default async function RapportEquipe({
         <section className="panel p-5">
           <div className="h-section mb-3 flex items-center gap-2">
             <TrendingDown size={11} className="text-danger"/>
-            Maillons faibles
+            Joueurs associés à moins de points
+            <InfoScore id="impact" />
             <span className="text-[10px] text-faint normal-case font-normal tracking-normal ml-1">
-              (titulaires réguliers dont la présence coûte des points à l'équipe)
+              (titulaires réguliers, quand l'équipe marque moins de points avec eux)
             </span>
           </div>
           <p className="text-[11px] text-faint mb-3">
-            Ces joueurs ont joué au moins la moitié des matchs, mais l'équipe
-            obtient en moyenne MOINS de points quand ils sont sur le terrain.
-            À traiter en priorité (forme, rôle tactique, rôle mental).
+            Ces joueurs ont joué au moins la moitié des matchs, et l'équipe obtient en moyenne moins de points quand ils sont sur
+            le terrain. C&apos;est une corrélation sur peu de matchs, pas un jugement sur le joueur : adversaires, blessures et hasard
+            pèsent aussi. Un point de départ pour en parler avec lui, pas une conclusion.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {rapport.impactsFaibles.map((j: any) => (
@@ -718,13 +728,14 @@ function Section({
 }
 
 function ScoreCard({
-  label, note, value, icon, color, absent,
-}: { label: string; note: string; value: number | null; icon: React.ReactNode; color: string; absent?: string }) {
+  label, note, value, icon, color, absent, info,
+}: { label: string; note: string; value: number | null; icon: React.ReactNode; color: string; absent?: string; info?: string }) {
   return (
     <div className="stat-tile flex flex-col items-center justify-center gap-2 !px-2">
       <div className="stat-label flex items-center gap-1">
         <span style={{ color }}>{icon}</span>
         {label}
+        {info && <InfoScore id={info} />}
       </div>
       {value === null ? (
         <div className="grid h-[72px] w-[72px] place-items-center rounded-full border-2 border-dashed border-line2 font-display text-xl font-bold text-faint"

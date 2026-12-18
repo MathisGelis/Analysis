@@ -788,6 +788,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/demandes-droits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DemandesDroits_lister"];
+        put?: never;
+        post: operations["DemandesDroits_enregistrer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/demandes-droits/signalements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DemandesDroits_signaler"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/demandes-droits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["DemandesDroits_changerStatut"];
+        trace?: never;
+    };
     "/derivation/classement": {
         parameters: {
             query?: never;
@@ -1006,6 +1054,102 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["Direct_rouvrir"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/droits/comptes/recherche": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Droits_comptes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/droits/comptes/{id}/effacement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Droits_effacerCompte"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/droits/comptes/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Droits_exportCompte"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/droits/joueurs/recherche": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Droits_joueurs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/droits/joueurs/{id}/effacement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Droits_effacerJoueur"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/droits/joueurs/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Droits_exportJoueur"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2090,7 +2234,6 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             dateDebut: string;
-            details: string;
             gravite: string;
             id: string;
             joueurId: string;
@@ -2333,6 +2476,7 @@ export interface components {
             dispositifs: "libre" | "renseigner";
             modifier: boolean;
         };
+        EffacementDto: Record<string, never>;
         ElementSchemaDto: {
             /** @description Orientation in degrees: 0, 45, 90 or 135 (but, minibut, echelle) */
             angle?: number;
@@ -2345,6 +2489,13 @@ export interface components {
             x2?: number;
             y: number;
             y2?: number;
+        };
+        EnregistrerDemandeDto: {
+            cibleId?: string;
+            /** @enum {string} */
+            objet: "joueur" | "compte" | "score" | "feuille-match" | "autre";
+            /** @enum {string} */
+            type: "acces" | "rectification" | "effacement" | "opposition" | "contestation";
         };
         EnregistrerExerciceDto: {
             categories: ("U6-U7" | "U8-U9" | "U10-U11" | "U12-U13" | "U14-U15" | "U16-U17" | "U18-U19" | "Seniors" | "Vétérans")[];
@@ -2622,6 +2773,10 @@ export interface components {
             login: string;
             password: string;
         };
+        MajDemandeDto: {
+            /** @enum {string} */
+            statut: "recue" | "en_cours" | "traitee" | "refusee";
+        };
         Match: {
             arbitre: string;
             arbitres: components["schemas"]["ArbitreMatch"][];
@@ -2795,6 +2950,7 @@ export interface components {
         RechercheCoachDto: {
             q: string;
         };
+        RechercheDroitsDto: Record<string, never>;
         RechercheDto: {
             q: string;
         };
@@ -2836,6 +2992,11 @@ export interface components {
             refreshToken: string | null;
             token: string;
             user: components["schemas"]["ProfilUtilisateurDto"];
+        };
+        SignalerErreurDto: {
+            /** @enum {string} */
+            categorie: "identite" | "poste" | "statistiques" | "cartons" | "score" | "autre";
+            joueurId: string;
         };
         SousThemeDto: {
             id: string;
@@ -2969,13 +3130,15 @@ export interface components {
         };
         UpsertBlessureDto: {
             dateDebut?: string;
-            details?: string;
             forcer?: boolean;
-            gravite?: string;
+            /** @enum {string} */
+            gravite?: "Legere" | "Moyenne" | "Grave";
             joueurId: string;
-            localisation?: string;
+            /** @enum {string} */
+            localisation?: "Tete" | "Cou" | "Epaule gauche" | "Epaule droite" | "Torse" | "Dos" | "Cotes" | "Abdomen" | "Bras gauche" | "Bras droit" | "Coude gauche" | "Coude droit" | "Poignet gauche" | "Poignet droit" | "Main gauche" | "Main droite" | "Hanche gauche" | "Hanche droite" | "Bassin" | "Aine" | "Cuisse gauche" | "Cuisse droite" | "Ischio-jambier gauche" | "Ischio-jambier droit" | "Quadriceps gauche" | "Quadriceps droit" | "Adducteurs" | "Genou gauche" | "Genou droit" | "Mollet gauche" | "Mollet droit" | "Tibia gauche" | "Tibia droit" | "Cheville gauche" | "Cheville droite" | "Pied gauche" | "Pied droit" | "Talon gauche" | "Talon droit" | "Epaule" | "Bras" | "Coude" | "Poignet" | "Main" | "Hanche" | "Cuisse" | "Ischio-jambier" | "Quadriceps" | "Genou" | "Mollet" | "Tibia" | "Cheville" | "Pied" | "Talon";
             retourEstime?: string;
-            statut?: string;
+            /** @enum {string} */
+            statut?: "Indisponible" | "Reprise" | "Retabli";
         };
         UpsertClubDto: {
             abbr?: string;
@@ -3236,7 +3399,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
             };
         };
     };
@@ -4447,6 +4612,98 @@ export interface operations {
             };
         };
     };
+    DemandesDroits_lister: {
+        parameters: {
+            query?: {
+                statut?: "recue" | "en_cours" | "traitee" | "refusee";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    DemandesDroits_enregistrer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnregistrerDemandeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    DemandesDroits_signaler: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignalerErreurDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    DemandesDroits_changerStatut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MajDemandeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
     Derivation_classement: {
         parameters: {
             query?: never;
@@ -4773,6 +5030,144 @@ export interface operations {
             header?: never;
             path: {
                 matchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Droits_comptes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RechercheDroitsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Droits_effacerCompte: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EffacementDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Droits_exportCompte: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Droits_joueurs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RechercheDroitsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Droits_effacerJoueur: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EffacementDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Droits_exportJoueur: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
             };
             cookie?: never;
         };

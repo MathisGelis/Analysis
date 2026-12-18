@@ -1,3 +1,5 @@
+// src/middleware.ts
+//
 // Middleware execute AVANT tout rendu de page et devant le relais vers l'API. Quatre responsabilites :
 //
 // 0. Content-Security-Policy par nonce sur chaque page (voir shared/lib/securite-http.ts) : le nonce est transmis aux
@@ -34,7 +36,7 @@ import type { Club, Equipe, Saison } from "@/shared/lib/types";
 
 const PREFIXE_RELAIS = "/api/backend";
 /** Pages ouvertes sans session (la CSP s'y applique quand meme). */
-const PAGES_PUBLIQUES = ["/login", "/change-password", "/confidentialite", "/mentions-legales", "/cgu", "/saisie"];
+const PAGES_PUBLIQUES = ["/login", "/change-password", "/confidentialite", "/mentions-legales", "/cgu", "/transparence-scores", "/joueurs-et-parents", "/saisie"];
 
 // Toutes les pages et le relais vers l'API. Pas les autres routes internes ni les fichiers statiques, dont ceux de
 // l'application installable (manifeste, service worker, page hors ligne, icones) : le navigateur les lit sans session.

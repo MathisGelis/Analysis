@@ -1,5 +1,12 @@
 "use client";
-// Liste editable de blessures (ajout, modification, suppression), pour une fiche joueur (joueurId fixe) ou la page /medical.
+// src/features/medical/components/BlessuresEditeur.tsx
+//
+// Liste editable de blessures, avec boutons ajouter / modifier / supprimer.
+// Utilise depuis :
+//  - l'onglet "Medical" d'une fiche joueur (joueurId fixe)
+//  - la page /medical globale (toutes les blessures, joueurs varies)
+//
+// Garde son etat en memoire et se rafraichit apres chaque mutation.
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -19,7 +26,6 @@ interface Blessure {
   dateDebut?: string | null;
   retourEstime?: string | null;
   statut?: string | null;
-  details?: string | null;
 }
 
 interface JoueurLite {
@@ -120,7 +126,7 @@ export function BlessuresEditeur({
                 <Dumbbell size={14} className={`mt-1 ${enCours ? "text-danger" : "text-faint"}`}/>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-sm">{b.localisation ?? "Indéterminée"}</span>
+                    <span className="font-semibold text-sm">{b.localisation ?? "Blessure (zone réservée aux référents)"}</span>
                     <span className={`badge text-[10px] ${
                       enCours ? "badge-danger" : ""
                     }`}>{b.statut ?? "—"}</span>
@@ -142,11 +148,6 @@ export function BlessuresEditeur({
                     Du {b.dateDebut ?? "—"}
                     {b.retourEstime ? ` · Retour ${b.retourEstime}` : ""}
                   </div>
-                  {b.details && (
-                    <div className="text-[11px] text-faint mt-1 italic">
-                      « {b.details} »
-                    </div>
-                  )}
                 </div>
                 <div className="flex gap-1 shrink-0">
                   <button onClick={() => openEdit(b)} aria-label="Modifier la blessure" title="Modifier"

@@ -1,6 +1,12 @@
-// Rapport PRE-MATCH : tout ce qu'il faut savoir sur l'adversaire en une reponse, assemble de briques existantes
-// (rapport d'equipe, classement, arbitres). Aucune donnee inventee : chaque piste cite son chiffre.
-// `equipeId` : MON equipe (donc saison et championnat) ; `adversaireId` : le CLUB adverse.
+// src/features/analyse/prematch.service.ts
+//
+// Rapport PRE-MATCH : tout ce qu'il faut savoir sur l'adversaire avant le coup d'envoi, en une
+// reponse (chiffres compares des deux equipes, face-a-face, constats, joueurs a surveiller, arbitre,
+// pistes pour le match). Il assemble des briques qui existent deja (rapport d'equipe, classement,
+// profils d'arbitres) : aucune donnee n'est inventee, chaque piste cite son chiffre.
+//
+//   GET /api/analyse/prematch?equipeId=&adversaireId=[&matchId=]
+//   equipeId : MON equipe (donc la saison et le championnat) ; adversaireId : le CLUB adverse.
 
 import { BadRequestException, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -244,8 +250,8 @@ export class PrematchService {
 
     const face = await this.historiqueFace(monEquipe, advClub.id);
 
-    // Rapport detaille de l'adversaire (sur ma saison, et son equipe de ma poule si on la connait), sans ses donnees privees
-    // (fatigue de ses joueurs).
+    // Rapport detaille de l'adversaire (sur ma saison, et son equipe de ma poule si on la connait). Un autre club : sans
+    // ses donnees privees (fatigue de ses joueurs), voir acces/visibilite.ts.
     const rap = await this.analyse.rapportClub(
       advClub.id,
       { equipeId: advEquipe?.id, saisonId: monEquipe.saisonId ?? undefined },
@@ -437,8 +443,10 @@ export class PrematchService {
     matchId: string | null,
     pages: readonly PageRapport[],
     format: "pptx" | "pdf" = "pptx",
+    /** Le filtre de visibilite du compte (un fichier ne passe pas par l'intercepteur) : voir acces/filtre-compte.ts. */
+    filtrer: <T>(corps: T) => Promise<T> = async (corps) => corps,
   ): Promise<{ fichier: Uint8Array; nom: string }> {
-    const rapport = await this.rapport(equipeId, adversaireClubId, matchId);
+    const rapport = await filtrer(await this.rapport(equipeId, adversaireClubId, matchId));
     const pptx = genererRapportPptx(lireModele(), contenuRapport(rapport), pages);
     const fichier = format === "pdf" ? await pdfDepuisPptx(pptx) : pptx;
     const adversaire = rapport.adversaire.clubNom

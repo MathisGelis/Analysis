@@ -1,8 +1,13 @@
+// src/features/joueurs/components/FatiguePanel.tsx
+//
 // Fatigue d'un joueur, expliquee : le score, son niveau et les quatre facteurs qui le composent
 // (charge de la semaine, efforts des derniers jours, matchs recents, vulnerabilite), avec la
 // part de chacun. On montre POURQUOI un joueur est fatigue, pas seulement un nombre.
 
 import { AlertTriangle, Info } from "lucide-react";
+
+import { InfoScore } from "@/features/transparence/components/InfoScore";
+import { ProvenanceBadge } from "@/features/transparence/components/ProvenanceBadge";
 
 import {
   estEstimation, FOND_NIVEAU, LIBELLE_NIVEAU, niveauFatigue, PASTILLE_NIVEAU, TEXTE_NIVEAU,
@@ -37,6 +42,8 @@ export function FatiguePanel({
         <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${PASTILLE_NIVEAU[niveau]}`}>
           {LIBELLE_NIVEAU[niveau]}
         </span>
+        <ProvenanceBadge provenance="estimation" />
+        <InfoScore id="fatigue" />
         {estEstimation(detail) && (
           <span className="badge" title="Calculé sur les matchs seuls, ou avec moins de 2 semaines d'historique">Estimation</span>
         )}

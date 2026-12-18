@@ -56,6 +56,41 @@ sur("migrations Postgres", () => {
     expect(upQueries.map((q) => q.query)).toEqual([]);
   });
 
+  it("SanteSansTexteLibre : les valeurs libres d'une blessure reviennent aux listes, le commentaire disparait", async () => {
+    await ds.runMigrations();
+    await ds.undoLastMigration(); // EffacementsJoueurs (posee apres)
+    await ds.undoLastMigration(); // DemandesDroits (posee apres)
+    await ds.undoLastMigration(); // revient avant SanteSansTexteLibre : la colonne `details` existe de nouveau
+    const ajouter = (id: string, loc: string | null, gravite: string | null, statut: string | null, details: string | null) =>
+      ds.query(
+        `INSERT INTO "blessures" ("id", "joueur_id", "localisation", "gravite", "statut", "details") VALUES ($1, 'j1', $2, $3, $4, $5)`,
+        [id, loc, gravite, statut, details],
+      );
+    await ajouter("b1", "Ligament croise gauche", "moderee", "Reprise course", "rupture, IRM prevue");
+    await ajouter("b2", "Menisque droit", "Legere", "Retabli", null);
+    await ajouter("b3", "cheville", "Moyenne", "Indisponible", null);
+    await ajouter("b4", "Cuisse \u00b7 myoaponevrotique", "tres grave", "n'importe quoi", null);
+    await ajouter("b5", "Epaule gauche", "Grave", "Suspendu", null);
+    await ajouter("b6", "Genou", null, null, null);
+
+    await ds.runMigrations();
+
+    const lignes: { id: string; localisation: string | null; gravite: string | null; statut: string | null }[] = await ds.query(
+      `SELECT "id", "localisation", "gravite", "statut" FROM "blessures" ORDER BY "id"`,
+    );
+    const par = Object.fromEntries(lignes.map((l) => [l.id, l]));
+    expect(par.b1).toMatchObject({ localisation: "Genou gauche", gravite: "Moyenne", statut: "Reprise" }); // diagnostic -> genou
+    expect(par.b2).toMatchObject({ localisation: "Genou droit", gravite: "Legere", statut: "Retabli" });
+    expect(par.b3).toMatchObject({ localisation: "Cheville", gravite: "Moyenne", statut: "Indisponible" }); // casse corrigee
+    expect(par.b4).toMatchObject({ localisation: null, gravite: null, statut: "Indisponible" }); // texte libre efface
+    expect(par.b5).toMatchObject({ localisation: "Epaule gauche", gravite: "Grave", statut: "Suspendu" }); // statut de l'application garde
+    expect(par.b6).toMatchObject({ localisation: "Genou", gravite: null, statut: null });
+    const colonnes: { column_name: string }[] = await ds.query(
+      `SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'blessures'`,
+    );
+    expect(colonnes.map((c) => c.column_name)).not.toContain("details");
+  });
+
   it("chaque table est verrouillee : RLS active, aucun privilege pour anon ni authenticated", async () => {
     await ds.runMigrations();
 

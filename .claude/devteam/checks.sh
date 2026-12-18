@@ -30,6 +30,17 @@ run_step "unit tests (front)" "cd foot-analytics-fullstack/foot-analytics-web &&
 run_step "unit tests (parser)" "cd foot-analytics-fullstack/foot-analytics-api/parser && { [ -x .venv/bin/pytest ] && .venv/bin/pytest tests || pytest tests; }"
 # ----------------------------------------------------------------------------
 
+# Optional: the doc-fiable plugin checks comments and docs changed since the base branch.
+DOC_FIABLE=""
+for c in .claude/skills/doc-fiable/cli.mjs "$HOME/.claude/skills/doc-fiable/cli.mjs"; do
+  if [ -f "$c" ]; then DOC_FIABLE="$c"; break; fi
+done
+if [ -n "$DOC_FIABLE" ] && command -v node >/dev/null 2>&1; then
+  BASE=develop
+  if git rev-parse --verify --quiet origin/develop >/dev/null; then BASE=origin/develop; fi
+  run_step "doc-fiable" "node '$DOC_FIABLE' check --base $BASE"
+fi
+
 if [ -n "$FAILED" ]; then
   printf '\nFAILED:%s\n' "$FAILED"
   exit 1

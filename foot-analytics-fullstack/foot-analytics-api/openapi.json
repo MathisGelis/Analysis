@@ -196,9 +196,6 @@
           "dateDebut": {
             "type": "string"
           },
-          "details": {
-            "type": "string"
-          },
           "gravite": {
             "type": "string"
           },
@@ -227,7 +224,6 @@
           "dateDebut",
           "retourEstime",
           "statut",
-          "details",
           "createdAt"
         ],
         "type": "object"
@@ -850,6 +846,7 @@
             "type": "string"
           },
           "theme": {
+            "maxLength": 120,
             "type": "string"
           },
           "total": {
@@ -868,7 +865,7 @@
             "type": "string"
           },
           "commentaire": {
-            "maxLength": 2000,
+            "maxLength": 200,
             "type": "string"
           },
           "dateNaissance": {
@@ -945,7 +942,7 @@
             "type": "string"
           },
           "commentaire": {
-            "maxLength": 2000,
+            "maxLength": 200,
             "type": "string"
           },
           "dateNaissance": {
@@ -1168,6 +1165,10 @@
         ],
         "type": "object"
       },
+      "EffacementDto": {
+        "properties": {},
+        "type": "object"
+      },
       "ElementSchemaDto": {
         "properties": {
           "angle": {
@@ -1200,6 +1201,40 @@
           "t",
           "x",
           "y"
+        ],
+        "type": "object"
+      },
+      "EnregistrerDemandeDto": {
+        "properties": {
+          "cibleId": {
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "type": "string"
+          },
+          "objet": {
+            "enum": [
+              "joueur",
+              "compte",
+              "score",
+              "feuille-match",
+              "autre"
+            ],
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "acces",
+              "rectification",
+              "effacement",
+              "opposition",
+              "contestation"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "objet"
         ],
         "type": "object"
       },
@@ -1435,6 +1470,7 @@
             "type": "string"
           },
           "notes": {
+            "maxLength": 600,
             "nullable": true,
             "type": "string"
           },
@@ -2461,6 +2497,23 @@
         ],
         "type": "object"
       },
+      "MajDemandeDto": {
+        "properties": {
+          "statut": {
+            "enum": [
+              "recue",
+              "en_cours",
+              "traitee",
+              "refusee"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "statut"
+        ],
+        "type": "object"
+      },
       "Match": {
         "properties": {
           "arbitre": {
@@ -2896,7 +2949,7 @@
       "NoteJoueurDto": {
         "properties": {
           "commentaire": {
-            "maxLength": 500,
+            "maxLength": 300,
             "nullable": true,
             "type": "string"
           },
@@ -3206,6 +3259,10 @@
         ],
         "type": "object"
       },
+      "RechercheDroitsDto": {
+        "properties": {},
+        "type": "object"
+      },
       "RechercheDto": {
         "properties": {
           "q": {
@@ -3361,6 +3418,30 @@
           "refreshToken",
           "expiresIn",
           "user"
+        ],
+        "type": "object"
+      },
+      "SignalerErreurDto": {
+        "properties": {
+          "categorie": {
+            "enum": [
+              "identite",
+              "poste",
+              "statistiques",
+              "cartons",
+              "score",
+              "autre"
+            ],
+            "type": "string"
+          },
+          "joueurId": {
+            "maxLength": 80,
+            "type": "string"
+          }
+        },
+        "required": [
+          "joueurId",
+          "categorie"
         ],
         "type": "object"
       },
@@ -3619,7 +3700,7 @@
             "type": "string"
           },
           "commentaire": {
-            "maxLength": 2000,
+            "maxLength": 200,
             "type": "string"
           },
           "dateNaissance": {
@@ -3833,26 +3914,88 @@
           "dateDebut": {
             "type": "string"
           },
-          "details": {
-            "maxLength": 2000,
-            "type": "string"
-          },
           "forcer": {
             "type": "boolean"
           },
           "gravite": {
+            "enum": [
+              "Legere",
+              "Moyenne",
+              "Grave"
+            ],
             "type": "string"
           },
           "joueurId": {
             "type": "string"
           },
           "localisation": {
+            "enum": [
+              "Tete",
+              "Cou",
+              "Epaule gauche",
+              "Epaule droite",
+              "Torse",
+              "Dos",
+              "Cotes",
+              "Abdomen",
+              "Bras gauche",
+              "Bras droit",
+              "Coude gauche",
+              "Coude droit",
+              "Poignet gauche",
+              "Poignet droit",
+              "Main gauche",
+              "Main droite",
+              "Hanche gauche",
+              "Hanche droite",
+              "Bassin",
+              "Aine",
+              "Cuisse gauche",
+              "Cuisse droite",
+              "Ischio-jambier gauche",
+              "Ischio-jambier droit",
+              "Quadriceps gauche",
+              "Quadriceps droit",
+              "Adducteurs",
+              "Genou gauche",
+              "Genou droit",
+              "Mollet gauche",
+              "Mollet droit",
+              "Tibia gauche",
+              "Tibia droit",
+              "Cheville gauche",
+              "Cheville droite",
+              "Pied gauche",
+              "Pied droit",
+              "Talon gauche",
+              "Talon droit",
+              "Epaule",
+              "Bras",
+              "Coude",
+              "Poignet",
+              "Main",
+              "Hanche",
+              "Cuisse",
+              "Ischio-jambier",
+              "Quadriceps",
+              "Genou",
+              "Mollet",
+              "Tibia",
+              "Cheville",
+              "Pied",
+              "Talon"
+            ],
             "type": "string"
           },
           "retourEstime": {
             "type": "string"
           },
           "statut": {
+            "enum": [
+              "Indisponible",
+              "Reprise",
+              "Retabli"
+            ],
             "type": "string"
           }
         },
@@ -4474,6 +4617,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -6576,6 +6726,162 @@
         ]
       }
     },
+    "/demandes-droits": {
+      "get": {
+        "operationId": "DemandesDroits_lister",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "statut",
+            "required": false,
+            "schema": {
+              "enum": [
+                "recue",
+                "en_cours",
+                "traitee",
+                "refusee"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DemandesDroits"
+        ]
+      },
+      "post": {
+        "operationId": "DemandesDroits_enregistrer",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnregistrerDemandeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DemandesDroits"
+        ]
+      }
+    },
+    "/demandes-droits/signalements": {
+      "post": {
+        "operationId": "DemandesDroits_signaler",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignalerErreurDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DemandesDroits"
+        ]
+      }
+    },
+    "/demandes-droits/{id}": {
+      "patch": {
+        "operationId": "DemandesDroits_changerStatut",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MajDemandeDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "DemandesDroits"
+        ]
+      }
+    },
     "/derivation/classement": {
       "post": {
         "operationId": "Derivation_classement",
@@ -7143,6 +7449,238 @@
         ],
         "tags": [
           "Direct"
+        ]
+      }
+    },
+    "/droits/comptes/recherche": {
+      "post": {
+        "operationId": "Droits_comptes",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RechercheDroitsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Droits"
+        ]
+      }
+    },
+    "/droits/comptes/{id}/effacement": {
+      "post": {
+        "operationId": "Droits_effacerCompte",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EffacementDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Droits"
+        ]
+      }
+    },
+    "/droits/comptes/{id}/export": {
+      "get": {
+        "operationId": "Droits_exportCompte",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Droits"
+        ]
+      }
+    },
+    "/droits/joueurs/recherche": {
+      "post": {
+        "operationId": "Droits_joueurs",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RechercheDroitsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Droits"
+        ]
+      }
+    },
+    "/droits/joueurs/{id}/effacement": {
+      "post": {
+        "operationId": "Droits_effacerJoueur",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EffacementDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Droits"
+        ]
+      }
+    },
+    "/droits/joueurs/{id}/export": {
+      "get": {
+        "operationId": "Droits_exportJoueur",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultatLibreDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Droits"
         ]
       }
     },

@@ -1,3 +1,4 @@
+// src/features/joueurs/components/JoueurPage.tsx
 // Fiche joueur 100% dynamique : donnees, fatigue (charge d'entrainement +
 // charge en match), charge des seances et historique de matchs viennent tous de l'API.
 
@@ -20,7 +21,9 @@ import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { BlessuresEditeur } from "@/features/medical/components/BlessuresEditeur";
 
 import { JoueurEditButton } from "./JoueurEditButton";
+import { InfoScore } from "@/features/transparence/components/InfoScore";
 import { FatiguePanel, FatigueLegende } from "./FatiguePanel";
+import { SignalerErreur } from "./SignalerErreur";
 import { TerrainPostes } from "./TerrainPostes";
 import { HistoriqueClub } from "./HistoriqueClub";
 import { JoueurTabs } from "./JoueurTabs";
@@ -139,7 +142,7 @@ export default async function JoueurPage({
         </div>
 
         <div className="relative col-span-12 grid grid-cols-1 gap-3 min-[480px]:grid-cols-3 md:col-span-6">
-          <Card label="Fatigue" big={
+          <Card label="Fatigue" info="fatigue" big={
             fatigue != null && niveau ? (
               <div className="flex flex-col items-center gap-1">
                 <DonutStat value={fatigue} size={96} stroke={9} color={COULEUR_NIVEAU[niveau]} label="/ 100" />
@@ -154,7 +157,9 @@ export default async function JoueurPage({
                 : "Pas de charge récente"} />
             )
           } />
-          <Card label="Note moyenne" big={
+          {/* La note est une evaluation calculee par l'app : reservee au club du joueur. */}
+          {j.clubId === clubProprId && (
+            <Card label="Note moyenne" info="note" big={
             totaux.noteMoyenne != null ? (
               <div className="font-display text-5xl font-black text-accent">
                 {totaux.noteMoyenne.toFixed(1)}
@@ -163,7 +168,8 @@ export default async function JoueurPage({
               <Indisponible pourquoi="Aucun match cette saison" />
             )
           } />
-          <Card label="Charge 7 jours" big={
+          )}
+          <Card label="Charge 7 jours" info="acwr" big={
             saisonActive && j.chargeAcute7j != null ? (
               <div className="flex flex-col items-center">
                 <div className="font-display text-4xl font-black tabular-nums text-ink">{Math.round(j.chargeAcute7j)}</div>
@@ -230,16 +236,19 @@ export default async function JoueurPage({
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               <Kpi label="Cartons jaunes" value={totaux.cartonsJaunes} icon={<span className="w-2.5 h-3 bg-amber rounded-sm"/>}/>
               <Kpi label="Cartons rouges" value={totaux.cartonsRouges} icon={<span className="w-2.5 h-3 bg-danger rounded-sm"/>}/>
-              <Kpi
-                label="Indice discipline"
-                value={`${discipline}/100`}
-                icon={<AlertTriangle size={14}/>}
-                accent={
-                  discipline >= 80 ? "accent"
-                  : discipline >= 60 ? "amber"
-                  : "danger"
-                }
-              />
+              {/* Indice calcule par l'app : une evaluation, reservee au club du joueur (les cartons restent des faits visibles de tous). */}
+              {j.clubId === clubProprId && (
+                <Kpi
+                  label="Indice discipline"
+                  value={`${discipline}/100`}
+                  icon={<AlertTriangle size={14}/>}
+                  accent={
+                    discipline >= 80 ? "accent"
+                    : discipline >= 60 ? "amber"
+                    : "danger"
+                  }
+                />
+              )}
             </div>
 
             {/* Terrain + derniers matchs */}
@@ -376,15 +385,16 @@ export default async function JoueurPage({
           <HistoriqueClub historique={historique} clubs={clubs} />
         }
       />
+      <div className="flex justify-end"><SignalerErreur joueurId={j.id} /></div>
     </div>
   );
 }
 
 /* ----- sous-composants ----- */
-function Card({ label, big }: { label: string; big: React.ReactNode }) {
+function Card({ label, big, info }: { label: string; big: React.ReactNode; info?: string }) {
   return (
     <div className="stat-tile flex flex-col items-center justify-center gap-2">
-      <div className="stat-label">{label}</div>
+      <div className="stat-label flex items-center gap-1">{label}{info && <InfoScore id={info} />}</div>
       {big}
     </div>
   );

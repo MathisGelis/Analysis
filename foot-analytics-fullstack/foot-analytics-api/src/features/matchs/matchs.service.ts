@@ -1,6 +1,11 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
+// src/features/matchs/matchs.service.ts
+
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { IsNull, Repository } from "typeorm";
+
+import { JournalAuditService } from "@/features/audit/journal-audit.service";
+import { EffacementsService } from "@/features/effacements/effacements.service";
 
 import { Composition } from "./composition.entity";
 import { EvenementMatch } from "./evenement-match.entity";
@@ -29,7 +34,7 @@ function dispositifsSaisis(dto: { formationDom?: string; formationExt?: string }
   return res;
 }
 
-/** Les "4-4-2 / 4-2-3-1" ecrits en dur par l'ancien import ne sont pas des dispositifs : rendus vides. */
+/** Les "4-4-2 / 4-2-3-1" ecrits en dur par l'ancien import ne sont pas des dispositifs : rendus vides (voir features/matchs/systeme.ts). */
 function sansFormationInventee<
   T extends { formationDom?: string | null; formationExt?: string | null; dispositifsSaisis?: boolean | null },
 >(m: T): T {
@@ -46,7 +51,22 @@ export class MatchsService {
     @InjectRepository(Match) private repo: Repository<Match>,
     @InjectRepository(Composition) private compos: Repository<Composition>,
     @InjectRepository(EvenementMatch) private evts: Repository<EvenementMatch>,
+    // Liste de suppression : une feuille importee de nouveau ne ramene pas le nom d'une personne effacee (#103).
+    @Optional() private effacements?: EffacementsService,
+    @Optional() private journal?: JournalAuditService,
   ) {}
+
+  /** Neutralise les lignes d'une feuille qui designent une personne effacee ; une trace sans nom si quelque chose a ete retire. */
+  private async sansPersonnesEffacees<C extends { cote?: string | null }, E extends { equipe?: string | null }>(
+    match: { id: string; clubDom: string; clubExt: string },
+    compositions: C[] | undefined,
+    evenements: E[] | undefined,
+  ): Promise<void> {
+    if (!this.effacements || (!compositions?.length && !evenements?.length)) return;
+    const bilan = await this.effacements.neutraliser(match, compositions as never, evenements as never);
+    if (bilan.compositions || bilan.evenements)
+      await this.journal?.noter("droits.reimport_neutralise", { cible: `match:${match.id}`, details: { ...bilan } });
+  }
 
   /** Provenance d'une feuille de match : date de l'import et compte importateur. */
   async noterImportFmi(id: string, par: string | null): Promise<void> {
@@ -113,6 +133,7 @@ export class MatchsService {
         ...(Object.keys(saisis).length ? { dispositifsSaisis: true } : {}),
       } as any) as unknown as Match,
     );
+    await this.sansPersonnesEffacees(match, compositions, evenements);
     if (compositions?.length) {
       await this.compos.save(compositions.map((c) => ({ ...c, matchId: match.id })) as any);
     }
@@ -128,6 +149,7 @@ export class MatchsService {
     const saisis = dispositifsSaisis(dto);
     Object.assign(m, rest, saisis, Object.keys(saisis).length ? { dispositifsSaisis: true } : {});
     await this.repo.save(m);
+    await this.sansPersonnesEffacees(m, compositions, evenements);
     if (compositions) {
       await this.compos.delete({ matchId: id });
       await this.compos.save(compositions.map((c) => ({ ...c, matchId: id })) as any);

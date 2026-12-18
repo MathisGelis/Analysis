@@ -1,5 +1,8 @@
 "use client";
-// Data Hub de mon equipe (onglet de la fiche de mon club), a la maniere de celui de Football Manager.
+// src/features/analyse-jeu/components/DataHubPanel.tsx
+//
+// Le Data Hub de mon equipe (onglet de la fiche de mon club), a la maniere de celui de Football Manager : resultats, attaque,
+// defense et gardien, coups de pied arretes, discipline, cartes des tirs, buts par tranche, joueurs, tendance match par match.
 // Tout vient du jeu saisi en direct et de la feuille de match ; ce que l'app ne mesure pas (passes, duels, distance...) n'y est pas.
 
 import Link from "next/link";
@@ -18,6 +21,7 @@ import type { CalibrageXg, Lieu, PourContre } from "../lib/jeu-types";
 import { phraseCalibrage } from "../lib/xg-affichage";
 import { Lectures, SectionAdversaires, SectionConcession, SectionCreation, SectionProfil, SectionRythme } from "./AnalysesHub";
 import { CarteTirs } from "./CarteTirs";
+import { LegendeScores } from "@/features/transparence/components/LegendeScores";
 import { LieuMatch } from "./LieuMatch";
 import { CourbesMatchs } from "./graphiques";
 
@@ -186,6 +190,7 @@ function Attaque({ h, calibrage }: { h: DataHub; calibrage?: CalibrageXg }) {
         Buts moins xG : <strong className={a.butsMoinsXg >= 0 ? "text-win" : "text-loss"}>{signe(a.butsMoinsXg)}</strong> (positif : plus efficace que les occasions ne le prévoyaient) ·
         xG par tir : {nb(a.xgParTir, 2)}.
       </p>
+      <LegendeScores ids={["xg", "buts-moins-xg"]} />
       {calibrage && <p className="text-[11px] text-faint" data-testid="note-calibrage">{phraseCalibrage(calibrage)}</p>}
       {h.contextes.length > 0 && (
         <ul className="flex flex-wrap gap-1.5" aria-label="Tirs par famille de jeu">

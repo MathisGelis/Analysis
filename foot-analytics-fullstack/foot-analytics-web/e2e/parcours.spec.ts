@@ -42,13 +42,16 @@ async function choisir(declencheur: Locator, libelle: string | RegExp) {
 /**
  * Clique un lien jusqu'a ce que la page change d'URL. Juste apres un chargement, un clic sur un lien Next est parfois perdu
  * (la page se rafraichit pour reparer la selection d'equipe / de saison pendant l'hydratation) : on reclique, sans pour
- * autant masquer un vrai lien casse (l'echec survient apres 20 s).
+ * autant masquer un vrai lien casse (l'echec survient apres 40 s).
  */
 async function cliquerJusquaNavigation(lien: Locator, url: RegExp) {
+  // Chaque essai attend 8 s : une page rendue par le serveur (rapport d'avant-match) peut depasser 2 a 3 s, et recliquer pendant
+  // son chargement relancerait la navigation au lieu de la laisser aboutir.
   await expect(async () => {
+    if (url.test(lien.page().url())) return;
     await lien.click();
-    await expect(lien.page()).toHaveURL(url, { timeout: 2_500 });
-  }).toPass({ timeout: 20_000 });
+    await expect(lien.page()).toHaveURL(url, { timeout: 8_000 });
+  }).toPass({ timeout: 40_000 });
 }
 
 /**
@@ -84,7 +87,7 @@ test("accès : un visiteur anonyme est renvoye vers /login, et une cible externe
     await expect(p).toHaveURL(`${base}/login?from=%2Fmatchs`);
 
     // Pages legales publiques, liees depuis l'ecran de connexion ; CSP par nonce et noindex sur toutes les pages.
-    for (const [lien, titre] of [["Confidentialité", "Politique de confidentialité"], ["Mentions légales", "Mentions légales"], ["Conditions d'utilisation", "Conditions d'utilisation"]]) {
+    for (const [lien, titre] of [["Confidentialité", "Politique de confidentialité"], ["Mentions légales", "Mentions légales"], ["Conditions d'utilisation", "Conditions d'utilisation"], ["Calcul des scores", "Comment sont calculés les scores"], ["Joueurs et parents", "Joueurs et parents : vos données"]]) {
       await p.goto(`${base}/login`);
       await p.getByRole("navigation", { name: "Informations légales" }).getByRole("link", { name: lien }).click();
       await expect(p.getByRole("heading", { level: 1, name: titre })).toBeVisible();
@@ -134,8 +137,8 @@ test("application installable : manifeste standalone, icones ballon, service wor
       expect({ chemin, statut: r.status() }).toEqual({ chemin, statut: 200 });
     }
 
-        // Le service worker s'installe et prend la main ; il n'a mis en cache que la page hors ligne et son icone (son comportement
-        // sans reseau est teste a part : Playwright ne coupe pas le reseau d'un service worker).
+    // Le service worker s'installe et prend la main ; il n'a mis en cache que la page hors ligne et son icone (son
+    // comportement sans reseau est teste dans tests/pwa/sw.test.ts : Playwright ne coupe pas le reseau d'un service worker).
     await p.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
     await p.reload();
     expect(await p.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
@@ -402,6 +405,10 @@ test("médical : blessures puis fatigue sur la saison en cours, résumé des ble
   await expect(modaleBlessure.getByRole("heading", { name: "Ajouter une blessure" })).toBeVisible();
   await choisir(modaleBlessure.getByRole("combobox", { name: "Joueur" }), nomJoueur);
   await choisir(modaleBlessure.getByRole("combobox", { name: "Région" }), "Genou gauche");
+  // Pas de commentaire libre : ni zone de texte, ni diagnostic propose (ligament, menisque) ; un avertissement le rappelle.
+  await expect(modaleBlessure.locator("textarea")).toHaveCount(0);
+  await expect(modaleBlessure.getByTestId("avertissement-sante")).toContainText("Ne note aucun diagnostic");
+  await expect(modaleBlessure.getByRole("combobox", { name: "Gravité" })).toBeVisible();
   const largeurModale = await modaleBlessure.evaluate((m) => ({ debordement: m.scrollWidth - m.clientWidth, droite: m.getBoundingClientRect().right, ecran: innerWidth }));
   expect(largeurModale.debordement).toBeLessThanOrEqual(1);
   expect(largeurModale.droite).toBeLessThanOrEqual(largeurModale.ecran);
@@ -532,8 +539,9 @@ test("recherche de joueurs : par saison, poste et situation, lien vers la fiche,
   await expect(async () => {
     if (!/\/recherche/.test(page.url())) await page.goBack();
     await expect(page).toHaveURL(/\/recherche\?/, { timeout: 2_000 });
-  }).toPass({ timeout: 15_000 });
-  await expect(page.getByTestId("rj-table").locator("tbody tr").first()).toContainText(nom);
+    // Une navigation encore en cours peut ramener la fiche apres le retour : on revient jusqu'a voir le tableau.
+    await expect(page.getByTestId("rj-table").locator("tbody tr").first()).toContainText(nom, { timeout: 4_000 });
+  }).toPass({ timeout: 30_000 });
   await expect(page.getByTestId("rj-poste")).toHaveText(/Attaquants/);
 });
 
@@ -791,7 +799,7 @@ test("système de jeu : saisi sur la fiche du match, repris par la prediction et
   // Les predictions font partie du rapport pre-match (projection, systeme, onze), sans exemple fictif ; l'ancienne page
   // Predictions renvoie vers les rapports.
   await expect(page.getByRole("heading", { name: "Projection du résultat" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Chez nous : joueurs à ménager" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chez nous : charge la plus élevée" })).toBeVisible();
   await expect(page.getByText("Chaponnay")).toHaveCount(0);
   await page.goto("/ia");
   await expect(page).toHaveURL(/\/rapports$/);
@@ -979,7 +987,7 @@ test("accessibilite : aucune violation axe sur les pages principales, en thème 
     headers: { Authorization: `Bearer ${token}` },
   })).json();
   const adversaire = clubs.find((c) => c.nom !== "OL Sud E2E");
-  const pages = ["/", "/rapports", "/recherche", "/matchs", "/effectif", "/tactique", "/arbitres", "/classement", "/calendrier", "/medical", "/admin/ia", "/admin/utilisateurs",
+  const pages = ["/", "/rapports", "/recherche", "/matchs", "/effectif", "/tactique", "/arbitres", "/classement", "/calendrier", "/medical", "/admin/ia", "/admin/utilisateurs", "/transparence-scores", "/joueurs-et-parents",
     ...(adversaire ? [`/rapports/prematch/${adversaire.id}`] : [])];
 
   const violations: string[] = [];
@@ -2203,6 +2211,10 @@ test("direct : un match à venir se joue en saisie (coup d'envoi, but, tir adver
   await expect(page.getByRole("heading", { name: "Après-match" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Notes joueurs" })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("tab", { name: "Bilan" }).click();
+  // Un texte libre n'accueille pas d'information de sante : une mention le dit, un avertissement apparait si le texte en contient.
+  await expect(page.getByTestId("mention-sante").first()).toBeVisible();
+  await page.getByLabel("Ce qui a marché").fill("Bon match malgré l'entorse de notre 9");
+  await expect(page.getByTestId("alerte-sante")).toContainText("entorse");
   await page.getByLabel("Ce qui a marché").fill("Pressing haut");
   await expect.poll(async () => (await (await appeler(`/apres-match/matchs/${match.id}`)).json()).bilan.positifs, { timeout: 8_000 }).toBe("Pressing haut");
   await expect(page.getByText("Tout est enregistré")).toBeVisible();
@@ -2579,13 +2591,101 @@ test("comparateur : choix de joueurs du championnat, radar, tableau côte à cô
   await page.context().addCookies(avant.map((c) => ({ name: c.name, value: c.value, url: base })));
 });
 
+test("droits des personnes : retrouver un joueur, apercu, export, effacement confirme, trace au journal", async () => {
+  test.setTimeout(120_000);
+  const { token } = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
+  })).json();
+  const appeler = (chemin: string, init: RequestInit = {}) => fetch(`${API_URL}${chemin}`, {
+    ...init, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
+  });
+  const fixtures = JSON.parse(readFileSync(FIXTURES, "utf8")) as { equipeId: string };
+  const cree = await (await appeler(`/joueurs/equipe/${fixtures.equipeId}/create`, {
+    method: "POST", body: JSON.stringify({ prenom: "Zoltan", nom: "DROITEFFACE", poste: "DC", statutMutation: "Pas mutation" }),
+  })).json();
+  const joueur = cree.joueur ?? cree;
+  expect(joueur.id).toBeTruthy();
+
+  await page.goto("/admin/droits");
+  await expect(page.getByTestId("droits").getByRole("heading", { name: "Droits des personnes" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Nom, prénom ou licence").fill("droiteffa");
+  await page.getByRole("button", { name: "Rechercher" }).click();
+  const resultat = page.getByTestId("droits-resultats").getByRole("button", { name: /DROITEFFACE/ });
+  await expect(resultat).toBeVisible();
+  await resultat.click();
+  await expect(page.getByTestId("droits-apercu")).toContainText("Fiche du joueur");
+
+  // Export : un fichier JSON, sans nom de personne dans son nom.
+  const [telechargement] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /Exporter/ }).click()]);
+  expect(telechargement.suggestedFilename()).toMatch(/^export-joueur-[0-9a-f]{8}-\d{4}-\d{2}-\d{2}\.json$/);
+
+  // Effacement : annuler ne change rien, confirmer anonymise.
+  await page.getByRole("button", { name: /Effacer définitivement/ }).click();
+  await page.getByRole("button", { name: "Annuler" }).click();
+  expect((await (await appeler(`/joueurs/${joueur.id}`)).json()).nom).toBe("DROITEFFACE");
+  await page.getByRole("button", { name: /Effacer définitivement/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /Effacer|Confirmer|Supprimer/ }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Effacement effectué" })).toBeVisible();
+  expect((await (await appeler(`/joueurs/${joueur.id}`)).json()).nom).toBe("Anonyme");
+
+  // La trace est au journal, sans nom.
+  const journal = await (await appeler("/audit?action=droits.*")).json();
+  const actions = journal.items.map((x: { action: string }) => x.action);
+  expect(actions).toContain("droits.export_joueur");
+  expect(actions).toContain("droits.effacement_joueur");
+  expect(JSON.stringify(journal)).not.toContain("DROITEFFACE");
+});
+
+test("demandes de droits : signaler une erreur depuis une fiche joueur, la suivre et la clore dans le registre", async () => {
+  test.setTimeout(120_000);
+  const { token } = await (await fetch(`${API_URL}/auth/login`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ login: "AADMIN", password: MOT_DE_PASSE }),
+  })).json();
+  const appeler = (chemin: string, init: RequestInit = {}) => fetch(`${API_URL}${chemin}`, {
+    ...init, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
+  });
+  const fixtures = JSON.parse(readFileSync(FIXTURES, "utf8")) as { equipeId: string };
+  const cree = await (await appeler(`/joueurs/equipe/${fixtures.equipeId}/create`, {
+    method: "POST", body: JSON.stringify({ prenom: "Mira", nom: "SIGNALEE", poste: "DC", statutMutation: "Pas mutation" }),
+  })).json();
+  const joueur = cree.joueur ?? cree;
+
+  // Depuis la fiche : une categorie, pas de texte libre.
+  await page.goto(`/joueur/${joueur.id}`);
+  await page.waitForLoadState("networkidle");
+  await page.getByTestId("signaler-erreur").click();
+  const fenetre = page.getByTestId("signaler-erreur-modal");
+  await expect(fenetre).toBeVisible();
+  await expect(fenetre.locator("textarea, input[type=text]")).toHaveCount(0);
+  await fenetre.getByRole("button", { name: "Envoyer" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /Signalement enregistré \(DR-\d{4}-\d{4}\)/ })).toBeVisible();
+
+  // Le registre : la demande est reçue, avec une échéance ; on la clôt.
+  await page.goto("/admin/droits");
+  const registre = page.getByTestId("registre-demandes");
+  await expect(registre.getByTestId("registre-liste")).toContainText("Signalement du staff");
+  await expect(registre.getByTestId("registre-liste")).toContainText("échéance dans");
+  expect(await registre.innerText()).not.toContain("SIGNALEE");
+  await registre.getByRole("combobox", { name: /^Statut de DR-/ }).first().click();
+  await page.getByRole("option", { name: "Traitée" }).click();
+  await expect(registre.getByTestId("registre-liste")).toContainText("clôturée le");
+
+  const journal = await (await appeler("/audit?action=demande_droit.*")).json();
+  const actions = journal.items.map((x: { action: string }) => x.action);
+  expect(actions).toEqual(expect.arrayContaining(["demande_droit.signalee", "demande_droit.statut"]));
+  expect(JSON.stringify(journal)).not.toContain("SIGNALEE");
+});
+
 test("mobile : aucune page ne déborde à 390 px de large, les réglages restent accessibles", async () => {
   test.setTimeout(150_000); // quinze pages a charger l'une apres l'autre
   const taille = page.viewportSize() ?? { width: 1280, height: 720 };
   await page.setViewportSize({ width: 390, height: 844 });
   const largeurPage = () => page.evaluate(() => document.documentElement.scrollWidth);
   try {
-    for (const chemin of ["/", "/classement", "/calendrier", "/effectif", "/entrainements", "/medical", "/matchs", "/tactique", "/arbitres", "/rapports", "/recherche", "/import", "/saisons", "/entrainements/bibliotheque", "/entrainements/semaine", "/comparateur"]) {
+    for (const chemin of ["/", "/classement", "/calendrier", "/effectif", "/entrainements", "/medical", "/matchs", "/tactique", "/arbitres", "/rapports", "/recherche", "/import", "/saisons", "/entrainements/bibliotheque", "/entrainements/semaine", "/comparateur", "/admin/droits"]) {
       await page.goto(chemin);
       await page.waitForLoadState("networkidle");
       expect(await largeurPage(), `${chemin} déborde sur mobile`).toBeLessThanOrEqual(390);

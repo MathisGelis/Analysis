@@ -1,6 +1,12 @@
-// Composition d'equipe : dispositif, onze de depart, remplacants, capitaine, consignes. Joueurs = EFFECTIF de l'equipe choisie
-// (saison comprise) ; plan enregistre par equipe (et par match a venir). REGLE DES MUTES : au plus 6 mutes sur la feuille
-// (titulaires + remplacants), dont 2 maximum hors delai ; les listes grisent ceux qui la feraient depasser ; l'API la refuse.
+// src/features/tactique/components/TactiquePage.tsx
+//
+// Composition d'equipe : dispositif, onze de depart, remplacants, capitaine, consignes. Les joueurs
+// sont ceux de l'EFFECTIF de l'equipe choisie (saison comprise), le plan est enregistre en base, par
+// equipe (et par match quand un match est a venir).
+//
+// REGLE DES MUTES : au plus 6 joueurs mutes sur la feuille de match (titulaires + remplacants), dont
+// 2 maximum hors delai. Les listes grisent les joueurs qui la feraient depasser, et l'API la refuse
+// a l'enregistrement.
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -32,6 +38,7 @@ import { RegleMutations } from "./RegleMutations";
 import { SelecteurJoueur } from "./SelecteurJoueur";
 import { DernierPlanRealise } from "./DernierPlanRealise";
 import { libelleFormation } from "@/shared/lib/formation";
+import { AvertissementSante } from "@/shared/ui/AvertissementSante";
 
 export default function Tactique() {
   return (
@@ -237,7 +244,7 @@ function TactiqueContent() {
     try {
       const plan = await api.enregistrerTactique({
         equipeId, matchId: prochain?.id ?? null, formation, titulaires, remplacants,
-        capitaineId, notes: notes.trim() || null,
+        capitaineId, notes: notes.trim().slice(0, 600) || null,
       });
       setEnregistre(instantane());
       setModifieLe(plan.modifieLe);
@@ -437,6 +444,7 @@ function TactiqueContent() {
               <span className="mb-1 block text-[11px] uppercase tracking-wider text-faint">Consignes</span>
               <textarea className="inp w-full resize-y text-xs" rows={3} maxLength={600} value={notes} disabled={lectureSeule}
                 onChange={(e) => setNotes(e.target.value)} placeholder="Coups de pied arrêtés, pressing, joueur à surveiller..." />
+              <AvertissementSante texte={notes} className="mt-1" />
             </label>
           </section>
 

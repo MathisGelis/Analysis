@@ -1,3 +1,5 @@
+// src/features/legal/components/PageLegale.tsx
+//
 // Cadre des pages legales publiques (accessibles sans connexion) : titre, date de mise a jour, contenu, liens.
 
 import Link from "next/link";
@@ -23,7 +25,7 @@ export function PageLegale({ titre, majLe, children }: { titre: string; majLe: s
         </header>
         {children}
       </article>
-      <LiensLegaux className="mt-6 justify-center" />
+      <LiensLegaux className="mt-6 justify-center" etiquette="Pages légales" />
     </div>
   );
 }

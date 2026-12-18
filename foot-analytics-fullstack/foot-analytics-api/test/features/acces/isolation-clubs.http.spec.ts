@@ -27,6 +27,10 @@ const CHAMPS_PRIVES = [
   "scoreFatigue",
   "fatigueDetail",
   "blessuresAnt",
+  // Evaluations calculees par l'app : jamais pour un autre club, quel que soit le joueur.
+  "noteMoyenne",
+  "typeDiscipline",
+  "scoreDiscipline",
 ];
 
 /** Tous les objets d'une reponse (parcours en profondeur). */
@@ -183,6 +187,14 @@ describe("isolation entre clubs : toutes les routes, tous les roles", () => {
           for (const o of objets(corps).filter((o) => o.id === autreJoueur.id)) {
             for (const champ of CHAMPS_PRIVES) {
               expect({ role, chemin, champ, valeur: o[champ] ?? null }).toEqual({ role, chemin, champ, valeur: null });
+            }
+          }
+          // Les evaluations calculees par l'app ne sortent nulle part pour un autre club, meme dans un objet sans identifiant (totaux).
+          if (chemin.includes(`/joueurs/${autreJoueur.id}`)) {
+            for (const o of objets(corps)) {
+              for (const champ of ["noteMoyenne", "typeDiscipline", "scoreDiscipline"]) {
+                expect({ role, chemin, champ, valeur: o[champ] ?? null }).toEqual({ role, chemin, champ, valeur: null });
+              }
             }
           }
           // Fatigue moyenne d'un adversaire : jamais calculee sur ses donnees privees.

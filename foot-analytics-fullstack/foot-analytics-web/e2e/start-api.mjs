@@ -1,6 +1,7 @@
-// Demarre l'API de test : base vierge, sans seed de demo, port dedie. Par defaut SQLite jetable ; avec E2E_DATABASE_URL
-// (Postgres), le schema "public" est entierement recree : base dediee aux tests. Portable (pas de rm / && shell), y
-// compris sous Windows.
+// Demarre l'API de test : base vierge, sans seed de demo, port dedie.
+// Par defaut une base SQLite jetable ; avec E2E_DATABASE_URL (une URL Postgres), le meme parcours tourne sur
+// Postgres : le schema "public" de cette base est entierement recree, donc elle doit etre dediee aux tests.
+// Portable (pas de rm / && shell) pour fonctionner aussi sous Windows.
 
 import { execSync, spawn } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
@@ -35,6 +36,7 @@ const api = spawn(process.execPath, ["dist/main.js"], {
     LIMITE_CONNEXIONS_MINUTE: "1000",
     LIMITE_CONNEXIONS_LOGIN: "1000",
     ENTRETIEN_AUTO: "false",
+    CONSERVATION_AUTO: "false",
     FMI_PARSER_PATH: process.env.FMI_PARSER_PATH ?? "parser/parse_fmi.py",
     LOG_LEVEL: "warn",
   },

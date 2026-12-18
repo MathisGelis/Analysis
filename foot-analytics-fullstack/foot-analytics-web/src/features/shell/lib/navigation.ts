@@ -1,5 +1,9 @@
-// Plan de navigation de l'application, partage par la barre laterale et la barre du haut (titre de la page). Il ne sert
-// qu'a naviguer entre les pages : la recherche ne cherche que des fiches (joueurs, clubs, arbitres...). Fonctions pures.
+// src/features/shell/lib/navigation.ts
+//
+// Plan de navigation de l'application, partage par la barre laterale et la barre
+// du haut (titre de la page). Il ne sert qu'a naviguer entre les pages : la barre
+// de recherche, elle, ne cherche que des fiches (joueurs, clubs, arbitres...).
+// Fonctions pures.
 
 import {
   Award, Brain, Calendar, CalendarRange, ClipboardList, Dumbbell, FileText, HeartPulse, Layout,
@@ -97,7 +101,7 @@ const TITRES: [string, string][] = [
   ["/effectif", "Effectif"], ["/entrainements", "Entraînements"], ["/medical", "Médical"],
   ["/matchs", "Matchs"], ["/tactique", "Tactique"], ["/arbitres", "Arbitres"],
   ["/rapports", "Rapports"], ["/recherche", "Recherche de joueurs"], ["/comparateur", "Comparateur de joueurs"], ["/import", "Import FMI"],
-  ["/saisons", "Saisons"], ["/joueur", "Fiche joueur"], ["/coachs", "Fiche entraîneur"], ["/admin/ia", "IA"], ["/admin/journal", "Journal d'audit"], ["/admin", "Administration"],
+  ["/saisons", "Saisons"], ["/joueur", "Fiche joueur"], ["/coachs", "Fiche entraîneur"], ["/admin/ia", "IA"], ["/admin/droits", "Droits des personnes"], ["/admin/journal", "Journal d'audit"], ["/admin", "Administration"],
   ["/analytics", "Analytics"],
 ];
 

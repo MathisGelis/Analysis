@@ -1,5 +1,13 @@
-// Application COMPLETE (vrais modules, vrais gardes) sur une base de test neuve, ecoutant sur un port libre : on appelle l'API
-// avec les jetons de vrais comptes (admin, referent, educateur) et on verifie ce que chacun peut lire et ecrire. Aucune route mockee.
+// test/support/app-test.ts
+//
+// Application COMPLETE (vrais modules, vrais gardes) sur une base de test neuve, ecoutant sur un port libre, pour les
+// tests d'acces : on y appelle l'API avec les jetons de vrais comptes (admin, referent, educateur) et on verifie
+// ce que chacun peut lire et ecrire. Aucune route n'est mockee.
+//
+//   const t = await creerAppTest();            // afterEach(() => t.fermer())
+//   const monde = await t.monde();             // 2 clubs, 3 saisons, equipes, matchs...
+//   const educ = await t.compte({ login: "LDURAND", role: "user", clubId: monde.ol.id, toutesSaisons: false });
+//   const r = await t.appel(educ)("GET", "/matchs");     // { statut: 200, corps: [...] }
 
 import "reflect-metadata";
 import { INestApplication, Module, ValidationPipe } from "@nestjs/common";
@@ -15,6 +23,9 @@ import { AccesGuard } from "@/features/acces/acces.guard";
 import { VisibiliteInterceptor } from "@/features/acces/visibilite.interceptor";
 import { AccesModule } from "@/features/acces/acces.module";
 import { AuthModule } from "@/features/auth/auth.module";
+import { ConservationModule } from "@/features/conservation/conservation.module";
+import { DemandesDroitsModule } from "@/features/demandes-droits/demandes-droits.module";
+import { DroitsModule } from "@/features/droits/droits.module";
 import { AuthService } from "@/features/auth/auth.service";
 import { JwtAuthGuard } from "@/features/auth/auth.guards";
 import { ClubsModule } from "@/features/clubs/clubs.module";
@@ -70,6 +81,7 @@ export interface AppTest {
 export async function creerAppTest(): Promise<AppTest> {
   process.env.AUTO_SEED = "false"; // pas de donnees de demonstration : le test construit son propre monde
   process.env.ENTRETIEN_AUTO = "false"; // pas d'entretien planifie des comptes : les tests l'appellent a la main
+  process.env.CONSERVATION_AUTO = "false"; // idem pour la purge de conservation
   const { options, supprimer } = await optionsBaseTest();
 
   @Module({
@@ -102,6 +114,9 @@ export async function creerAppTest(): Promise<AppTest> {
       CoachsModule,
       SaisonsModule,
       AuthModule,
+      ConservationModule,
+      DroitsModule,
+      DemandesDroitsModule,
       UtilisateursModule,
       TactiquesModule,
       IaModule,
