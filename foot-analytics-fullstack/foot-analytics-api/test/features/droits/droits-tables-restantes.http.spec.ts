@@ -6,6 +6,7 @@ import { NoteJoueurMatch } from "@/features/apres-match/note-joueur-match.entity
 import { ObservationAdversaire } from "@/features/apres-match/observation-adversaire.entity";
 import { Composition } from "@/features/matchs/composition.entity";
 import { EvenementMatch } from "@/features/matchs/evenement-match.entity";
+import { DemandeDroit } from "@/features/demandes-droits/demande-droit.entity";
 import { EvenementDirect } from "@/features/direct/evenement-direct.entity";
 import { RapportScouting } from "@/features/scouting/rapport-scouting.entity";
 import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
@@ -247,6 +248,18 @@ describe("droits des personnes : tables restantes (HTTP)", () => {
       resultats: [],
       dernier11: [],
     } as any);
+    await ds.getRepository(DemandeDroit).insert({
+      id: "dem-signale",
+      reference: "DR-2026-9001",
+      type: "signalement",
+      objet: "joueur",
+      origine: "staff",
+      statut: "recue",
+      recueLe: "2026-12-01T00:00:00.000Z",
+      echeance: "2026-12-31T00:00:00.000Z",
+      signalePar: uid,
+      clubId: m.ol.id,
+    } as any);
     const a = t.appel(admin);
     const exp = await a("GET", `/droits/comptes/${uid}/export`);
     expect(exp.statut).toBe(200);
@@ -279,6 +292,10 @@ describe("droits des personnes : tables restantes (HTTP)", () => {
     expect((await ds.getRepository(NoteJoueurMatch).findOneByOrFail({ id: "note-c" })).auteurId).toBeNull();
     expect((await ds.getRepository(EvenementDirect).findOneByOrFail({ id: "direct-c" })).auteurId).toBeNull();
     expect((await ds.getRepository(Utilisateur).findOneByOrFail({ id: cree.user.id })).createdById).toBeNull();
+    expect(await ds.getRepository(DemandeDroit).findOneByOrFail({ id: "dem-signale" })).toMatchObject({
+      signalePar: null,
+      statut: "recue",
+    });
     expect((await ds.getRepository(RapportScouting).findOneByOrFail({ id: "rap-sign" })).auteur).toBeNull();
     expect((await ds.getRepository(RapportScouting).findOneByOrFail({ id: "rap-homonyme" })).auteur).toBe(`${u.user.prenom} ${u.user.nom}`);
   });

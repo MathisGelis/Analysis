@@ -20,6 +20,7 @@ import { RapportScouting } from "@/features/scouting/rapport-scouting.entity";
 import { Session } from "@/features/auth/session.entity";
 import { Blessure } from "@/features/blessures/blessure.entity";
 import { anonymisationJoueur, cleFeuille, NOM_ANONYME } from "@/features/conservation/conservation";
+import { DemandeDroit } from "@/features/demandes-droits/demande-droit.entity";
 import { EffacementsService } from "@/features/effacements/effacements.service";
 import { EvenementDirect } from "@/features/direct/evenement-direct.entity";
 import { Entrainement } from "@/features/entrainements/entrainement.entity";
@@ -83,6 +84,7 @@ export class DroitsService {
     @InjectRepository(BilanMatch) private bilansMatch: Repository<BilanMatch>,
     @InjectRepository(ObservationAdversaire) private observations: Repository<ObservationAdversaire>,
     @InjectRepository(RapportScouting) private rapports: Repository<RapportScouting>,
+    @InjectRepository(DemandeDroit) private demandes: Repository<DemandeDroit>,
   ) {}
 
   /** Une trace d'audit ; `noter` n'echoue jamais, on verifie donc qu'elle est bien en base et on le dit sinon (sans donnee personnelle). */
@@ -517,6 +519,8 @@ export class DroitsService {
       await this.notes.update({ auteurId: id }, { auteurId: null });
       await this.direct.update({ auteurId: id }, { auteurId: null });
       await this.users.update({ createdById: id }, { createdById: null });
+      // Ses signalements d'erreur restent au registre, sans sa signature.
+      await this.demandes.update({ signalePar: id }, { signalePar: NUL });
       for (const rid of contenu.rapportsDeScoutingSignes) await this.rapports.update({ id: rid }, { auteur: NUL });
       await this.sessions.delete({ utilisateurId: id });
       await this.users.delete({ id });

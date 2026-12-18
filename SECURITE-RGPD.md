@@ -265,7 +265,8 @@ un aperçu chiffré. Une opposition se traite comme un effacement. Export et eff
   (prolongeable de deux mois si la demande est complexe, la personne étant prévenue dans le mois). Aucun calcul ne décide seul.
 - **Traces** : création, signalement et changement de statut vont au journal d'audit (`demande_droit.*`), avec la référence et le
   statut, jamais de nom. Le registre lui-même est conservé 3 ans après la clôture (preuve du respect des délais), puis supprimé par
-  la purge quotidienne ; la signature du signalement (`signale_par`) est retirée quand son compte est supprimé par la purge.
+  la purge quotidienne ; la signature du signalement (`signale_par`) est retirée quand son compte est supprimé, par la purge ou par
+  l'effacement demandé (`/admin/droits`).
 
 ## Profilage et décisions automatisées
 
