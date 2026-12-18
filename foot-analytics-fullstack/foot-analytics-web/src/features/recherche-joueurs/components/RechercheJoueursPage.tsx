@@ -41,6 +41,9 @@ function Champ({ libelle, children }: { libelle: string; children: React.ReactNo
   );
 }
 
+/** Cle de la derniere recherche de l'onglet (effacee a la deconnexion, voir features/auth/lib/auth.ts). */
+export const CLE_DERNIERE_RECHERCHE = "fa:recherche-joueurs:v1";
+
 function Recherche() {
   const params = useSearchParams();
   const clubs = useClubsParId();
@@ -63,6 +66,8 @@ function Recherche() {
       // L'URL suit la recherche sans recharger la page (Next lit l'historique natif).
       const qs = versUrl(f);
       window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+      // Derniere recherche de l'onglet (criteres seulement : saison, poste, club..., jamais un nom), reprise au retour par le menu.
+      try { sessionStorage.setItem(CLE_DERNIERE_RECHERCHE, qs); } catch { /* stockage indisponible */ }
     } catch (e) {
       setErreur(messageApi(e, "Recherche impossible"));
     } finally {
@@ -78,7 +83,12 @@ function Recherche() {
       .then((o) => {
         if (annule) return;
         setOptions(o);
-        const deLUrl = depuisUrl(new URLSearchParams(params.toString()), o);
+        // L'adresse reelle du navigateur d'abord : au retour arriere, Next peut restaurer la page sans les parametres poses par
+        // replaceState. Puis la derniere recherche de l'onglet (retour par le menu).
+        const memorisee = (() => { try { return sessionStorage.getItem(CLE_DERNIERE_RECHERCHE) ?? ""; } catch { return ""; } })();
+        const deLUrl = depuisUrl(new URLSearchParams(window.location.search), o)
+          ?? depuisUrl(new URLSearchParams(params.toString()), o)
+          ?? depuisUrl(new URLSearchParams(memorisee), o);
         if (deLUrl) {
           setForm(deLUrl);
           void lancer(deLUrl);
