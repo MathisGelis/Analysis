@@ -630,8 +630,9 @@ test("rapport pré-match : bouton Exporter, aperçu, PDF et PowerPoint identique
   await expect(page.getByText("Pages · 15 pages sur 16")).toBeVisible();
 
   // Le PDF (format par defaut) : un vrai PDF, de quinze pages, tire du meme PowerPoint.
+  // On attend LE fichier voulu, par son nom : un telechargement en retard (apercu) ne doit pas etre pris pour lui.
   const [pdf] = await Promise.all([
-    page.waitForEvent("download"),
+    page.waitForEvent("download", { predicate: (d) => /^avant-match-.+\.pdf$/.test(d.suggestedFilename()) }),
     page.getByRole("button", { name: "Télécharger le PDF" }).click(),
   ]);
   expect(pdf.suggestedFilename()).toMatch(/^avant-match-.+\.pdf$/);
@@ -644,7 +645,7 @@ test("rapport pré-match : bouton Exporter, aperçu, PDF et PowerPoint identique
   await page.getByRole("button", { name: "Exporter", exact: true }).click();
   await page.getByRole("button", { name: "PowerPoint", exact: true }).click();
   const [telechargement] = await Promise.all([
-    page.waitForEvent("download"),
+    page.waitForEvent("download", { predicate: (d) => d.suggestedFilename().endsWith(".pptx") }),
     page.getByRole("button", { name: "Télécharger le PowerPoint" }).click(),
   ]);
   expect(telechargement.suggestedFilename()).toMatch(/^avant-match-.+\.pptx$/);
