@@ -41,7 +41,7 @@ export class CreateJoueurDto {
   @IsOptional() @IsInt() @Min(1) @Max(99) numeroFavori?: number;
   @IsOptional() @IsString() licence?: string;
   @IsOptional() @IsIn(STATUTS_VALIDES) statutMutation?: string;
-  @IsOptional() @IsString() @MaxLength(2000) commentaire?: string;
+  @IsOptional() @IsString() @MaxLength(200) commentaire?: string;
   @IsOptional() @IsString() dateNaissance?: string;
   @IsOptional() @IsInt() @Min(100) @Max(230) tailleCm?: number;
   @IsOptional() @IsInt() @Min(30) @Max(160) poidsKg?: number;
@@ -71,7 +71,7 @@ export class CreateJoueurDansEquipeDto {
   @IsOptional() @IsInt() @Min(1) @Max(99) numeroFavori?: number;
   @IsOptional() @IsString() @MaxLength(30) licence?: string;
   @IsOptional() @IsIn(STATUTS_VALIDES) statutMutation?: string;
-  @IsOptional() @IsString() @MaxLength(2000) commentaire?: string;
+  @IsOptional() @IsString() @MaxLength(200) commentaire?: string;
   @IsOptional() @ApiPropertyOptional({ format: "date" }) @IsISO8601({ strict: true }) @DateNaissancePlausible() dateNaissance?: string;
   @IsOptional() @IsInt() @Min(100) @Max(230) tailleCm?: number;
   @IsOptional() @IsInt() @Min(30) @Max(160) poidsKg?: number;
@@ -87,7 +87,7 @@ export class UpdateJoueurDto {
   @IsOptional() @IsInt() @Min(1) @Max(99) numeroFavori?: number;
   @IsOptional() @IsString() licence?: string;
   @IsOptional() @IsIn(STATUTS_VALIDES) statutMutation?: string;
-  @IsOptional() @IsString() @MaxLength(2000) commentaire?: string;
+  @IsOptional() @IsString() @MaxLength(200) commentaire?: string;
   @IsOptional() @IsString() dateNaissance?: string;
   @IsOptional() @IsInt() @Min(100) @Max(230) tailleCm?: number;
   @IsOptional() @IsInt() @Min(30) @Max(160) poidsKg?: number;

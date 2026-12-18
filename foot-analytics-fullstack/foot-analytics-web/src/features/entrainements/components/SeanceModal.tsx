@@ -120,7 +120,9 @@ export function SeanceModal({
         total: effectif.length,
       };
       if (isEdit) {
-        await api.updateEntrainement(seance!.id, payload);
+        // Theme inchange : non renvoye (un ancien theme plus long que la limite actuelle ne bloque pas la modification).
+        const { theme, ...sansTheme } = payload;
+        await api.updateEntrainement(seance!.id, theme === (seance!.theme ?? "") ? sansTheme : payload);
       } else {
         await api.createEntrainement(payload);
       }
@@ -169,7 +171,7 @@ export function SeanceModal({
             onChange={(e) => set("terrain", e.target.value)}/>
         </Field>
         <Field label="Thème">
-          <input className="inp" value={form.theme}
+          <input className="inp" value={form.theme} maxLength={120}
             placeholder="Sortie de balle / pressing"
             onChange={(e) => set("theme", e.target.value)}/>
         </Field>

@@ -18,6 +18,7 @@ import type { BilanMatch, EtatApresMatch, JoueurApres } from "../lib/apres-types
 import { libelleFaits, noteTexte, noterPlus, tonNote } from "../lib/affichage";
 import { ObservationsAdversaire } from "./ObservationsAdversaire";
 import { useSauvegardeDifferee } from "./useSauvegardeDifferee";
+import { AvertissementSante } from "@/shared/ui/AvertissementSante";
 
 type Onglet = "notes" | "arbitre" | "blessures" | "adversaire" | "bilan" | "resume";
 const ONGLETS: [Onglet, string][] = [["notes", "Notes joueurs"], ["arbitre", "Arbitre"], ["blessures", "Blessures"], ["adversaire", "Adversaire"], ["bilan", "Bilan"], ["resume", "Résumé"]];
@@ -190,8 +191,9 @@ function Notes({ etat, onNoter }: { etat: EtatApresMatch; onNoter: (j: JoueurApr
               </div>
               {commentaire === j.id && (
                 <label className="mt-2 block text-xs text-muted">Commentaire court
-                  <textarea rows={2} maxLength={500} defaultValue={j.commentaire ?? ""} onChange={(e) => onNoter(j, { commentaire: e.target.value })}
+                  <textarea rows={2} maxLength={300} defaultValue={j.commentaire ?? ""} onChange={(e) => onNoter(j, { commentaire: e.target.value.slice(0, 300) })}
                     className="mt-1 w-full rounded-xl border border-line bg-bg p-2 text-sm text-ink" />
+                  <AvertissementSante texte={j.commentaire} className="mt-1" />
                 </label>
               )}
             </li>
@@ -255,6 +257,7 @@ function Bilan({ bilan, onChange }: { bilan: BilanMatch; onChange: (p: Partial<B
       <span className="text-sm font-semibold text-ink">{libelle}</span>
       <textarea rows={lignes} maxLength={2000} value={bilan[cle]} onChange={(e) => onChange({ [cle]: e.target.value })} placeholder={aide}
         className="w-full rounded-xl border border-line bg-surface p-3 text-sm text-ink placeholder:text-faint" />
+      <AvertissementSante texte={bilan[cle] as string | null} />
     </label>
   );
   return (

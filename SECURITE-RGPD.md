@@ -92,8 +92,27 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
   correspondent à aucune zone de la liste.
 - Disponibilité (statut, dates, retour estimé) : tout le staff du club. Zone et gravité : référents et administrateurs seulement
   (`ROLES_DETAIL_MEDICAL`, appliqué à toutes les réponses de `/blessures`). La réponse « chevauchement » ne rend jamais la zone.
-- Limite connue : d'autres champs libres peuvent recevoir de l'information de santé (commentaire du joueur, bilans et notes d'après-match,
-  notes de séance) ; un avertissement et une règle de saisie restent à ajouter.
+- **Autres textes libres (#117)** : chaque champ libre qui parle d'un joueur porte la mention « Aucune information de santé ici »
+  (`shared/ui/AvertissementSante.tsx`) ; si le texte contient un mot médical évident (entorse, IRM, kiné, traitement…,
+  `shared/lib/sante-texte.ts`), la mention devient un avertissement qui renvoie au suivi des blessures. Jamais bloquant, rien
+  n'est enregistré du repérage. Champs et limites :
+
+  | Champ | Décision | Limite |
+  |---|---|---|
+  | Commentaire staff d'un joueur | gardé, raccourci | 200 caractères (était 2000) |
+  | Commentaire d'une note d'après-match | gardé, raccourci | 300 (était 500) |
+  | Bilan d'après-match (ce qui a marché, à travailler, bilan) | gardé : texte d'équipe | 2000 / 2000 / 4000 |
+  | Observations sur l'adversaire (commentaire par joueur) | gardé | 300 |
+  | Consignes d'un plan de jeu | gardé | 600 (limite ajoutée côté API) |
+  | Description d'un événement du calendrier | gardé | 1000 |
+  | Thème d'une séance, objectif d'une séance planifiée | gardés sans mention (libellés courts de travail) | 120 (ajoutée) / 200 |
+
+  Les textes déjà enregistrés plus longs qu'une nouvelle limite restent lisibles et ne bloquent pas la modification d'une
+  fiche ou d'une séance : le formulaire ne renvoie le champ que s'il a changé (les consignes et commentaires de note, réécrits
+  à chaque fois, sont coupés à la limite). La limite de 300 des observations existait déjà.
+  Couverture des droits et de la purge : textes des bilans et observations traités par l'export et l'effacement d'un joueur
+  (#104) ; notes et commentaires supprimés avec leur joueur ou avec les matchs de plus de 5 saisons. Limite : le repérage ne
+  voit que des mots évidents, il ne remplace pas la vigilance du staff.
 
 ## 7–8. Minimisation et pipeline FMI
 

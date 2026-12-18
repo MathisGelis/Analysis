@@ -16,6 +16,7 @@ import { DatePicker } from "@/shared/ui/DatePicker";
 import { Select } from "@/shared/ui/Select";
 import { optionsSimples } from "@/shared/lib/selecteur";
 import type { Joueur } from "@/shared/lib/types";
+import { AvertissementSante } from "@/shared/ui/AvertissementSante";
 
 const POSTES = ["GB", "DD", "DC", "DG", "MD", "MC", "MO", "AT", "AG", "AD", "MIL"];
 const STATUTS_MINE = ["Pas mutation", "Mutation", "Mutation hors delai"];
@@ -57,6 +58,8 @@ export function JoueurEditButton({ joueur }: { joueur: Joueur }) {
       // pour ne pas se voir refuse par les validators (ex: dateNaissance "").
       if (!payload.dateNaissance) delete payload.dateNaissance;
       if (!payload.piedFort) delete payload.piedFort;
+      // Un ancien commentaire plus long que la limite actuelle (200) ne doit pas bloquer la modification d'un autre champ.
+      if (payload.commentaire === (joueur.commentaire ?? "")) delete payload.commentaire;
       await api.updateJoueur(joueur.id, payload);
       setOpen(false);
       router.refresh();
@@ -120,8 +123,9 @@ export function JoueurEditButton({ joueur }: { joueur: Joueur }) {
 
               <div className="col-span-2 md:col-span-3">
                 <Field label="Commentaire staff">
-                  <input className="inp" value={form.commentaire}
+                  <input className="inp" value={form.commentaire} maxLength={200}
                     onChange={(e) => set("commentaire", e.target.value)} />
+                  <AvertissementSante texte={form.commentaire} className="mt-1" />
                 </Field>
               </div>
             </div>

@@ -22,6 +22,7 @@ import { COLONNES_TRI, sensParDefaut, trierEffectif, type CleTri, type Sens } fr
 
 import { JoueurAddModal } from "./JoueurAddModal";
 import { COLONNES } from "./colonnes-effectif";
+import { AvertissementSante } from "@/shared/ui/AvertissementSante";
 
 const POSTES = ["TOUS","GB","DD","DC","DG","MD","MC","MO","AT","AG","AD","MIL"];
 const OPTIONS_POSTES_FILTRE = optionsSimples(POSTES);
@@ -346,7 +347,9 @@ function JoueurForm({
       if (isNew) {
         await api.createJoueur({ ...form, clubId });
       } else {
-        await api.updateJoueur(joueur!.id, form);
+        // Commentaire inchange : non renvoye (un ancien texte plus long que la limite actuelle ne bloque pas la modification).
+        const { commentaire, ...reste } = form;
+        await api.updateJoueur(joueur!.id, commentaire === (joueur!.commentaire ?? "") ? reste : form);
       }
       onSaved();
     } catch (e) {
@@ -378,8 +381,9 @@ function JoueurForm({
             <Select valeur={form.statutMutation} onChange={(v)=>set("statutMutation", v)} ariaLabel="Statut" options={optionsSimples(STATUTS_MUTATION)}/>
           </Field>
           <div className="col-span-2">
-            <Field label="Commentaire staff"><input className="inp" value={form.commentaire}
-              onChange={(e)=>set("commentaire", e.target.value)}/></Field>
+            <Field label="Commentaire staff"><input className="inp" value={form.commentaire} maxLength={200}
+              onChange={(e)=>set("commentaire", e.target.value)}/>
+              <AvertissementSante texte={form.commentaire} className="mt-1" /></Field>
           </div>
         </div>
 

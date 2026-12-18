@@ -215,13 +215,28 @@ describe("durcissement #48 (HTTP)", () => {
       expect(avecTexte.corps).not.toHaveProperty("details");
     });
 
-    it("joueur : commentaire de 2001 caracteres -> 400, de 2000 -> accepte", async () => {
+    it("joueur : commentaire de 201 caracteres -> 400, de 200 -> accepte (#117 : court, sans sante)", async () => {
       const club = await t.f.club("OL Sud");
       const joueur = await t.f.joueur({ nom: "GENERE", prenom: "Alex", clubId: club.id } as any);
       const admin = await t.compte({ login: "AADMIN", role: "admin" });
       const a = t.appel(admin);
-      expect((await a("PATCH", `/joueurs/${joueur.id}`, { commentaire: "c".repeat(2001) })).statut).toBe(400);
-      expect((await a("PATCH", `/joueurs/${joueur.id}`, { commentaire: "c".repeat(2000) })).statut).toBe(200);
+      expect((await a("PATCH", `/joueurs/${joueur.id}`, { commentaire: "c".repeat(201) })).statut).toBe(400);
+      expect((await a("PATCH", `/joueurs/${joueur.id}`, { commentaire: "c".repeat(200) })).statut).toBe(200);
+    });
+
+    it("theme de seance > 120, consignes de plan de jeu > 600, commentaire de note > 300 : refuses (#117)", async () => {
+      const { validate } = await import("class-validator");
+      const { plainToInstance } = await import("class-transformer");
+      const { EnregistrerTactiqueDto } = await import("@/features/tactiques/tactiques.dto");
+      const { NoteJoueurDto } = await import("@/features/apres-match/apres-match.dto");
+      const { CreateEntrainementDto } = await import("@/features/entrainements/entrainements.dto");
+      const dto = async (cls: any, v: object) => (await validate(plainToInstance(cls, v), { skipMissingProperties: true })).length;
+      expect(await dto(EnregistrerTactiqueDto, { notes: "n".repeat(601) })).toBeGreaterThan(0);
+      expect(await dto(EnregistrerTactiqueDto, { notes: "n".repeat(600) })).toBe(0);
+      expect(await dto(NoteJoueurDto, { commentaire: "n".repeat(301) })).toBeGreaterThan(0);
+      expect(await dto(NoteJoueurDto, { commentaire: "n".repeat(300) })).toBe(0);
+      expect(await dto(CreateEntrainementDto, { theme: "t".repeat(121) })).toBeGreaterThan(0);
+      expect(await dto(CreateEntrainementDto, { theme: "t".repeat(120) })).toBe(0);
     });
   });
 });

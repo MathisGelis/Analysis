@@ -2211,6 +2211,10 @@ test("direct : un match à venir se joue en saisie (coup d'envoi, but, tir adver
   await expect(page.getByRole("heading", { name: "Après-match" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Notes joueurs" })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("tab", { name: "Bilan" }).click();
+  // Un texte libre n'accueille pas d'information de sante : une mention le dit, un avertissement apparait si le texte en contient.
+  await expect(page.getByTestId("mention-sante").first()).toBeVisible();
+  await page.getByLabel("Ce qui a marché").fill("Bon match malgré l'entorse de notre 9");
+  await expect(page.getByTestId("alerte-sante")).toContainText("entorse");
   await page.getByLabel("Ce qui a marché").fill("Pressing haut");
   await expect.poll(async () => (await (await appeler(`/apres-match/matchs/${match.id}`)).json()).bilan.positifs, { timeout: 8_000 }).toBe("Pressing haut");
   await expect(page.getByText("Tout est enregistré")).toBeVisible();

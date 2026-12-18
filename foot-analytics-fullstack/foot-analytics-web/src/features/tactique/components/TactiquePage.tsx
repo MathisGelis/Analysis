@@ -38,6 +38,7 @@ import { RegleMutations } from "./RegleMutations";
 import { SelecteurJoueur } from "./SelecteurJoueur";
 import { DernierPlanRealise } from "./DernierPlanRealise";
 import { libelleFormation } from "@/shared/lib/formation";
+import { AvertissementSante } from "@/shared/ui/AvertissementSante";
 
 export default function Tactique() {
   return (
@@ -243,7 +244,7 @@ function TactiqueContent() {
     try {
       const plan = await api.enregistrerTactique({
         equipeId, matchId: prochain?.id ?? null, formation, titulaires, remplacants,
-        capitaineId, notes: notes.trim() || null,
+        capitaineId, notes: notes.trim().slice(0, 600) || null,
       });
       setEnregistre(instantane());
       setModifieLe(plan.modifieLe);
@@ -443,6 +444,7 @@ function TactiqueContent() {
               <span className="mb-1 block text-[11px] uppercase tracking-wider text-faint">Consignes</span>
               <textarea className="inp w-full resize-y text-xs" rows={3} maxLength={600} value={notes} disabled={lectureSeule}
                 onChange={(e) => setNotes(e.target.value)} placeholder="Coups de pied arrêtés, pressing, joueur à surveiller..." />
+              <AvertissementSante texte={notes} className="mt-1" />
             </label>
           </section>
 
