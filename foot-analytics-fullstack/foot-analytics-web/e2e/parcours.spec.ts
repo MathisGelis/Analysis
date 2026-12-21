@@ -2523,6 +2523,10 @@ test("bibliothèque d'exercices : exemples fournis, filtres multiples, création
   await expect(page.getByTestId("editeur-schema").getByRole("heading", { name: "Matériel nécessaire" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: /Quitter le plein écran/ })).toHaveCount(0);
+  // Le navigateur accorde le plein ecran en differe (lentement sur la CI) : l'editeur en ressort des qu'il arrive. On attend
+  // d'en etre vraiment sorti, sinon la saisie suivante tomberait hors de l'element affiche et serait perdue.
+  await page.waitForTimeout(1_000);
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement === null), { timeout: 10_000 }).toBe(true);
 
   // L'enregistrement exige un nom et un thème ; la charge estimée suit durée et intensité.
   const enregistrer = page.getByRole("button", { name: "Enregistrer dans la bibliothèque" });
@@ -2570,7 +2574,9 @@ test("planning de semaine : séance planifiée avec exercices, matériel calcul�
   const libelle = await page.getByTestId("semaine-libelle").innerText();
 
   // Planifier un jour, y ajouter deux exercices de la bibliothèque, fixer le thème.
-  await page.getByTestId("jour-semaine").nth(1).getByRole("button", { name: /Planifier une séance/ }).click();
+  // Le deuxieme jour libre de la semaine (un jour de match n'a pas de bouton « Planifier une séance »).
+  await page.getByTestId("jour-semaine").filter({ has: page.getByRole("button", { name: /Planifier une séance/ }) }).nth(1)
+    .getByRole("button", { name: /Planifier une séance/ }).click();
   const seance = page.getByTestId("seance-planifiee").first();
   await expect(seance).toBeVisible();
   for (const recherche of ["rondo", "jeu réduit"]) {
