@@ -2446,7 +2446,6 @@ test("invitation : un saisisseur sans compte saisit le direct d'un seul match, l
 });
 
 test("bibliothèque d'exercices : exemples fournis, filtres multiples, création avec schéma et matériel calculé, duplication, suppression", async () => {
-  test.setTimeout(120_000); // parcours long (creation, duplication, suppression) : plus de 60 s sur la CI
   await page.goto("/entrainements");
   await cliquerJusquaNavigation(page.getByRole("link", { name: "Bibliothèque", exact: true }), /\/entrainements\/bibliotheque$/);
   const compte = page.getByTestId("compte-exercices");
