@@ -35,6 +35,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
     trace: "retain-on-failure",
+    // DIAGNOSTIC #139 (temporaire) : sur la CI, le vrai Chromium (nouveau mode headless) au lieu du « headless shell ».
+    ...(process.env.CI ? { channel: "chromium" } : {}),
     launchOptions: process.env.PW_CHROMIUM_PATH
       ? { executablePath: process.env.PW_CHROMIUM_PATH }
       : {},
