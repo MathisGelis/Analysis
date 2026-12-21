@@ -50,7 +50,8 @@ async function diagnostiquer139(p: Page, cible: string | null = null) {
       nom: r.name.replace(location.origin, ""), type: r.initiatorType, debut: Math.round(r.startTime), fin: Math.round(r.responseEnd), taille: r.transferSize,
     }));
     return {
-      url: location.href, visibilite: document.visibilityState, focus: document.hasFocus(), historique: history.length,
+      url: location.href, titre: document.title, h1: [...document.querySelectorAll("h1")].map((h) => h.textContent?.slice(0, 80)),
+      progression: !!document.querySelector('[data-testid="chargement-long"]'), visibilite: document.visibilityState, focus: document.hasFocus(), historique: history.length,
       chargement: !!document.querySelector('[aria-label="Chargement en cours"]'), feuilles, ressources, maintenant: Math.round(performance.now()),
       polices: (document as any).fonts?.status,
     };
