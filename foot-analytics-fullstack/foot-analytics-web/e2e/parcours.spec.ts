@@ -38,7 +38,7 @@ test.afterAll(async () => { await contexte.close(); });
 const FMI = path.resolve(__dirname, "../../foot-analytics-api/parser/tests/fixtures/FMI_reference_anonyme.pdf");
 
 /** DIAGNOSTIC #139 (temporaire) : etat du navigateur quand une navigation client ne s'acheve pas. */
-async function diagnostiquer139(p: Page) {
+async function diagnostiquer139(p: Page, cible: string | null = null) {
   const etat = await p.evaluate(() => {
     const feuilles = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => {
       const el = l as HTMLLinkElement;
@@ -56,6 +56,17 @@ async function diagnostiquer139(p: Page) {
     };
   });
   console.log("DIAG139", JSON.stringify(etat));
+  if (cible) {
+    const charge = await p.evaluate(async (u) => {
+      const r = await fetch(u, { headers: { RSC: "1" } });
+      const t = await r.text();
+      const lignes = t.split("\n");
+      const ids = new Set(lignes.map((l) => /^([0-9a-f]+):/.exec(l)?.[1]).filter(Boolean));
+      const refs = [...new Set([...t.matchAll(/"\$@([0-9a-f]+)"/g)].map((m) => m[1]))];
+      return { statut: r.status, taille: t.length, lignes: lignes.length, promessesSansLigne: refs.filter((x) => !ids.has(x)), fin: t.slice(-800) };
+    }, cible);
+    console.log("DIAG139 rsc", JSON.stringify(charge));
+  }
 }
 
 /** Liste deroulante maison : on ouvre le declencheur puis on clique l'option par son libelle exact. */
@@ -81,7 +92,7 @@ async function cliquerJusquaNavigation(lien: Locator, url: RegExp) {
     try {
       await expect(lien.page()).toHaveURL(url, { timeout: 20_000 });
     } catch (e) {
-      await diagnostiquer139(lien.page());
+      await diagnostiquer139(lien.page(), await lien.getAttribute("href").catch(() => null));
       throw e;
     }
   }).toPass({ timeout: 60_000 });
