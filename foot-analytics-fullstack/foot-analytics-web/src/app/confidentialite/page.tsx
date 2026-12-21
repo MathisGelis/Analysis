@@ -145,11 +145,22 @@ export default function Confidentialite() {
       <section>
         <h2>Hébergement et sécurité</h2>
         <p>
-          Application hébergée en Europe (Francfort pour l'interface et l'API, Irlande pour la base de données) par des
-          prestataires dont certains sont établis hors de l'Union européenne
-          (<ACompleter>vérifier les garanties de transfert : clauses contractuelles types, Data Privacy Framework</ACompleter>).
-          Échanges chiffres (HTTPS), mots de passe hachés, sessions dans des cookies inaccessibles aux scripts, accès
-          cloisonnés par club et journalises.
+          Application hébergée en Europe : l&apos;interface chez <strong>Vercel</strong> (Francfort), l&apos;API chez <strong>Render</strong>
+          (Francfort) et la base de données chez <strong>Supabase</strong> (Irlande). Ces trois prestataires agissent comme
+          sous-traitants de l&apos;éditeur, uniquement sur ses instructions, et leurs sociétés sont établies aux États-Unis.
+        </p>
+        <ul>
+          <li><strong>Render</strong> et <strong>Supabase</strong> : accord de traitement des données (DPA) accepté avec leurs conditions
+            d&apos;utilisation. Les transferts hors Union européenne reposent sur le Data Privacy Framework (Render) et sur les clauses
+            contractuelles types de la Commission européenne (Render si le cadre ne s&apos;applique pas, Supabase). La base de
+            données de Supabase et ses sauvegardes restent dans la région choisie (Irlande) ; ses journaux techniques et son
+            support peuvent être traités ailleurs.</li>
+          <li><strong>Vercel</strong> : <ACompleter>accord de traitement et garanties de transfert à confirmer</ACompleter>.</li>
+          <li>Chaque prestataire publie la liste de ses propres sous-traitants et prévient de tout changement.</li>
+        </ul>
+        <p>
+          Échanges chiffrés (HTTPS), mots de passe hachés, sessions dans des cookies inaccessibles aux scripts, accès
+          cloisonnés par club et journalisés.
         </p>
       </section>
 

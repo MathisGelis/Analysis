@@ -23,9 +23,9 @@ the exception that lifts the prohibition (art. 9). Cells `[TO DECIDE]` wait for 
 
 | Provider | Role | Location | Guarantees |
 |---|---|---|---|
-| Vercel | front hosting (Next.js) | region `fra1` (Frankfurt); company established outside the EU | `[TO VERIFY]` standard contractual clauses / Data Privacy Framework |
-| Render | API hosting | Frankfurt; company established outside the EU | `[TO VERIFY]` |
-| Supabase | PostgreSQL database | Ireland; company established outside the EU | `[TO VERIFY]`; Data API disabled, network restrictions to set (operator task) |
+| Vercel | front hosting (Next.js) | region `fra1` (Frankfurt); US company | DPA and transfer guarantees `[TO VERIFY]` (SOC 3 report received, kept outside the repository: confidential) |
+| Render | API hosting | Frankfurt; Render Services, Inc. (US), which states that its primary processing operations are in the United States | DPA (version 2024.12.19) accepted with the Terms of Service; ex-EEA transfers under the Data Privacy Framework, otherwise EU standard contractual clauses (module 2, Irish law); sub-processor list and 10 days notice at its trust page; encryption at rest and TLS 1.2+, daily backups, SOC 2 and ISO 27001 stated by the provider |
+| Supabase | PostgreSQL database | Ireland; Supabase, Inc. (US); the project database and its backups stay in the chosen region, while metadata, system logs, telemetry and support may be processed elsewhere | DPA (version 2.1) accepted with the Terms of Service; EU standard contractual clauses (module 2, Irish law); sub-processor list with 30 days notice; breach notice within 48 hours; deletion within 30 days after a project deletion (logs up to 365 days); the customer must hold explicit consent for sensitive data (see issues #112 and #106); Data API disabled, network restrictions to set (operator task) |
 | Alert webhook (optional) | alerts without personal data | configured by the operator | none unless enabled |
 
 ## Not processed

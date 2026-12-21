@@ -12,7 +12,7 @@ people (minors, down to youth categories) and the crossing of data from several 
 - **Roles**: `[TO DECIDE]` (issue #110). **DPO**: `[TO DECIDE]` (issue #113).
 - **Processing activities**: see `register-of-processing.md` (A1 to A8).
 - **Data subjects**: players (including minors, with the under-15 rule), coaches, referees, staff users, invited helpers.
-- **Hosting**: Vercel (Frankfurt), Render (Frankfurt), Supabase (Ireland). Providers belong to non-EU groups: `[TO VERIFY]`.
+- **Hosting**: Vercel (Frankfurt), Render (Frankfurt), Supabase (Ireland). Providers belong to US groups: DPAs and transfer mechanisms reviewed for Render and Supabase (see `register-of-processing.md`); Vercel `[TO VERIFY]`.
 
 ## 2. Data flows (from the code)
 
