@@ -155,7 +155,9 @@ export default function Confidentialite() {
             contractuelles types de la Commission européenne (Render si le cadre ne s&apos;applique pas, Supabase). La base de
             données de Supabase et ses sauvegardes restent dans la région choisie (Irlande) ; ses journaux techniques et son
             support peuvent être traités ailleurs.</li>
-          <li><strong>Vercel</strong> : <ACompleter>accord de traitement et garanties de transfert à confirmer</ACompleter>.</li>
+          <li><strong>Vercel</strong> : accord de traitement des données (DPA) intégré à ses offres Pro et Enterprise, avec les clauses
+            contractuelles types de la Commission européenne pour les transferts (droit irlandais). Vercel traite principalement
+            les données aux États-Unis. <ACompleter>confirmer l&apos;offre Vercel souscrite</ACompleter>.</li>
           <li>Chaque prestataire publie la liste de ses propres sous-traitants et prévient de tout changement.</li>
         </ul>
         <p>
