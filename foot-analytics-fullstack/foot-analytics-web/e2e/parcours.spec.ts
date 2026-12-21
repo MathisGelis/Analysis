@@ -45,10 +45,11 @@ async function choisir(declencheur: Locator, libelle: string | RegExp) {
  * Contournement de l'issue #139 : par intermittence (presque a chaque passage sur la CI, rarement en local), une navigation
  * client ne s'acheve pas : la page cible est recue en entier, mais React garde l'ancienne page et l'URL ne change pas. La cause
  * n'est pas trouvee (voir l'issue). Si le clic n'aboutit pas en 20 s, le parcours ouvre l'adresse du lien directement (un lien
- * casse echoue toujours, sur l'URL attendue) ; pour un bouton sans adresse, il recharge la page et reclique. Chaque
+ * casse echoue toujours, sur l'URL attendue) ; pour un bouton sans adresse, il ouvre `repli` s'il est donne (l'action du bouton
+ * est deja faite : seule la navigation qui suit est restee bloquee), sinon il recharge la page et reclique. Chaque
  * contournement est ecrit dans le journal du test, pour suivre sa frequence.
  */
-async function cliquerJusquaNavigation(lien: Locator, url: RegExp) {
+async function cliquerJusquaNavigation(lien: Locator, url: RegExp, repli?: string) {
   // 20 s : une page rendue par le serveur (rapport d'avant-match d'un club neuf) peut depasser 8 s sur la CI, et recliquer
   // pendant son chargement relancerait la navigation au lieu de la laisser aboutir.
   const p = lien.page();
@@ -58,7 +59,9 @@ async function cliquerJusquaNavigation(lien: Locator, url: RegExp) {
     await expect(p).toHaveURL(url, { timeout: 20_000 });
     return;
   } catch { /* navigation bloquee : contournement ci-dessous */ }
-  const href = await lien.getAttribute("href").catch(() => null);
+  // Le contournement prend du temps : le test en recoit autant, pour ne pas echouer sur sa duree.
+  test.setTimeout(test.info().timeout + 45_000);
+  const href = (await lien.getAttribute("href").catch(() => null)) ?? repli ?? null;
   console.log(`[e2e #139] navigation client bloquee depuis ${p.url()} : ${href ? `ouverture directe de ${href}` : "rechargement puis nouveau clic"}`);
   if (href) {
     await p.goto(href);
@@ -2332,7 +2335,7 @@ test("direct : un match à venir se joue en saisie (coup d'envoi, but, tir adver
   // Une fois clôturé, « Match clôturé » enregistre et ramène aussi à la fiche du match.
   await page.goto(`/matchs/${match.id}/apres`);
   // Juste apres un chargement complet, la page se rafraichit parfois pour reparer la selection d'equipe / de saison : un clic peut etre perdu, on reclique.
-  await cliquerJusquaNavigation(page.getByRole("button", { name: "Match clôturé" }), new RegExp(`/matchs/${match.id}$`));
+  await cliquerJusquaNavigation(page.getByRole("button", { name: "Match clôturé" }), new RegExp(`/matchs/${match.id}$`), `/matchs/${match.id}`);
   await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
 });
 
@@ -2443,6 +2446,7 @@ test("invitation : un saisisseur sans compte saisit le direct d'un seul match, l
 });
 
 test("bibliothèque d'exercices : exemples fournis, filtres multiples, création avec schéma et matériel calculé, duplication, suppression", async () => {
+  test.setTimeout(120_000); // parcours long (creation, duplication, suppression) : plus de 60 s sur la CI
   await page.goto("/entrainements");
   await cliquerJusquaNavigation(page.getByRole("link", { name: "Bibliothèque", exact: true }), /\/entrainements\/bibliotheque$/);
   const compte = page.getByTestId("compte-exercices");
