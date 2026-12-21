@@ -25,6 +25,10 @@ test.beforeAll(async ({ browser }) => {
   contexte = await browser.newContext();
   page = await contexte.newPage();
   page.on("dialog", (d) => { dialoguesNatifs.push(`${d.type()} : ${d.message()}`); void d.dismiss(); });
+  // DIAGNOSTIC #139 (temporaire)
+  page.on("console", (m) => { if (m.type() === "error" || m.type() === "warning") console.log("DIAG139 console", m.type(), m.text().slice(0, 300)); });
+  page.on("pageerror", (e) => console.log("DIAG139 pageerror", String(e).slice(0, 300)));
+  page.on("requestfailed", (r) => console.log("DIAG139 requestfailed", r.url().replace(/^https?:\/\/[^/]+/, ""), r.failure()?.errorText));
 });
 test.afterEach(() => {
   expect(dialoguesNatifs, "une boite de dialogue du navigateur s'est ouverte").toEqual([]);
@@ -32,6 +36,27 @@ test.afterEach(() => {
 test.afterAll(async () => { await contexte.close(); });
 
 const FMI = path.resolve(__dirname, "../../foot-analytics-api/parser/tests/fixtures/FMI_reference_anonyme.pdf");
+
+/** DIAGNOSTIC #139 (temporaire) : etat du navigateur quand une navigation client ne s'acheve pas. */
+async function diagnostiquer139(p: Page) {
+  const etat = await p.evaluate(() => {
+    const feuilles = [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => {
+      const el = l as HTMLLinkElement;
+      let regles = -1;
+      try { regles = el.sheet ? el.sheet.cssRules.length : -2; } catch { regles = -3; }
+      return { href: el.getAttribute("href"), precedence: el.getAttribute("data-precedence"), sheet: !!el.sheet, regles, media: el.media };
+    });
+    const ressources = performance.getEntriesByType("resource").slice(-25).map((r: any) => ({
+      nom: r.name.replace(location.origin, ""), type: r.initiatorType, debut: Math.round(r.startTime), fin: Math.round(r.responseEnd), taille: r.transferSize,
+    }));
+    return {
+      url: location.href, visibilite: document.visibilityState, focus: document.hasFocus(), historique: history.length,
+      chargement: !!document.querySelector('[aria-label="Chargement en cours"]'), feuilles, ressources, maintenant: Math.round(performance.now()),
+      polices: (document as any).fonts?.status,
+    };
+  });
+  console.log("DIAG139", JSON.stringify(etat));
+}
 
 /** Liste deroulante maison : on ouvre le declencheur puis on clique l'option par son libelle exact. */
 async function choisir(declencheur: Locator, libelle: string | RegExp) {
@@ -53,7 +78,12 @@ async function cliquerJusquaNavigation(lien: Locator, url: RegExp) {
     // Un nouvel essai ferme d'abord un tiroir ou une fenetre restes ouverts (ils capteraient le clic).
     if (essai++ > 0) await lien.page().keyboard.press("Escape");
     await lien.click();
-    await expect(lien.page()).toHaveURL(url, { timeout: 20_000 });
+    try {
+      await expect(lien.page()).toHaveURL(url, { timeout: 20_000 });
+    } catch (e) {
+      await diagnostiquer139(lien.page());
+      throw e;
+    }
   }).toPass({ timeout: 60_000 });
 }
 
