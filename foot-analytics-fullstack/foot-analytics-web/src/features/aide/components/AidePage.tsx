@@ -47,6 +47,10 @@ export default function AidePage() {
                 <summary className="cursor-pointer font-medium text-ink">{e.question}</summary>
                 <div className="mt-2 space-y-2 text-sm text-muted">
                   <p>{e.reponse}</p>
+                  {e.image && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={e.image.src} alt={e.image.alt} loading="lazy" width={1280} height={760} className="w-full h-auto rounded-lg border border-line" />
+                  )}
                   {e.etapes && (
                     <ol className="list-decimal pl-5 space-y-1">
                       {e.etapes.map((s) => <li key={s}>{s}</li>)}

@@ -11,6 +11,8 @@ export interface EntreeAide {
   reponse: string;
   /** Pas a pas (facultatif). */
   etapes?: string[];
+  /** Capture d'ecran (public/aide), prise sur les donnees de demonstration fictives : jamais de vraies personnes. */
+  image?: { src: string; alt: string };
   /** Page de l'application ou de la documentation liee (facultatif). */
   lien?: { href: string; libelle: string };
 }
@@ -29,6 +31,7 @@ export const AIDE: readonly EntreeAide[] = [
       "Attendez le message « Importé » : les effectifs et le classement se recalculent ensuite tout seuls.",
       "Réimporter la même feuille met le match à jour, sans le doubler.",
     ],
+    image: { src: "/aide/import.png", alt: "Page d'import : deux zones pour déposer des feuilles PDF ou un dossier entier" },
     lien: { href: "/import", libelle: "Ouvrir l'import" },
   },
   {
@@ -58,6 +61,7 @@ export const AIDE: readonly EntreeAide[] = [
       "Indiquez la zone, la date de début, la date de fin prévue et le statut.",
       "Les éducateurs de l'équipe et les référents du club la voient ; les autres clubs ne la voient pas.",
     ],
+    image: { src: "/aide/medical.png", alt: "Page Médical : résumé de la saison et bouton Ajouter pour déclarer une blessure" },
     lien: { href: "/medical", libelle: "Ouvrir le médical" },
   },
   {
@@ -71,6 +75,7 @@ export const AIDE: readonly EntreeAide[] = [
       "Pour déléguer : « Inviter un saisisseur », puis envoyez-lui le lien créé.",
       "Le lien ne sert qu'une fois et ne montre rien d'autre de l'application.",
     ],
+    image: { src: "/aide/match.png", alt: "Fiche d'un match avec le bouton Direct en haut à droite" },
     lien: { href: "/matchs", libelle: "Ouvrir les matchs" },
   },
   {
@@ -86,6 +91,7 @@ export const AIDE: readonly EntreeAide[] = [
     question: "Comment créer des comptes pour mes éducateurs ?",
     reponse:
       "C'est le rôle du référent du club. Le lien « Mes éducateurs » en bas du menu permet de créer les comptes et de choisir l'équipe de chaque éducateur. Un éducateur ne voit que les équipes qui lui sont attribuées.",
+    image: { src: "/aide/comptes.png", alt: "Page des comptes utilisateurs avec le bouton Nouveau compte" },
     lien: { href: "/admin/utilisateurs", libelle: "Gérer les comptes" },
   },
   {

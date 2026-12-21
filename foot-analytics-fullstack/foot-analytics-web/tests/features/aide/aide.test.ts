@@ -18,6 +18,10 @@ describe("contenu de l'aide", () => {
     expect(e.question.trim().length).toBeGreaterThan(10);
     expect(e.reponse.trim().length).toBeGreaterThan(30);
     for (const s of e.etapes ?? []) expect(s.trim().length).toBeGreaterThan(5);
+    if (e.image) {
+      expect(e.image.alt.trim().length, "texte alternatif").toBeGreaterThan(15);
+      expect(existsSync(path.resolve(APP, "../../public", e.image.src.replace(/^\//, ""))), `capture absente : ${e.image.src}`).toBe(true);
+    }
     if (e.lien) {
       expect(e.lien.href.startsWith("/")).toBe(true);
       expect(e.lien.libelle.trim().length).toBeGreaterThan(3);
