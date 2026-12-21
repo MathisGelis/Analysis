@@ -172,7 +172,7 @@ function LigneClub({
       </div>
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`Documents de ${club.nom}`}>
         {onglets.map((o) => (
-          <Link key={o.id} href={o.href} prefetch={false} className={`btn text-xs ${o.id === "prematch" && prochain ? "btn-primary" : ""}`}
+          <Link key={o.id} href={o.href} className={`btn text-xs ${o.id === "prematch" && prochain ? "btn-primary" : ""}`}
             aria-label={`${o.label} : ${club.nom}`}>{o.label}</Link>
         ))}
       </div>

@@ -77,6 +77,8 @@ async function cliquerJusquaNavigation(lien: Locator, url: RegExp) {
     if (url.test(lien.page().url())) return;
     // Un nouvel essai ferme d'abord un tiroir ou une fenetre restes ouverts (ils capteraient le clic).
     if (essai++ > 0) await lien.page().keyboard.press("Escape");
+    // DIAGNOSTIC #139 (temporaire) : laisser l'hydratation se terminer avant le premier clic.
+    if (essai === 1) await lien.page().waitForTimeout(4000);
     await lien.click();
     try {
       await expect(lien.page()).toHaveURL(url, { timeout: 20_000 });
