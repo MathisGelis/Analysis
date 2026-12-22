@@ -25,6 +25,7 @@ import { Pitch, type JoueurTerrain } from "@/shared/ui/Pitch";
 import { dispositifAffiche, formationDuOnze, nomDeFamille, ordonnerPourTerrain, type DispositifAffiche } from "@/features/analyse/lib/dispositif-equipe";
 import type { SituationClub } from "@/features/analyse/lib/situation-types";
 
+import { encreSur, identiteClub } from "@/features/clubs/lib/club-identite";
 import { ClubBadge } from "./ClubBadge";
 import { libelleFormation } from "@/shared/lib/formation";
 
@@ -455,6 +456,7 @@ function ScoutingPanel({
   // d'un ancien rapport ni le dispositif par defaut de la base.
   const onze = (situation as SituationClub | null | undefined)?.dernierOnze ?? null;
   const formationOnze = formationDuOnze(situation);
+  const couleurClub = identiteClub(club).couleurPerso;
   const titulairesTerrain = onze ? ordonnerPourTerrain(onze.titulaires) : [];
   const capitaine = onze?.titulaires.find((j) => j.capitaine);
   const contreLe = onze ? resultats.find((r: ResultatLigne) => r.matchId === onze.match.id) : null;
@@ -534,7 +536,8 @@ function ScoutingPanel({
                   numero: j.numero, nom: nomDeFamille(j.nom), capitaine: j.capitaine,
                 }))}
                 titre={`Dernier onze · ${libelleFormation(formationOnze.formation)}${formationOnze.exact ? "" : " (probable)"}`}
-                couleur={club.couleur}
+                couleur={couleurClub ?? undefined}
+                encre={couleurClub ? encreSur(couleurClub) : undefined}
               />
               </div>
             ) : (

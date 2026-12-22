@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { encreSur, hashTexte, identiteClub, initialesClub, NB_MOTIFS, TEINTES } from "@/features/clubs/lib/club-identite";
+import { contraste, encreSur, hashTexte, identiteClub, initialesClub, NB_MOTIFS, TEINTES } from "@/features/clubs/lib/club-identite";
 
 describe("initialesClub", () => {
   // Noms reels (tronques par la FFF) du jeu de donnees.
@@ -77,5 +77,19 @@ describe("encreSur (le numero sur le maillot)", () => {
       const [a, c] = [lum(fond), lum(encreSur(fond))].sort((x, y) => y - x);
       expect((a + 0.05) / (c + 0.05), fond).toBeGreaterThanOrEqual(4.5);
     }
+  });
+});
+
+describe("couleurs du club", () => {
+  it("la seconde couleur suit la premiere, jamais seule ni invalide", () => {
+    expect(identiteClub({ id: "x", couleur: "#174987", couleur2: "#c62a37" })).toMatchObject({ couleurPerso: "#174987", couleurSecondaire: "#c62a37" });
+    expect(identiteClub({ id: "x", couleur: "#174987" }).couleurSecondaire).toBeNull();
+    expect(identiteClub({ id: "x", couleur: "#174987", couleur2: "red;x" }).couleurSecondaire).toBeNull();
+    expect(identiteClub({ id: "x", couleur: "#b6f24a", couleur2: "#c62a37" })).toMatchObject({ couleurPerso: null, couleurSecondaire: null });
+  });
+  it("contraste : de 1 (identiques) a 21 (noir sur blanc), dans les deux sens", () => {
+    expect(contraste("#174987", "#174987")).toBeCloseTo(1);
+    expect(contraste("#000000", "#ffffff")).toBeCloseTo(21);
+    expect(contraste("#ffffff", "#174987")).toBeCloseTo(contraste("#174987", "#ffffff"));
   });
 });

@@ -56,14 +56,27 @@ export function hashTexte(s: string): number {
   return h;
 }
 
-/** Encre lisible (contraste d'au moins 4,5:1) sur un aplat `#rrggbb` : quasi noir ou blanc, selon la luminance WCAG. */
-export function encreSur(hexa: string): string {
+/** Luminance relative WCAG d'une couleur `#rrggbb`. */
+function luminance(hexa: string): number {
   const [r, v, b] = [1, 3, 5].map((i) => {
     const c = parseInt(hexa.slice(i, i + 2), 16) / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
-  return 0.2126 * r + 0.7152 * v + 0.0722 * b > 0.179 ? "#000000" : "#FFFFFF";
+  return 0.2126 * r + 0.7152 * v + 0.0722 * b;
 }
+
+/** Contraste WCAG entre deux couleurs `#rrggbb` (de 1 a 21). */
+export function contraste(a: string, b: string): number {
+  const [clair, fonce] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (clair + 0.05) / (fonce + 0.05);
+}
+
+/** Encre lisible (contraste d'au moins 4,5:1) sur un aplat `#rrggbb` : quasi noir ou blanc, selon la luminance WCAG. */
+export function encreSur(hexa: string): string {
+  return luminance(hexa) > 0.179 ? "#000000" : "#FFFFFF";
+}
+
+const estHexa = (c: string | null | undefined): c is string => !!c && /^#[0-9a-f]{6}$/i.test(c);
 
 export interface IdentiteClub {
   initiales: string;
@@ -71,14 +84,15 @@ export interface IdentiteClub {
   motif: number;
   /** Couleur personnalisee (hex) si le club en a une, sinon null : on utilise la teinte du theme. */
   couleurPerso: string | null;
+  /** Seconde couleur du club, si elle est connue (jamais sans la premiere). */
+  couleurSecondaire: string | null;
 }
 
 export function identiteClub(club: {
-  id: string; nom?: string | null; abbr?: string | null; couleur?: string | null;
+  id: string; nom?: string | null; abbr?: string | null; couleur?: string | null; couleur2?: string | null;
 }): IdentiteClub {
   const h = hashTexte(club.id);
-  const perso = club.couleur && /^#[0-9a-f]{6}$/i.test(club.couleur)
-    && club.couleur.toLowerCase() !== COULEUR_PAR_DEFAUT
+  const perso = estHexa(club.couleur) && club.couleur.toLowerCase() !== COULEUR_PAR_DEFAUT
     ? club.couleur
     : null;
   return {
@@ -86,5 +100,6 @@ export function identiteClub(club: {
     teinte: TEINTES[h % TEINTES.length],
     motif: Math.floor(h / TEINTES.length) % NB_MOTIFS,
     couleurPerso: perso,
+    couleurSecondaire: perso && estHexa(club.couleur2) ? club.couleur2 : null,
   };
 }

@@ -29,6 +29,8 @@ interface PitchProps {
   onSelectionne?: (index: number) => void;
   indexSelectionne?: number | null;
   couleur?: string;
+  /** Couleur des numeros sur `couleur` ; a donner quand `couleur` ne vient pas du theme. */
+  encre?: string;
   titre?: string;
   oriente?: "haut" | "bas";
 }
@@ -45,7 +47,7 @@ function parseFormation(f: string | null | undefined): number[] {
 }
 
 export function Pitch({
-  formation, joueurs, libellesPostes, onSelectionne, indexSelectionne, couleur = "rgb(var(--accent))", titre, oriente = "haut",
+  formation, joueurs, libellesPostes, onSelectionne, indexSelectionne, couleur = "rgb(var(--accent))", encre = "rgb(var(--bg))", titre, oriente = "haut",
 }: PitchProps) {
   const lignes = parseFormation(formation);
   const formationConnue = !!formation && formation.trim().length > 0;
@@ -117,7 +119,7 @@ export function Pitch({
               {choisi && <circle r="18" fill="none" stroke="rgb(var(--accent))" strokeWidth="1.5" opacity=".7" />}
               <circle r="13" fill={c} stroke="rgb(var(--terrain-trace) / 0.85)" strokeWidth="1.25" />
               <text textAnchor="middle" dy="3.6" fontSize="11" fontWeight="700"
-                fill="rgb(var(--bg))" className="font-display">
+                fill={c === couleur ? encre : "rgb(var(--bg))"} className="font-display">
                 {j.numero}
               </text>
               <text textAnchor="middle" y="26" fontSize="8.5" fontWeight="600"
