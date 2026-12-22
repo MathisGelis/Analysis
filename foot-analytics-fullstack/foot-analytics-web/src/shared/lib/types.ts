@@ -128,6 +128,8 @@ export interface Joueur {
   // saisis manuellement depuis la vue Effectif (mon club).
   buts?: number;
   passesDecisives?: number;
+  // expulse au dernier match de son equipe : calcule par l'API, dans l'effectif seulement.
+  suspendu?: boolean;
   // historique de blessures (alimente par la derivation backend).
   blessuresAnt?: number | null;
   // donnees morphologiques (saisie manuelle, mon effectif).

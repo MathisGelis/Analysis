@@ -7,6 +7,7 @@
 import { Calendar } from "lucide-react";
 
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
+import { NbCartons } from "@/shared/ui/FaitsMatch";
 import type { HistoriqueSaison } from "@/shared/lib/types";
 
 interface Props {
@@ -65,8 +66,8 @@ export function HistoriqueClub({ historique, clubs }: Props) {
                       {(l.buts > 0 || l.passesDecisives > 0 || l.cartonsJaunes > 0 || l.cartonsRouges > 0) && (
                         <div className="text-[10px] text-faint">
                           {l.buts} B · {l.passesDecisives} PD
-                          {l.cartonsJaunes > 0 && <span className="text-amber"> · {l.cartonsJaunes} CJ</span>}
-                          {l.cartonsRouges > 0 && <span className="text-danger"> · {l.cartonsRouges} CR</span>}
+                          {l.cartonsJaunes > 0 && <> · <NbCartons couleur="jaune" n={l.cartonsJaunes} /></>}
+                          {l.cartonsRouges > 0 && <> · <NbCartons couleur="rouge" n={l.cartonsRouges} /></>}
                         </div>
                       )}
                     </div>
