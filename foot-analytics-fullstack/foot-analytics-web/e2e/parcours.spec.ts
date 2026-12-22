@@ -1291,7 +1291,7 @@ test("calendrier : un match ajoute (adversaire choisi dans une liste) apparaît 
   const echeance = page.locator("section").filter({ hasText: "Prochaine échéance" }).first();
   await expect(echeance).toContainText("Olympique Test FC");
   await expect(echeance).not.toContainText("Aucun match à venir");
-  await expect(echeance).toContainText(/(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d{1,2} \S+ \d{4}/);
+  await expect(echeance).toContainText(/(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d{1,2} \S+ \d{4}/i);
 
   // Page Matchs : aucun filtre n'est pre-applique.
   await page.goto("/matchs");

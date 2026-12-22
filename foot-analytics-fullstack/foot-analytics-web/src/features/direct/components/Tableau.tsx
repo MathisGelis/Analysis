@@ -36,7 +36,7 @@ export function Tableau({
         <div className="whitespace-nowrap font-display text-[48px] font-bold leading-none tabular-nums text-ink sm:text-[56px]" aria-label={`Score : ${scoreNous} à ${scoreEux}`}>
           {scoreNous}<span className="mx-2 text-faint sm:mx-3">–</span>{scoreEux}
         </div>
-        <Equipe clubId={clubEux} nom={nomEux} role="Adversaire" droite />
+        <Equipe clubId={clubEux} nom={nomEux} role="Adversaire" />
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
@@ -82,13 +82,13 @@ export function Tableau({
 }
 
 /** Un cote du tableau : l'ecusson (si le club est connu : un saisisseur invite n'a pas la liste des clubs), le nom, le role. */
-function Equipe({ clubId, nom, role, droite = false }: { clubId: string; nom: string; role: string; droite?: boolean }) {
+function Equipe({ clubId, nom, role }: { clubId: string; nom: string; role: string }) {
   const connu = !!useClub(clubId);
   return (
-    <div className={`flex min-w-0 items-center gap-3 max-sm:flex-col max-sm:gap-1.5 max-sm:text-center ${droite ? "sm:flex-row-reverse sm:text-right" : ""}`}>
+    <div className={"flex min-w-0 flex-col items-center gap-1.5 text-center"}>
       {connu && <ClubBadge clubId={clubId} size={40} />}
       <div className="min-w-0 max-w-full">
-        <div className="font-display text-[15px] font-bold leading-tight text-ink break-words sm:text-[22px]">{nom}</div>
+        <div className="font-display text-[15px] font-bold leading-tight text-ink break-words sm:text-lg">{nom}</div>
         <div className="mt-0.5 text-[13px] text-muted">{role}</div>
       </div>
     </div>

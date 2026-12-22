@@ -16,7 +16,7 @@ export function GrilleActions({ onChoisir, desactive }: { onChoisir: (actionId: 
     <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="group" aria-label="Actions du match">
       {BOUTONS.map((id) => (
         <button key={id} type="button" disabled={desactive} onClick={() => onChoisir(id)}
-          className={`btn !h-[76px] min-w-0 flex-col !gap-1.5 !px-1 font-display !text-[15px] font-semibold !leading-tight disabled:opacity-50 sm:!h-[88px] sm:!text-base ${
+          className={`btn !h-[76px] min-w-0 flex-col !gap-1.5 !px-1 font-display !text-[15px] font-semibold !leading-tight disabled:opacity-50 sm:!h-[88px] ${
             id === "but" ? "!border-accent" : ""}`}>
           <span className="flex h-6 items-center"><IconeAction id={id} /></span>
           {action(id).libelle}
