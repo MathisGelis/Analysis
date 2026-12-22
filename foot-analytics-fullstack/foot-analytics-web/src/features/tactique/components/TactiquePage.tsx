@@ -23,7 +23,7 @@ import { prochainMatch, resultatsDeLEquipe, dateLongueFr } from "@/features/matc
 import { dispositifAffiche } from "@/features/analyse/lib/dispositif-equipe";
 import {
   changerDispositif, FORMATION_DEFAUT, formationDeDepart, formationsProposees, ligneDuPoste, MAX_REMPLACANTS, NB_TITULAIRES,
-  nettoyerComposition, optionsJoueurs, slotsDeFormation, suggererOnze, vigilances, parseFormation,
+  nettoyerComposition, optionsJoueurs, slotsDeFormation, messageSuggestion, suggererOnze, vigilances, parseFormation,
   type JoueurTactique,
 } from "@/features/tactique/lib/composition";
 import { bilanMutations, categorieMutation, SIGLE_CATEGORIE } from "@/features/tactique/lib/mutations";
@@ -228,10 +228,7 @@ function TactiqueContent() {
     setRemplacants(s.remplacants);
     setCapitaineId(null);
     setErreurRegle(null);
-    const regle = s.ecartes.filter((e) => e.raison === "regle des mutes").length;
-    const indispo = s.ecartes.filter((e) => e.raison === "indisponible").length;
-    const details = [indispo ? `${indispo} indisponible${indispo > 1 ? "s" : ""} écarté${indispo > 1 ? "s" : ""}` : null, regle ? `${regle} écarté${regle > 1 ? "s" : ""} par la règle des mutés` : null].filter(Boolean);
-    notifier.info(`Onze suggéré d'après le temps de jeu, la note et la fraîcheur${details.length ? ` (${details.join(", ")})` : ""}.`);
+    notifier.info(messageSuggestion(s.ecartes));
   }
   async function vider() {
     if (groupe.length > 0 && !(await confirmer({ titre: "Vider la composition ?", message: "Les titulaires et les remplaçants sont retirés (rien n'est supprimé tant que tu n'enregistres pas).", libelleConfirmer: "Vider" }))) return;
