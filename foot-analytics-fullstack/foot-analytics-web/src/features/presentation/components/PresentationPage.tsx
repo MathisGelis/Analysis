@@ -130,7 +130,7 @@ export function PresentationPage({ contact }: { contact: string | null }) {
       <footer className={`${MARGE} border-t border-line py-6`}>
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3">
           <span className="text-sm text-muted">Clubs, joueurs et résultats de cette page sont inventés.</span>
-          <LiensLegaux />
+          <LiensLegaux etiquette="Pages légales" />
         </div>
       </footer>
     </div>
