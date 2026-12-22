@@ -10,7 +10,7 @@ export class UpsertBlessureDto {
   @IsOptional() @IsIn(ZONES_ACCEPTEES as string[], { message: "Choisis une zone du corps dans la liste." }) localisation?: string;
   @IsOptional() @IsString() dateDebut?: string;
   @IsOptional() @IsString() retourEstime?: string;
-  @IsOptional() @IsIn(STATUTS_SAISIS as string[], { message: "Le statut est Indisponible, Reprise ou Retabli." }) statut?: string;
+  @IsOptional() @IsIn(STATUTS_SAISIS as string[], { message: "Le statut est Indisponible, Reprise ou Rétabli." }) statut?: string;
   /** Confirme l'enregistrement malgre un chevauchement avec une blessure existante. */
   @IsOptional() @IsBoolean() forcer?: boolean;
 }

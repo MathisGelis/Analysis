@@ -138,7 +138,7 @@ export class AnalyseJeuService {
   }
 
   private exigerClub(ctx: ContexteAcces, clubId: string) {
-    if (!ctx.gereClub(clubId)) throw new ForbiddenException("Le jeu saisi est reserve au staff du club.");
+    if (!ctx.gereClub(clubId)) throw new ForbiddenException("Le jeu saisi est réservé au staff du club.");
   }
 
   /** Le jeu de mon equipe sur la saison, filtre par lieu et par nombre de derniers matchs. */

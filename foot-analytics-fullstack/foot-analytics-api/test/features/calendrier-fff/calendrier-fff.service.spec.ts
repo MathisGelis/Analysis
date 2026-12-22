@@ -275,7 +275,7 @@ describe("synchronisation du calendrier FFF", () => {
       await clubs().save(clubs().create({ id: "club-fclcr", nom: "FCLCR", numeroFff: "560123" })); // la FMI le connait sous son sigle
 
       const r = await sync(construireIcs(evtLcr()), LENDEMAIN);
-      expect(r.avertissements.join(" ")).toContain("relie au club « FCLCR »");
+      expect(r.avertissements.join(" ")).toContain("relié au club « FCLCR »");
       expect(await duCalendrier()).toMatchObject([{ idFff: "55689001", clubExt: "club-fclcr" }, { idFff: "55689002" }]);
       expect(await clubs().findOneBy({ id: doublon.id })).toBeNull();
       // Rejoue : plus rien a reparer.

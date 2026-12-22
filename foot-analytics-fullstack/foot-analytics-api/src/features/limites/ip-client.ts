@@ -41,8 +41,8 @@ export function verifierBffSecret(env: Record<string, string | undefined> = proc
   const production = (env.NODE_ENV ?? "").trim().toLowerCase() === "production";
   if (production && !env.BFF_SECRET?.trim()) {
     throw new Error(
-      "BFF_SECRET est obligatoire en production (secret partage avec le front, meme valeur des deux cotes). " +
-        "Genere-le : openssl rand -hex 32",
+      "BFF_SECRET est obligatoire en production (secret partagé avec le front, même valeur des deux côtés). " +
+        "Génère-le : openssl rand -hex 32",
     );
   }
 }

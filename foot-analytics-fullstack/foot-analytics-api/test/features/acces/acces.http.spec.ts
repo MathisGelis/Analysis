@@ -235,7 +235,7 @@ describe("API : acces", () => {
       expect((await dispositifs(p.libre, etranger.id, { formationDom: "4-3-3", formationExt: "5-3-2" })).statut).toBe(200); // meme valeur + un cote vide
       const corrige = await dispositifs(p.libre, etranger.id, { formationDom: "4-4-2" });
       expect(corrige.statut).toBe(403);
-      expect(corrige.corps.message).toMatch(/deja renseigne \(4-3-3\)/); // une raison, pas un 403 muet
+      expect(corrige.corps.message).toMatch(/déjà renseigné \(4-3-3\)/); // une raison, pas un 403 muet
       expect((await dispositifs(p.libre, etranger.id, { formationDom: "" })).statut).toBe(403);
       expect((await t.appel(p.libre)("GET", `/matchs/${etranger.id}`)).corps.formationDom).toBe("4-3-3");
       // L'admin, lui, corrige.

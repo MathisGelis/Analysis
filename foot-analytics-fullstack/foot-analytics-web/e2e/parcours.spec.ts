@@ -928,7 +928,7 @@ test("système de jeu : un éducateur d'un autre club renseigné un système vid
     // Cote API : corriger ou effacer est refuse avec sa raison ; modifier le match lui-meme aussi, et la liste le dit.
     const corrige = await appeler(jeton, `/matchs/${match.id}/dispositifs`, { method: "PATCH", body: JSON.stringify({ formationDom: "" }) });
     expect(corrige.status).toBe(403);
-    expect((await corrige.json()).message).toMatch(/deja renseigne \(4-3-3\)/);
+    expect((await corrige.json()).message).toMatch(/déjà renseigné \(4-3-3\)/);
     const modifie = await appeler(jeton, `/matchs/${match.id}`, { method: "PATCH", body: JSON.stringify({ terrain: "Chez moi" }) });
     expect(modifie.status).toBe(403);
     expect((await modifie.json()).message).toBe("Ce match ne concerne pas ton club.");
@@ -1437,7 +1437,7 @@ test("calendrier : un match cree puis modifie reste unique, et un doublon est re
   await modale.getByRole("combobox", { name: "Rechercher l'adversaire" }).fill("racing");
   await modale.getByRole("option", { name: /Racing Doublon/ }).click();
   await modale.getByRole("button", { name: "Créer le match" }).click();
-  await expect(modale.getByText(/deja programme a cette date/)).toBeVisible();
+  await expect(modale.getByText(/déjà programmé à cette date/)).toBeVisible();
   await modale.getByRole("button", { name: "Annuler" }).click();
   await expect(page.getByRole("link", { name: /Racing Doublon/ })).toHaveCount(1);
 

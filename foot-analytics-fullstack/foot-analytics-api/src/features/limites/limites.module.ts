@@ -31,7 +31,7 @@ export class LimiteurGuard extends ThrottlerGuard {}
 @Module({
   imports: [
     ThrottlerModule.forRoot({
-      errorMessage: "Trop de requetes : patiente un instant avant de reessayer.",
+      errorMessage: "Trop de requêtes : patiente un instant avant de réessayer.",
       throttlers: [
         {
           name: "requetes",

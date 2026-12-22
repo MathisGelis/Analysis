@@ -13,7 +13,7 @@ import type { ContexteAcces } from "./contexte-acces";
 export class AdministrateurGuard implements CanActivate {
   canActivate(ctx: ExecutionContext): boolean {
     const acces = ctx.switchToHttp().getRequest().acces as ContexteAcces | undefined;
-    if (!acces?.admin) throw new ForbiddenException("Operation reservee aux administrateurs.");
+    if (!acces?.admin) throw new ForbiddenException("Opération réservée aux administrateurs.");
     return true;
   }
 }

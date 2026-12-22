@@ -19,7 +19,7 @@ class DemiPoint implements ValidatorConstraintInterface {
     return typeof v === "number" && Number.isFinite(v) && Number.isInteger(v * 2);
   }
   defaultMessage() {
-    return "La note se donne par demi-point, de 0 a 10.";
+    return "La note se donne par demi-point, de 0 à 10.";
   }
 }
 

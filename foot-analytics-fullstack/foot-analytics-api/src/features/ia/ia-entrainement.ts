@@ -496,7 +496,7 @@ async function essayer(hyper: Hyper, prepares: FeuillePreparee[], ctx: Contexte)
 
   let faites = 0;
   for (const etape of ctx.jeu.etapes) {
-    if (ctx.options.annule?.()) throw new Error("Entrainement annule");
+    if (ctx.options.annule?.()) throw new Error("Entraînement annulé");
     const feuilles = parEtapeIndice.get(etape.indice) ?? [];
     const agregats = agregatsVides();
     let perteEtape = 0;
@@ -899,11 +899,11 @@ export async function entrainer(jeu: JeuDonnees, options: OptionsEntrainement = 
   const debut = Date.now();
   if (jeu.etapes.length < 2) {
     throw new DonneesInsuffisantes(
-      `Il faut au moins deux semaines de matchs datees pour apprendre en predisant la suivante (${jeu.etapes.length} trouvee${jeu.etapes.length > 1 ? "s" : ""}).`,
+      `Il faut au moins deux semaines de matchs datées pour apprendre en prédisant la suivante (${jeu.etapes.length} trouvée${jeu.etapes.length > 1 ? "s" : ""}).`,
     );
   }
   const grille = options.grille?.length ? options.grille : [HYPER_PAR_DEFAUT];
-  options.progression?.({ pourcentage: 2, message: `Preparation de ${jeu.resume.feuilles} feuilles sur ${jeu.etapes.length} semaines` });
+  options.progression?.({ pourcentage: 2, message: `Préparation de ${jeu.resume.feuilles} feuilles sur ${jeu.etapes.length} semaines` });
 
   let communs: Commun[] | null = null;
   const parFenetre = new Map<number, FeuillePreparee[]>();
@@ -914,7 +914,7 @@ export async function entrainer(jeu: JeuDonnees, options: OptionsEntrainement = 
     parFenetre.set(h.fenetre, prepares);
     if (options.cooperer) await options.cooperer();
   }
-  options.progression?.({ pourcentage: 10, message: "Preparation terminee" });
+  options.progression?.({ pourcentage: 10, message: "Préparation terminée" });
 
   const commun = { jeu, options };
   let gagnant: ResultatEssai;
@@ -985,9 +985,9 @@ export async function entrainer(jeu: JeuDonnees, options: OptionsEntrainement = 
     essais = [{ hyper: gagnant.hyper, perte: gagnant.perte, onze: gagnant.global.modele.onze, postes: gagnant.global.modele.postes }];
   }
   if (gagnant.global.modele.n === 0) {
-    throw new DonneesInsuffisantes("Aucune composition n'a pu etre predite : aucune equipe n'a d'historique avant l'un de ses matchs.");
+    throw new DonneesInsuffisantes("Aucune composition n'a pu être prédite : aucune équipe n'a d'historique avant l'un de ses matchs.");
   }
-  options.progression?.({ pourcentage: 100, message: "Entrainement termine" });
+  options.progression?.({ pourcentage: 100, message: "Entraînement terminé" });
   return { ...gagnant, donnees: jeu.resume, dureeMs: Date.now() - debut, essais };
 }
 

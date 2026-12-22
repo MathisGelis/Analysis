@@ -128,7 +128,7 @@ export function refusSaisieDispositifs(actuels: AvecFormations, demande: AvecFor
     if (demande[cle] === undefined) continue;
     const actuel = courants[cote];
     if (actuel !== null && normaliserFormation(demande[cle]) !== actuel) {
-      return `Le dispositif de l'equipe ${equipe} est deja renseigne (${actuel}) : seul un club du match ou un administrateur peut le modifier.`;
+      return `Le dispositif de l'équipe ${equipe} est déjà renseigné (${actuel}) : seul un club du match ou un administrateur peut le modifier.`;
     }
   }
   return null;

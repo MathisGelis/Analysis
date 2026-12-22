@@ -12,10 +12,10 @@ import { AnalyseJeuService, FiltresJeu } from "./analyse-jeu.service";
 const LIEUX = ["tous", "domicile", "exterieur"] as const;
 function filtres(q: { equipeId?: string; saisonId?: string; lieu?: string; derniers?: string }): FiltresJeu {
   const lieu = (q.lieu ?? "tous") as FiltresJeu["lieu"];
-  if (!(LIEUX as readonly string[]).includes(lieu)) throw new BadRequestException("lieu : tous, domicile ou exterieur.");
+  if (!(LIEUX as readonly string[]).includes(lieu)) throw new BadRequestException("lieu : tous, domicile ou extérieur.");
   const derniers = q.derniers === undefined || q.derniers === "" ? null : Number(q.derniers);
   if (derniers !== null && (!Number.isInteger(derniers) || derniers < 1 || derniers > 50))
-    throw new BadRequestException("derniers : un entier de 1 a 50.");
+    throw new BadRequestException("derniers : un entier de 1 à 50.");
   return { equipeId: q.equipeId, saisonId: q.saisonId, lieu, derniers };
 }
 

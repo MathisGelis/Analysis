@@ -12,7 +12,7 @@ import { DirectService } from "./direct.service";
 import { InvitationsService } from "./invitations.service";
 
 const idValide = (id: string) => {
-  if (!ID_CLIENT.test(id)) throw new BadRequestException("Identifiant d'evenement invalide.");
+  if (!ID_CLIENT.test(id)) throw new BadRequestException("Identifiant d'événement invalide.");
   return id;
 };
 

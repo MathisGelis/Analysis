@@ -56,7 +56,7 @@ export class TactiquesService {
 
   async enregistrer(dto: EnregistrerTactiqueDto): Promise<Tactique> {
     const equipe = await this.equipes.findOne({ where: { id: dto.equipeId } });
-    if (!equipe) throw new NotFoundException(`Equipe ${dto.equipeId} introuvable`);
+    if (!equipe) throw new NotFoundException(`Équipe ${dto.equipeId} introuvable`);
 
     if (dto.matchId) {
       const match = await this.matchs.findOne({ where: { id: dto.matchId } });
@@ -64,7 +64,7 @@ export class TactiquesService {
       // Une equipe de l'un des deux clubs du match : un match cree sans equipe (calendrier), ou rattache a une equipe sans effectif, se
       // prepare avec l'equipe de mon club qui a des joueurs.
       const estSienne = equipe.clubId === match.clubDom || equipe.clubId === match.clubExt;
-      if (!estSienne) throw new BadRequestException("Ce match n'est pas un match de cette equipe.");
+      if (!estSienne) throw new BadRequestException("Ce match n'est pas un match de cette équipe.");
       // L'avant-match se modifie tant que le match n'a pas commence ; le direct lance, le onze est fige.
       const direct = await this.directs.findOne({ where: { matchId: dto.matchId } });
       if (direct && direct.statut !== "avant") throw new ConflictException("Le match a commencé : l'avant-match n'est plus modifiable.");
@@ -76,7 +76,7 @@ export class TactiquesService {
       throw new BadRequestException(`Il faut ${NB_TITULAIRES} cases de titulaires (postes vides compris).`);
     }
     if (dto.remplacants.length > MAX_REMPLACANTS) {
-      throw new BadRequestException(`Au plus ${MAX_REMPLACANTS} remplacants.`);
+      throw new BadRequestException(`Au plus ${MAX_REMPLACANTS} remplaçants.`);
     }
 
     const titulaires = dto.titulaires.map((id) => id ?? "");
@@ -85,7 +85,7 @@ export class TactiquesService {
       throw new BadRequestException("Un joueur ne peut figurer qu'une seule fois dans la composition.");
     }
     if (dto.capitaineId && !titulaires.includes(dto.capitaineId)) {
-      throw new BadRequestException("Le capitaine doit etre l'un des titulaires.");
+      throw new BadRequestException("Le capitaine doit être l'un des titulaires.");
     }
 
     const base = choisis.length ? await this.joueurs.find({ where: { id: In(choisis) } }) : [];
@@ -97,7 +97,7 @@ export class TactiquesService {
     if (!bilan.valide) {
       throw new UnprocessableEntityException({
         code: "REGLE_MUTATIONS",
-        message: `Regle des mutes non respectee (maximum ${MAX_MUTES} joueurs mutes dont ${MAX_HORS_DELAI} hors delai).`,
+        message: `Règle des mutés non respectée (maximum ${MAX_MUTES} joueurs mutés dont ${MAX_HORS_DELAI} hors délai).`,
         violations: bilan.violations,
         mutes: bilan.mutes,
         horsDelai: bilan.horsDelai,
@@ -129,8 +129,8 @@ export class TactiquesService {
     for (const [id, n] of Object.entries(brut)) {
       if (!retenus.includes(id)) continue;
       if (typeof n !== "number" || !Number.isInteger(n) || n < 1 || n > 99)
-        throw new BadRequestException("Un numero de maillot est un entier de 1 a 99.");
-      if (pris.has(n)) throw new BadRequestException(`Le numero ${n} est donne a deux joueurs : chaque joueur porte un numero different.`);
+        throw new BadRequestException("Un numéro de maillot est un entier de 1 à 99.");
+      if (pris.has(n)) throw new BadRequestException(`Le numéro ${n} est donné à deux joueurs : chaque joueur porte un numéro différent.`);
       pris.set(n, id);
       sortie[id] = n;
     }
@@ -144,7 +144,7 @@ export class TactiquesService {
   async comparer(equipeId: string, matchId?: string | null): Promise<PlanContreRealise> {
     if (!equipeId) throw new BadRequestException("equipeId requis");
     const equipe = await this.equipes.findOne({ where: { id: equipeId } });
-    if (!equipe) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
+    if (!equipe) throw new NotFoundException(`Équipe ${equipeId} introuvable`);
     const vide = (
       etat: PlanContreRealise["etat"],
       match: PlanContreRealise["match"] = null,
@@ -167,7 +167,7 @@ export class TactiquesService {
 
     const domicile = match.equipeDomId === equipeId || (match.equipeExtId !== equipeId && match.clubDom === equipe.clubId);
     if (!domicile && match.equipeExtId !== equipeId && match.clubExt !== equipe.clubId) {
-      throw new BadRequestException("Ce match n'est pas un match de cette equipe.");
+      throw new BadRequestException("Ce match n'est pas un match de cette équipe.");
     }
     const resume: PlanContreRealise["match"] = {
       id: match.id,

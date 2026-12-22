@@ -14,7 +14,7 @@ import { EvenementEquipeDto, ID_EVENEMENT, PlanningDto } from "./planning-equipe
 import { PlanningEquipeService } from "./planning-equipe.service";
 
 const idValide = (id: string) => {
-  if (!ID_EVENEMENT.test(id)) throw new BadRequestException("Identifiant d'evenement invalide.");
+  if (!ID_EVENEMENT.test(id)) throw new BadRequestException("Identifiant d'événement invalide.");
   return id;
 };
 

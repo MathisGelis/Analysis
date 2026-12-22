@@ -49,7 +49,7 @@ export class EquipesService {
   }
   async findOne(id: string) {
     const e = await this.repo.findOne({ where: { id } });
-    if (!e) throw new NotFoundException(`Equipe ${id} introuvable`);
+    if (!e) throw new NotFoundException(`Équipe ${id} introuvable`);
     return e;
   }
   create(dto: UpsertEquipeDto) {

@@ -62,7 +62,7 @@ describe("IaService", () => {
     await insererLigue(ds, ligue({ clubs: 8, semaines: 25 }));
     const lance = await svc.lancer("admin-1", { optimiser: true });
     const apres = await svc.annuler(lance.id);
-    expect(apres).toMatchObject({ statut: "annule", message: "Annule par l'administrateur.", modele: null });
+    expect(apres).toMatchObject({ statut: "annule", message: "Annulé par l'administrateur.", modele: null });
     expect(await svc.listeModeles()).toEqual([]);
     // Et un nouvel entrainement est de nouveau possible.
     const suivant = await svc.lancer("admin-1", { optimiser: false });

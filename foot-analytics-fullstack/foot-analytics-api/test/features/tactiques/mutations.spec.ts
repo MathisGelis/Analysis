@@ -23,7 +23,7 @@ describe("bilanMutations", () => {
     expect(b).toEqual({ mutes: 6, horsDelai: 2, inconnus: 1, valide: true, violations: [] });
   });
   it("7 mutes ou 3 hors delai : invalide", () => {
-    expect(bilanMutations(Array(7).fill("Mutation")).violations).toEqual(["7 joueurs mutes : le maximum est 6."]);
-    expect(bilanMutations(Array(3).fill("Mutation hors delai")).violations).toEqual(["3 mutes hors delai : le maximum est 2."]);
+    expect(bilanMutations(Array(7).fill("Mutation")).violations).toEqual(["7 joueurs mutés : le maximum est 6."]);
+    expect(bilanMutations(Array(3).fill("Mutation hors delai")).violations).toEqual(["3 mutés hors délai : le maximum est 2."]);
   });
 });

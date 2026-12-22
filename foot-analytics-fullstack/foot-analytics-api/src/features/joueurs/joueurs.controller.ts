@@ -61,7 +61,7 @@ export class JoueursController {
   // Anti-extraction : un club a la fois (la base entiere d'un coup est reservee a l'administrateur).
   @Get()
   async list(@Acces() ctx: ContexteAcces, @Query("clubId") clubId?: string, @Query("poste") poste?: string) {
-    if (!clubId && !ctx.admin) throw new BadRequestException("Precise le club (clubId).");
+    if (!clubId && !ctx.admin) throw new BadRequestException("Précise le club (clubId).");
     return await this.masquer(ctx, await this.svc.findAll(clubId, poste));
   }
 

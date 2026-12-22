@@ -93,9 +93,9 @@ export class UtilisateursService {
   async acteur(payload: Pick<JwtPayload, "sub">): Promise<Acteur> {
     const u = await this.repo.findOne({ where: { id: payload.sub } });
     if (!u || rolesAttribuables({ id: u.id, role: u.role, clubId: u.clubId ?? null }).length === 0) {
-      throw new ForbiddenException("Acces reserve aux administrateurs et aux referents de club");
+      throw new ForbiddenException("Accès réservé aux administrateurs et aux référents de club");
     }
-    if (u.role === "referent" && !u.clubId) throw new ForbiddenException("Ce compte referent n'est rattache a aucun club");
+    if (u.role === "referent" && !u.clubId) throw new ForbiddenException("Ce compte référent n'est rattaché à aucun club");
     return { id: u.id, role: u.role, clubId: u.clubId ?? null };
   }
 
@@ -124,20 +124,20 @@ export class UtilisateursService {
     if (acteur.role === "admin" || equipeIds.length === 0) return;
     const trouvees = await this.equipes.find({ where: { id: In(equipeIds) } });
     const refusees = equipesHorsPerimetre(acteur, trouvees, equipeIds);
-    if (refusees.length) throw new ForbiddenException("Ces equipes ne font pas partie de ton club.");
+    if (refusees.length) throw new ForbiddenException("Ces équipes ne font pas partie de ton club.");
   }
 
   async create(acteur: Acteur, dto: CreateUserDto) {
     const role = dto.role ?? "user";
     if (!estRole(role) || !rolesAttribuables(acteur).includes(role)) {
-      throw new ForbiddenException(`Tu ne peux pas creer de compte "${role}".`);
+      throw new ForbiddenException(`Tu ne peux pas créer de compte "${role}".`);
     }
     // Un referent cree toujours dans son club ; un autre club est refuse plutot que corrige en silence.
     if (acteur.role === "referent" && dto.clubId && dto.clubId !== acteur.clubId) {
-      throw new ForbiddenException("Tu ne peux creer des comptes que pour ton club.");
+      throw new ForbiddenException("Tu ne peux créer des comptes que pour ton club.");
     }
     const clubId = roleAvecClub(role) ? (acteur.role === "referent" ? acteur.clubId : (dto.clubId ?? null)) : null;
-    if (roleAvecClub(role) && !clubId) throw new BadRequestException("Ce compte doit etre associe a un club.");
+    if (roleAvecClub(role) && !clubId) throw new BadRequestException("Ce compte doit être associé à un club.");
     await this.verifierEquipes(acteur, dto.equipeIds ?? []);
     // Seul un educateur a des saisons a restreindre : admin et referent voient toujours tout.
     const acces = role === "user" ? accesSaisonsResultant(dto) : { toutesSaisons: true, saisonIds: [] as string[] };
@@ -145,7 +145,7 @@ export class UtilisateursService {
 
     const login = buildLogin(dto.prenom, dto.nom);
     if (await this.repo.findOne({ where: { login } })) {
-      throw new ConflictException(`Un compte existe deja avec le login ${login}. Verifie le prenom/nom ou utilise une variante.`);
+      throw new ConflictException(`Un compte existe déjà avec le login ${login}. Vérifie le prénom/nom ou utilise une variante.`);
     }
     const initialPassword = motDePasseTemporaire();
     const passwordHash = await AuthService.hash(initialPassword);
@@ -177,17 +177,17 @@ export class UtilisateursService {
     const u = await this.cible(acteur, id);
     const etaitAdmin = u.role === "admin";
     if (dto.role !== undefined && (!estRole(dto.role) || !rolesAttribuables(acteur).includes(dto.role))) {
-      throw new ForbiddenException(`Tu ne peux pas donner le role "${dto.role}".`);
+      throw new ForbiddenException(`Tu ne peux pas donner le rôle "${dto.role}".`);
     }
     if (acteur.role === "referent" && dto.clubId !== undefined && dto.clubId !== acteur.clubId) {
       throw new ForbiddenException("Tu ne peux pas changer un compte de club.");
     }
     const roleNew = dto.role ?? u.role;
     if (etaitAdmin && roleNew !== "admin" && !u.desactiveLe && (await this.adminsActifs()) <= 1) {
-      throw new BadRequestException("Impossible de retirer le role administrateur au dernier compte administrateur actif.");
+      throw new BadRequestException("Impossible de retirer le rôle administrateur au dernier compte administrateur actif.");
     }
     const clubNew = roleAvecClub(roleNew) ? (dto.clubId !== undefined ? dto.clubId : u.clubId) : null;
-    if (roleAvecClub(roleNew) && !clubNew) throw new BadRequestException("Ce compte doit etre associe a un club.");
+    if (roleAvecClub(roleNew) && !clubNew) throw new BadRequestException("Ce compte doit être associé à un club.");
     if (dto.equipeIds !== undefined) await this.verifierEquipes(acteur, dto.equipeIds);
     const acces =
       roleNew === "user"
@@ -200,7 +200,7 @@ export class UtilisateursService {
     const nomNew = dto.nom?.trim() ?? u.nom;
     const loginNew = buildLogin(prenomNew, nomNew);
     if (loginNew !== u.login) {
-      if (await this.repo.findOne({ where: { login: loginNew } })) throw new ConflictException(`Login ${loginNew} deja utilise.`);
+      if (await this.repo.findOne({ where: { login: loginNew } })) throw new ConflictException(`Login ${loginNew} déjà utilisé.`);
       u.login = loginNew;
     }
     u.prenom = prenomNew;
@@ -222,9 +222,9 @@ export class UtilisateursService {
       revoquer = true;
     }
     if (dto.actif === false && !u.desactiveLe) {
-      if (u.id === acteur.id) throw new BadRequestException("Tu ne peux pas desactiver ton propre compte.");
+      if (u.id === acteur.id) throw new BadRequestException("Tu ne peux pas désactiver ton propre compte.");
       if (etaitAdmin && (await this.adminsActifs()) <= 1) {
-        throw new BadRequestException("Impossible de desactiver le dernier compte administrateur actif.");
+        throw new BadRequestException("Impossible de désactiver le dernier compte administrateur actif.");
       }
       u.desactiveLe = new Date().toISOString();
       revoquer = true;

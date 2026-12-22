@@ -64,7 +64,7 @@ export class BlessuresService {
     if (conflits.length === 0) return;
     throw new ConflictException({
       code: "BLESSURE_CHEVAUCHANTE",
-      message: "Cette blessure chevauche une blessure existante du meme joueur.",
+      message: "Cette blessure chevauche une blessure existante du même joueur.",
       // Dates et statut seulement : la zone d'une blessure existante n'est jamais rendue ici (un compte qui n'a pas le droit de la lire
       // pourrait la deviner en provoquant des conflits).
       conflits: conflits.map((c) => ({ id: c.id, dateDebut: c.dateDebut, retourEstime: c.retourEstime, statut: c.statut })),

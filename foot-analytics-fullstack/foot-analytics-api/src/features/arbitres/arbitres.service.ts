@@ -188,7 +188,7 @@ export class ArbitresService {
       })),
       suite: appliquer
         ? "Lance POST /api/derivation/rebuild pour recalculer les statistiques d'arbitres."
-        : "Simulation : rien n'a ete modifie. Relance avec ?appliquer=true pour supprimer.",
+        : "Simulation : rien n'a été modifié. Relance avec ?appliquer=true pour supprimer.",
     };
     if (!appliquer || liensAutre.length === 0) return rapport;
 
