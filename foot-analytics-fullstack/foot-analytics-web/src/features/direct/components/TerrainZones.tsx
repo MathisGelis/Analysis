@@ -12,7 +12,7 @@ export function TerrainZones({
 }: { tier: number | null; couloir: number | null; onChoisir: (tier: number | null, couloir: number | null) => void }) {
   return (
     <div>
-      <div className="relative overflow-hidden rounded-xl border-2" style={{ height: 176, borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}>
+      <div className="terrain relative overflow-hidden rounded-xl border-2" style={{ height: 176, borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}>
         <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${NB_COULOIRS}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${NB_TIERS}, minmax(0, 1fr))` }}>
           {Array.from({ length: NB_TIERS * NB_COULOIRS }, (_, i) => {
             const t = Math.floor(i / NB_COULOIRS), c = i % NB_COULOIRS;

@@ -84,9 +84,9 @@ Fair-play, Import FMI (upload reel vers le parseur du backend).
   ecrits a la main dans `src/shared/ui/Charts.tsx` (BarsChart, Sparkline,
   DonutStat, FormeStrip, PitchHeatmap) — l'app reste tres legere.
 - Polices auto-hebergees (paquets `@fontsource-variable`, aucun appel a Google Fonts) :
-  **Bricolage Grotesque** (titres, grands chiffres), **Instrument Sans** (texte),
-  **JetBrains Mono** (codes)
-- Direction artistique "Soiree de match" : bleu nuit + accent violet, mode nuit / jour
+  **Roboto** (texte) et **Roboto Condensed** (titres, chiffres) ; l'ancien habillage garde Bricolage Grotesque,
+  Instrument Sans et JetBrains Mono
+- Direction artistique "Sobre" : graphite et vert pelouse, mode nuit / jour
   (voir *Design system* plus bas)
 
 ---
@@ -126,6 +126,10 @@ portant du texte blanc), donnees (`--sky`, `--amber`, `--danger`, `--win/--draw/
 series de graphiques (`--chart-1..3`, validees pour le daltonisme). Deux modes, choisis par
 `data-theme` ; contrastes texte >= 4,5:1 dans les deux. Tailwind expose ces jetons
 (`text-accent`, `bg-panel2`, `border-line`...).
+
+Deux **habillages**, choisis par `data-design` (preferences, cookie `fa_design`) : « Sobre » (`unslop`, par defaut),
+defini dans `src/app/design-unslop.css`, et l'ancien « Soiree de match » (`soiree`, `globals.css`). Un terrain porte la
+classe `.terrain` : ce qui y est pose reste lisible sur la pelouse sombre dans les deux modes.
 
 Classes de composants : `.panel`, `.panel-inset`, `.glass`, `.stat-tile`, `.scoreboard`,
 `.badge(-accent|-amber|-danger|-sky)`, `.pill-v/n/d`, `.table-fm`, `.btn(-accent|-ghost)`,

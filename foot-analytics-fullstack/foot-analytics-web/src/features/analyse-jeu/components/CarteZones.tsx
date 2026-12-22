@@ -9,7 +9,7 @@ import type { CarteZones as Carte } from "../lib/jeu-types";
 export function CarteZones({ carte, nom, hauteur = 176 }: { carte: Carte; nom: string; hauteur?: number }) {
   const total = carte.tirs.reduce((s, x) => s + x, 0), buts = carte.buts.reduce((s, x) => s + x, 0);
   return (
-    <div className="relative overflow-hidden rounded-xl border-2" style={{ height: hauteur, borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}
+    <div className="terrain relative overflow-hidden rounded-xl border-2" style={{ height: hauteur, borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}
       role="img" aria-label={`${nom} : ${total} tir${total > 1 ? "s" : ""} placé${total > 1 ? "s" : ""}, dont ${buts} but${buts > 1 ? "s" : ""}.`}>
       <div className="absolute inset-0 grid grid-cols-5 grid-rows-3" aria-hidden>
         {carte.tirs.map((n, i) => {

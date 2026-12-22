@@ -62,7 +62,7 @@ export function ClubBadge({ clubId, size = 28, className = "" }: Props) {
         <path d={ECU} fill="none" stroke={couleur} strokeWidth="1.5" strokeLinejoin="round" />
         <text
           x="16" y="19.6" textAnchor="middle"
-          fontFamily="'Bricolage Grotesque Variable', ui-sans-serif, sans-serif" fontWeight="800"
+          className="font-display" fontWeight="800"
           fontSize={taillePolice} letterSpacing="0.3" fill={couleur}
         >
           {initiales}

@@ -213,22 +213,22 @@ export default async function Dashboard() {
             const dom = prochain.equipeDomId === equipe?.id;
             const advId = dom ? prochain.clubExt : prochain.clubDom;
             return (
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-2xl border border-line bg-panel2/60 p-5">
-                <div className="flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:justify-end sm:text-right">
-                  <div className="min-w-0 sm:order-1">
+              <div className="grid grid-cols-2 items-center gap-3 rounded-2xl border border-line bg-panel2/60 p-4 sm:grid-cols-[1fr_auto_1fr] sm:p-5">
+                <div className="flex min-w-0 flex-col-reverse items-center gap-2 text-center sm:flex-row sm:justify-end sm:text-right">
+                  <div className="min-w-0 max-w-full sm:order-1">
                     <div className="truncate font-display text-lg font-bold text-ink">{club?.nom ?? "Mon club"}</div>
                     <div className="text-xs text-muted">{dom ? "À domicile" : "À l'extérieur"}</div>
                   </div>
                   <ClubBadge clubId={clubPropreId} size={56} className="sm:order-2" />
                 </div>
-                <div className="text-center">
-                  <div className="font-display text-sm font-bold text-faint">VS</div>
+                <div className="text-center max-sm:order-last max-sm:col-span-2">
+                  <div className="font-display text-sm font-bold text-faint max-sm:hidden">VS</div>
                   {prochain.date && <div className="mt-1 badge">{dateLongueFr(prochain.date)}</div>}
                   {prochain.heure && <div className="mt-1 text-xs tabular-nums text-muted">{prochain.heure.replace(":", "h")}</div>}
                 </div>
                 <div className="flex min-w-0 flex-col items-center gap-2 text-center sm:flex-row sm:text-left">
                   <ClubBadge clubId={advId} size={56} />
-                  <div className="min-w-0">
+                  <div className="min-w-0 max-w-full">
                     <div className="truncate font-display text-lg font-bold text-ink">{clubNom(advId)}</div>
                     <div className="text-xs text-muted">{dom ? "Visiteur" : "Reçoit"}</div>
                   </div>
@@ -441,7 +441,7 @@ function HeroStat({
   return (
     <div className="stat-tile !p-4">
       <div className="flex items-center gap-1.5 text-faint">
-        {icon}
+        {icon && <span className="deco-icone">{icon}</span>}
         <span className="stat-label">{label}</span>
       </div>
       <div className={`mt-2.5 font-display text-[34px] font-bold leading-none tabular-nums ${gradient ? "text-gradient" : couleur}`}>
@@ -473,7 +473,7 @@ function Kpi({
   return (
     <div className="scoreboard !p-5">
       <div className="flex items-center gap-2.5">
-        <span className={`grid h-8 w-8 place-items-center rounded-xl ${teinte}`}>{icon}</span>
+        <span className={`deco-icone grid h-8 w-8 place-items-center rounded-xl ${teinte}`}>{icon}</span>
         <span className="stat-label">{label}</span>
       </div>
       <div className="mt-4 flex items-end justify-between gap-2">
@@ -508,7 +508,7 @@ function TopList({
   return (
     <div className="panel flex flex-col p-5">
       <div className="mb-3 flex items-center gap-2.5">
-        <span className={`grid h-8 w-8 place-items-center rounded-xl ${teinte} ${texte}`}>{icon}</span>
+        <span className={`deco-icone grid h-8 w-8 place-items-center rounded-xl ${teinte} ${texte}`}>{icon}</span>
         <span className="font-display text-base font-bold text-ink">{title}</span>
       </div>
       {items.length === 0 ? (

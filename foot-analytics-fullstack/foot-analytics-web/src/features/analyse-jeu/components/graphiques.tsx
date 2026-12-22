@@ -179,7 +179,7 @@ export function CourbesMatchs({ noms, pour, contre, titre, legende = ["Créé", 
 /** Le terrain en 3 tiers x 5 couloirs, colore selon une valeur par zone (xG, part...) ; l'attaque de mon equipe est en haut. */
 export function CarteValeurs({ valeurs, nom, format = (x) => fr(x), hauteur = 170 }: { valeurs: number[]; nom: string; format?: (x: number) => string; hauteur?: number }) {
   return (
-    <div className="relative overflow-hidden rounded-xl border-2" style={{ height: hauteur, borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}
+    <div className="terrain relative overflow-hidden rounded-xl border-2" style={{ height: hauteur, borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}
       role="img" aria-label={`${nom} : ${valeurs.map((v, i) => `${["offensif", "médian", "défensif"][Math.floor(i / 5)]} ${["gauche", "axe gauche", "centre", "axe droit", "droit"][i % 5]} ${format(v)}`).join(", ")}.`}>
       <div className="absolute inset-0 grid grid-cols-5 grid-rows-3" aria-hidden>
         {valeurs.map((v, i) => {

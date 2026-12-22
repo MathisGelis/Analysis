@@ -84,7 +84,7 @@ export default async function Rapports() {
       {/* Prochain match : le pre-match, en un clic */}
       {prematchOuvert && (
         <section className="panel relative overflow-hidden p-5" data-testid="prochain-match">
-          <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-accentstrong/[0.12] via-transparent to-accent2/[0.06]" />
+          <div className="deco-wash pointer-events-none absolute inset-0 bg-linear-to-br from-accentstrong/[0.12] via-transparent to-accent2/[0.06]" />
           <div className="relative flex flex-wrap items-center gap-4">
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent/10 text-accent"><Target size={20} aria-hidden /></div>
             <div className="min-w-0 flex-1">

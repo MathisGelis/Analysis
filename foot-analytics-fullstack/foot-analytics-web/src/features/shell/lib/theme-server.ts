@@ -12,7 +12,7 @@
 import { cookies } from "next/headers";
 
 export type Theme = "dark" | "light";
-/** Le design de l'app : « soiree » (Soiree de match, d'origine, par defaut) ou « unslop » (voir app/design-unslop.css). */
+/** Le design de l'app : « unslop » (« Sobre », par defaut, voir app/design-unslop.css) ou « soiree » (Soiree de match, l'ancien). */
 export type Design = "soiree" | "unslop";
 
 const COOKIE_NAME = "fa_theme";
@@ -36,12 +36,12 @@ export async function getServerTheme(): Promise<Theme> {
   }
 }
 
-/** Lit le design depuis son cookie : « soiree » par defaut, comme avant l'arrivee du second design. */
+/** Lit le design depuis son cookie : « unslop » par defaut ; l'ancien reste a qui l'a choisi. */
 export async function getServerDesign(): Promise<Design> {
   try {
-    return (await cookies()).get(COOKIE_DESIGN)?.value === "unslop" ? "unslop" : "soiree";
+    return (await cookies()).get(COOKIE_DESIGN)?.value === "soiree" ? "soiree" : "unslop";
   } catch {
-    return "soiree";
+    return "unslop";
   }
 }
 
