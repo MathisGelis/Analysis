@@ -770,19 +770,19 @@ async function essayer(hyper: Hyper, prepares: FeuillePreparee[], ctx: Contexte)
   });
 
   const alertes: string[] = [];
-  if (evaluees < 30) alertes.push(`Seulement ${evaluees} compositions predites : trop peu pour que les moyennes soient fiables.`);
+  if (evaluees < 30) alertes.push(`Seulement ${evaluees} compositions prédites : trop peu pour que les moyennes soient fiables.`);
   if (global.modele.nPostes < Math.max(10, evaluees / 4))
-    alertes.push("Peu de feuilles aux numeros lisibles (convention des postes) : la precision par poste est peu significative.");
-  if (stats.n > 0 && stats.n < 20) alertes.push(`Seulement ${stats.n} dispositifs saisis : la lecture du systeme reste indicative.`);
+    alertes.push("Peu de feuilles aux numéros lisibles (convention des postes) : la précision par poste est peu significative.");
+  if (stats.n > 0 && stats.n < 20) alertes.push(`Seulement ${stats.n} dispositifs saisis : la lecture du système reste indicative.`);
   if (score && !score.retenu) {
     alertes.push(
       score.n < MIN_MATCHS_SCORE_COMPARES
-        ? `Seulement ${score.n} matchs pour comparer le score appris au modele de Poisson : il n'est pas utilise au pre-match.`
-        : "Le score appris n'a pas fait mieux que le modele de Poisson sur les memes matchs : il n'est pas utilise au pre-match.",
+        ? `Seulement ${score.n} matchs pour comparer le score appris au modèle de Poisson : il n'est pas utilisé au pré-match.`
+        : "Le score appris n'a pas fait mieux que le modèle de Poisson sur les mêmes matchs : il n'est pas utilisé au pré-match.",
     );
   }
   if (systemeAppris && !poidsFinaux.systemeRetenu)
-    alertes.push("Le modele de dispositif a fait moins bien que le moteur a regles sur les memes matchs : il n'est pas utilise en direct.");
+    alertes.push("Le modèle de dispositif a fait moins bien que le moteur à règles sur les mêmes matchs : il n'est pas utilisé en direct.");
 
   return {
     hyper,

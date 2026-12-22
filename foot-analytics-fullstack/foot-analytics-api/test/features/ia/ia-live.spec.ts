@@ -122,7 +122,7 @@ describe("le dispositif en direct", () => {
     expect(avec.systeme).toBe("4-3-3");
     expect(avec.confiance).toBe(Math.round(modele.proba * 100));
     expect(avec.modele).toEqual({ nom: "Modele n°3" });
-    expect(avec.indices[0]).toMatch(/Choisi par le modele Modele n°3 : 4-3-3/);
+    expect(avec.indices[0]).toMatch(/Choisi par le modèle Modele n°3 : 4-3-3/);
     expect(avec.indices.slice(1)).toEqual(base.indices);
     expect(avec).toMatchObject({ source: base.source, observations: 4, fiabilite: base.fiabilite });
     expect(avec.disposition).toBeDefined();
@@ -171,7 +171,7 @@ describe("le dispositif du modele dans les services", () => {
       source: avant.source,
       observations: avant.observations,
     });
-    expect(apres.indices[0]).toMatch(/Choisi par le modele Modele n°1/);
+    expect(apres.indices[0]).toMatch(/Choisi par le modèle Modele n°1/);
     // Le service sans IA, ou le modele desactive : comme avant.
     expect((await situation(false).situation("c0", { saisonId: "s25" })).systeme.probable!.modele).toBeUndefined();
     await ia.desactiver();
