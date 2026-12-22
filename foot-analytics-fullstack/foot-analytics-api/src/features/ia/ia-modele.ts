@@ -49,48 +49,48 @@ export interface Caracteristique {
 }
 
 export const CARACTERISTIQUES_TITULAIRE: readonly Caracteristique[] = [
-  { id: "biais", libelle: "Point de depart", aide: "Chance de base de partir titulaire, avant tout indice." },
+  { id: "biais", libelle: "Point de départ", aide: "Chance de base de partir titulaire, avant tout indice." },
   {
     id: "tauxPondere",
-    libelle: "Titularisations (les matchs recents comptent plus)",
-    aide: "Part des matchs ou le joueur a commence, les plus recents pesant davantage.",
+    libelle: "Titularisations (les matchs récents comptent plus)",
+    aide: "Part des matchs où le joueur a commencé, les plus récents pesant davantage.",
   },
-  { id: "tauxFenetre", libelle: "Titularisations sur la fenetre", aide: "Part des derniers matchs ou le joueur a commence, tous egaux." },
+  { id: "tauxFenetre", libelle: "Titularisations sur la fenêtre", aide: "Part des derniers matchs où le joueur a commencé, tous égaux." },
   {
     id: "taux3",
     libelle: "Titularisations sur les 3 derniers matchs",
-    aide: "La forme tres recente : combien de fois titulaire sur les trois derniers matchs.",
+    aide: "La forme très récente : combien de fois titulaire sur les trois derniers matchs.",
   },
-  { id: "titDernier", libelle: "Titulaire au dernier match", aide: "Le joueur a commence le match precedent." },
+  { id: "titDernier", libelle: "Titulaire au dernier match", aide: "Le joueur a commencé le match précédent." },
   {
     id: "presentDernier",
     libelle: "Sur la feuille du dernier match",
-    aide: "Le joueur etait titulaire ou remplacant au match precedent (absent = blesse, suspendu, indisponible ?).",
+    aide: "Le joueur était titulaire ou remplaçant au match précédent (absent = blessé, suspendu, indisponible ?).",
   },
-  { id: "entreDuBanc", libelle: "Entrees en jeu depuis le banc", aide: "Part des matchs ou le joueur est entre en cours de jeu." },
-  { id: "banc", libelle: "Presence sur le banc", aide: "Part des matchs ou le joueur etait remplacant (entre ou non)." },
+  { id: "entreDuBanc", libelle: "Entrées en jeu depuis le banc", aide: "Part des matchs où le joueur est entré en cours de jeu." },
+  { id: "banc", libelle: "Présence sur le banc", aide: "Part des matchs où le joueur était remplaçant (entré ou non)." },
   {
     id: "absence",
-    libelle: "Matchs depuis sa derniere titularisation",
-    aide: "Plus un joueur n'a pas commence depuis longtemps, moins il est probable.",
+    libelle: "Matchs depuis sa dernière titularisation",
+    aide: "Plus un joueur n'a pas commencé depuis longtemps, moins il est probable.",
   },
-  { id: "jamaisTitulaire", libelle: "Jamais titulaire", aide: "Le joueur n'a jamais commence sur la fenetre (remplacant ou jeune)." },
+  { id: "jamaisTitulaire", libelle: "Jamais titulaire", aide: "Le joueur n'a jamais commencé sur la fenêtre (remplaçant ou jeune)." },
   {
     id: "ancienneSaison",
-    libelle: "Titularisations d'une saison precedente",
+    libelle: "Titularisations d'une saison précédente",
     aide: "Part de ses titularisations datant d'une autre saison (effectif qui a pu changer).",
   },
-  { id: "experience", libelle: "Experience dans l'equipe", aide: "Nombre de titularisations sur la fenetre (rarete des revenants)." },
-  { id: "minutesDernier", libelle: "Temps de jeu au dernier match", aide: "Minutes jouees au match precedent, rapportees a 90." },
+  { id: "experience", libelle: "Expérience dans l'équipe", aide: "Nombre de titularisations sur la fenêtre (rareté des revenants)." },
+  { id: "minutesDernier", libelle: "Temps de jeu au dernier match", aide: "Minutes jouées au match précédent, rapportées à 90." },
   {
     id: "tauxAuPoste",
-    libelle: "Titularisations a son poste habituel",
-    aide: "Part des matchs ou le joueur a commence AU numero qu'il porte le plus : un joueur d'un poste fixe est plus previsible qu'un joueur qui comble des trous un peu partout.",
+    libelle: "Titularisations à son poste habituel",
+    aide: "Part des matchs où le joueur a commencé AU numéro qu'il porte le plus : un joueur d'un poste fixe est plus prévisible qu'un joueur qui comble des trous un peu partout.",
   },
   {
     id: "titulaireDuPoste",
     libelle: "Titulaire habituel d'un poste",
-    aide: "Le joueur est celui qui a le plus souvent commence au numero qu'il porte le plus : un poste a toujours son titulaire.",
+    aide: "Le joueur est celui qui a le plus souvent commencé au numéro qu'il porte le plus : un poste a toujours son titulaire.",
   },
   {
     id: "indisponible",
@@ -130,13 +130,13 @@ export const CARACTERISTIQUES_TITULAIRE: readonly Caracteristique[] = [
 ];
 
 export const CARACTERISTIQUES_NUMERO: readonly Caracteristique[] = [
-  { id: "frequence", libelle: "Son numero habituel", aide: "Part (ponderee par la recence) de ses titularisations a ce numero." },
-  { id: "dernier", libelle: "Son numero au dernier match", aide: "Le joueur retrouve le numero de sa derniere titularisation." },
-  { id: "ligne", libelle: "Sa ligne habituelle", aide: "Gardien, defense, milieu ou attaque : le joueur reste dans sa ligne." },
+  { id: "frequence", libelle: "Son numéro habituel", aide: "Part (pondérée par la récence) de ses titularisations à ce numéro." },
+  { id: "dernier", libelle: "Son numéro au dernier match", aide: "Le joueur retrouve le numéro de sa dernière titularisation." },
+  { id: "ligne", libelle: "Sa ligne habituelle", aide: "Gardien, défense, milieu ou attaque : le joueur reste dans sa ligne." },
   {
     id: "vacant",
-    libelle: "Numero laisse vacant",
-    aide: "Le titulaire habituel du numero est absent : un joueur de la meme ligne le remplace.",
+    libelle: "Numéro laissé vacant",
+    aide: "Le titulaire habituel du numéro est absent : un joueur de la même ligne le remplace.",
   },
 ];
 
@@ -144,21 +144,21 @@ export const CARACTERISTIQUES_SYSTEME: readonly Caracteristique[] = [
   {
     id: "manuel",
     libelle: "Dispositifs saisis par le staff",
-    aide: "Part (ponderee par la recence) des matchs ou ce dispositif a ete saisi.",
+    aide: "Part (pondérée par la récence) des matchs où ce dispositif a été saisi.",
   },
-  { id: "manuelDernier", libelle: "Dernier dispositif saisi", aide: "Le dispositif du dernier match ou le staff en a saisi un." },
+  { id: "manuelDernier", libelle: "Dernier dispositif saisi", aide: "Le dispositif du dernier match où le staff en a saisi un." },
   {
     id: "manuelSolide",
     libelle: "Dispositifs saisis, base solide",
     aide: "Comme le premier, mais seulement quand au moins 5 matchs sont saisis.",
   },
-  { id: "numeros", libelle: "Lecture des numeros de maillot", aide: "Part du dispositif dans ce que disent les changements de numero." },
+  { id: "numeros", libelle: "Lecture des numéros de maillot", aide: "Part du dispositif dans ce que disent les changements de numéro." },
   {
     id: "structure",
-    libelle: "Structure lue dans les numeros",
-    aide: "Le dispositif a la meme defense (a 4, a 3...) et le meme nombre d'attaquants que les numeros.",
+    libelle: "Structure lue dans les numéros",
+    aide: "Le dispositif a la même défense (à 4, à 3...) et le même nombre d'attaquants que les numéros.",
   },
-  { id: "frequence", libelle: "Dispositif courant", aide: "Frequence generale de ce dispositif dans les matchs deja vus (log)." },
+  { id: "frequence", libelle: "Dispositif courant", aide: "Fréquence générale de ce dispositif dans les matchs déjà vus (log)." },
 ];
 
 /* ------------------------------------------ poids ------------------------------------------ */

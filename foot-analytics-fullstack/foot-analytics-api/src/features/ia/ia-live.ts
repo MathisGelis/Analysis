@@ -202,7 +202,7 @@ export function avecAvisDuModele(base: SystemeProbable | null, modele: SystemeDu
     systeme: modele.systeme,
     confiance,
     alternatives,
-    indices: [`Choisi par le modele ${nomModele} : ${modele.systeme} (${confiance} %).`, ...base.indices],
+    indices: [`Choisi par le modèle ${nomModele} : ${modele.systeme} (${confiance} %).`, ...base.indices],
     structure: structureDe({ distribution: [{ systeme: modele.systeme, poids: confiance }, ...alternatives] }),
     disposition: dispositionDe(modele.systeme),
     modele: { nom: nomModele },

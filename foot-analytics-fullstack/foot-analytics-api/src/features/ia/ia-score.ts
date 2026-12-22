@@ -26,26 +26,26 @@ export const MIN_MATCHS_SCORE = 3;
 const MOYENNE_LIGUE_DEFAUT = 1.3;
 
 export const CARACTERISTIQUES_SCORE: readonly Caracteristique[] = [
-  { id: "biais", libelle: "Point de depart", aide: "Niveau de buts attendu avant tout indice." },
-  { id: "domicile", libelle: "Avantage du terrain", aide: "Une equipe qui recoit marque plus ; en deplacement, moins." },
+  { id: "biais", libelle: "Point de départ", aide: "Niveau de buts attendu avant tout indice." },
+  { id: "domicile", libelle: "Avantage du terrain", aide: "Une équipe qui reçoit marque plus ; en déplacement, moins." },
   {
     id: "attaque",
-    libelle: "Ce que l'equipe marque (lisse)",
-    aide: "Buts marques par match sur les derniers matchs, tires vers la moyenne de la ligue quand il y en a peu.",
+    libelle: "Ce que l'équipe marque (lissé)",
+    aide: "Buts marqués par match sur les derniers matchs, tirés vers la moyenne de la ligue quand il y en a peu.",
   },
   {
     id: "defenseAdverse",
-    libelle: "Ce que l'adversaire encaisse (lisse)",
-    aide: "Buts encaisses par match de l'adversaire, lisses de la meme facon.",
+    libelle: "Ce que l'adversaire encaisse (lissé)",
+    aide: "Buts encaissés par match de l'adversaire, lissés de la même façon.",
   },
   {
     id: "formeAttaque",
-    libelle: "Forme offensive recente",
+    libelle: "Forme offensive récente",
     aide: "Ses 3 derniers matchs marquent plus ou moins que sa moyenne : la dynamique du moment.",
   },
   {
     id: "formeDefense",
-    libelle: "Forme defensive recente de l'adversaire",
+    libelle: "Forme défensive récente de l'adversaire",
     aide: "Les 3 derniers matchs de l'adversaire encaissent plus ou moins que sa moyenne.",
   },
 ];

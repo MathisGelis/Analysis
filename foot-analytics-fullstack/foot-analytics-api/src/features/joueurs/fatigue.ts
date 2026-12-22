@@ -183,31 +183,31 @@ export function calculerFatigue(entree: EntreeFatigue): ResultatFatigue {
         detail:
           residuelle < 20
             ? "Aucun effort marquant dans les 3 derniers jours."
-            : `${Math.round(residuelle)} UA encore dans les jambes (seances et matchs des 3 a 5 derniers jours).`,
+            : `${Math.round(residuelle)} UA encore dans les jambes (séances et matchs des 3 à 5 derniers jours).`,
       },
       {
         cle: "congestion",
-        libelle: "Matchs recents",
+        libelle: "Matchs récents",
         pression: pCongestion,
         detail:
           matchs14j === 0
-            ? "Aucun match joue ces 14 derniers jours."
+            ? "Aucun match joué ces 14 derniers jours."
             : `${matchs14j} match${matchs14j > 1 ? "s" : ""} en 14 jours, ${minutes7j} minute${minutes7j > 1 ? "s" : ""} sur les 7 derniers jours.`,
       },
       {
         cle: "vulnerabilite",
-        libelle: "Vulnerabilite",
+        libelle: "Vulnérabilité",
         pression: pVulnerabilite,
         detail:
           [
             entree.blessuresAnt > 0
-              ? `${entree.blessuresAnt} blessure${entree.blessuresAnt > 1 ? "s" : ""} anterieure${entree.blessuresAnt > 1 ? "s" : ""}`
+              ? `${entree.blessuresAnt} blessure${entree.blessuresAnt > 1 ? "s" : ""} antérieure${entree.blessuresAnt > 1 ? "s" : ""}`
               : null,
-            entree.enReprise || retourRecent ? "retour de blessure recent" : null,
+            entree.enReprise || retourRecent ? "retour de blessure récent" : null,
             pAge > 0 ? `${entree.age} ans` : null,
           ]
             .filter(Boolean)
-            .join(", ") || "Aucun antecedent connu.",
+            .join(", ") || "Aucun antécédent connu.",
       },
     ] as const
   ).map((f) => ({ ...f, poids: POIDS[f.cle], points: arrondi(f.pression * POIDS[f.cle], 1) }));
