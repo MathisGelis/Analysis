@@ -16,10 +16,9 @@ export function MotifsCartons({
     if (!motifsTop) return null;
     return (
       <section className="panel p-5">
-        <div className="h-section mb-2 flex items-center gap-2">
-          <AlertTriangle size={11} className="text-amber"/>
+        <h2 className="titre-bloc mb-2 flex items-center gap-2">
           Motifs de cartons les plus fréquents
-        </div>
+        </h2>
         <p className="text-sm text-ink">{motifsTop}</p>
         <p className="text-[11px] text-faint mt-1">
           Résumé partiel : le détail complet des motifs apparaît après la prochaine reconstruction des statistiques.
@@ -38,7 +37,7 @@ export function MotifsCartons({
   return (
     <section className="panel p-5">
       <div className="mb-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="h-section flex items-center gap-2">
+        <h2 className="titre-bloc flex items-center gap-2">
           <AlertTriangle size={11} className="text-amber"/>
           Motifs des {decompte.total} carton{decompte.total > 1 ? "s" : ""}
         </h2>

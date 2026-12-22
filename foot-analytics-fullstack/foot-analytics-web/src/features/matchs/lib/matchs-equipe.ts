@@ -148,3 +148,9 @@ export function dateCourteFr(s?: string | null): string {
   const d = new Date(t);
   return `${d.getDate()} ${MOIS_COURTS[d.getMonth()]} ${d.getFullYear()}`;
 }
+
+/** "J11" : certaines sources ecrivent la journee "11", d'autres "J11". "–" si inconnue. */
+export function libelleJournee(j?: string | null): string {
+  const n = (j ?? "").trim().replace(/^J\s*(?=\d)/i, "");
+  return !n || n === "—" ? "–" : `J${n}`;
+}

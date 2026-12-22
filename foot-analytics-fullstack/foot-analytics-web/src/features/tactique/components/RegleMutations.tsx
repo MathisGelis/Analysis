@@ -27,7 +27,7 @@ export function RegleMutations({ bilan, effectifTotal }: { bilan: BilanMutations
     <section className={`panel p-5 ${valide ? "" : "border-danger/50"}`} aria-labelledby="regle-mutes">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <h2 id="regle-mutes" className="h-section">Règle des mutés</h2>
+          <h2 id="regle-mutes" className="titre-bloc">Règle des mutés</h2>
           <p className="mt-1 text-[11px] leading-relaxed text-faint">
             Au plus {MAX_MUTES} joueurs mutés sur la feuille de match (titulaires et remplaçants), dont {MAX_HORS_DELAI} maximum hors délai.
           </p>

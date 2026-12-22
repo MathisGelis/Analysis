@@ -207,7 +207,7 @@ function OverviewPanel({
     <div className="grid grid-cols-12 gap-4">
       {/* KPIs */}
       <div className="col-span-12 md:col-span-8 panel p-5">
-        <div className="h-section mb-3">Performances · buts par journée</div>
+        <h2 className="titre-bloc mb-3">Performances · buts par journée</h2>
         {resultats.length === 0 ? (
           <p className="text-sm text-muted py-6 text-center">
             Aucune feuille de match importée pour ce club. Importez via la page « Import FMI ».
@@ -225,7 +225,7 @@ function OverviewPanel({
       </div>
 
       <div className="col-span-12 md:col-span-4 panel p-5">
-        <div className="h-section mb-3">Indicateurs</div>
+        <h2 className="titre-bloc mb-3">Indicateurs</h2>
         <div className="space-y-3">
           <Mini label="Buts / match" value={bilan.bpMoy != null ? bilan.bpMoy : (bilan.joues ? +(bilan.bp / bilan.joues).toFixed(2) : 0)} />
           <Mini label="Encaissés / match" value={bilan.bcMoy != null ? bilan.bcMoy : (bilan.joues ? +(bilan.bc / bilan.joues).toFixed(2) : 0)} />
@@ -238,7 +238,7 @@ function OverviewPanel({
 
       {/* dernier 5 resultats */}
       <div className="col-span-12 md:col-span-7 panel p-5">
-        <div className="h-section mb-3">5 derniers résultats</div>
+        <h2 className="titre-bloc mb-3">5 derniers résultats</h2>
         {dernier5.length === 0 ? (
           <p className="text-sm text-muted py-4">Pas encore de résultat.</p>
         ) : (
@@ -280,7 +280,7 @@ function OverviewPanel({
 
       {/* fatigue */}
       <div className="col-span-12 md:col-span-5 panel p-5">
-        <div className="h-section mb-3">Fatigue à surveiller</div>
+        <h2 className="titre-bloc mb-3">Fatigue à surveiller</h2>
         {!saisonActif ? (
           <p className="text-sm text-muted py-4">
             La fatigue est une mesure du moment : elle n'est suivie que sur la saison en cours.
@@ -327,7 +327,7 @@ function EffectifPanel({ joueurs, isMine }: { joueurs: Joueur[]; isMine: boolean
   return (
     <section className="panel p-5">
       <div className="flex items-center justify-between mb-3">
-        <div className="h-section">Effectif complet ({sorted.length})</div>
+        <h2 className="titre-bloc">Effectif complet ({sorted.length})</h2>
         {!isMine && (
           <div className="text-[11px] text-faint italic">
             Mode scouting · temps de jeu non affiché (peu fiable depuis FMI)
@@ -398,7 +398,7 @@ function MatchsPanel({ resultats }: { resultats: ResultatLigne[] }) {
   }
   return (
     <section className="panel p-5">
-      <div className="h-section mb-3">Historique complet ({resultats.length})</div>
+      <h2 className="titre-bloc mb-3">Historique complet ({resultats.length})</h2>
       <table className="table-fm">
         <thead>
           <tr>
@@ -485,7 +485,7 @@ function ScoutingPanel({
       {/* Dispositif + suspendus/cles */}
       <section className="grid grid-cols-12 gap-4">
         <div className="col-span-12 lg:col-span-4 panel p-5">
-          <div className="h-section mb-3">Dispositif</div>
+          <h2 className="titre-bloc mb-3">Dispositif</h2>
           <Dispositif dispositif={dispositif} situation={situation} grand />
           {(capitaine || rapport?.capitaine) && (
             <div className="text-xs text-muted mt-2">
@@ -542,7 +542,7 @@ function ScoutingPanel({
               </div>
             ) : (
               <div className="panel p-5">
-                <div className="h-section mb-3">Dernier onze</div>
+                <h2 className="titre-bloc mb-3">Dernier onze</h2>
                 <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
                   {titulairesTerrain.map((j) => (
                     <li key={`${j.numero}-${j.nom}`} className="flex items-center gap-3 border-b border-line py-1.5 text-sm">
@@ -576,9 +576,9 @@ function ScoutingPanel({
         <section className="grid grid-cols-12 gap-4">
           {rapport?.forces?.length > 0 && (
             <div className="col-span-12 md:col-span-6 panel p-5">
-              <div className="h-section mb-3 flex items-center gap-1.5">
-                <ArrowUpRight size={12} className="text-accent"/> Forces
-              </div>
+              <h2 className="titre-bloc mb-3 flex items-center gap-1.5">
+                Forces
+              </h2>
               <ul className="space-y-2.5">
                 {rapport.forces.map((f: string) => (
                   <li key={f} className="flex items-start gap-2.5 text-sm">
@@ -591,9 +591,9 @@ function ScoutingPanel({
           )}
           {rapport?.faiblesses?.length > 0 && (
             <div className="col-span-12 md:col-span-6 panel p-5">
-              <div className="h-section mb-3 flex items-center gap-1.5">
-                <ArrowDownRight size={12} className="text-danger"/> Faiblesses
-              </div>
+              <h2 className="titre-bloc mb-3 flex items-center gap-1.5">
+                Faiblesses
+              </h2>
               <ul className="space-y-2.5">
                 {rapport.faiblesses.map((f: string) => (
                   <li key={f} className="flex items-start gap-2.5 text-sm">
@@ -610,11 +610,11 @@ function ScoutingPanel({
       {/* Bilan dom / ext */}
       <section className="grid grid-cols-12 gap-4">
         <div className="col-span-12 md:col-span-6 panel p-5">
-          <div className="h-section mb-3">Bilan domicile ({dom.length} matchs)</div>
+          <h2 className="titre-bloc mb-3">Bilan domicile ({dom.length} matchs)</h2>
           <div className="font-display text-2xl font-bold">{bilanDom}</div>
         </div>
         <div className="col-span-12 md:col-span-6 panel p-5">
-          <div className="h-section mb-3">Bilan extérieur ({ext.length} matchs)</div>
+          <h2 className="titre-bloc mb-3">Bilan extérieur ({ext.length} matchs)</h2>
           <div className="font-display text-2xl font-bold">{bilanExt}</div>
         </div>
       </section>
@@ -622,7 +622,7 @@ function ScoutingPanel({
       {/* Resultats par journee */}
       {resultats.length > 0 && (
         <section className="panel p-5">
-          <div className="h-section mb-3">Résultats par journée</div>
+          <h2 className="titre-bloc mb-3">Résultats par journée</h2>
           <BarsChart
             data={resultats.map((m: ResultatLigne) => ({
               label: m.journee, a: m.butsMarques, b: m.butsEncaisses,
@@ -637,7 +637,7 @@ function ScoutingPanel({
       {/* Derniere composition detaillee */}
       {onze && (
         <section className="panel p-5">
-          <div className="h-section mb-3">Dernière composition</div>
+          <h2 className="titre-bloc mb-3">Dernière composition</h2>
           <table className="table-fm">
             <thead>
               <tr><th>#</th><th>Joueur</th><th>Poste</th><th>Rôle</th></tr>

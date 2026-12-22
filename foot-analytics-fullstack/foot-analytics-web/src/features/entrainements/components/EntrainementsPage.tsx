@@ -22,6 +22,8 @@ import {
   SeanceModal, type JoueurLite, type Seance,
 } from "./SeanceModal";
 import { libelleEspace, moyennePresence, ordonnerRecentsDabord, SEANCES_PAR_PAGE } from "../lib/seances";
+import { BandeChiffres } from "@/shared/ui/BandeChiffres";
+import { dateCourteFr } from "@/features/matchs/lib/matchs-equipe";
 
 export default function Entrainements() {
   const { notifier, confirmer } = useFeedback();
@@ -103,10 +105,8 @@ export default function Entrainements() {
     <div className="space-y-6 fade-up">
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <div className="h-section">
-            {equipe ? `${equipe.nom}${equipe.competitionLibelle ? ` · ${equipe.competitionLibelle}` : ""}` : "Aucune équipe"}
-          </div>
           <h1 className="font-display text-2xl font-bold text-ink">Entraînements</h1>
+          <p className="mt-1 text-sm text-muted">{equipe ? `${equipe.nom}${equipe.competitionLibelle ? ` · ${equipe.competitionLibelle}` : ""}` : "Aucune équipe"}</p>
         </div>
         <button
           className="btn btn-primary"
@@ -125,7 +125,7 @@ export default function Entrainements() {
       )}
 
       {!loading && !erreur && !equipe && (
-        <section className="panel p-6 border-l-2 border-amber text-sm text-muted">
+        <section className="panel p-6 text-sm text-muted">
           Aucune équipe sélectionnée. Choisis ton équipe dans le sélecteur
           en bas de la sidebar.
         </section>
@@ -133,12 +133,12 @@ export default function Entrainements() {
 
       {equipe && (
         <>
-          <section className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <Kpi label="Séances" value={seances.length} icon={<Calendar size={14}/>}/>
-            <Kpi label="Effectif" value={effectif.length} icon={<Users size={14}/>}/>
-            <Kpi label="Charge totale" value={Math.round(chargeTotale)} suffix="UA-RPE" icon={<Dumbbell size={14}/>}/>
-            <Kpi label="Charge moyenne / séance" value={chargeMoyenne} suffix="UA-RPE" icon={<Dumbbell size={14}/>}/>
-          </section>
+          <BandeChiffres aria-label="Chiffres clés" chiffres={[
+            { label: "Séances", valeur: seances.length },
+            { label: "Effectif", valeur: effectif.length, note: "joueurs" },
+            { label: "Charge totale", valeur: Math.round(chargeTotale), note: "UA-RPE" },
+            { label: "Charge moyenne / séance", valeur: chargeMoyenne, note: "UA-RPE" },
+          ]} />
 
           <section>
             {loading ? (
@@ -150,10 +150,10 @@ export default function Entrainements() {
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                 {visibles.map((s) => (
-                  <div key={s.id} className="panel-inset p-4 flex flex-col gap-2 relative group">
+                  <div key={s.id} className="panel group relative flex flex-col gap-2 p-5">
                     <div className="flex items-center justify-between">
-                      <div className="font-display font-bold text-ink">
-                        {s.jour ?? ""} <span className="text-muted font-light">{s.date}</span>
+                      <div className="font-display text-lg font-bold text-ink">
+                        {s.jour ?? ""} <span className="font-normal text-muted">{dateCourteFr(s.date)}</span>
                       </div>
                       <span className={`badge ${
                         s.type === "Physique" ? "badge-danger"
@@ -161,32 +161,32 @@ export default function Entrainements() {
                         : s.type === "Pre-match" ? "badge-amber" : ""}`}>{s.type}</span>
                     </div>
                     <div className="text-sm text-ink font-semibold">{s.theme}</div>
-                    <div className="text-[11px] text-muted flex items-center gap-3 flex-wrap">
+                    <div className="flex flex-wrap items-center gap-3 text-[13px] text-muted">
                       <span className="flex items-center gap-1"><Clock size={10}/>{s.heure ?? "—"} · {s.dureeMin}'</span>
                       {s.terrain && <span className="flex items-center gap-1"><MapPin size={10}/>{s.terrain}</span>}
                       {s.espace && <span className="flex items-center gap-1"><Maximize2 size={10}/>{libelleEspace(s.espace)}</span>}
                     </div>
                     <div className="flex items-center gap-4 mt-1">
                       <div className="flex-1">
-                        <div className="flex items-center justify-between text-[10px] text-faint uppercase tracking-wider">
+                        <div className="flex items-center justify-between text-xs text-muted">
                           <span>Charge</span><span>{Math.round(s.charge)} UA-RPE</span>
                         </div>
                         <div className="w-full bg-line h-1.5 rounded-full overflow-hidden mt-1">
-                          <div className="h-full bg-amber" style={{ width: `${Math.min(s.charge/10, 100)}%` }}/>
+                          <div className="h-full bg-ink/60" style={{ width: `${Math.min(s.charge/10, 100)}%` }}/>
                         </div>
                         {s.total > 0 && (
-                          <div className="flex items-center justify-between text-[10px] text-faint uppercase tracking-wider mt-1.5"
+                          <div className="flex items-center justify-between text-xs text-muted mt-1.5"
                             data-testid="presence-seance">
                             <span>Présence</span><span>{Math.round((s.presents / s.total) * 100)} %</span>
                           </div>
                         )}
                       </div>
                       <div className="text-right">
-                        <div className="text-[10px] text-faint uppercase tracking-wider">Présents</div>
-                        <div className="text-sm font-display font-bold">{s.presents}<span className="text-muted">/{s.total}</span></div>
+                        <div className="text-xs text-muted">Présents</div>
+                        <div className="font-display text-xl font-bold tabular-nums">{s.presents}<span className="text-muted">/{s.total}</span></div>
                       </div>
                     </div>
-                    <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                    <div className="absolute top-2 right-2 flex gap-1 transition focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0">
                       <button className="btn text-[10px]" onClick={() => setEditing(s)} title="Modifier">
                         <Pencil size={10}/>
                       </button>
@@ -216,9 +216,9 @@ export default function Entrainements() {
           </section>
 
           <section className="panel p-5">
-            <div className="h-section mb-3">Charge par séance (UA-RPE)</div>
-            <Sparkline values={[...recentes].reverse().map((s) => s.charge)} width={620} height={120} color="rgb(var(--amber))"/>
-            <p className="text-[11px] text-faint mt-2">
+            <h2 className="titre-bloc mb-3">Charge par séance (UA-RPE)</h2>
+            <Sparkline values={[...recentes].reverse().map((s) => s.charge)} width={620} height={120} color="rgb(var(--accent))"/>
+            <p className="mt-2 text-[13px] text-muted">
               Charge calculée via la méthode session-RPE (Foster) :
               <span className="text-ink"> durée x intensité x facteur_type x facteur_espace</span>.
               Référence match officiel ~700-900 UA-RPE.
@@ -228,7 +228,7 @@ export default function Entrainements() {
           {presenceMoyenne !== null && (
             <section className="panel p-5" data-testid="presence-moyenne">
               <div className="flex items-center justify-between mb-3">
-                <div className="h-section">Présence par séance (%)</div>
+                <h2 className="titre-bloc">Présence par séance (%)</h2>
                 <span className="badge badge-accent">Moyenne : {presenceMoyenne} %</span>
               </div>
               <Sparkline values={[...recentes].reverse().filter((s) => s.total > 0)
@@ -256,19 +256,6 @@ export default function Entrainements() {
           onSaved={async () => { setEditing(null); await reload(); }}
         />
       )}
-    </div>
-  );
-}
-
-function Kpi({ label, value, suffix, icon }:{label:string;value:string|number;suffix?:string;icon?:React.ReactNode;extra?:string}) {
-  return (
-    <div className="stat-tile">
-      <div className="flex items-center justify-between">
-        <span className="stat-label">{label}</span>
-        <span className="text-faint">{icon}</span>
-      </div>
-      <div className="stat-value tabular-nums">{value}</div>
-      {suffix && <div className="stat-suffix">{suffix}</div>}
     </div>
   );
 }

@@ -157,7 +157,7 @@ export default function DirectPage({ matchId, source: sourceFournie }: { matchId
 
       <section aria-label="Derniers événements" className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="h-section">Derniers événements</h2>
+          <h2 className="titre-bloc">Derniers événements</h2>
           <div className="flex gap-1.5">
             {d.peutRetablir && <button type="button" onClick={d.retablir} disabled={ferme} className="btn !h-9 text-[13px]"><Redo2 size={14} aria-hidden /> Rétablir</button>}
             <button type="button" onClick={d.annulerDernier} disabled={ferme || d.evenements.length === 0} className="btn !h-9 text-[13px] disabled:opacity-50"><Undo2 size={14} aria-hidden /> Annuler</button>
@@ -262,7 +262,7 @@ function VueCompo({ etat, evenements, dureePeriodeMin, desactive, onRemplacant, 
   return (
     <section aria-label="Compo de l'équipe" className="space-y-3" data-testid="vue-compo">
       <div className="flex items-baseline justify-between gap-2">
-        <h2 className="h-section">Sur le terrain · {sur} sur 11</h2>
+        <h2 className="titre-bloc">Sur le terrain · {sur} sur 11</h2>
         <span className="text-xs text-muted">{libelleFormation(etat.formation)} · {nbChangements} changement{nbChangements > 1 ? "s" : ""}</span>
       </div>
       <TerrainDeLEtat etat={etat} />

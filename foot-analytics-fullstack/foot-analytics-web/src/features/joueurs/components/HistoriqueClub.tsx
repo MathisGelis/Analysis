@@ -21,10 +21,9 @@ export function HistoriqueClub({ historique, clubs }: Props) {
 
   return (
     <section className="panel p-5">
-      <div className="h-section mb-3 flex items-center gap-2">
-        <Calendar size={11} className="text-accent"/>
+      <h2 className="titre-bloc mb-3 flex items-center gap-2">
         Historique
-      </div>
+      </h2>
       {historique.length === 0 ? (
         <p className="text-xs text-faint py-4">
           Aucune participation en feuille de match pour ce joueur.

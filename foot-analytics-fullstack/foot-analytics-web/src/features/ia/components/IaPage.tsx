@@ -151,7 +151,6 @@ export default function IaPage() {
     <div className="space-y-6 fade-up">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="h-section flex items-center gap-2"><Brain size={11} className="text-accent" aria-hidden /> Administration</div>
           <h1 className="font-display text-2xl font-bold text-ink">Intelligence artificielle</h1>
           <p className="mt-1 max-w-2xl text-xs text-muted">
             L'IA apprend à prédire les compos : elle rejoue toutes les feuilles de match dans l'ordre des dates, prédit chaque semaine avant
@@ -173,7 +172,7 @@ export default function IaPage() {
         <>
           <section className="grid gap-4 lg:grid-cols-2" aria-label="État de l'IA">
             <div className="panel p-5" data-testid="modele-actif">
-              <div className="h-section">Modèle actif</div>
+              <h2 className="titre-bloc">Modèle actif</h2>
               {etat.actif ? (
                 <>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -193,7 +192,7 @@ export default function IaPage() {
               )}
             </div>
             <div className="panel p-5" data-testid="donnees-disponibles">
-              <div className="h-section">Données disponibles</div>
+              <h2 className="titre-bloc">Données disponibles</h2>
               <div className="mt-2 font-display text-xl font-bold text-ink">{etat.donnees.matchsJoues} matchs joués</div>
               <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-sm text-muted">
                 {etat.donnees.saisons.filter((s) => s.matchs > 0).map((s) => <li key={s.id}>{s.nom} : {s.matchs}</li>)}
@@ -205,7 +204,7 @@ export default function IaPage() {
           <section className="panel p-5" aria-label="Reentrainement automatique" data-testid="planning-ia">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="h-section flex items-center gap-2"><CalendarClock size={11} className="text-accent" aria-hidden /> Reentrainement automatique</div>
+                <h2 className="titre-bloc flex items-center gap-2">Reentrainement automatique</h2>
                 <p className="mt-2 text-sm text-ink">
                   {etat.planning.actif
                     ? <>Actif : l'IA se reentraine {texteFrequence(etat.planning)}. Prochain passage : <strong>{datePassage(etat.planning.prochain)}</strong>.</>
@@ -234,7 +233,7 @@ export default function IaPage() {
             <section className="panel p-5" aria-label="Entraînement en cours" data-testid="entrainement-en-cours">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <div className="h-section">Entraînement en cours</div>
+                  <h2 className="titre-bloc">Entraînement en cours</h2>
                   <p className="mt-1 text-sm text-ink" aria-live="polite">{enCours.message ?? "Démarrage"}</p>
                 </div>
                 <button type="button" className="btn text-sm" onClick={annuler}><Square size={13} aria-hidden /> Annuler</button>
@@ -267,7 +266,7 @@ export default function IaPage() {
             <>
               <section className="panel flex flex-wrap items-center justify-between gap-3 p-4" aria-label="Entraînement affiché" data-testid="entrainement-affiche">
                 <div className="min-w-0">
-                  <div className="h-section">Entraînement du {dateHeure(detail.creeLe)}</div>
+                  <h2 className="titre-bloc">Entraînement du {dateHeure(detail.creeLe)}</h2>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
                     <span className="font-display text-lg font-bold text-ink">{modeleDuDetail?.nom ?? "Modèle supprimé"}</span>
                     {modeleDuDetail?.actif && <span className="badge badge-accent text-[10px]">Actif</span>}

@@ -11,7 +11,7 @@ export function ErreursIa({ pires, difficiles }: { pires: ErreurFeuille[]; diffi
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
       <section aria-label="Compositions les plus ratées">
-        <h3 className="h-section mb-2">Compositions les plus ratées</h3>
+        <h3 className="titre-bloc mb-2">Compositions les plus ratées</h3>
         {pires.length === 0 ? <p className="text-sm text-muted">Aucune erreur à signaler.</p> : (
           <ol className="space-y-2">
             {pires.slice(0, 8).map((e) => (
@@ -34,7 +34,7 @@ export function ErreursIa({ pires, difficiles }: { pires: ErreurFeuille[]; diffi
       </section>
 
       <section aria-label="Joueurs difficiles à lire">
-        <h3 className="h-section mb-2">Joueurs difficiles à lire</h3>
+        <h3 className="titre-bloc mb-2">Joueurs difficiles à lire</h3>
         {difficiles.length === 0 ? <p className="text-sm text-muted">Pas assez de matchs pour isoler des joueurs difficiles à lire.</p> : (
           <>
             <ul className="space-y-2">

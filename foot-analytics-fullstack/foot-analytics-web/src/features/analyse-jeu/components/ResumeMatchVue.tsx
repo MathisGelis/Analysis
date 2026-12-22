@@ -82,7 +82,7 @@ export function ResumeMatchVue({ matchId }: { matchId: string }) {
 
       {r.constats.length > 0 && (
         <section aria-label="Constats" className="space-y-2">
-          <h2 className="h-section">À retenir</h2>
+          <h2 className="titre-bloc">À retenir</h2>
           <ul className="space-y-2">
             {r.constats.map((c) => (
               <li key={c.id} className="rounded-xl border border-l-4 border-line bg-surface px-3 py-2.5" style={{ borderLeftColor: BORD[c.ton] }}>

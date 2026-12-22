@@ -41,7 +41,7 @@ export function JeuEquipeSection({ clubId, equipeId, saisonId }: { clubId: strin
   return (
     <section id="jeu" aria-labelledby="titre-jeu" className="panel scroll-mt-24 space-y-5 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="titre-jeu" className="h-section flex items-center gap-2"><Crosshair size={11} className="text-accent" aria-hidden />Le jeu de l&apos;équipe</h2>
+        <h2 id="titre-jeu" className="titre-bloc flex items-center gap-2">Le jeu de l&apos;équipe</h2>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtres du jeu">
           {LIEUX.map(([id, libelle]) => (
             <button key={id} type="button" aria-pressed={lieu === id} onClick={() => setLieu(id)}

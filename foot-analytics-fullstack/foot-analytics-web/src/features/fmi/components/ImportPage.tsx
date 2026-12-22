@@ -48,8 +48,8 @@ export default function ImportPage() {
     <div className="space-y-6 fade-up">
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <div className="h-section">Feuilles de match FFF</div>
           <h1 className="font-display text-2xl font-bold text-ink">Import FMI</h1>
+          <p className="mt-1 text-sm text-muted">Feuilles de match FFF</p>
         </div>
         <div className="flex items-center gap-2">
           {estAdmin && <button className="btn text-xs" onClick={rebuildNow} disabled={busy}>
@@ -116,7 +116,7 @@ export default function ImportPage() {
       {/* Liste fichiers */}
       <section className="panel p-5">
         <div className="flex items-center justify-between mb-3">
-          <div className="h-section">Fichiers traités</div>
+          <h2 className="titre-bloc">Fichiers traités</h2>
           <span className="text-xs text-muted">
             {items.filter((i) => i.status === "ok").length}/{items.length} importés
           </span>

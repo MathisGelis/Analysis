@@ -108,7 +108,6 @@ export default function DroitsPage() {
   return (
     <div className="space-y-6 fade-up" data-testid="droits">
       <header>
-        <div className="h-section flex items-center gap-2"><Scale size={11} className="text-accent" />Administration</div>
         <h1 className="font-display text-2xl font-bold text-ink">Droits des personnes</h1>
         <p className="mt-1 max-w-2xl text-xs text-muted">
           Répondre à une demande d&apos;accès, de portabilité, d&apos;effacement ou d&apos;opposition. Chaque export et chaque effacement est tracé au

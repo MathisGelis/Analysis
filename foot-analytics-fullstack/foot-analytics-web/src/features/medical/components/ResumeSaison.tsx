@@ -83,7 +83,7 @@ function Bloc({ titre, aide, children, testid }: { titre: string; aide?: string;
   return (
     <section className="panel p-5" data-testid={testid} aria-label={titre}>
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="h-section">{titre}</h2>
+        <h2 className="titre-bloc">{titre}</h2>
         {aide && <span className="text-[11px] text-faint">{aide}</span>}
       </div>
       {children}

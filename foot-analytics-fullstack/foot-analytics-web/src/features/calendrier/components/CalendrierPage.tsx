@@ -40,6 +40,7 @@ import { cleAutres, clePlanning, lireAutresLocaux, lirePlanningLocal } from "../
 import { AdversairePicker } from "./AdversairePicker";
 import { CalendrierFffPanneau } from "./CalendrierFffPanneau";
 import { AvertissementSante } from "@/shared/ui/AvertissementSante";
+import { libelleJournee } from "@/features/matchs/lib/matchs-equipe";
 
 const JOURS_FR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const MOIS_FR = [
@@ -271,10 +272,10 @@ function CalendrierContent() {
     <div className="space-y-6 fade-up">
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <div className="h-section">Vue mensuelle</div>
           <h1 className="font-display text-2xl font-bold text-ink">
             {MOIS_FR[cursor.getMonth()]} {cursor.getFullYear()}
           </h1>
+          <p className="mt-1 text-sm text-muted">Vue mensuelle</p>
         </div>
         <div className="flex gap-2 flex-wrap">
           <button className="btn" onClick={() => setCursor((d) => addMonths(d, -1))}>
@@ -306,34 +307,34 @@ function CalendrierContent() {
       )}
 
       {/* Legende */}
-      <div className="flex gap-5 text-[11px] text-muted flex-wrap">
+      <div className="flex flex-wrap gap-5 text-[13px] text-muted">
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-sm bg-accent"/> Match
+          <span className="h-3 w-3 rounded-sm bg-accent/30"/> Match
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-sm bg-amber"/> Entraînement
+          <span className="h-3 w-3 rounded-sm bg-line2"/> Entraînement
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-sm bg-sky"/> Autre
+          <span className="h-3 w-3 rounded-sm border border-line2"/> Autre
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-sm border border-amber/30 bg-amber/5"/> Jour prévu (sans séance)
+          <span className="h-3 w-3 rounded-sm border border-dashed border-line2"/> Jour prévu (sans séance)
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-sm border-2 border-accent"/> Aujourd'hui
+          <span className="h-3 w-3 rounded-sm border-2 border-accent"/> Aujourd'hui
         </span>
       </div>
 
       {/* Grille */}
-      <section className="panel p-3">
-        <div className="hidden md:grid grid-cols-7 mb-2">
+      <section className="panel overflow-hidden">
+        <div className="hidden grid-cols-7 border-b border-line md:grid">
           {JOURS_FR.map((j) => (
-            <div key={j} className="text-[10px] uppercase tracking-[0.18em] text-faint px-2 py-1">
+            <div key={j} className="px-3 py-2 text-[13px] text-muted">
               {j}
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-7 gap-1.5 md:gap-1">
+        <div className="grid grid-cols-1 gap-px bg-line md:grid-cols-7">
           {mois.map((slot, i) => {
             const iso = slot.iso;
             const isToday = iso === todayIso;
@@ -351,13 +352,13 @@ function CalendrierContent() {
             return (
               <div key={iso}
                 style={i === 0 ? ({ "--debut": debutColonne } as React.CSSProperties) : undefined}
-                className={`md:min-h-[110px] panel-inset p-2 relative group ${i === 0 ? "md:[grid-column-start:var(--debut)]" : ""} ${
+                className={`relative bg-panel p-3 group md:min-h-[116px] md:p-2 ${i === 0 ? "md:[grid-column-start:var(--debut)]" : ""} ${
                   videMobile ? "hidden md:block" : ""
-                } ${isToday ? "bg-accent/[0.08] ring-2 ring-inset ring-accent" : ""}`} aria-current={isToday ? "date" : undefined}>
+                } ${isToday ? "ring-2 ring-inset ring-accent" : ""}`} aria-current={isToday ? "date" : undefined}>
                 <div className="flex items-center justify-between">
                   {/* Le jour de la semaine (mobile seulement) est un contenu CSS, pas un element de plus par case. */}
-                  <div data-jour={JOURS_FR[dow]} className={`text-[11px] font-mono max-md:before:content-[attr(data-jour)] max-md:before:uppercase max-md:before:tracking-wider max-md:before:mr-1 ${
-                    isToday ? "text-[13px] text-accent font-bold" : "text-muted"
+                  <div data-jour={JOURS_FR[dow]} className={`font-display text-base font-bold tabular-nums max-md:before:content-[attr(data-jour)] max-md:before:mr-1.5 ${
+                    isToday ? "text-accent" : "text-ink"
                   }`}>
                     {slot.date.getDate()}
                   </div>
@@ -368,15 +369,15 @@ function CalendrierContent() {
                     <button
                       onClick={() => setAddOpen({ date: iso, type: "entrainement" })}
                       title="Ajouter un entraînement"
-                      className="text-xs md:text-[9px] px-3 py-2 md:px-1 md:py-0.5 rounded hover:bg-amber/20 text-amber">+E</button>
+                      className="text-xs px-3 py-2 md:px-1 md:py-0.5 rounded text-muted hover:bg-panel3 hover:text-ink">+E</button>
                     <button
                       onClick={() => setAddOpen({ date: iso, type: "match" })}
                       title="Ajouter un match"
-                      className="text-xs md:text-[9px] px-3 py-2 md:px-1 md:py-0.5 rounded hover:bg-accent/20 text-accent">+M</button>
+                      className="text-xs px-3 py-2 md:px-1 md:py-0.5 rounded text-muted hover:bg-panel3 hover:text-ink">+M</button>
                     <button
                       onClick={() => setAddOpen({ date: iso, type: "autre" })}
                       title="Ajouter un événement"
-                      className="text-xs md:text-[9px] px-3 py-2 md:px-1 md:py-0.5 rounded hover:underline text-sky">+A</button>
+                      className="text-xs px-3 py-2 md:px-1 md:py-0.5 rounded text-muted hover:bg-panel3 hover:text-ink">+A</button>
                   </div>
                 </div>
 
@@ -389,21 +390,20 @@ function CalendrierContent() {
                     const isJoue = estMatchJoue(m);
                     return (
                       <Link href={`/matchs/${m.id}`} key={m.id}
-                        className="block px-1.5 py-1 rounded-sm text-[10px] leading-tight
-                          bg-accent/15 text-ink border border-accent/40 hover:bg-accent/25">
+                        className="block rounded-md bg-accent/12 px-2 py-1.5 text-[13px] leading-snug text-ink hover:bg-accent/20">
                         <div className="flex items-center gap-1">
-                          {advId && <ClubBadge clubId={advId} size={12}/>}
+                          {advId && <ClubBadge clubId={advId} size={18}/>}
                           <span className="font-bold truncate flex-1">{adv?.nom ?? advId}</span>
                           {m.calendrierDisparu && (
                             <span title="Ne figure plus au calendrier FFF : reporté ou annulé ? À vérifier." data-testid="match-disparu" className="shrink-0">
                               <TriangleAlert size={10} className="text-amber" aria-label="Ne figure plus au calendrier FFF"/>
                             </span>
                           )}
-                          <span className="text-[9px] text-muted">{dom ? "D" : "E"}</span>
+                          <span className="text-xs text-muted" title={dom ? "À domicile" : "À l'extérieur"}>{dom ? "D" : "E"}</span>
                         </div>
-                        <div className="text-[9px] text-muted truncate">
-                          {m.journee ?? m.competition} {m.heure ? `· ${m.heure}` : ""}
-                          {isJoue && ` · ${dom ? m.scoreDom : m.scoreExt}-${dom ? m.scoreExt : m.scoreDom}`}
+                        <div className="truncate text-xs text-muted">
+                          {isJoue && <b className="mr-1.5 font-display text-sm text-ink">{dom ? m.scoreDom : m.scoreExt}-{dom ? m.scoreExt : m.scoreDom}</b>}
+                          {[m.journee ? libelleJournee(m.journee) : m.competition, isJoue ? null : m.heure].filter(Boolean).join(", ")}
                         </div>
                       </Link>
                     );
@@ -414,50 +414,46 @@ function CalendrierContent() {
                       onClick={() => setSeanceEdit(s)}
                       disabled={lectureSeule}
                       title={lectureSeule ? "Saison archivée : consultation seule" : "Modifier la séance"}
-                      className="block w-full text-left px-1.5 py-1 rounded-sm text-[10px] leading-tight
-                        bg-amber/15 text-ink border border-amber/40 enabled:hover:bg-amber/25">
+                      className="block w-full text-left rounded-md bg-panel3 px-2 py-1.5 text-[13px] leading-snug text-ink enabled:hover:bg-line">
                       <div className="flex items-center gap-1">
-                        <Dumbbell size={9} className="text-amber"/>
+                        <Dumbbell size={13} className="shrink-0 text-muted" aria-hidden/>
                         <span className="font-bold truncate">{s.type ?? "Entr."}</span>
-                        <span className="ml-auto text-[9px] text-muted">{s.heure ?? ""}</span>
+                        <span className="ml-auto text-xs text-muted">{s.heure ?? ""}</span>
                       </div>
                       {s.theme && (
-                        <div className="text-[9px] text-muted truncate">{s.theme}</div>
+                        <div className="truncate text-xs text-muted">{s.theme}</div>
                       )}
                     </button>
                   ))}
                   {/* Autres */}
                   {aList.map((a) => (
                     <div key={a.id}
-                      className="px-1.5 py-1 rounded-sm text-[10px] leading-tight
-                        bg-sky/15 text-ink border border-sky/40 group/autre relative">
+                      className="relative rounded-md border border-line px-2 py-1.5 text-[13px] leading-snug text-ink group/autre">
                       <div className="flex items-center gap-1">
-                        <FileText size={9} className="text-sky"/>
+                        <FileText size={13} className="shrink-0 text-muted" aria-hidden/>
                         <span className="font-bold truncate flex-1">{a.titre}</span>
-                        <span className="text-[9px] text-muted">{a.heure ?? ""}</span>
+                        <span className="text-xs text-muted">{a.heure ?? ""}</span>
                         <button onClick={() => removeAutre(a.id)}
                           title="Supprimer"
                           hidden={lectureSeule}
                           className="opacity-0 group-hover/autre:opacity-100 text-danger hover:bg-danger/20 rounded p-0.5">
-                          <Trash2 size={8}/>
+                          <Trash2 size={12}/>
                         </button>
                       </div>
                       {a.description && (
-                        <div className="text-[9px] text-muted truncate">{a.description}</div>
+                        <div className="truncate text-xs text-muted">{a.description}</div>
                       )}
                     </div>
                   ))}
                   {/* Placeholder jour d'entrainement prevu */}
                   {showPlaceholder && !lectureSeule && (
                     <button onClick={() => setAddOpen({ date: iso, type: "entrainement" })}
-                      className="w-full px-1.5 py-1 rounded-sm text-[10px] leading-tight
-                        border border-dashed border-amber/30 text-amber
-                        hover:bg-amber/5 hover:text-amber transition text-left">
+                      className="w-full rounded-md border border-dashed border-line2 px-2 py-1.5 text-left text-[13px] leading-snug text-muted transition hover:border-ink/40 hover:text-ink">
                       <div className="flex items-center gap-1">
-                        <CalendarCheck size={9}/>
+                        <CalendarCheck size={13} className="shrink-0" aria-hidden/>
                         <span>Entraînement {planning.heure}</span>
                       </div>
-                      <div className="text-[8px] text-muted">Prévu · clic pour créer</div>
+                      <div className="text-xs text-muted">Prévu, clic pour créer</div>
                     </button>
                   )}
                 </div>

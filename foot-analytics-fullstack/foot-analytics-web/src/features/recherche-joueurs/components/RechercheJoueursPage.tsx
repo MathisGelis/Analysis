@@ -129,8 +129,8 @@ function Recherche() {
   return (
     <div className="space-y-6 fade-up">
       <header>
-        <div className="h-section flex items-center gap-2"><UserSearch size={11} className="text-accent" />Scouting · recrutement</div>
         <h1 className="font-display text-2xl font-bold text-ink">Recherche de joueurs</h1>
+        <p className="mt-1 text-sm text-muted">Scouting · recrutement</p>
       </header>
 
       <form

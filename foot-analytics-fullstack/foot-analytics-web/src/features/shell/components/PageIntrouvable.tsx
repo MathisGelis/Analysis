@@ -22,8 +22,8 @@ export function PageIntrouvable({ section, titre, message, retour }: Props) {
       <div className="w-12 h-12 rounded-full bg-accent/15 grid place-items-center mx-auto mb-4">
         <Compass size={22} className="text-accent" />
       </div>
-      <div className="h-section">{section}</div>
       <h1 className="font-display text-2xl font-bold text-ink mt-1">{titre}</h1>
+      <p className="mt-1 text-sm text-muted">{section}</p>
       <p className="text-sm text-muted mt-3 leading-relaxed">{message}</p>
       <div className="flex items-center justify-center gap-2 mt-6">
         <Link href={retour.href} className="btn btn-accent"><ArrowLeft size={14} /> {retour.libelle}</Link>

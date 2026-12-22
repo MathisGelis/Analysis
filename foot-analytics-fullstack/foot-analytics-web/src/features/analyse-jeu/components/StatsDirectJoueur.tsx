@@ -80,7 +80,7 @@ export function StatsDirectJoueur({ joueurId, saisonId, nomSaison, poste, numero
 
   return (
     <section aria-labelledby="titre-stats-direct" className="panel space-y-5 p-5" data-testid="stats-direct-joueur" data-famille={famille}>
-      <h2 id="titre-stats-direct" className="h-section">Stats du direct · {nomSaison ?? "saison"} · {LIBELLE_FAMILLE[famille]}</h2>
+      <h2 id="titre-stats-direct" className="titre-bloc">Stats du direct · {nomSaison ?? "saison"} · {LIBELLE_FAMILLE[famille]}</h2>
       <Contenu r={r} s={s} famille={famille} />
     </section>
   );

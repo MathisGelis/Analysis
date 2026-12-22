@@ -64,10 +64,10 @@ export default async function Rapports() {
     <div className="space-y-6 fade-up">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="h-section">Préparer, analyser, observer</div>
           <h1 className="font-display text-2xl font-bold text-ink">
             Rapports{saison && <span className="font-light text-muted"> · {saison.nom}</span>}
           </h1>
+          <p className="mt-1 text-sm text-muted">Préparer, analyser, observer</p>
         </div>
         <Link href="/import" className="btn text-sm">Importer une FMI</Link>
       </header>
@@ -129,7 +129,7 @@ export default async function Rapports() {
       {poule && poule.equipes.length > 0 && (
         <section className="panel p-5">
           <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="h-section flex items-center gap-2"><TrendingUp size={11} className="text-accent" />Dynamique de la poule</h2>
+            <h2 className="titre-bloc flex items-center gap-2">Dynamique de la poule</h2>
             <span className="text-[11px] text-faint">
               {[poule.competition, poule.poule ? `poule ${poule.poule}` : null, saison ? saison.nom : null].filter(Boolean).join(" · ")}
             </span>
@@ -145,7 +145,7 @@ function Groupe({ titre, n, children }: { titre: string; n: number; children: Re
   if (n === 0) return null;
   return (
     <div className="mb-5 last:mb-0">
-      <h2 className="h-section mb-2">{titre} ({n})</h2>
+      <h2 className="titre-bloc mb-2">{titre} ({n})</h2>
       <ul className="space-y-2">{children}</ul>
     </div>
   );

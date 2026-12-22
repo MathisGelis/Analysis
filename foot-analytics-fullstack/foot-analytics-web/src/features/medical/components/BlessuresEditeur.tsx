@@ -18,6 +18,7 @@ import { joursManques, blessureEnCours } from "@/features/medical/lib/blessures"
 import { useFeedback } from "@/shared/lib/feedback-context";
 
 import { BlessureModal } from "./BlessureModal";
+import { dateCourteFr } from "@/features/matchs/lib/matchs-equipe";
 
 interface Blessure {
   id: string;
@@ -97,10 +98,9 @@ export function BlessuresEditeur({
   return (
     <section className="panel p-5">
       <div className="flex items-center justify-between mb-3">
-        <div className="h-section flex items-center gap-2">
-          <AlertTriangle size={11} className="text-danger"/>
+        <h2 className="titre-bloc flex items-center gap-2">
           {titre} ({blessures.length})
-        </div>
+        </h2>
         <button onClick={openCreate}
           className="btn text-xs flex items-center gap-1">
           <Plus size={11}/> Ajouter
@@ -112,7 +112,7 @@ export function BlessuresEditeur({
           Aucune blessure enregistrée.
         </p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="divide-y divide-line">
           {sorted.map((b) => {
             const enCours = blessureEnCours(b);
             const jours = joursManques(b);
@@ -120,13 +120,10 @@ export function BlessuresEditeur({
               ? `En cours depuis ${jours} j`
               : `${jours} j manqués`;
             return (
-              <li key={b.id} className={`panel-inset p-3 flex items-start gap-3 ${
-                enCours ? "border-l-2 border-l-danger" : ""
-              }`}>
-                <Dumbbell size={14} className={`mt-1 ${enCours ? "text-danger" : "text-faint"}`}/>
+              <li key={b.id} className={"flex items-start gap-3 py-3"}>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-sm">{b.localisation ?? "Blessure (zone réservée aux référents)"}</span>
+                    <span className="font-semibold text-ink">{b.localisation ?? "Blessure (zone réservée aux référents)"}</span>
                     <span className={`badge text-[10px] ${
                       enCours ? "badge-danger" : ""
                     }`}>{b.statut ?? "—"}</span>
@@ -139,25 +136,24 @@ export function BlessuresEditeur({
                     )}
                     {!compact && (
                       <Link href={`/joueur/${b.joueurId}`}
-                        className="text-[11px] text-muted hover:text-accent">
-                        · {joueurNom(b.joueurId)}
+                        className="text-sm text-ink underline-offset-4 hover:text-accent hover:underline">
+                        {joueurNom(b.joueurId)}
                       </Link>
                     )}
                   </div>
-                  <div className="text-[11px] text-muted mt-0.5">
-                    Du {b.dateDebut ?? "—"}
-                    {b.retourEstime ? ` · Retour ${b.retourEstime}` : ""}
+                  <div className="mt-0.5 text-[13px] text-muted">
+                    {[b.dateDebut ? `Depuis le ${dateCourteFr(b.dateDebut)}` : null, b.retourEstime ? `retour prévu le ${dateCourteFr(b.retourEstime)}` : null].filter(Boolean).join(", ") || "Date non renseignée"}
                   </div>
                 </div>
                 <div className="flex gap-1 shrink-0">
                   <button onClick={() => openEdit(b)} aria-label="Modifier la blessure" title="Modifier"
                     className="btn text-[10px] flex items-center gap-1">
-                    <Pencil size={10}/>
+                    <Pencil size={13}/>
                   </button>
                   <button onClick={() => confirmDelete(b.id)} aria-label="Supprimer la blessure" title="Supprimer"
                     disabled={deleting === b.id}
                     className="btn text-[10px] text-danger flex items-center gap-1">
-                    <Trash2 size={10}/>
+                    <Trash2 size={13}/>
                   </button>
                 </div>
               </li>

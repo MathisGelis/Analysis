@@ -84,7 +84,7 @@ export default async function CoachDetail({
       {/* Bilan par saison et par club : toute la carriere */}
       {fiche.parSaison.length > 0 && (
         <section className="panel p-5" aria-labelledby="par-saison">
-          <h2 id="par-saison" className="h-section mb-3">Saison par saison</h2>
+          <h2 id="par-saison" className="titre-bloc mb-3">Saison par saison</h2>
           <div className="overflow-x-auto">
             <table className="table-fm w-full min-w-[560px]">
               <thead>
@@ -116,7 +116,7 @@ export default async function CoachDetail({
         {/* Parcours de clubs */}
         {fiche.parcours.length > 0 && (
           <section className="panel p-5 lg:col-span-5" aria-labelledby="parcours">
-            <h2 id="parcours" className="h-section mb-3">Parcours</h2>
+            <h2 id="parcours" className="titre-bloc mb-3">Parcours</h2>
             <ol className="space-y-2">
               {fiche.parcours.map((p, i) => (
                 <li key={p.clubId} className="panel-inset flex items-center gap-3 px-3 py-2.5">
@@ -144,7 +144,7 @@ export default async function CoachDetail({
         {/* Matchs de la portee */}
         {fiche.matchs.length > 0 && (
           <section className="panel p-5 lg:col-span-7" aria-labelledby="matchs-coach">
-            <h2 id="matchs-coach" className="h-section mb-3">Matchs <span className="font-normal normal-case tracking-normal text-faint">{portee === "saison" ? `saison ${saison?.nom ?? ""}` : "carrière"}</span></h2>
+            <h2 id="matchs-coach" className="titre-bloc mb-3">Matchs <span className="font-normal normal-case tracking-normal text-faint">{portee === "saison" ? `saison ${saison?.nom ?? ""}` : "carrière"}</span></h2>
             <ul className="divide-y divide-line">
               {fiche.matchs.map((m) => (
                 <li key={m.matchId}>

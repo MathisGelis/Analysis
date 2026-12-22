@@ -150,10 +150,9 @@ export default async function ArbitreDetail({
 
       {parChampionnat.length > 0 && (
         <section className="panel p-5">
-          <div className="h-section mb-3 flex items-center gap-2">
-            <Award size={11} className="text-accent"/>
+          <h2 className="titre-bloc mb-3 flex items-center gap-2">
             Profil par championnat ({parChampionnat.length})
-          </div>
+          </h2>
           <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {parChampionnat.map((c: any, i: number) => (
               <li key={i} className="panel-inset p-3">
@@ -209,7 +208,7 @@ export default async function ArbitreDetail({
       )}
 
       <section className="panel p-5">
-        <div className="h-section mb-3">Historique des matchs ({liensMatchs.length})</div>
+        <h2 className="titre-bloc mb-3">Historique des matchs ({liensMatchs.length})</h2>
         {liensMatchs.length === 0 ? (
           <p className="text-sm text-muted py-4 text-center">
             Aucune participation enregistrée{portee === "saison" ? " sur cette saison" : ""}.

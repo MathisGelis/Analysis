@@ -216,7 +216,7 @@ export default function AvantMatchPage({ matchId, force = false }: { matchId: st
           </div>
 
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 pt-1">
-            <h2 className="h-section">Groupe : {joueurs.length} joueur{joueurs.length > 1 ? "s" : ""}</h2>
+            <h2 className="titre-bloc">Groupe : {joueurs.length} joueur{joueurs.length > 1 ? "s" : ""}</h2>
             <span className="text-xs text-muted">Banc {plan.remplacants.length}/{MAX_REMPLACANTS} · touche pour changer</span>
           </div>
           {joueurs.length === 0 ? (

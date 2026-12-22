@@ -298,8 +298,8 @@ function TactiqueContent() {
     <div className="space-y-6 fade-up">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <div className="h-section">Plan de jeu{equipeNom ? ` · ${equipeNom}` : ""}</div>
           <h1 className="font-display text-2xl font-bold text-ink">Tactique</h1>
+          <p className="mt-1 text-sm text-muted">Plan de jeu{equipeNom ? ` · ${equipeNom}` : ""}</p>
           <ProchainMatchPuce prochain={prochain} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -348,7 +348,7 @@ function TactiqueContent() {
 
           <section className="panel p-5" aria-labelledby="onze-depart">
             <div className="mb-3 flex items-center justify-between">
-              <h2 id="onze-depart" className="h-section">11 de départ</h2>
+              <h2 id="onze-depart" className="titre-bloc">11 de départ</h2>
               <span className="badge badge-accent" data-testid="nb-titulaires">{titulaires.filter(Boolean).length}/{NB_TITULAIRES}</span>
             </div>
             <ol className="space-y-2">
@@ -388,7 +388,7 @@ function TactiqueContent() {
 
           <section className="panel p-5" aria-labelledby="remplacants">
             <div className="mb-3 flex items-center justify-between">
-              <h2 id="remplacants" className="h-section">Remplaçants</h2>
+              <h2 id="remplacants" className="titre-bloc">Remplaçants</h2>
               <span className="badge" data-testid="nb-remplacants">{remplacants.length}/{MAX_REMPLACANTS}</span>
             </div>
             {remplacants.length === 0 ? (
@@ -427,7 +427,7 @@ function TactiqueContent() {
           </section>
 
           <section className="panel p-5" aria-labelledby="vigilances">
-            <h2 id="vigilances" className="h-section mb-3">Points de vigilance</h2>
+            <h2 id="vigilances" className="titre-bloc mb-3">Points de vigilance</h2>
             {alertes.length === 0 ? (
               <p className="text-xs text-muted">Rien à signaler : onze complet, joueurs disponibles et reposes.</p>
             ) : (
@@ -471,8 +471,8 @@ function EtatVide({ titre, texte, lien }: { titre: string; texte: string; lien?:
   return (
     <div className="space-y-6 fade-up">
       <header>
-        <div className="h-section">Plan de jeu</div>
         <h1 className="font-display text-2xl font-bold text-ink">Tactique</h1>
+        <p className="mt-1 text-sm text-muted">Plan de jeu</p>
       </header>
       <section className="panel p-8 text-center">
         <div className="mb-2 text-sm font-semibold text-ink">{titre}</div>

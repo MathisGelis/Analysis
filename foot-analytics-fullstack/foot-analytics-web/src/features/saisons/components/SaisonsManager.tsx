@@ -101,10 +101,9 @@ export function SaisonsManager({ saisons, equipes, clubs, fusionsEnAttente = [] 
 
       <div className="panel p-5">
         <div className="flex items-center justify-between mb-3">
-          <div className="h-section flex items-center gap-2">
-            <Calendar size={11} className="text-accent"/>
+          <h2 className="titre-bloc flex items-center gap-2">
             Saisons enregistrées ({saisons.length})
-          </div>
+          </h2>
           {estAdmin && (
             <button
               className="btn text-xs"
@@ -205,7 +204,7 @@ export function SaisonsManager({ saisons, equipes, clubs, fusionsEnAttente = [] 
       {/* Liste des equipes par saison */}
       {saisons.length > 0 && (
         <div className="panel p-5">
-          <div className="h-section mb-3">Équipes par saison</div>
+          <h2 className="titre-bloc mb-3">Équipes par saison</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {saisons.map((s) => {
               const equ = equipesParSaison(s.id);

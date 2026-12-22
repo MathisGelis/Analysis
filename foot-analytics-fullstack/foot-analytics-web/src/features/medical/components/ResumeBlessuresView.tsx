@@ -87,9 +87,9 @@ export function JoueursTouches({ joueurs }: { joueurs: LigneJoueur[] }) {
 export function Rechutes({ rechutes }: { rechutes: ResumeBlessures["rechutes"] }) {
   if (rechutes.length === 0) return <p className="text-sm text-muted">Aucune rechute : personne n&apos;a été blessé deux fois au même endroit.</p>;
   return (
-    <ul className="space-y-1.5">
+    <ul className="divide-y divide-line">
       {rechutes.map((r) => (
-        <li key={`${r.joueurId}-${r.localisation}`} className="panel-inset no-coupure flex items-center gap-2 border-l-[3px] border-l-amber px-3 py-2 text-sm">
+        <li key={`${r.joueurId}-${r.localisation}`} className="no-coupure flex items-center gap-2 py-2 text-sm">
           <Link href={`/joueur/${r.joueurId}`} className="min-w-0 flex-1 truncate font-semibold text-ink hover:text-accent">{r.nom}</Link>
           <span className="text-xs text-muted">{r.localisation}</span>
           <span className="badge badge-amber text-[10px]!">{r.n} fois</span>

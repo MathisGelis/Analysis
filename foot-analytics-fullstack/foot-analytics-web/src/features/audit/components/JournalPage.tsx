@@ -58,7 +58,6 @@ export default function JournalPage() {
   return (
     <div className="space-y-6 fade-up">
       <header>
-        <div className="h-section flex items-center gap-2"><ScrollText size={11} className="text-accent"/>Administration</div>
         <h1 className="font-display text-2xl font-bold text-ink">Journal d'audit</h1>
         <p className="mt-1 max-w-2xl text-xs text-muted">
           Connexions, gestion des comptes, données médicales, exports et fiches de joueurs d'autres clubs. Les traces ne

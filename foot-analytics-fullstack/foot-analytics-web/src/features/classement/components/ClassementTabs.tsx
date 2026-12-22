@@ -353,7 +353,7 @@ export function TeamStats({ matchs, clubs, joueurs, ownClubId }:
 
       <section className="panel p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="h-section">Statistiques par équipe</div>
+          <h2 className="titre-bloc">Statistiques par équipe</h2>
           <Select valeur={vue.id} ariaLabel="Vue des statistiques d'équipes" className="btn" recherche={false}
             options={VUES_EQUIPE.map((v) => ({ valeur: v.id, libelle: `Vue · ${v.label}` }))}
             onChange={(id) => {
@@ -464,7 +464,7 @@ function PlayerStats({ joueurs, clubs, ownClubId }:
 
   return (
     <section className="panel p-5">
-      <div className="h-section mb-3">Statistiques joueurs ({rows.length})</div>
+      <h2 className="titre-bloc mb-3">Statistiques joueurs ({rows.length})</h2>
       <table className="table-fm">
         <thead>
           <tr>

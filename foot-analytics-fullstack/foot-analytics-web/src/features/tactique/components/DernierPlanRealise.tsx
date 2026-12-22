@@ -32,7 +32,7 @@ export function DernierPlanRealise({ equipeId }: { equipeId: string }) {
   return (
     <section className="panel p-5" aria-labelledby="dernier-plan-realise">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 id="dernier-plan-realise" className="h-section flex items-center gap-2"><ClipboardCheck size={11} className="text-accent" />Dernier plan, contre réalisé</h2>
+        <h2 id="dernier-plan-realise" className="titre-bloc flex items-center gap-2">Dernier plan, contre réalisé</h2>
         <span className="text-[11px] text-faint">{m.date ?? ""}</span>
       </div>
       <div className="flex items-center gap-4">

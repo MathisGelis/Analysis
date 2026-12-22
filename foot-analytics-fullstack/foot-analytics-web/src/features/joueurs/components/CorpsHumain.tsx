@@ -4,6 +4,8 @@
 // zones blessees. Le mapping localisation -> coordonnees fait
 // correspondre les libelles FFF/FMI a une position du corps.
 
+import { dateCourteFr } from "@/features/matchs/lib/matchs-equipe";
+
 interface Blessure {
   id: string;
   localisation?: string | null;
@@ -171,7 +173,7 @@ export function CorpsHumain({ blessures, height = 360 }: { blessures: Blessure[]
                 stroke="rgb(var(--bg))" strokeWidth="0.4">
                 <title>
                   {b.localisation ?? "?"}
-                  {b.dateDebut ? ` — ${b.dateDebut}` : ""}
+                  {b.dateDebut ? `, ${dateCourteFr(b.dateDebut)}` : ""}
                   {b.statut ? ` (${b.statut})` : ""}
                 </title>
               </circle>

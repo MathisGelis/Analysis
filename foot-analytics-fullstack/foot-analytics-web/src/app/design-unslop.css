@@ -130,7 +130,7 @@ html[data-design="unslop"], html[data-design="unslop"] body {
   font-family: "Roboto Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   letter-spacing: 0;
 }
-html[data-design="unslop"] .font-display, html[data-design="unslop"] .stat-value {
+html[data-design="unslop"] .font-display, html[data-design="unslop"] .titre-bloc, html[data-design="unslop"] .stat-value {
   font-family: "Roboto Condensed Variable", "Roboto Variable", "Arial Narrow", ui-sans-serif, sans-serif;
   letter-spacing: 0;
 }

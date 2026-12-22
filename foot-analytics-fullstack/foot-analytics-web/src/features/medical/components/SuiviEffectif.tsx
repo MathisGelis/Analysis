@@ -5,7 +5,7 @@
 // en cours : quand il n'y a rien a montrer (aucune charge recente, effectif vide), la section le dit au lieu de disparaitre.
 // Sur une saison a venir, la fatigue n'existe pas encore : la section l'explique.
 
-import { Activity, AlertTriangle, Heart, HeartPulse } from "lucide-react";
+import { HeartPulse } from "lucide-react";
 
 import { FatigueBar } from "@/features/joueurs/components/FatigueBar";
 import { FatigueLegende } from "@/features/joueurs/components/FatiguePanel";
@@ -15,6 +15,7 @@ import { AideDecision } from "@/features/legal/components/AideDecision";
 
 import { blessureEnCours } from "../lib/blessures";
 import { BlessuresEditeur } from "./BlessuresEditeur";
+import { BandeChiffres } from "@/shared/ui/BandeChiffres";
 
 interface Props {
   effectif: any[];
@@ -39,14 +40,12 @@ export function SuiviEffectif({ effectif, blessures, saisonEnCours }: Props) {
 
   return (
     <>
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Chiffres clés" data-testid="suivi-chiffres">
-        <Chiffre label="Effectif" value={effectif.length} icon={<HeartPulse size={14} />} />
-        <Chiffre label="Blessés" value={blesses.length} icon={<Heart size={14} />} tone={blesses.length > 0 ? "danger" : "neutral"} />
-        <Chiffre label="Fatigue élevée" value={saisonEnCours ? fatigueElevee : "—"} icon={<AlertTriangle size={14} />}
-          tone={fatigueElevee > 0 ? "amber" : "neutral"} />
-        <Chiffre label="Charge cumulée 7j" value={saisonEnCours ? Math.round(chargeAcute) : "—"} suffix={saisonEnCours ? "UA" : undefined}
-          icon={<Activity size={14} />} />
-      </section>
+      <BandeChiffres aria-label="Chiffres clés" data-testid="suivi-chiffres" chiffres={[
+        { label: "Effectif", valeur: effectif.length, note: "joueurs" },
+        { label: "Blessés", valeur: blesses.length, note: "en ce moment", ton: blesses.length > 0 ? "danger" : undefined },
+        { label: "Fatigue élevée", valeur: saisonEnCours ? fatigueElevee : "–", note: "score de 55 et plus", ton: fatigueElevee > 0 ? "amber" : undefined },
+        { label: "Charge cumulée 7j", valeur: saisonEnCours ? Math.round(chargeAcute) : "–", note: saisonEnCours ? "UA" : undefined },
+      ]} />
 
       {effectif.length === 0 ? (
         <section className="panel p-8 text-center">
@@ -63,8 +62,8 @@ export function SuiviEffectif({ effectif, blessures, saisonEnCours }: Props) {
 
       <section className="panel p-5" data-testid="fatigue-effectif" aria-label="Fatigue de l'effectif">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="h-section">Fatigue de l&apos;effectif</h2>
-          <span className="text-[11px] text-faint">charge d&apos;entraînement + charge en match, 28 derniers jours</span>
+          <h2 className="titre-bloc">Fatigue de l&apos;effectif</h2>
+          <span className="text-[13px] text-muted">charge d&apos;entraînement + charge en match, 28 derniers jours</span>
         </div>
         <LegendeScores ids={["fatigue", "acwr"]} className="mb-2" />
         <AideDecision className="mb-3" texte="Estimation de la charge, aide à la décision non contraignante : elle ne remplace ni l'avis médical ni celui du staff." />
@@ -123,19 +122,5 @@ export function SuiviEffectif({ effectif, blessures, saisonEnCours }: Props) {
         {saisonEnCours && <div className="mt-4 border-t border-line pt-3"><FatigueLegende /></div>}
       </section>
     </>
-  );
-}
-
-function Chiffre({
-  label, value, suffix, icon, tone = "neutral",
-}: { label: string; value: number | string; suffix?: string; icon?: React.ReactNode; tone?: "neutral" | "danger" | "amber" }) {
-  const couleur = tone === "danger" ? "text-danger" : tone === "amber" ? "text-amber" : "text-ink";
-  return (
-    <div className="panel p-4">
-      <div className="flex items-center gap-1.5 text-faint">{icon}<span className="stat-label">{label}</span></div>
-      <div className={`mt-2 font-display text-2xl font-bold leading-none tabular-nums ${couleur}`}>
-        {value}{suffix && <span className="ml-1 text-xs font-medium text-muted">{suffix}</span>}
-      </div>
-    </div>
   );
 }

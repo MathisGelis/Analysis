@@ -228,12 +228,12 @@ export default async function RapportEquipe({
       {/* Contexte : lieu et niveau des adversaires */}
       <section id="contexte" className="grid scroll-mt-24 grid-cols-12 gap-4">
         <div className={`panel col-span-12 p-5 ${t.parNiveau ? "lg:col-span-6" : ""}`}>
-          <div className="h-section mb-4 flex items-center gap-2"><MapPin size={11} className="text-accent"/>Domicile et extérieur</div>
+          <h2 className="titre-bloc mb-4 flex items-center gap-2">Domicile et extérieur</h2>
           <LieuxCard lieux={t.lieux} />
         </div>
         {t.parNiveau && (
           <div className="panel col-span-12 p-5 lg:col-span-6">
-            <div className="h-section mb-4 flex items-center gap-2"><BarChart3 size={11} className="text-accent"/>Selon le niveau de l'adversaire</div>
+            <h2 className="titre-bloc mb-4 flex items-center gap-2">Selon le niveau de l'adversaire</h2>
             <NiveauCard niveaux={t.parNiveau} />
           </div>
         )}
@@ -243,12 +243,12 @@ export default async function RapportEquipe({
       <section id="discipline" className="grid scroll-mt-24 grid-cols-12 gap-4">
         {t.butsParTranche.disponible && (
           <div className="panel col-span-12 p-5 lg:col-span-6">
-            <div className="h-section mb-4 flex items-center gap-2"><Clock size={11} className="text-accent"/>Buts par tranche de 15 minutes</div>
+            <h2 className="titre-bloc mb-4 flex items-center gap-2">Buts par tranche de 15 minutes</h2>
             <MomentsButs buts={t.butsParTranche} />
           </div>
         )}
         <div className={`panel col-span-12 p-5 ${t.butsParTranche.disponible ? "lg:col-span-6" : ""}`}>
-          <div className="h-section mb-4 flex items-center gap-2"><AlertTriangle size={11} className="text-amber"/>Discipline</div>
+          <h2 className="titre-bloc mb-4 flex items-center gap-2">Discipline</h2>
           <DisciplineCard discipline={t.discipline} matchs={t.matchs} large={!t.butsParTranche.disponible} />
           {!t.butsParTranche.disponible && (
             <p className="mt-4 border-t border-line pt-3 text-[11px] text-faint">
@@ -267,10 +267,9 @@ export default async function RapportEquipe({
       {/* Faiblesses */}
       {rapport.faiblesses.length > 0 && (
         <section id="points" className="panel scroll-mt-24 p-5">
-          <div className="h-section mb-3 flex items-center gap-2">
-            <AlertTriangle size={11} className="text-danger"/>
+          <h2 className="titre-bloc mb-3 flex items-center gap-2">
             Points d'attention ({rapport.faiblesses.length})
-          </div>
+          </h2>
           <ul className="space-y-2">
             {rapport.faiblesses.map((f: any, i: number) => (
               <li key={i} className={`panel-inset p-3 border-l-2 flex items-start gap-3 ${
@@ -300,14 +299,13 @@ export default async function RapportEquipe({
       <section id="effectif" className="grid scroll-mt-24 grid-cols-12 gap-4">
         {/* Joueurs cles */}
         <div className="col-span-12 lg:col-span-7 panel p-5">
-          <div className="h-section mb-3 flex items-center gap-2">
-            <Award size={11} className="text-accent"/>
+          <h2 className="titre-bloc mb-3 flex items-center gap-2">
             Joueurs clés
             <InfoScore id="impact" />
             <span className="text-[10px] text-faint normal-case font-normal tracking-normal ml-1">
               (titulaires réguliers à fort impact positif)
             </span>
-          </div>
+          </h2>
           {rapport.joueursCles.length === 0 ? (
             <p className="text-sm text-muted py-4 text-center">
               Pas assez de données pour identifier des joueurs clés
@@ -337,10 +335,9 @@ export default async function RapportEquipe({
 
         {/* Rotation et stabilite par ligne */}
         <div className="col-span-12 lg:col-span-5 panel p-5">
-          <div className="h-section mb-4 flex items-center gap-2">
-            <RotateCcw size={11} className="text-accent"/>
+          <h2 className="titre-bloc mb-4 flex items-center gap-2">
             Rotation du onze
-          </div>
+          </h2>
           <RotationCard rotation={t.rotation} stabilite={stabilite} />
         </div>
       </section>
@@ -349,14 +346,13 @@ export default async function RapportEquipe({
       {/* Maillons faibles — joueurs reguliers a impact negatif */}
       {rapport.impactsFaibles && rapport.impactsFaibles.length > 0 && (
         <section className="panel p-5">
-          <div className="h-section mb-3 flex items-center gap-2">
-            <TrendingDown size={11} className="text-danger"/>
+          <h2 className="titre-bloc mb-3 flex items-center gap-2">
             Joueurs associés à moins de points
             <InfoScore id="impact" />
             <span className="text-[10px] text-faint normal-case font-normal tracking-normal ml-1">
               (titulaires réguliers, quand l'équipe marque moins de points avec eux)
             </span>
-          </div>
+          </h2>
           <p className="text-[11px] text-faint mb-3">
             Ces joueurs ont joué au moins la moitié des matchs, et l'équipe obtient en moyenne moins de points quand ils sont sur
             le terrain. C&apos;est une corrélation sur peu de matchs, pas un jugement sur le joueur : adversaires, blessures et hasard
@@ -391,10 +387,9 @@ export default async function RapportEquipe({
       <section className="grid grid-cols-12 gap-4">
         {/* Compo probable */}
         <div className="col-span-12 lg:col-span-7 panel p-5">
-          <div className="h-section mb-3 flex items-center gap-2">
-            <Users size={11} className="text-accent"/>
+          <h2 className="titre-bloc mb-3 flex items-center gap-2">
             Compo probable ({rapport.compoProbable.length}/11)
-          </div>
+          </h2>
           <AideDecision className="-mt-1.5 mb-3" />
           {rapport.compoProbableSource === "modele" ? (
             <p className="-mt-1.5 mb-3 text-[11px] text-faint">
@@ -457,10 +452,9 @@ export default async function RapportEquipe({
 
         {/* Minute moyenne changements */}
         <div className="col-span-12 lg:col-span-5 panel p-5">
-          <div className="h-section mb-3 flex items-center gap-2">
-            <Clock size={11} className="text-accent"/>
+          <h2 className="titre-bloc mb-3 flex items-center gap-2">
             Timing des changements
-          </div>
+          </h2>
           {rapport.changementsMoy.moyenne === 0 ? (
             <p className="text-sm text-muted py-4 text-center">
               Aucun changement enregistré.
@@ -497,13 +491,12 @@ export default async function RapportEquipe({
       {/* Changements de coach detectes — alerte visible en haut */}
       {rapport.changementsCoach && rapport.changementsCoach.length > 0 && (
         <section className="panel p-5 border-l-2 border-amber">
-          <div className="h-section mb-3 flex items-center gap-2">
-            <AlertTriangle size={11} className="text-amber"/>
+          <h2 className="titre-bloc mb-3 flex items-center gap-2">
             Changement{rapport.changementsCoach.length > 1 ? "s" : ""} d'entraîneur détecté{rapport.changementsCoach.length > 1 ? "s" : ""}
             <span className="badge badge-amber text-[9px] !px-1.5 !py-0">
               {rapport.changementsCoach.length}
             </span>
-          </div>
+          </h2>
           <ul className="space-y-2">
             {rapport.changementsCoach.map((c: any, i: number) => (
               <li key={i} className="panel-inset p-3 flex items-center gap-3 text-sm">
@@ -527,10 +520,9 @@ export default async function RapportEquipe({
       {/* Tableau des coachs */}
       {rapport.coachs && rapport.coachs.length > 0 && (
         <section id="staff" className="panel scroll-mt-24 p-5">
-          <div className="h-section mb-3 flex items-center gap-2">
-            <Users size={11} className="text-accent"/>
+          <h2 className="titre-bloc mb-3 flex items-center gap-2">
             Staff identifié ({rapport.coachs.length})
-          </div>
+          </h2>
           <p className="text-[11px] text-faint mb-3">
             Liste des entraîneurs, adjoints, médecins et dirigeants ayant
             accompagne l'équipe sur les FMI analysées. Les délégués de
@@ -596,10 +588,9 @@ export default async function RapportEquipe({
       {/* Partnerships */}
       {rapport.partnerships.length > 0 && (
         <section className="panel p-5">
-          <div className="h-section mb-3 flex items-center gap-2">
-            <BarChart3 size={11} className="text-accent"/>
+          <h2 className="titre-bloc mb-3 flex items-center gap-2">
             Combinaisons de joueurs gagnantes
-          </div>
+          </h2>
           <p className="text-[11px] text-faint mb-3">
             Trios de défense, milieu et duos d'attaque alignés plusieurs
             fois ensemble, avec leur taux de victoire.
@@ -645,10 +636,9 @@ export default async function RapportEquipe({
 
       {/* Tableau impact tous joueurs */}
       <section id="joueurs" className="panel scroll-mt-24 p-5">
-        <div className="h-section mb-3 flex items-center gap-2">
-          <Zap size={11} className="text-accent"/>
+        <h2 className="titre-bloc mb-3 flex items-center gap-2">
           Impact de chaque joueur sur les résultats
-        </div>
+        </h2>
         <p className="text-[11px] text-faint mb-3">
           Comparaison des points par match selon la présence (titulaire ou
           remplaçant rentre en jeu) ou l'absence du joueur. L'<strong>impact
@@ -717,7 +707,7 @@ function Section({
   return (
     <section id={id} className="panel scroll-mt-24 p-5">
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="h-section flex items-center gap-2">{icone}{titre}</h2>
+        <h2 className="titre-bloc flex items-center gap-2">{icone}{titre}</h2>
         {aide && <span className="text-[11px] text-faint">{aide}</span>}
       </div>
       {children}

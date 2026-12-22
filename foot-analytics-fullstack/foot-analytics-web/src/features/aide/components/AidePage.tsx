@@ -16,8 +16,8 @@ export default function AidePage() {
   return (
     <div className="space-y-6 fade-up max-w-3xl">
       <header className="space-y-2">
-        <div className="h-section">Aide</div>
         <h1 className="font-display text-2xl font-bold text-ink">Questions fréquentes</h1>
+        <p className="mt-1 text-sm text-muted">Aide</p>
         <label className="relative block">
           <span className="sr-only">Rechercher dans l&apos;aide</span>
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-faint" aria-hidden />
@@ -41,7 +41,7 @@ export default function AidePage() {
         if (!entrees.length) return null;
         return (
           <div key={theme} className="space-y-2">
-            <h2 className="h-section">{theme}</h2>
+            <h2 className="titre-bloc">{theme}</h2>
             {entrees.map((e) => (
               <details key={e.id} className="card p-3 group" data-testid={`aide-${e.id}`} open={requete.trim() !== "" && trouvees.length <= 3}>
                 <summary className="cursor-pointer font-medium text-ink">{e.question}</summary>
