@@ -195,14 +195,14 @@ export class PrematchService {
 
   async rapport(equipeId: string, adversaireClubId: string, matchId?: string | null): Promise<RapportPrematch> {
     const monEquipe = await this.equipes.findOne({ where: { id: equipeId } });
-    if (!monEquipe) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
+    if (!monEquipe) throw new NotFoundException(`Équipe ${equipeId} introuvable`);
     const [monClub, advClub] = await Promise.all([
       this.clubs.findOne({ where: { id: monEquipe.clubId } }),
       this.clubs.findOne({ where: { id: adversaireClubId } }),
     ]);
     if (!monClub) throw new NotFoundException(`Club ${monEquipe.clubId} introuvable`);
     if (!advClub) throw new NotFoundException(`Club ${adversaireClubId} introuvable`);
-    if (advClub.id === monClub.id) throw new BadRequestException("L'adversaire doit etre un autre club que le votre.");
+    if (advClub.id === monClub.id) throw new BadRequestException("L'adversaire doit être un autre club que le vôtre.");
 
     // Championnat : l'equipe adverse est celle du meme club dans ma poule.
     const poule = await this.analyse.equipesDuChampionnat(monEquipe);

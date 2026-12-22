@@ -308,7 +308,7 @@ describe("PrematchService.rapport", () => {
       expect(r.systemeAdverse).toMatchObject({ observes: 2, matchs: 3 });
       expect(r.systemeAdverse.prediction).toMatchObject({ systeme: "4-3-3", observations: 2, fiabilite: "faible" });
       expect(r.systemeAdverse.dernierMatchId).toBeTruthy();
-      expect(r.pistes.some((x) => x.titre === "Systeme probable : 4-3-3")).toBe(true);
+      expect(r.pistes.some((x) => x.titre === "Système probable : 4-3-3")).toBe(true);
     });
 
     /**
@@ -342,7 +342,7 @@ describe("PrematchService.rapport", () => {
         [9, 10],
       ]);
       expect(r.numeros!.indices.map((i) => i.regle)).toEqual(expect.arrayContaining(["lateral-axe", "deux-attaquants"]));
-      expect(r.pistes.find((x) => x.titre === "Systeme probable : 4-4-2")!.detail).toMatch(/changements de numero sur 4 feuilles/);
+      expect(r.pistes.find((x) => x.titre === "Système probable : 4-4-2")!.detail).toMatch(/changements de numéro sur 4 feuilles/);
       // Les numeros donnent aussi le onze : le gardien au 1.
       expect(r.analyse!.compoProbable).toEqual(
         expect.arrayContaining([expect.objectContaining({ numero: 1, poste: "GB", nom: "Gil GARDIEN" })]),
@@ -384,7 +384,7 @@ describe("PrematchService.rapport", () => {
 
       expect(r.systemeAdverse.probable).toBeNull();
       expect(r.numeros!.fiabilite.exploitable).toBe(false);
-      expect(r.numeros!.notes[0]).toMatch(/Numeros peu fiables/);
+      expect(r.numeros!.notes[0]).toMatch(/Numéros peu fiables/);
       expect(r.analyse!.compoProbable).toHaveLength(1); // repli : les titulaires les plus utilises
     });
 
@@ -400,7 +400,7 @@ describe("PrematchService.rapport", () => {
       const r = await svc.rapport(c.eMoi.id, c.adv.id);
 
       expect(r.systemeAdverse).toMatchObject({ prediction: null, observes: 0, matchs: 3 });
-      expect(r.pistes.some((x) => x.titre.startsWith("Systeme probable"))).toBe(false);
+      expect(r.pistes.some((x) => x.titre.startsWith("Système probable"))).toBe(false);
     });
 
     it("projection de resultat : absente sous 5 matchs joues de chaque cote, puis de somme 100", async () => {

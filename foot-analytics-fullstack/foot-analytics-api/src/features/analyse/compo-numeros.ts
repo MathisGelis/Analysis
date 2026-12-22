@@ -92,7 +92,7 @@ const REGLES: readonly Regle[] = [
       [3, 5],
     ],
     votes: { "4-4-2": 1, "4-3-3": 1, "4-2-3-1": 1 },
-    lecture: "un lateral qui passe dans l'axe (DD/DG vers DC) : defense a 4",
+    lecture: "un latéral qui passe dans l'axe (DD/DG vers DC) : défense à 4",
   },
   {
     id: "axial-pivot",
@@ -101,7 +101,7 @@ const REGLES: readonly Regle[] = [
       [5, 6],
     ],
     votes: { "3-5-2": 0.5, "3-4-3": 0.5, "5-3-2": 0.5 },
-    lecture: "un defenseur central qui s'avance au milieu defensif : defense a 3 ou a 5 possible",
+    lecture: "un défenseur central qui s'avance au milieu défensif : défense à 3 ou à 5 possible",
   },
   {
     id: "lateral-piston",
@@ -112,13 +112,13 @@ const REGLES: readonly Regle[] = [
       [3, 11],
     ],
     votes: { "3-5-2": 1, "3-4-3": 1, "5-3-2": 1, "5-4-1": 1 },
-    lecture: "un lateral qui monte sur l'aile : piston d'une defense a 3 ou a 5",
+    lecture: "un latéral qui monte sur l'aile : piston d'une défense à 3 ou à 5",
   },
   {
     id: "deux-attaquants",
     paires: [[9, 10]],
     votes: { "4-4-2": 1, "3-5-2": 1, "5-3-2": 1 },
-    lecture: "un attaquant tantot BU tantot MO : deux attaquants",
+    lecture: "un attaquant tantôt BU tantôt MO : deux attaquants",
   },
   {
     id: "trois-attaquants",
@@ -136,7 +136,7 @@ const REGLES: readonly Regle[] = [
       [10, 11],
     ],
     votes: { "4-2-3-1": 1, "4-3-3": 0.5 },
-    lecture: "un meneur qui alterne avec un ailier : trois offensifs derriere un seul attaquant",
+    lecture: "un meneur qui alterne avec un ailier : trois offensifs derrière un seul attaquant",
   },
   {
     id: "trois-milieux",
@@ -148,7 +148,7 @@ const REGLES: readonly Regle[] = [
     id: "double-pivot",
     paires: [[6, 8]],
     votes: { "4-2-3-1": 0.5, "4-4-2": 0.5 },
-    lecture: "deux milieux axiaux interchangeables : milieu axial a deux",
+    lecture: "deux milieux axiaux interchangeables : milieu axial à deux",
   },
   {
     id: "milieu-large",
@@ -157,7 +157,7 @@ const REGLES: readonly Regle[] = [
       [8, 11],
     ],
     votes: { "4-4-2": 1, "4-2-3-1": 0.5 },
-    lecture: "un milieu axial qui passe sur le cote : milieu a quatre en ligne",
+    lecture: "un milieu axial qui passe sur le côté : milieu à quatre en ligne",
   },
 ];
 
@@ -304,10 +304,10 @@ export function analyserNumeros(lignes: LigneFeuille[], fenetre = FENETRE_NUMERO
     structure: { defense: null, attaque: null },
     notes,
   });
-  if (n === 0) return vide(["Aucune feuille de match avec onze : rien a lire dans les numeros."]);
+  if (n === 0) return vide(["Aucune feuille de match avec onze : rien à lire dans les numéros."]);
   if (!fiabilite.exploitable) {
     return vide([
-      `Numeros peu fiables : ${Math.round((1 - part) * 100)} % des titulaires portent un numero hors 1-11 (numeros de saison ?). Ni postes ni systeme deduits des numeros.`,
+      `Numéros peu fiables : ${Math.round((1 - part) * 100)} % des titulaires portent un numéro hors 1-11 (numéros de saison ?). Ni postes ni système déduits des numéros.`,
     ]);
   }
 
@@ -352,14 +352,14 @@ export function analyserNumeros(lignes: LigneFeuille[], fenetre = FENETRE_NUMERO
   if (indices.length === 0) {
     notes.push(
       n < 2
-        ? "Une seule feuille : aucun changement de numero a observer, le systeme ne peut pas etre deduit des numeros."
-        : "Aucun changement de numero chez les titulaires : les numeros donnent les postes, pas le systeme.",
+        ? "Une seule feuille : aucun changement de numéro à observer, le système ne peut pas être déduit des numéros."
+        : "Aucun changement de numéro chez les titulaires : les numéros donnent les postes, pas le système.",
     );
   } else if (!systeme) {
     notes.push(
       preuves < PREUVES_MINIMALES
-        ? "Peu de changements de numero (surtout isoles) : pas assez pour en deduire un systeme."
-        : "Les changements de numero se contredisent ou ne tranchent pas : aucun systeme n'en est deduit.",
+        ? "Peu de changements de numéro (surtout isolés) : pas assez pour en déduire un système."
+        : "Les changements de numéro se contredisent ou ne tranchent pas : aucun système n'en est déduit.",
     );
   }
 

@@ -53,8 +53,8 @@ describe("comparerPlanRealise", () => {
     expect(c.lignes.find((l) => l.joueurId === "j9")).toMatchObject({ reel: "absent", ecart: "absent" });
     expect(c.lignes.find((l) => l.nom === "Zed NOUVEAU")).toMatchObject({ prevu: null, ecart: "surprise" });
     const titres = c.observations.map((o) => o.titre);
-    expect(titres).toContain("1 titulaire prevu absent de la feuille");
-    expect(titres).toContain("1 titulaire non prevu");
+    expect(titres).toContain("1 titulaire prévu absent de la feuille");
+    expect(titres).toContain("1 titulaire non prévu");
   });
 
   it("titulaire prevu au banc (entre ou non) et remplacant promu", () => {
@@ -69,9 +69,9 @@ describe("comparerPlanRealise", () => {
     expect(c.lignes.find((l) => l.joueurId === "j4")).toMatchObject({ reel: "banc", ecart: "relegue" });
     expect(c.lignes.find((l) => l.joueurId === "j12")).toMatchObject({ prevu: "remplacant", ecart: "promu" });
     expect(c.adequation).toBe(82); // 9 / 11
-    const releve = c.observations.find((o) => o.titre.startsWith("Prevus titulaires"))!;
-    expect(releve.detail).toContain("Prenom3 NOM3 (entre en jeu, 35 min)");
-    expect(releve.detail).toContain("Prenom4 NOM4 (non utilise)");
+    const releve = c.observations.find((o) => o.titre.startsWith("Prévus titulaires"))!;
+    expect(releve.detail).toContain("Prenom3 NOM3 (entré en jeu, 35 min)");
+    expect(releve.detail).toContain("Prenom4 NOM4 (non utilisé)");
   });
 
   it("`entre` explicite prime sur les minutes (entree a la 90e : zero minute, mais entre)", () => {
@@ -88,7 +88,7 @@ describe("comparerPlanRealise", () => {
     expect(c.lignes.find((l) => l.joueurId === "j13")).toMatchObject({ reel: "entre", ecart: "conforme" });
     expect(c.lignes.find((l) => l.nom === "Un EXTRA")).toMatchObject({ ecart: "non_prevu" });
     expect(c.lignes.find((l) => l.nom === "Deux EXTRA")).toBeUndefined();
-    expect(c.observations.find((o) => o.titre === "Remplacements")!.detail).toBe("2 joueurs entres en jeu, dont 1 prevu sur le banc.");
+    expect(c.observations.find((o) => o.titre === "Remplacements")!.detail).toBe("2 joueurs entrés en jeu, dont 1 prévu sur le banc.");
   });
 
   it("rapproche par nom quand la licence manque, dans n'importe quel ordre et sans accent", () => {
@@ -126,11 +126,11 @@ describe("comparerPlanRealise", () => {
     const diff = comparerPlanRealise({ plan: plan(), joueurs, feuille, formationReelle: "3-5-2" });
     expect(diff.capitaine).toEqual({ prevu: "Prenom6 NOM6", reel: "Prenom2 NOM2", identique: false });
     expect(diff.formation).toEqual({ prevue: "4-4-2", reelle: "3-5-2", identique: false });
-    expect(diff.observations.map((o) => o.titre)).toEqual(expect.arrayContaining(["Capitaine different", "Dispositif different"]));
+    expect(diff.observations.map((o) => o.titre)).toEqual(expect.arrayContaining(["Capitaine différent", "Dispositif différent"]));
 
     const inconnu = comparerPlanRealise({ plan: plan(), joueurs, feuille, formationReelle: null });
     expect(inconnu.formation.identique).toBeNull();
-    expect(inconnu.observations.map((o) => o.titre)).not.toContain("Dispositif different");
+    expect(inconnu.observations.map((o) => o.titre)).not.toContain("Dispositif différent");
   });
 
   it("onze tres different : vigilance en tete", () => {
@@ -141,8 +141,8 @@ describe("comparerPlanRealise", () => {
     ];
     const c = comparerPlanRealise({ plan: plan(), joueurs, feuille });
     expect(c.adequation).toBe(36); // 4 / 11
-    expect(c.observations[0]).toMatchObject({ ton: "vigilance", titre: expect.stringMatching(/absent|different/) });
-    expect(c.observations.some((o) => o.titre === "Onze tres different du plan")).toBe(true);
+    expect(c.observations[0]).toMatchObject({ ton: "vigilance", titre: expect.stringMatching(/absent|différent/) });
+    expect(c.observations.some((o) => o.titre === "Onze très différent du plan")).toBe(true);
   });
 
   it("un joueur du plan sorti de la base est ignore sans planter", () => {
