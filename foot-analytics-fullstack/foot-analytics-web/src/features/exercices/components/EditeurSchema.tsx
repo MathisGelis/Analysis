@@ -177,19 +177,26 @@ export function EditeurSchema({ valeur, onChange, titre = "Schéma de l'exercice
     setMenu({ index: i, x: e.clientX, y: e.clientY });
   };
 
+  // Plein ecran voulu par la personne. La demande au navigateur est asynchrone : si l'on sort (Echap) avant qu'elle aboutisse,
+  // le navigateur passerait en plein ecran APRES la sortie, et la page resterait coincee sur la scene seule.
+  const pleinEcranVoulu = useRef(false);
   const basculerPleinEcran = useCallback((actif: boolean) => {
+    pleinEcranVoulu.current = actif;
     setPleinEcran(actif);
     document.body.style.overflow = actif ? "hidden" : "";
     // Vrai plein ecran du navigateur quand il le permet ; sinon la scene occupe tout de meme la fenetre.
-    if (actif) scene.current?.requestFullscreen?.().catch(() => undefined);
-    else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => undefined);
+    if (actif) {
+      scene.current?.requestFullscreen?.()
+        .then(() => { if (!pleinEcranVoulu.current && document.fullscreenElement) void document.exitFullscreen?.().catch(() => undefined); })
+        .catch(() => undefined);
+    } else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => undefined);
   }, []);
 
   useEffect(() => {
     const touche = (e: KeyboardEvent) => {
       if (e.key === "Escape") { setMenu(null); setDepart(null); if (pleinEcran) basculerPleinEcran(false); }
     };
-    const sortie = () => { if (!document.fullscreenElement) { setPleinEcran(false); document.body.style.overflow = ""; } };
+    const sortie = () => { if (!document.fullscreenElement) { pleinEcranVoulu.current = false; setPleinEcran(false); document.body.style.overflow = ""; } };
     document.addEventListener("keydown", touche);
     document.addEventListener("fullscreenchange", sortie);
     return () => { document.removeEventListener("keydown", touche); document.removeEventListener("fullscreenchange", sortie); document.body.style.overflow = ""; };
