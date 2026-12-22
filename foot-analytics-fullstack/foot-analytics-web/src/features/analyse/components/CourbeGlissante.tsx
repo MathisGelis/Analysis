@@ -1,6 +1,10 @@
 "use client";
-// Courbe d'une moyenne glissante sur les matchs d'une equipe, avec la moyenne de saison en repere et une rangee de
-// resultats (V / N / D) sous la courbe.
+// src/features/analyse/components/CourbeGlissante.tsx
+//
+// Courbe d'une moyenne glissante sur les matchs d'une equipe, avec la moyenne de
+// saison en repere, une rangee de resultats (V / N / D) sous la courbe et une
+// info-bulle au survol qui detaille le match. Marques fines (ligne de 2 px, pastille
+// cerclee de la couleur de fond), grille en filet, textes dans les jetons de texte.
 
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -61,7 +65,7 @@ export function CourbeGlissante({
     <div ref={conteneur} className="relative">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-labelledby={`${id}-t`}
         onMouseLeave={() => setSurvol(null)}>
-        <title id={`${id}-t`}>{series.map((s) => s.label).join(" et ")} sur {n} matchs</title>
+        <title id={`${id}-t`}>{`${series.map((s) => s.label).join(" et ")} sur ${n} matchs`}</title>
         <defs>
           <linearGradient id={`${id}-a`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor={couleur(series[0].variable)} stopOpacity=".2" />

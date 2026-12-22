@@ -1,3 +1,5 @@
+// src/features/arbitres/arbitres.service.ts
+//
 // CRUD arbitres + association arbitre/match avec note.
 // Les cumuls (matchsOfficies, cartons donnes, profil, noteMoyenne) sont
 // alimentes par /api/derivation/rebuild.
@@ -74,8 +76,18 @@ export class ArbitresService {
     const cleaned = (nomComplet ?? "").trim().replace(/\s+/g, " ");
     if (!cleaned) throw new NotFoundException("Nom arbitre vide");
 
-    // Parse robuste a la casse : si au moins un token est en MAJUSCULES pures, le nom = tous les tokens MAJUSCULES consecutifs du debut ("DUPONT Jean Pierre",
-    // "DE LA TOUR Jean") ; sinon ("Dupont Jean") nom = 1er token, reste = prenom. Le nom est normalise en majuscules avant insertion.
+    // Heuristique de parse — robuste a la casse.
+    // - "DUPONT Jean Pierre"   -> nom = "DUPONT",        prenom = "Jean Pierre"
+    // - "Dupont Jean Pierre"   -> nom = "DUPONT",        prenom = "Jean Pierre"
+    // - "DE LA TOUR Jean"      -> nom = "DE LA TOUR",    prenom = "Jean"
+    // - "Perier Cedric"        -> nom = "PERIER",        prenom = "Cedric"
+    //
+    // Strategie :
+    // - Si au moins un token est en UPPERCASE pur, on prend tous les
+    //   tokens UPPERCASE consecutifs en debut de chaine comme nom.
+    // - Sinon (tous en Pascal Case "Dupont Jean"), on prend le 1er
+    //   token comme nom et le reste comme prenom.
+    // - Le nom est NORMALISE en uppercase avant insertion en base.
     const parts = cleaned.split(" ");
     let nom: string;
     let prenom: string | undefined;
@@ -142,8 +154,15 @@ export class ArbitresService {
   }
 
   /**
-   * Maintenance : supprime les liens de role "autre" des DELEGUES de rencontre, enregistres a tort comme arbitres par d'anciens imports FMI ; les vrais roles
-   * ne sont jamais touches, un arbitre sans lien restant est supprime. SIMULATION par defaut (appliquer = false) ; apres application, relancer POST /derivation/rebuild.
+   * Maintenance : supprime les liens de role "autre" issus des DELEGUES de
+   * rencontre, enregistres a tort comme arbitres par les imports FMI d'avant
+   * la normalisation des libelles de role ("Délégué principal" n'etait pas
+   * reconnu). Les vrais roles (principal, assistant1/2, 4e) ne sont jamais
+   * touches ; un arbitre qui n'a plus aucun lien apres nettoyage est supprime.
+   *
+   * SIMULATION par defaut (appliquer = false) : ne modifie rien, renvoie ce qui
+   * serait supprime. Apres application, relancer POST /derivation/rebuild pour
+   * recalculer les statistiques d'arbitres.
    */
   async nettoyerDelegues(appliquer = false) {
     const liensAutre = await this.joinRepo.find({ where: { role: "autre" } });
@@ -169,7 +188,7 @@ export class ArbitresService {
       })),
       suite: appliquer
         ? "Lance POST /api/derivation/rebuild pour recalculer les statistiques d'arbitres."
-        : "Simulation : rien n'a ete modifie. Relance avec ?appliquer=true pour supprimer.",
+        : "Simulation : rien n'a été modifié. Relance avec ?appliquer=true pour supprimer.",
     };
     if (!appliquer || liensAutre.length === 0) return rapport;
 

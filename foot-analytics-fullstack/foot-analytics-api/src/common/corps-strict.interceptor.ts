@@ -1,3 +1,4 @@
+// src/common/corps-strict.interceptor.ts
 import { BadRequestException, CallHandler, ExecutionContext, Injectable, mixin, NestInterceptor, Type } from "@nestjs/common";
 import { getMetadataStorage } from "class-validator";
 import { Observable } from "rxjs";
@@ -13,7 +14,7 @@ export function CorpsStrict(dto: Type<unknown>): Type<NestInterceptor> {
     intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
       const corps = context.switchToHttp().getRequest<{ body?: unknown }>().body;
       if (!corps || typeof corps !== "object" || Array.isArray(corps)) {
-        throw new BadRequestException("Le corps de la requete doit etre un objet JSON.");
+        throw new BadRequestException("Le corps de la requête doit être un objet JSON.");
       }
       const connus = new Set(
         getMetadataStorage()
@@ -22,7 +23,7 @@ export function CorpsStrict(dto: Type<unknown>): Type<NestInterceptor> {
       );
       const inconnus = Object.keys(corps).filter((k) => !connus.has(k));
       if (inconnus.length > 0) {
-        throw new BadRequestException(`${inconnus.length} champ(s) non autorise(s) dans le corps de la requete.`);
+        throw new BadRequestException(`${inconnus.length} champ(s) non autorisé(s) dans le corps de la requête.`);
       }
       return next.handle();
     }

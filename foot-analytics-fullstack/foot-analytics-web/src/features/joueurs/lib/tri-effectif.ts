@@ -1,3 +1,5 @@
+// src/features/joueurs/lib/tri-effectif.ts
+//
 // Tri de l'effectif par n'importe quelle colonne de stats. Fonction pure, sans dependance a l'ecran.
 // Une valeur absente (pas de fatigue calculee, pas de note...) reste toujours en fin de liste, quel que
 // soit le sens : trier "du plus au moins fatigue" ne doit pas mettre en tete les joueurs sans donnee.
@@ -6,7 +8,7 @@ import type { Joueur } from "@/shared/lib/types";
 import { ageAu } from "./vues-effectif";
 
 export type CleTri =
-  | "nom" | "poste" | "matchs" | "titularisations" | "minutes" | "note" | "fatigue"
+  | "numero" | "nom" | "poste" | "matchs" | "titularisations" | "minutes" | "note" | "fatigue"
   | "buts" | "passes" | "jaunes" | "rouges" | "discipline" | "statut"
   | "acwr" | "charge7" | "charge28" | "blessures" | "scoreDiscipline" | "age" | "taille" | "poids";
 export type Sens = "asc" | "desc";
@@ -15,6 +17,7 @@ export interface ColonneTri { cle: CleTri; libelle: string; sensParDefaut: Sens 
 
 /** Libelles du selecteur de tri, dans l'ordre d'affichage. */
 export const COLONNES_TRI: ColonneTri[] = [
+  { cle: "numero", libelle: "Numéro", sensParDefaut: "asc" },
   { cle: "nom", libelle: "Nom", sensParDefaut: "asc" },
   { cle: "poste", libelle: "Poste", sensParDefaut: "asc" },
   { cle: "matchs", libelle: "Matchs", sensParDefaut: "desc" },
@@ -26,7 +29,7 @@ export const COLONNES_TRI: ColonneTri[] = [
   { cle: "passes", libelle: "Passes décisives", sensParDefaut: "desc" },
   { cle: "jaunes", libelle: "Cartons jaunes", sensParDefaut: "desc" },
   { cle: "rouges", libelle: "Cartons rouges", sensParDefaut: "desc" },
-  { cle: "discipline", libelle: "Discipline", sensParDefaut: "desc" },
+  { cle: "discipline", libelle: "Cartons", sensParDefaut: "desc" },
   { cle: "statut", libelle: "Statut", sensParDefaut: "asc" },
   { cle: "acwr", libelle: "ACWR", sensParDefaut: "desc" },
   { cle: "charge7", libelle: "Charge 7 jours", sensParDefaut: "desc" },
@@ -52,6 +55,7 @@ const rangPoste = (p: string | undefined) => {
 /** Valeur de tri : un nombre, une chaine, ou null quand la donnee manque. */
 function valeur(j: Joueur, cle: CleTri): number | string | null {
   switch (cle) {
+    case "numero": return j.numeroFavori ?? null;
     case "nom": return `${j.nom} ${j.prenom ?? ""}`.trim();
     case "poste": return j.poste ? rangPoste(j.poste) : null;
     case "matchs": return j.matchs ?? 0;

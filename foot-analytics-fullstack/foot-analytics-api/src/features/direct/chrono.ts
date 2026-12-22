@@ -1,6 +1,13 @@
-// Chrono d'un match en direct : fonctions pures, sans horloge cachee (l'instant est toujours passe en argument). Etat : statut, periode (1 ou 2), temps deja joue
-// dans la periode, instant du dernier redemarrage (nul si arrete) : tout appareil qui lit cet etat et l'heure du serveur calcule la meme minute.
-// Minute = minutes ecoulees depuis le debut de la periode plus celles des periodes precedentes (34:12 = minute 34) ; apres 45:00 en 1re periode elle continue (47), l'affichage en fait « 45+2 ».
+// src/features/direct/chrono.ts
+//
+// Le chrono d'un match en direct : fonctions pures, sans horloge cachee (l'instant est toujours passe en argument).
+//
+// L'etat se resume a quatre valeurs : le statut, la periode (1 ou 2), le temps deja joue dans la periode (accumule) et
+// l'instant ou la periode a redemarre pour la derniere fois (nul si le chrono est arrete). Tout appareil qui lit cet etat
+// et l'heure du serveur calcule la meme minute : c'est ce qui permettra, plus tard, de saisir a plusieurs.
+//
+// Convention de minute : minute = minutes ecoulees depuis le debut de la periode, plus celles des periodes precedentes
+// (34:12 de jeu = minute 34). Apres 45:00 en premiere periode, la minute continue (47) : l'affichage en fait « 45+2 ».
 
 export type StatutDirect = "avant" | "en_cours" | "pause" | "mi_temps" | "termine";
 
@@ -68,7 +75,7 @@ export function appliquerChrono(e: EtatChrono, action: ActionChrono, maintenant:
   const arrete = (): EtatChrono => ({ ...e, accumuleMs: ecouleMs(e, maintenant), demarreLe: null });
   switch (action) {
     case "demarrer":
-      if (e.statut !== "avant") return refuser("Le match a deja commence.");
+      if (e.statut !== "avant") return refuser("Le match a déjà commencé.");
       return { ...e, statut: "en_cours", periode: 1, accumuleMs: 0, demarreLe: maintenant };
     case "pause":
       if (e.statut !== "en_cours") return refuser("Le chrono n'est pas en marche.");
@@ -77,17 +84,17 @@ export function appliquerChrono(e: EtatChrono, action: ActionChrono, maintenant:
       if (e.statut !== "pause") return refuser("Le chrono n'est pas en pause.");
       return { ...e, statut: "en_cours", demarreLe: maintenant };
     case "mi_temps":
-      if (e.statut !== "en_cours" && e.statut !== "pause") return refuser("La mi-temps ne se siffle que pendant la premiere periode.");
-      if (e.periode !== 1) return refuser("La mi-temps est deja passee.");
+      if (e.statut !== "en_cours" && e.statut !== "pause") return refuser("La mi-temps ne se siffle que pendant la première période.");
+      if (e.periode !== 1) return refuser("La mi-temps est déjà passée.");
       return { ...arrete(), statut: "mi_temps" };
     case "deuxieme_periode":
-      if (e.statut !== "mi_temps") return refuser("La deuxieme periode commence apres la mi-temps.");
+      if (e.statut !== "mi_temps") return refuser("La deuxième période commence après la mi-temps.");
       return { ...e, statut: "en_cours", periode: 2, accumuleMs: 0, demarreLe: maintenant };
     case "fin":
       if (e.statut === "avant" || e.statut === "termine") return refuser("Le match n'est pas en cours.");
       return { ...arrete(), statut: "termine" };
     case "corriger": {
-      if (e.statut === "avant") return refuser("Le match n'a pas commence.");
+      if (e.statut === "avant") return refuser("Le match n'a pas commencé.");
       if (minute === undefined || !Number.isInteger(minute) || minute < 0 || minute > 200) return refuser("Minute invalide.");
       const dansLaPeriode = (minute - baseDeLaPeriode(e)) * 60_000;
       return { ...e, accumuleMs: Math.max(0, dansLaPeriode), demarreLe: e.demarreLe === null ? null : maintenant };

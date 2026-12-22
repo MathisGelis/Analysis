@@ -1,4 +1,7 @@
-// Composition d'equipe : dispositifs, postes du terrain, suggestion du onze et points de vigilance. Fonctions pures.
+// src/features/tactique/lib/composition.ts
+//
+// Composition d'equipe : dispositifs, postes du terrain, suggestion du onze et points de vigilance.
+// Fonctions pures. La regle des joueurs mutes vient de features/tactique/lib/mutations.ts.
 
 import { bilanMutations, motifRefus } from "./mutations";
 
@@ -105,11 +108,13 @@ function valeurJoueur(j: JoueurTactique, max: { titularisations: number; minutes
   return titu + minutes + note + fatigue;
 }
 
+type RaisonEcart = "indisponible" | "règle des mutés";
+
 export interface Suggestion {
   /** 11 cases dans l'ordre des postes ; null = personne pour ce poste. */
   titulaires: (string | null)[];
   remplacants: string[];
-  ecartes: { id: string; raison: string }[];
+  ecartes: { id: string; raison: RaisonEcart }[];
 }
 
 /**
@@ -123,7 +128,7 @@ export function suggererOnze(entree: {
   const slots = slotsDeFormation(entree.formation);
   const maxRemplacants = Math.min(entree.maxRemplacants ?? REMPLACANTS_PAR_DEFAUT, MAX_REMPLACANTS);
   const dispo = entree.joueurs.filter((j) => !j.indisponible);
-  const ecartes = entree.joueurs.filter((j) => j.indisponible).map((j) => ({ id: j.id, raison: "indisponible" }));
+  const ecartes: Suggestion["ecartes"] = entree.joueurs.filter((j) => j.indisponible).map((j) => ({ id: j.id, raison: "indisponible" }));
   const max = {
     titularisations: Math.max(1, ...dispo.map((j) => j.titularisations ?? 0)),
     minutes: Math.max(1, ...dispo.map((j) => j.minutes ?? 0)),
@@ -157,6 +162,18 @@ export function suggererOnze(entree: {
     if (!pris.has(j.id) && motifRefus(statuts, j.statutMutation) !== null) ecartes.push({ id: j.id, raison: "règle des mutés" });
   }
   return { titulaires, remplacants, ecartes };
+}
+
+/** Message affiche apres « Onze suggéré » : combien de joueurs ont ete ecartes, et pourquoi. */
+export function messageSuggestion(ecartes: Suggestion["ecartes"]): string {
+  const compter = (raison: RaisonEcart) => ecartes.filter((e) => e.raison === raison).length;
+  const indispo = compter("indisponible");
+  const regle = compter("règle des mutés");
+  const details = [
+    indispo ? `${indispo} indisponible${indispo > 1 ? "s" : ""} écarté${indispo > 1 ? "s" : ""}` : null,
+    regle ? `${regle} écarté${regle > 1 ? "s" : ""} par la règle des mutés` : null,
+  ].filter(Boolean);
+  return `Onze suggéré d'après le temps de jeu, la note et la fraîcheur${details.length ? ` (${details.join(", ")})` : ""}.`;
 }
 
 const ORDRE_LIGNES: Record<Ligne, number> = { GB: 0, DEF: 1, MIL: 2, ATT: 3 };
@@ -218,9 +235,12 @@ export interface OptionJoueur {
 }
 
 /**
- * Joueurs proposables pour un poste ou pour le banc, chacun avec la raison d'un eventuel refus : indisponible, ou regle des
- * mutes (6 mutes dont 2 hors delai). Le joueur en place reste choisissable ; un joueur deja sur le banc peut etre propose pour
- * un poste sans compter deux fois. `liste` : ids de la liste actuelle ; `ailleurs` : ids deja places ailleurs.
+ * Joueurs proposables pour un poste ou pour le banc. Chaque joueur porte la raison d'un eventuel refus :
+ * indisponible, ou regle des mutes (le choix ferait depasser 6 mutes dont 2 hors delai). Le joueur
+ * actuellement en place reste toujours choisissable.
+ *  - `liste` : ids de toute la liste actuelle (titulaires + remplacants) ;
+ *  - `ailleurs` : ids qui ne sont PAS proposables ici (deja places sur un autre poste) ;
+ *  - un joueur deja sur le banc peut etre propose pour un poste : il ne compte pas deux fois dans la regle.
  */
 export function optionsJoueurs(entree: {
   joueurs: JoueurTactique[];
@@ -254,9 +274,10 @@ export function optionsJoueurs(entree: {
 }
 
 /**
- * Change de dispositif en gardant un maximum de joueurs a leur place : chaque joueur reste dans sa LIGNE (defense,
- * milieu, attaque) et prend le premier poste libre de cette ligne. Ceux qui n'ont plus de poste (passage a 3 defenseurs)
- * sortent dans `surplus`, pour que le coach les place sur le banc au lieu de les perdre.
+ * Change de dispositif en gardant un maximum de joueurs a leur place : chaque joueur reste dans sa LIGNE
+ * (defense, milieu, attaque) et prend le premier poste libre de cette ligne dans le nouveau dispositif.
+ * Ceux qui n'ont plus de poste (passage a 3 defenseurs, par exemple) sortent dans `surplus`, pour
+ * que le coach les place sur le banc au lieu de les perdre.
  */
 export function changerDispositif(
   ancienne: string, nouvelle: string, titulaires: (string | null)[],

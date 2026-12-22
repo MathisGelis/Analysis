@@ -1,8 +1,11 @@
-// Qui monte, qui coule dans la poule : classement enrichi de la forme recente (5 derniers resultats), du sens de la
-// tendance et de la serie en cours. Une equipe n'est jugee qu'avec assez de matchs (sinon "Trop tot").
+// src/features/analyse/components/DynamiquePoule.tsx
+//
+// Qui monte, qui coule dans la poule : classement enrichi de la forme recente (5 derniers
+// resultats), du sens de la tendance (points, attaque, defense) et de la serie en cours.
+// Une equipe n'est jugee qu'avec assez de matchs (sinon "Trop tot", cf. moteur de tendances).
 
 import Link from "next/link";
-import { ArrowUpRight, Flame, Snowflake } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { FormeStrip } from "@/shared/ui/Charts";
@@ -12,18 +15,18 @@ import { decimal, libelleSerie, serieFavorable } from "@/features/analyse/lib/te
 import { PastilleSens } from "./PastilleSens";
 
 function Podium({
-  titre, icone, equipes, ton,
-}: { titre: string; icone: React.ReactNode; equipes: DynamiqueEquipe[]; ton: "text-win" | "text-loss" }) {
+  titre, equipes, ton,
+}: { titre: string; equipes: DynamiqueEquipe[]; ton: "text-win" | "text-loss" }) {
   if (equipes.length === 0) return null;
   return (
-    <div className="panel-inset p-3.5">
-      <div className={`h-section mb-2 flex items-center gap-2 ${ton}`}>{icone}{titre}</div>
-      <ul className="space-y-1.5">
+    <div>
+      <h3 className="mb-1 text-sm font-semibold text-ink">{titre}</h3>
+      <ul className="divide-y divide-line">
         {equipes.map((e) => (
-          <li key={e.equipeId} className="flex items-center gap-2.5 text-sm">
+          <li key={e.equipeId} className="flex items-center gap-2.5 py-2 text-sm">
             <ClubBadge clubId={e.clubId} size={22} />
             <Link href={`/rapports/equipe/${e.clubId}`} className="min-w-0 flex-1 truncate font-medium text-ink hover:text-accent">{e.nom}</Link>
-            <span className={`text-xs font-semibold tabular-nums ${ton}`}>{decimal(e.ecartPpm, 2, true)} pt/m</span>
+            <span className={`text-xs font-semibold tabular-nums ${ton}`}>{decimal(e.ecartPpm, 2, true)} pt/match</span>
           </li>
         ))}
       </ul>
@@ -40,9 +43,9 @@ export function DynamiquePoule({ poule, equipeId }: { poule: DonneesPoule; equip
   return (
     <div className="space-y-4">
       {(enForme.length > 0 || enDifficulte.length > 0) && (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <Podium titre="En pleine montée" icone={<Flame size={12} aria-hidden />} equipes={enForme} ton="text-win" />
-          <Podium titre="En perte de vitesse" icone={<Snowflake size={12} aria-hidden />} equipes={enDifficulte} ton="text-loss" />
+        <div className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-2">
+          <Podium titre="En pleine montée" equipes={enForme} ton="text-win" />
+          <Podium titre="En perte de vitesse" equipes={enDifficulte} ton="text-loss" />
         </div>
       )}
 
@@ -64,7 +67,7 @@ export function DynamiquePoule({ poule, equipeId }: { poule: DonneesPoule; equip
           <tbody>
             {equipes.map((e) => (
               <tr key={e.equipeId} className={e.equipeId === equipeId ? "is-mine" : ""}>
-                <td className="tabular-nums text-muted">{e.rang ?? "—"}</td>
+                <td className="tabular-nums text-muted">{e.rang ?? "–"}</td>
                 <td>
                   <Link href={`/rapports/equipe/${e.clubId}`} className="group flex items-center gap-2.5 font-semibold text-ink hover:text-accent">
                     <ClubBadge clubId={e.clubId} size={24} />
@@ -72,7 +75,7 @@ export function DynamiquePoule({ poule, equipeId }: { poule: DonneesPoule; equip
                     <ArrowUpRight size={12} className="shrink-0 text-faint opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
                   </Link>
                 </td>
-                <td className="text-right font-display font-bold tabular-nums">{e.pts ?? "—"}</td>
+                <td className="text-right font-display font-bold tabular-nums">{e.pts ?? "–"}</td>
                 <td className="hidden md:table-cell">
                   {e.formeRecente.length > 0 ? <FormeStrip values={e.formeRecente} /> : <span className="text-faint">—</span>}
                 </td>

@@ -1,6 +1,8 @@
 "use client";
 
-// Le terrain en 5 couloirs x 3 tiers (l'attaque est en haut) pour pointer d'ou part un tir, une faute, un corner ; et le cadre :
+// src/features/direct/components/TerrainZones.tsx
+//
+// Le terrain en 5 couloirs x 3 tiers (l'attaque est en haut) pour pointer d'ou part un tir, une faute, un corner. Et le cadre :
 // 6 cases (haut / bas x gauche, centre, droit) pour dire ou le ballon est entre ou a ete arrete.
 
 import { nomCadre, nomZone, NB_CADRES, NB_COULOIRS, NB_TIERS } from "../lib/actions";
@@ -10,7 +12,7 @@ export function TerrainZones({
 }: { tier: number | null; couloir: number | null; onChoisir: (tier: number | null, couloir: number | null) => void }) {
   return (
     <div>
-      <div className="relative overflow-hidden rounded-xl border-2" style={{ height: 176, borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}>
+      <div className="terrain relative overflow-hidden rounded-xl border-2" style={{ height: 176, borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}>
         <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${NB_COULOIRS}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${NB_TIERS}, minmax(0, 1fr))` }}>
           {Array.from({ length: NB_TIERS * NB_COULOIRS }, (_, i) => {
             const t = Math.floor(i / NB_COULOIRS), c = i % NB_COULOIRS;

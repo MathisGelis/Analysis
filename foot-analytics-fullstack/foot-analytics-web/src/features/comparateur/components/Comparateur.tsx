@@ -6,6 +6,7 @@
 // cote (par 90 minutes ou totaux) et, pour mes joueurs, les stats saisies en direct. La selection vit dans l'URL (?j=a,b,c) : on peut
 // partager ou rouvrir une comparaison.
 
+import { Cartons } from "@/shared/ui/FaitsMatch";
 import { LegendeScores } from "@/features/transparence/components/LegendeScores";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
@@ -73,25 +74,25 @@ export function Comparateur({ pool, cles, directs, monClubId, libelleChampionnat
 
   return (
     <div className="space-y-5 fade-up" data-testid="comparateur" aria-busy={enCours}>
-      <header className="space-y-1">
-        <div className="text-[11px] font-semibold uppercase tracking-widest text-faint">{libelleChampionnat}</div>
+      <header>
         <h1 className="font-display text-2xl font-bold text-ink">Comparateur de joueurs</h1>
-        <p className="max-w-3xl text-sm text-muted">Compare jusqu&apos;à {MAX_COMPARES} joueurs du championnat sur ce que l&apos;app sait déjà d&apos;eux, à 90 minutes, avec leur rang parmi les joueurs du même poste.</p>
+        <p className="mt-1 text-sm text-muted">{libelleChampionnat}</p>
+        <p className="mt-2 max-w-3xl text-sm text-muted">Compare jusqu&apos;à {MAX_COMPARES} joueurs du championnat sur ce que l&apos;app sait déjà d&apos;eux, à 90 minutes, avec leur rang parmi les joueurs du même poste.</p>
       </header>
 
       <section aria-label="Joueurs comparés" className="panel space-y-3 p-4">
         <div className="flex items-baseline justify-between gap-2">
-          <h2 className="font-display text-base font-bold text-ink">Joueurs comparés <span className="text-sm font-normal text-muted">({choisis.length} sur {MAX_COMPARES})</span></h2>
+          <h2 className="titre-bloc">Joueurs comparés <span className="text-sm font-normal text-muted">({choisis.length} sur {MAX_COMPARES})</span></h2>
           {choisis.length > 0 && <button type="button" className="text-xs font-semibold text-accent" onClick={() => aller([])}>Tout retirer</button>}
         </div>
         {choisis.length === 0 ? (
           <p className="text-sm text-muted">Aucun joueur choisi. Ajoute-en depuis la liste ci-dessous.</p>
         ) : (
-          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <ul className="grid gap-x-5 gap-y-2 sm:grid-cols-2 xl:grid-cols-4">
             {choisis.map((j, i) => {
               const k = cleJoueur(j);
               return (
-                <li key={k} data-testid="joueur-compare" className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl border-2 bg-surface p-2.5" style={{ borderColor: COULEURS[i] }}>
+                <li key={k} data-testid="joueur-compare" className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 border-t-[3px] py-2.5" style={{ borderColor: COULEURS[i] }}>
                   <ClubBadge clubId={j.clubId} size={30} />
                   <div className="min-w-0">
                     <div className="truncate font-semibold text-ink">{j.id ? <Link href={`/joueur/${j.id}`} className="hover:text-accent">{nomComplet(j)}</Link> : nomComplet(j)}</div>
@@ -120,9 +121,9 @@ export function Comparateur({ pool, cles, directs, monClubId, libelleChampionnat
             {propositions.length === 0 ? (
               <p className="text-sm text-muted" data-testid="aucune-proposition">Aucun joueur ne correspond. Seuls les joueurs qui ont joué au moins un match du championnat sont proposés.</p>
             ) : (
-              <ul className="grid max-h-72 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2" data-testid="propositions">
+              <ul className="grid max-h-72 gap-x-8 overflow-y-auto pr-1 sm:grid-cols-2" data-testid="propositions">
                 {propositions.map((j) => (
-                  <li key={cleJoueur(j)} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 rounded-xl border border-line bg-surface px-2.5 py-1.5">
+                  <li key={cleJoueur(j)} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-line py-2">
                     <ClubBadge clubId={j.clubId} size={24} />
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold text-ink">{nomComplet(j)}</div>
@@ -141,7 +142,7 @@ export function Comparateur({ pool, cles, directs, monClubId, libelleChampionnat
         <>
           <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
             <section aria-label="Profils" className="panel space-y-2 p-4">
-              <h2 className="font-display text-base font-bold text-ink">Profils</h2>
+              <h2 className="titre-bloc">Profils</h2>
               {sansRang ? (
                 <p className="panel-inset p-3 text-sm text-muted" data-testid="radar-vide">Pas assez de joueurs du même poste avec {MINUTES_REFERENCE} minutes jouées pour les classer : le tableau reste valable.</p>
               ) : (
@@ -153,7 +154,7 @@ export function Comparateur({ pool, cles, directs, monClubId, libelleChampionnat
 
             <section aria-label="Côte à côte" className="panel space-y-3 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-base font-bold text-ink">Côte à côte</h2>
+                <h2 className="titre-bloc">Côte à côte</h2>
                 <div role="group" aria-label="Mesure" className="flex gap-1.5">
                   {([["p90", "Par 90 min"], ["tot", "Totaux"]] as const).map(([id, l]) => <button key={id} type="button" aria-pressed={mode === id} className={chip(mode === id)} onClick={() => setMode(id)}>{l}</button>)}
                 </div>
@@ -179,7 +180,7 @@ export function Comparateur({ pool, cles, directs, monClubId, libelleChampionnat
                     <tr><td>Matchs · titularisations</td>{lignes.map((l) => <td key={l.cle} className="text-right tabular-nums text-muted">{l.joueur.matchs} · {l.joueur.titularisations}</td>)}</tr>
                     <tr><td>Minutes jouées</td>{lignes.map((l) => <td key={l.cle} className="text-right tabular-nums text-muted">{l.joueur.minutes}</td>)}</tr>
                     <tr><td>Buts · passes décisives</td>{lignes.map((l) => <td key={l.cle} className="text-right tabular-nums text-muted">{l.joueur.buts} · {l.joueur.passesDecisives}</td>)}</tr>
-                    <tr><td>Cartons jaunes · rouges</td>{lignes.map((l) => <td key={l.cle} className="text-right tabular-nums text-muted">{l.joueur.cartonsJaunes} · {l.joueur.cartonsRouges}</td>)}</tr>
+                    <tr><td>Cartons</td>{lignes.map((l) => <td key={l.cle} className="text-right tabular-nums text-muted"><Cartons jaunes={l.joueur.cartonsJaunes} rouges={l.joueur.cartonsRouges} /></td>)}</tr>
                   </tbody>
                 </table>
               </div>
@@ -187,14 +188,14 @@ export function Comparateur({ pool, cles, directs, monClubId, libelleChampionnat
             </section>
           </div>
 
-          <section aria-label="Lecture" className="panel-inset space-y-1 p-4 text-sm" data-testid="lecture-comparaison">
-            <div className="text-[11px] font-semibold uppercase tracking-widest text-faint">Lecture</div>
-            <p className="text-ink">{maLecture}</p>
+          <section aria-label="Lecture" className="panel p-5 text-sm" data-testid="lecture-comparaison">
+            <h2 className="titre-bloc mb-1">Lecture</h2>
+            <p className="max-w-3xl text-ink">{maLecture}</p>
           </section>
 
           {avecDirect.length > 0 && (
             <section aria-label="Stats du direct" className="panel space-y-3 p-4" data-testid="comparaison-direct">
-              <h2 className="font-display text-base font-bold text-ink">Stats du direct</h2>
+              <h2 className="titre-bloc">Stats du direct</h2>
               <p className="text-xs text-muted">Saisies par ton staff pendant les matchs : seulement pour les joueurs de ton club.</p>
               <div className="overflow-x-auto">
                 <table className="table-fm">

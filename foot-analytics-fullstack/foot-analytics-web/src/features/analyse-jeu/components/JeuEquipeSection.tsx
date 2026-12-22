@@ -1,11 +1,13 @@
 "use client";
 
-// Jeu de MON equipe dans le rapport d'equipe, avec les croisements avec les mesures du rapport. Filtres : domicile /
-// exterieur, 5 derniers matchs ; chaque bloc dit sur combien de matchs il porte.
+// src/features/analyse-jeu/components/JeuEquipeSection.tsx
+//
+// Le jeu de MON equipe dans le rapport d'equipe : buts par tranche, tirs et zones, contextes, discipline, puis les croisements avec
+// les mesures du rapport. Filtres : saison (celle du rapport), domicile / exterieur, 5 derniers matchs. Chaque bloc dit sur
+// combien de matchs il porte.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Crosshair } from "lucide-react";
 
 import { api, messageApi } from "@/shared/lib/api";
 import { BarsChart } from "@/shared/ui/Charts";
@@ -38,7 +40,7 @@ export function JeuEquipeSection({ clubId, equipeId, saisonId }: { clubId: strin
   return (
     <section id="jeu" aria-labelledby="titre-jeu" className="panel scroll-mt-24 space-y-5 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="titre-jeu" className="h-section flex items-center gap-2"><Crosshair size={11} className="text-accent" aria-hidden />Le jeu de l&apos;équipe</h2>
+        <h2 id="titre-jeu" className="titre-bloc flex items-center gap-2">Le jeu de l&apos;équipe</h2>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtres du jeu">
           {LIEUX.map(([id, libelle]) => (
             <button key={id} type="button" aria-pressed={lieu === id} onClick={() => setLieu(id)}
@@ -100,9 +102,9 @@ const pctTexte = (n: number | null) => (n === null ? "–" : `${n} %`);
 
 function Kpi({ libelle, pour, contre }: { libelle: string; pour: string; contre: string }) {
   return (
-    <div className="panel-inset p-3 text-center">
-      <div className="text-[11px] uppercase tracking-wide text-muted">{libelle}</div>
-      <div className="mt-1 flex items-baseline justify-center gap-2 font-display">
+    <div className="min-w-0 border-t border-line pt-2.5">
+      <div className="text-sm text-muted">{libelle}</div>
+      <div className="mt-1 flex items-baseline gap-2 font-display">
         <span className="text-2xl font-bold text-accent" aria-label={`Pour nous : ${pour}`}>{pour}</span>
         <span className="text-muted" aria-hidden>·</span>
         <span className="text-2xl font-bold text-sky" aria-label={`Pour l'adversaire : ${contre}`}>{contre}</span>

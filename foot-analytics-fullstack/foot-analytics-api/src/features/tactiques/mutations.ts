@@ -1,5 +1,8 @@
-// Regle des joueurs MUTES sur une feuille de match : au plus 6 mutes, dont au plus 2 hors delai. L'interface applique la meme regle pour guider la saisie ;
-// ici elle est imposee a l'enregistrement. Fonctions pures.
+// src/features/tactiques/mutations.ts
+//
+// Regle des joueurs MUTES sur une feuille de match : au plus 6 mutes, dont au plus 2 hors delai.
+// Miroir cote serveur de foot-analytics-web/src/lib/mutations.ts (l'interface applique la meme regle
+// pour guider la saisie ; ici elle est imposee a l'enregistrement). Fonctions pures.
 
 export const MAX_MUTES = 6;
 export const MAX_HORS_DELAI = 2;
@@ -39,7 +42,7 @@ export function bilanMutations(statuts: (string | null | undefined)[]): BilanMut
     else if (c === "inconnue") inconnus++;
   }
   const violations: string[] = [];
-  if (mutes > MAX_MUTES) violations.push(`${mutes} joueurs mutes : le maximum est ${MAX_MUTES}.`);
-  if (horsDelai > MAX_HORS_DELAI) violations.push(`${horsDelai} mutes hors delai : le maximum est ${MAX_HORS_DELAI}.`);
+  if (mutes > MAX_MUTES) violations.push(`${mutes} joueurs mutés : le maximum est ${MAX_MUTES}.`);
+  if (horsDelai > MAX_HORS_DELAI) violations.push(`${horsDelai} mutés hors délai : le maximum est ${MAX_HORS_DELAI}.`);
   return { mutes, horsDelai, inconnus, valide: violations.length === 0, violations };
 }

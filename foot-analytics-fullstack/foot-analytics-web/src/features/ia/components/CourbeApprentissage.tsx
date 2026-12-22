@@ -1,6 +1,9 @@
 "use client";
-// Part des titulaires bien predits (ou des postes exacts) par semaine, calculee AVANT de decouvrir la semaine.
-// Les quatre traits se distinguent par leur style (plein, tirets, points) et pas seulement par leur couleur.
+// src/features/ia/components/CourbeApprentissage.tsx
+//
+// La courbe d'apprentissage : pour chaque semaine de matchs, la part des titulaires bien predits (ou des postes exacts)
+// par l'IA et par les trois methodes simples de reference, calculee AVANT de decouvrir la semaine. Quatre traits qui se
+// distinguent par leur style (plein, tirets, points) et pas seulement par leur couleur ; info-bulle au survol.
 
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -89,7 +92,7 @@ export function CourbeApprentissage({ courbe, mesure, hauteur = 260 }: { courbe:
       <div ref={conteneur} className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-labelledby={`${id}-t`} aria-describedby={`${id}-d`}
           onMouseMove={survolDe} onMouseLeave={() => setSurvol(null)}>
-          <title id={`${id}-t`}>{mesure === "onze" ? "Titulaires bien prédits" : "Postes exacts"} par semaine, IA et méthodes de référence</title>
+          <title id={`${id}-t`}>{`${mesure === "onze" ? "Titulaires bien prédits" : "Postes exacts"} par semaine, IA et méthodes de référence`}</title>
           <desc id={`${id}-d`}>
             {`${n} semaines. Moyenne de l'IA : ${pct(moyenneModele)}.`}
           </desc>

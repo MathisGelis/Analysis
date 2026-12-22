@@ -1,6 +1,9 @@
-// Systeme probable d'une equipe : le dispositif renseigne par le staff et celui lu dans les changements de numero, fusionnes.
-// Le dispositif saisi prime (c'est une donnee), les numeros le completent, le confirment ou le contredisent ; sans saisie,
-// les numeros donnent une estimation prudente ; aucune source, pas de systeme. Fonctions pures.
+// src/features/analyse/systeme-probable.ts
+//
+// SYSTEME PROBABLE d'une equipe : le dispositif que le staff a RENSEIGNE (features/matchs/systeme.ts) et celui que
+// lisent les changements de numero (compo-numeros.ts), fusionnes. Le dispositif saisi prime (c'est une donnee), les
+// numeros le completent quand il manque ou le confirment / le contredisent ; sans dispositif saisi, les numeros seuls
+// donnent une estimation prudente. Aucune des deux sources : pas de systeme. Fonctions pures.
 
 import { PredictionSysteme } from "@/features/matchs/systeme";
 
@@ -54,7 +57,7 @@ export function fusionnerSystemes(manuel: PredictionSysteme | null, numeros: Ana
       observations: m.observations,
       matchsNumeros,
       alternatives: m.alternatives,
-      indices: [`Dispositif renseigne par le staff sur ${m.observations} match${m.observations > 1 ? "s" : ""}.`],
+      indices: [`Dispositif renseigné par le staff sur ${m.observations} match${m.observations > 1 ? "s" : ""}.`],
       structure: structureDe({
         distribution: [{ systeme: m.systeme, poids: m.confiance }, ...m.alternatives.map((a) => ({ systeme: a.systeme, poids: a.poids }))],
       }),
@@ -73,7 +76,7 @@ export function fusionnerSystemes(manuel: PredictionSysteme | null, numeros: Ana
       matchsNumeros,
       alternatives: autres,
       indices: [
-        `Deduit des changements de numero sur ${matchsNumeros} feuille${matchsNumeros > 1 ? "s" : ""} : aucun dispositif renseigne.`,
+        `Déduit des changements de numéro sur ${matchsNumeros} feuille${matchsNumeros > 1 ? "s" : ""} : aucun dispositif renseigné.`,
         ...indicesNumeros,
       ],
       structure: numeros!.structure,
@@ -104,10 +107,10 @@ export function fusionnerSystemes(manuel: PredictionSysteme | null, numeros: Ana
   const dansNumeros = poidsNumeros.has(tete.systeme);
   const memeTete = est.systeme === tete.systeme;
   const verdict = memeTete
-    ? "Les changements de numero vont dans le meme sens."
+    ? "Les changements de numéro vont dans le même sens."
     : dansNumeros
-      ? `Les changements de numero sont compatibles (mais pointent plutot vers ${est.systeme}).`
-      : `Les changements de numero ne confirment pas ce systeme (ils pointent vers ${est.systeme}).`;
+      ? `Les changements de numéro sont compatibles (mais pointent plutôt vers ${est.systeme}).`
+      : `Les changements de numéro ne confirment pas ce système (ils pointent vers ${est.systeme}).`;
   return {
     systeme: tete.systeme,
     confiance: tete.poids,
@@ -117,7 +120,7 @@ export function fusionnerSystemes(manuel: PredictionSysteme | null, numeros: Ana
     matchsNumeros,
     alternatives: alternatives.filter((a) => a.poids > 0),
     indices: [
-      `Dispositif renseigne par le staff sur ${manuel.observations} match${manuel.observations > 1 ? "s" : ""} : ${manuel.systeme}.`,
+      `Dispositif renseigné par le staff sur ${manuel.observations} match${manuel.observations > 1 ? "s" : ""} : ${manuel.systeme}.`,
       verdict,
       ...indicesNumeros,
     ],

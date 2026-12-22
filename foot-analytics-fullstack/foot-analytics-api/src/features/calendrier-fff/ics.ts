@@ -1,6 +1,17 @@
-// Calendrier d'equipe publie par la FFF (.ics), un evenement par match de championnat. Fonctions PURES. SUMMARY "J4 - AS EXEMPLE - FC MODELE 2" : journee, club qui
-// RECOIT, puis celui qui se deplace (titres abreges ou tronques). DESCRIPTION : competition et lien de la fiche match, qui porte les noms COMPLETS ; UID : identifiant FFF.
-// Absents du fichier : score, report ou annulation (la date change ou l'evenement disparait), poule. Notre equipe n'est pas nommee : c'est le nom present dans TOUS les matchs.
+// src/features/calendrier-fff/ics.ts
+//
+// Lecture du calendrier d'une equipe publie par la FFF (fichier .ics, ex. media.fff.fr/calendars/2026/eq/1234_SEM_1.ics) :
+// un evenement par match de championnat, avec date, heure, lieu, journee et un identifiant stable. Fonctions PURES.
+//
+// Ce que le fichier dit :
+//   SUMMARY      "J4 - AS EXEMPLE - FC MODELE 2" : journee, puis le club qui RECOIT, puis celui qui se deplace ;
+//   DESCRIPTION  la competition ("SENIORS D2") et le lien de la fiche match, qui contient les noms COMPLETS des clubs
+//                (les titres sont abreges ou tronques : "GRAND OUEST ASSOCIAT 4") ;
+//   UID          "55673077@fff.fr" : identifiant du match chez la FFF ;
+//   DTSTAMP      derniere modification de l'evenement.
+// Ce qu'il ne dit pas : le score, un match reporte ou annule (il change de date ou disparait), la poule.
+//
+// L'equipe "nous" n'est pas nommee : c'est le nom present dans TOUS les matchs (les adversaires n'y sont que deux fois).
 
 export interface MatchCalendrier {
   /** Identifiant FFF du match (sans "@fff.fr"). */
@@ -258,7 +269,7 @@ export function analyserCalendrier(texte: string): CalendrierAnalyse {
     const dh = debut ? dateHeureParis(debut.valeur.trim()) : null;
     const clubs = clubsDuTitre(titre);
     if (!uid || !dh || !clubs) {
-      ignores.push(titre || uid || "evenement sans titre");
+      ignores.push(titre || uid || "événement sans titre");
       continue;
     }
     const description = texteDe(val(e.props, "DESCRIPTION")?.valeur ?? "");
@@ -297,7 +308,7 @@ export function analyserCalendrier(texte: string): CalendrierAnalyse {
   const matchs: MatchCalendrier[] = [];
   for (const b of bruts) {
     if (!notre) {
-      ignores.push(`${b.dom} - ${b.ext} (equipe du calendrier non identifiee)`);
+      ignores.push(`${b.dom} - ${b.ext} (équipe du calendrier non identifiée)`);
       continue;
     }
     const domicile = norme(b.dom) === norme(notre);

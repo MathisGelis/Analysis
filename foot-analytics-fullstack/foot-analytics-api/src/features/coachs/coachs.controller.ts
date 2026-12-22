@@ -1,3 +1,5 @@
+// src/features/coachs/coachs.controller.ts
+
 import { ApiOkResponse } from "@nestjs/swagger";
 import { ResultatLibreDto, SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, Get, HttpCode, NotFoundException, Param, Patch, Post, Query } from "@nestjs/common";
@@ -19,7 +21,7 @@ export class CoachsController {
   /** Un entraineur de mon club (404 s'il n'existe pas ; 403 sinon). Un entraineur sans club ne regarde que l'admin. */
   private async exigerCoachDuClub(ctx: ContexteAcces, id: string) {
     const c = await this.svc.findOne(id);
-    this.acces.exigerClub(ctx, c.clubId, "Cet entraineur n'est pas de ton club.");
+    this.acces.exigerClub(ctx, c.clubId, "Cet entraîneur n'est pas de ton club.");
     return c;
   }
 

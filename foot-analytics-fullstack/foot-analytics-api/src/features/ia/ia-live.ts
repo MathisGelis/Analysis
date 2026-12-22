@@ -1,3 +1,5 @@
+// src/features/ia/ia-live.ts
+//
 // LE MODELE EN DIRECT : de l'historique d'une equipe (ses feuilles deja jouees), la compo probable du prochain match
 // d'apres le modele actif. Meme code que l'entrainement (ia-modele.ts) : ce qui a ete mesure est ce qui est servi.
 // Fonctions pures.
@@ -200,7 +202,7 @@ export function avecAvisDuModele(base: SystemeProbable | null, modele: SystemeDu
     systeme: modele.systeme,
     confiance,
     alternatives,
-    indices: [`Choisi par le modele ${nomModele} : ${modele.systeme} (${confiance} %).`, ...base.indices],
+    indices: [`Choisi par le modèle ${nomModele} : ${modele.systeme} (${confiance} %).`, ...base.indices],
     structure: structureDe({ distribution: [{ systeme: modele.systeme, poids: confiance }, ...alternatives] }),
     disposition: dispositionDe(modele.systeme),
     modele: { nom: nomModele },

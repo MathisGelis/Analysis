@@ -139,10 +139,10 @@ describe("pistesPrematch", () => {
 
   it("defense permeable et attaque en panne sont des atouts, defense solide et attaque prolifique des vigilances", () => {
     const ps = pistesPrematch(base({}, { bcm: 2.1, bpm: 0.8 }));
-    expect(ps.find((x) => x.titre === "Defense permeable")).toMatchObject({ ton: "atout" });
+    expect(ps.find((x) => x.titre === "Défense perméable")).toMatchObject({ ton: "atout" });
     expect(ps.find((x) => x.titre === "Attaque en panne")).toMatchObject({ ton: "atout" });
     const ps2 = pistesPrematch(base({}, { bcm: 0.6, bpm: 2.6 }));
-    expect(ps2.find((x) => x.titre === "Defense tres solide")).toMatchObject({ ton: "vigilance" });
+    expect(ps2.find((x) => x.titre === "Défense très solide")).toMatchObject({ ton: "vigilance" });
     expect(ps2.find((x) => x.titre === "Attaque prolifique")).toMatchObject({ ton: "vigilance" });
   });
 
@@ -158,19 +158,19 @@ describe("pistesPrematch", () => {
 
   it("lieu du match : redoutable chez lui, ou fragile en deplacement", () => {
     const fort = base({ advJoue: "domicile" }, { domicile: { joues: 5, ppm: 2.4 }, exterieur: { joues: 5, ppm: 1.0 } });
-    expect(pistesPrematch(fort).find((x) => x.titre === "Redoutable a domicile")).toMatchObject({ ton: "vigilance" });
+    expect(pistesPrematch(fort).find((x) => x.titre === "Redoutable à domicile")).toMatchObject({ ton: "vigilance" });
     const faible = base({ advJoue: "exterieur" }, { domicile: { joues: 5, ppm: 2.4 }, exterieur: { joues: 5, ppm: 1.0 } });
-    expect(pistesPrematch(faible).find((x) => x.titre === "Moins a l'aise a l'exterieur")).toMatchObject({ ton: "atout" });
+    expect(pistesPrematch(faible).find((x) => x.titre === "Moins à l'aise à l'extérieur")).toMatchObject({ ton: "atout" });
     // Trop peu de matchs a l'exterieur : pas de conclusion.
     const peu = base({ advJoue: "exterieur" }, { domicile: { joues: 5, ppm: 2.4 }, exterieur: { joues: 2, ppm: 0 } });
     expect(pistesPrematch(peu)).toEqual([]);
   });
 
   it("dynamique et serie en cours", () => {
-    const ps = pistesPrematch(base({}, { sens: "hausse", libelle: "Tres bonne dynamique", serie: { type: "victoires", longueur: 4 } }));
-    expect(titres(ps)).toEqual(expect.arrayContaining(["En confiance", "Belle serie en cours"]));
+    const ps = pistesPrematch(base({}, { sens: "hausse", libelle: "Très bonne dynamique", serie: { type: "victoires", longueur: 4 } }));
+    expect(titres(ps)).toEqual(expect.arrayContaining(["En confiance", "Belle série en cours"]));
     const ps2 = pistesPrematch(base({}, { sens: "baisse", serie: { type: "sans_victoire", longueur: 5 } }));
-    expect(ps2.find((x) => x.titre === "Serie difficile en cours")?.detail).toBe("5 matchs sans victoire.");
+    expect(ps2.find((x) => x.titre === "Série difficile en cours")?.detail).toBe("5 matchs sans victoire.");
   });
 
   it("rapport detaille : dependance a un joueur, equipe qui se crispe, onze instable, fatigue", () => {
@@ -184,9 +184,9 @@ describe("pistesPrematch", () => {
           matchsSerres: 6,
           matchsAnalyses: 10,
           faiblesses: [
-            { niveau: "alerte", titre: "Forte dependance a Jean DUPONT", detail: "Sans lui : 1.00 pts/match. Avec lui : 2.50 pts/match." },
-            { niveau: "alerte", titre: "Defense permeable", detail: "doublon" },
-            { niveau: "info", titre: "Numero 4 : pas de titulaire fixe", detail: "..." },
+            { niveau: "alerte", titre: "Forte dépendance à Jean DUPONT", detail: "Sans lui : 1.00 pts/match. Avec lui : 2.50 pts/match." },
+            { niveau: "alerte", titre: "Défense perméable", detail: "doublon" },
+            { niveau: "info", titre: "Numéro 4 : pas de titulaire fixe", detail: "..." },
           ],
         },
       }),
@@ -194,21 +194,21 @@ describe("pistesPrematch", () => {
     const t = titres(ps);
     expect(t).toEqual(
       expect.arrayContaining([
-        "Dependance a Jean DUPONT",
-        "Onze difficile a prevoir",
+        "Dépendance à Jean DUPONT",
+        "Onze difficile à prévoir",
         "Se crispe en fin de match",
-        "Titulaires tres sollicites",
-        "Matchs tres fermes",
+        "Titulaires très sollicités",
+        "Matchs très fermés",
       ]),
     );
-    expect(t).not.toContain("Defense permeable"); // deja couverte par les chiffres bruts
+    expect(t).not.toContain("Défense perméable"); // deja couverte par les chiffres bruts
     expect(t.some((x) => /Numero 4/.test(x))).toBe(false); // les infos de faible niveau ne sont pas des pistes
   });
 
   it("arbitre : severe ou permissif, seulement avec assez de matchs", () => {
     expect(
       titres(pistesPrematch(base({ arbitre: { nom: "DUPONT", profil: "Strict", matchsPrincipal: 6, cartonsParMatch: 5.2 } }))),
-    ).toContain("Arbitre severe");
+    ).toContain("Arbitre sévère");
     expect(
       titres(pistesPrematch(base({ arbitre: { nom: "DUPONT", profil: "Permissif", matchsPrincipal: 6, cartonsParMatch: 1.1 } }))),
     ).toContain("Arbitre permissif");
@@ -218,8 +218,8 @@ describe("pistesPrematch", () => {
   it("face-a-face : bilan et derniere rencontre", () => {
     const ps = pistesPrematch(base({ faceAFace: { joues: 3, v: 1, n: 1, d: 1, derniere: { bp: 2, bc: 1, domicile: true, issue: "V" } } }));
     expect(ps[0]).toMatchObject({ ton: "info", titre: "Historique des confrontations" });
-    expect(ps[0].detail).toContain("1 victoire, 1 nul, 1 defaite en 3 rencontres.");
-    expect(ps[0].detail).toContain("victoire 2-1 a domicile");
+    expect(ps[0].detail).toContain("1 victoire, 1 nul, 1 défaite en 3 rencontres.");
+    expect(ps[0].detail).toContain("victoire 2-1 à domicile");
   });
 
   it("triees par importance, limitees a 10", () => {
@@ -237,7 +237,7 @@ describe("pistesPrematch", () => {
             matchsSerres: 9,
             matchsAnalyses: 10,
             faiblesses: [
-              { niveau: "critique", titre: "Ligne Defense instable", detail: "d" },
+              { niveau: "critique", titre: "Ligne Défense instable", detail: "d" },
               { niveau: "alerte", titre: "Ligne Milieu instable", detail: "d" },
             ],
           },
@@ -259,16 +259,16 @@ describe("pistesPrematch", () => {
 
   it("systeme probable : une piste d'information, sans chiffre invente", () => {
     const e = { ...base(), systeme: { systeme: "4-3-3", confiance: 70, observations: 5, fiabilite: "bonne" as const } };
-    const piste = pistesPrematch(e).find((x) => x.titre === "Systeme probable : 4-3-3")!;
+    const piste = pistesPrematch(e).find((x) => x.titre === "Système probable : 4-3-3")!;
     expect(piste).toMatchObject({ ton: "info", importance: 2 });
-    expect(piste.detail).toContain("5 matchs renseignes");
+    expect(piste.detail).toContain("5 matchs renseignés");
     expect(piste.detail).toContain("70 %");
   });
 
   it("systeme : un seul match renseigne, a confirmer ; aucune donnee, aucune piste", () => {
     const seul = pistesPrematch({ ...base(), systeme: { systeme: "4-4-2", confiance: 100, observations: 1, fiabilite: "faible" } });
-    expect(seul.find((x) => x.titre.startsWith("Systeme probable"))!.detail).toContain("a confirmer");
-    expect(pistesPrematch({ ...base(), systeme: null }).some((x) => x.titre.startsWith("Systeme probable"))).toBe(false);
-    expect(pistesPrematch(base()).some((x) => x.titre.startsWith("Systeme probable"))).toBe(false);
+    expect(seul.find((x) => x.titre.startsWith("Système probable"))!.detail).toContain("à confirmer");
+    expect(pistesPrematch({ ...base(), systeme: null }).some((x) => x.titre.startsWith("Système probable"))).toBe(false);
+    expect(pistesPrematch(base()).some((x) => x.titre.startsWith("Système probable"))).toBe(false);
   });
 });

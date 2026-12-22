@@ -1,5 +1,8 @@
-// Manifeste de l'application installable (PWA), servi en /manifest.webmanifest : une fois installee (ecran d'accueil,
-// « Installer » dans Chrome / Edge), elle s'ouvre en mode standalone, sans la barre du navigateur.
+// src/app/manifest.ts
+//
+// Manifeste de l'application installable (PWA), servi en /manifest.webmanifest. Une fois installee (ecran d'accueil du
+// telephone, ou « Installer » dans Chrome / Edge), elle s'ouvre en mode standalone : sans la barre du navigateur. Voir
+// aussi public/sw.js (page hors ligne) et features/shell/components/EnregistrementPwa.tsx.
 
 import type { MetadataRoute } from "next";
 
@@ -14,8 +17,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     // Fond de l'ecran de lancement et barre d'etat : le bleu nuit de l'application.
-    background_color: "#070A12",
-    theme_color: "#070A12",
+    background_color: "#131413",
+    theme_color: "#131413",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

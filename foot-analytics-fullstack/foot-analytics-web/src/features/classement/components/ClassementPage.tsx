@@ -1,5 +1,9 @@
-// Filtre strictement sur la poule de l'equipe propre. Sans cookie au 1er chargement, resolveEquipePropre
-// infere l'equipe : la plus active de mon club dans la saison active.
+// src/features/classement/components/ClassementPage.tsx
+//
+// Le classement est strictement filtre sur la poule de l'equipe propre
+// (selectionnee dans le switcher en bas de la sidebar). Si le cookie
+// n'est pas encore pose au 1er chargement, resolveEquipePropre infere
+// l'equipe : la plus active de mon club dans la saison active.
 
 import { api } from "@/shared/lib/api";
 import { getOwnClubIdServer } from "@/features/equipes/lib/own-club";
@@ -54,8 +58,8 @@ export default async function Classement() {
   return (
     <div className="space-y-6 fade-up">
       <header>
-        <div className="h-section">{headerLibelle}</div>
         <h1 className="font-display text-2xl font-bold text-ink">Classement</h1>
+        <div className="h-section mt-1">{headerLibelle}</div>
         {equipePropre && classement.length === 0 && estEquipeDeCoupe(equipePropre) && (
           <p className="text-xs text-faint mt-2">
             Cette équipe joue une coupe : une coupe n'a pas de classement. Choisis une équipe de championnat dans

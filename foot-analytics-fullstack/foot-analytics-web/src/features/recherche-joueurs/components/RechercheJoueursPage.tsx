@@ -1,12 +1,17 @@
 "use client";
-// Recherche avancee de joueurs (scouting) : le formulaire est traduit en criteres et envoye en POST a l'API, qui cherche
-// dans les feuilles importees, sans aucune donnee privee d'un club. Les criteres (identifiants et codes, jamais un nom)
-// sont recopies dans l'URL : revenir d'une fiche joueur rouvre la meme recherche.
+// src/features/recherche-joueurs/components/RechercheJoueursPage.tsx
+//
+// Recherche avancee de joueurs (scouting, recrutement) : « un attaquant qui a joue en U16 R2 la saison derniere et qui
+// n'a pas de club cette saison ». Le formulaire est traduit en criteres (lib/recherche-joueurs.ts) et envoye en POST a
+// l'API, qui cherche dans les feuilles de match importees, sans aucune donnee privee d'un club.
+//
+// Les criteres (identifiants et codes, jamais un nom) sont recopies dans l'URL : revenir d'une fiche joueur rouvre la
+// meme recherche.
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Info, RotateCcw, Search, UserSearch } from "lucide-react";
+import { Info, RotateCcw, Search } from "lucide-react";
 
 import { api, messageApi } from "@/shared/lib/api";
 import { Select, type OptionSelect } from "@/shared/ui/Select";
@@ -30,11 +35,14 @@ export default function RechercheJoueursPage() {
 function Champ({ libelle, children }: { libelle: string; children: React.ReactNode }) {
   return (
     <label className="block min-w-0">
-      <span className="text-[11px] uppercase tracking-wider text-faint">{libelle}</span>
+      <span className="text-sm text-muted">{libelle}</span>
       {children}
     </label>
   );
 }
+
+/** Cle de la derniere recherche de l'onglet (effacee a la deconnexion, voir features/auth/lib/auth.ts). */
+export const CLE_DERNIERE_RECHERCHE = "fa:recherche-joueurs:v1";
 
 function Recherche() {
   const params = useSearchParams();
@@ -58,6 +66,8 @@ function Recherche() {
       // L'URL suit la recherche sans recharger la page (Next lit l'historique natif).
       const qs = versUrl(f);
       window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+      // Derniere recherche de l'onglet (criteres seulement : saison, poste, club..., jamais un nom), reprise au retour par le menu.
+      try { sessionStorage.setItem(CLE_DERNIERE_RECHERCHE, qs); } catch { /* stockage indisponible */ }
     } catch (e) {
       setErreur(messageApi(e, "Recherche impossible"));
     } finally {
@@ -73,7 +83,12 @@ function Recherche() {
       .then((o) => {
         if (annule) return;
         setOptions(o);
-        const deLUrl = depuisUrl(new URLSearchParams(params.toString()), o);
+        // L'adresse reelle du navigateur d'abord : au retour arriere, Next peut restaurer la page sans les parametres poses par
+        // replaceState. Puis la derniere recherche de l'onglet (retour par le menu).
+        const memorisee = (() => { try { return sessionStorage.getItem(CLE_DERNIERE_RECHERCHE) ?? ""; } catch { return ""; } })();
+        const deLUrl = depuisUrl(new URLSearchParams(window.location.search), o)
+          ?? depuisUrl(new URLSearchParams(params.toString()), o)
+          ?? depuisUrl(new URLSearchParams(memorisee), o);
         if (deLUrl) {
           setForm(deLUrl);
           void lancer(deLUrl);
@@ -114,8 +129,8 @@ function Recherche() {
   return (
     <div className="space-y-6 fade-up">
       <header>
-        <div className="h-section flex items-center gap-2"><UserSearch size={11} className="text-accent" />Scouting · recrutement</div>
         <h1 className="font-display text-2xl font-bold text-ink">Recherche de joueurs</h1>
+        <p className="mt-1 text-sm text-muted">Scouting · recrutement</p>
       </header>
 
       <form
@@ -124,7 +139,7 @@ function Recherche() {
         aria-label="Critères de recherche"
       >
         <fieldset className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <legend className="h-section mb-2">Le joueur</legend>
+          <legend className="mb-2 font-display text-lg font-semibold text-ink">Le joueur</legend>
           <Champ libelle="Poste">
             <Select ariaLabel="Poste" valeur={form.poste} options={OPTIONS_POSTE} onChange={(v) => maj({ poste: v })} data-testid="rj-poste" />
           </Champ>
@@ -134,7 +149,7 @@ function Recherche() {
         </fieldset>
 
         <fieldset className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <legend className="h-section mb-2">A joué</legend>
+          <legend className="mb-2 font-display text-lg font-semibold text-ink">A joué</legend>
           <Champ libelle="Saison">
             <Select ariaLabel="Saison jouée" valeur={form.saisonId} options={optionsSaisons} placeholder="Choisir une saison"
               onChange={(v) => setForm((f) => changerSaison(f, v, options))} data-testid="rj-saison" />
@@ -153,7 +168,7 @@ function Recherche() {
         </fieldset>
 
         <fieldset className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <legend className="h-section mb-2">Et sa situation</legend>
+          <legend className="mb-2 font-display text-lg font-semibold text-ink">Et sa situation</legend>
           <Champ libelle="Saison">
             <Select ariaLabel="Saison de la situation" valeur={form.situationSaisonId} options={optionsCibles}
               onChange={(v) => maj({ situationSaisonId: v, ...(v ? {} : { situation: "indifferent" as SituationVoulue }) })}
@@ -174,7 +189,7 @@ function Recherche() {
           </button>
         </div>
 
-        <p className="panel-inset flex items-start gap-2 p-3 text-xs text-muted">
+        <p className="flex items-start gap-2 border-t border-line pt-3 text-[13px] text-muted">
           <Info size={14} className="mt-0.5 shrink-0 text-sky" aria-hidden />
           <span>
             La recherche porte sur les feuilles de match importées dans l'application. « Sans club connu » veut dire : aucune
@@ -189,7 +204,7 @@ function Recherche() {
       {reponse && (
         <section className="panel p-5 space-y-4" data-testid="rj-resultats" aria-live="polite">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-display text-lg font-semibold text-ink">
+            <h2 className="titre-bloc">
               {reponse.donnees.total} joueur{reponse.donnees.total > 1 ? "s" : ""}
             </h2>
             <span className="text-xs text-muted">{resumeCriteres(reponse.form, options, nomClub)}</span>
@@ -241,7 +256,7 @@ function Ligne({ r, avecCible, nomClub }: {
         </Link>
       </td>
       <td className="text-xs">
-        {r.poste ?? "—"}
+        {r.poste ?? "–"}
         {r.posteDeduit && <span className="ml-1 text-faint" title="Déduit des numéros portés">(n°)</span>}
       </td>
       <td>
@@ -259,7 +274,7 @@ function Ligne({ r, avecCible, nomClub }: {
       <td className="text-right tabular-nums">{r.periode.buts}</td>
       {avecCible && (
         <td className="text-xs">
-          {!r.situation ? "—" : r.situation.statut === "sans_club" ? (
+          {!r.situation ? "–" : r.situation.statut === "sans_club" ? (
             <span className="badge badge-amber">{libelleStatut("sans_club")}</span>
           ) : (
             <span className="flex min-w-0 items-center gap-1.5">

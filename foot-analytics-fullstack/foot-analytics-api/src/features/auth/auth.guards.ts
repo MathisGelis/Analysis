@@ -1,3 +1,5 @@
+// src/features/auth/auth.guards.ts
+
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 
@@ -40,7 +42,7 @@ export class AdminGuard implements CanActivate {
     if (!m) throw new UnauthorizedException("Token absent");
     const payload = this.auth.verify(m[1]);
     if (payload.role !== "admin") {
-      throw new UnauthorizedException("Acces reserve aux administrateurs");
+      throw new UnauthorizedException("Accès réservé aux administrateurs");
     }
     req.user = payload;
     return true;
@@ -61,7 +63,7 @@ export class GestionnaireGuard implements CanActivate {
     if (!m) throw new UnauthorizedException("Token absent");
     const payload = this.auth.verify(m[1]);
     if (payload.role !== "admin" && payload.role !== "referent") {
-      throw new ForbiddenException("Acces reserve aux administrateurs et aux referents de club");
+      throw new ForbiddenException("Accès réservé aux administrateurs et aux référents de club");
     }
     req.user = payload;
     return true;

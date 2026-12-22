@@ -1,5 +1,9 @@
-// Arbitres ayant officie dans le championnat de mon equipe propre ; stats decomposees sur ce championnat
-// (et non un cumul global toutes saisons).
+// src/features/arbitres/components/ArbitresPage.tsx
+//
+// Liste filtrable des arbitres ayant officie dans le championnat de
+// mon equipe propre. Les stats affichees sont decomposees sur ce
+// championnat (et non un cumul global toutes saisons). Pour comparer
+// le profil d'un arbitre entre saisons, voir sa fiche detaillee.
 
 import { api } from "@/shared/lib/api";
 import { resolveEquipePropre } from "@/features/equipes/lib/resolve-equipe-propre";
@@ -29,10 +33,10 @@ export default async function ArbitresList() {
   return (
     <div className="space-y-6 fade-up">
       <header>
-        <div className="h-section">{headerLibelle}</div>
         <h1 className="font-display text-2xl font-bold text-ink">
           Arbitres
         </h1>
+        <p className="mt-1 text-sm text-muted">{headerLibelle}</p>
       </header>
 
       {arbitres.length === 0 ? (

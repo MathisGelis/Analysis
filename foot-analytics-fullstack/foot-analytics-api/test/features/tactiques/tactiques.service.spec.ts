@@ -150,7 +150,7 @@ describe("TactiquesService", () => {
       const tentative = svc.enregistrer(dto(c));
       await expect(tentative).rejects.toBeInstanceOf(UnprocessableEntityException);
       await expect(tentative).rejects.toMatchObject({
-        response: { code: "REGLE_MUTATIONS", mutes: 7, horsDelai: 0, violations: ["7 joueurs mutes : le maximum est 6."] },
+        response: { code: "REGLE_MUTATIONS", mutes: 7, horsDelai: 0, violations: ["7 joueurs mutés : le maximum est 6."] },
       });
       expect(await ds.getRepository(Tactique).count()).toBe(0);
     });
@@ -158,7 +158,7 @@ describe("TactiquesService", () => {
     it("3 mutes hors delai : refuse", async () => {
       const c = await contexte(Array(3).fill("Mutation hors delai"));
       await expect(svc.enregistrer(dto(c))).rejects.toMatchObject({
-        response: { code: "REGLE_MUTATIONS", horsDelai: 3, violations: ["3 mutes hors delai : le maximum est 2."] },
+        response: { code: "REGLE_MUTATIONS", horsDelai: 3, violations: ["3 mutés hors délai : le maximum est 2."] },
       });
     });
 
@@ -231,7 +231,7 @@ describe("TactiquesService", () => {
 
     it("deux joueurs ne portent jamais le meme numero", async () => {
       const c = await contexte();
-      await expect(svc.enregistrer(dto(c, { numeros: { [c.joueurs[0].id]: 9, [c.joueurs[1].id]: 9 } }))).rejects.toThrow(/numero 9/);
+      await expect(svc.enregistrer(dto(c, { numeros: { [c.joueurs[0].id]: 9, [c.joueurs[1].id]: 9 } }))).rejects.toThrow(/numéro 9/);
       expect(await ds.getRepository(Tactique).count()).toBe(0);
     });
 

@@ -1,7 +1,9 @@
 "use client";
 
-// Jeu d'un adversaire dans le rapport pre-match : seulement ce que NOS matchs contre lui ont montre (tirs, zones, buts,
-// coups de pied arretes). Sans match saisi par nous, le bloc le dit et ne montre rien d'autre.
+// src/features/analyse-jeu/components/JeuAdversaire.tsx
+//
+// Le jeu d'un adversaire dans le rapport pre-match : ce que NOS matchs contre lui ont montre (ses tirs, ses zones, ses buts, ses coups de
+// pied arretes). Seulement ce que nous avons saisi nous-memes : si nous ne l'avons jamais saisi, le bloc le dit et ne montre rien d'autre.
 
 import { useEffect, useState } from "react";
 
@@ -43,13 +45,13 @@ export function JeuAdversaire({ equipeId, adversaireId, nom }: { equipeId: strin
     <div className="space-y-4">
       <p className="text-[13px] text-muted">D&apos;après {t.matchs} match{t.matchs > 1 ? "s" : ""} saisi{t.matchs > 1 ? "s" : ""} contre lui (sur {r.matchsContreNous} joué{r.matchsContreNous > 1 ? "s" : ""}). Ces chiffres ne décrivent que ses matchs contre nous.</p>
       {constats.length > 0 && (
-        <ul className="space-y-1.5" aria-label="À retenir sur son jeu">
-          {constats.map((c) => <li key={c} className="panel-inset border-l-2 border-accent px-3 py-2 text-[13px] text-ink">{c}</li>)}
+        <ul className="divide-y divide-line" aria-label="À retenir sur son jeu">
+          {constats.map((c) => <li key={c} className="py-2 text-sm text-ink first:pt-0">{c}</li>)}
         </ul>
       )}
-      <div className="grid grid-cols-3 gap-2 text-center">
+      <div className="grid grid-cols-3 gap-3">
         {[["Tirs par match", String(t.parMatch.pour)], ["Tirs cadrés", t.cadresPct.pour === null ? "–" : `${t.cadresPct.pour} %`], ["Conversion", t.conversion.pour === null ? "–" : `${t.conversion.pour} %`]].map(([l, v]) => (
-          <div key={l} className="panel-inset p-3"><div className="text-[11px] uppercase tracking-wide text-muted">{l}</div><div className="font-display text-2xl font-bold text-accent">{v}</div></div>
+          <div key={l} className="min-w-0 border-t border-line pt-2.5"><div className="text-sm text-muted">{l}</div><div className="font-display text-2xl font-bold tabular-nums text-ink">{v}</div></div>
         ))}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">

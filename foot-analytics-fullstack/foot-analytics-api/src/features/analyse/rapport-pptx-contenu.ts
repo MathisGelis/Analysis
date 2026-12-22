@@ -1,6 +1,10 @@
-// Contenu du rapport d'avant-match pour les 15 pages (7 du modele, 8 d'analyse) a partir du rapport pre-match. Rien n'est
-// invente : une information inconnue (heure de convocation, surface, ambiance...) donne un champ VIDE, complete dans
-// PowerPoint. Rien n'est coupe quand la page peut le contenir. Fonctions pures, sans XML.
+// src/features/analyse/rapport-pptx-contenu.ts
+//
+// CONTENU DU RAPPORT D'AVANT-MATCH en presentation : pour chacune des 15 pages (les 7 du modele du staff et 8 pages
+// d'analyse ajoutees dans son style), les textes a ecrire a partir du rapport pre-match. Rien n'est invente : une
+// information inconnue (heure de convocation, surface du terrain, style de jeu, ambiance...) donne un champ VIDE, que le
+// staff complete dans PowerPoint. Les chiffres et les constats viennent tous du rapport ; rien n'est coupe quand la page
+// peut le contenir. Fonctions pures, sans XML : l'ecriture dans le modele est dans rapport-pptx.ts.
 
 import { parseDateFlexible } from "@/common/dates";
 import { ligneDuNumero, posteDuNumero } from "@/features/matchs/numeros-postes";
@@ -42,43 +46,43 @@ export type PageAnalyse = Exclude<PageRapport, PageModele>;
 
 /** Les pages au choix : de quoi construire le selecteur (titre, contenu et groupe de chacune). */
 export const DESCRIPTION_PAGES: Readonly<Record<PageRapport, { titre: string; contenu: string; groupe: "modele" | "analyse" }>> = {
-  couverture: { titre: "Couverture", contenu: "Adversaire, journee, date, lieu et classement", groupe: "modele" },
+  couverture: { titre: "Couverture", contenu: "Adversaire, journée, date, lieu et classement", groupe: "modele" },
   match: { titre: "Le match", contenu: "Coup d'envoi, convocation, adresse, enjeu et terrain", groupe: "modele" },
-  saison: { titre: "Leur saison", contenu: "Classement, bilan, derniers matchs, domicile / exterieur, cartons, buteur", groupe: "modele" },
-  comparatif: { titre: "Nous contre eux", contenu: "Comparatif chiffre des deux equipes et projection du resultat", groupe: "analyse" },
-  forme: { titre: "Forme & dynamique", contenu: "Forme recente, series, leurs 5 derniers matchs et constats chiffres", groupe: "analyse" },
+  saison: { titre: "Leur saison", contenu: "Classement, bilan, derniers matchs, domicile / extérieur, cartons, buteur", groupe: "modele" },
+  comparatif: { titre: "Nous contre eux", contenu: "Comparatif chiffré des deux équipes et projection du résultat", groupe: "analyse" },
+  forme: { titre: "Forme & dynamique", contenu: "Forme récente, séries, leurs 5 derniers matchs et constats chiffrés", groupe: "analyse" },
   forces: { titre: "Forces & faiblesses", contenu: "Leurs forces, leurs faiblesses et ce qu'il faut exploiter", groupe: "modele" },
-  pistes: { titre: "Pistes pour le match", contenu: "Toutes les pistes chiffrees, atouts, vigilances et contexte", groupe: "analyse" },
-  dispositif: { titre: "Dispositif attendu", contenu: "Systeme probable, onze sur le terrain, joueurs a surveiller", groupe: "modele" },
+  pistes: { titre: "Pistes pour le match", contenu: "Toutes les pistes chiffrées, atouts, vigilances et contexte", groupe: "analyse" },
+  dispositif: { titre: "Dispositif attendu", contenu: "Système probable, onze sur le terrain, joueurs à surveiller", groupe: "modele" },
   systeme: {
-    titre: "Pourquoi ce systeme ?",
-    contenu: "Confiance, source, alternatives et indices tires des numeros de maillot",
+    titre: "Pourquoi ce système ?",
+    contenu: "Confiance, source, alternatives et indices tirés des numéros de maillot",
     groupe: "analyse",
   },
   onze: {
     titre: "Onze probable par poste",
-    contenu: "Un joueur par numero (1 a 11), titularisations et autres candidats",
+    contenu: "Un joueur par numéro (1 à 11), titularisations et autres candidats",
     groupe: "analyse",
   },
   polyvalence: {
-    titre: "Changements de numero",
-    contenu: "Joueurs qui changent de numero (donc de poste) et numeros portes",
+    titre: "Changements de numéro",
+    contenu: "Joueurs qui changent de numéro (donc de poste) et numéros portés",
     groupe: "analyse",
   },
   joueurs: {
-    titre: "Joueurs cles & discipline",
-    contenu: "Danger, stabilite, fatigue, joueurs cles, buteurs et cartons",
+    titre: "Joueurs clés & discipline",
+    contenu: "Danger, stabilité, fatigue, joueurs clés, buteurs et cartons",
     groupe: "analyse",
   },
-  face: { titre: "Face-a-face & arbitre", contenu: "Toutes les rencontres passees et le profil de l'arbitre", groupe: "analyse" },
+  face: { titre: "Face-à-face & arbitre", contenu: "Toutes les rencontres passées et le profil de l'arbitre", groupe: "analyse" },
   observations: {
-    titre: "Ce qu'on a observe",
+    titre: "Ce qu'on a observé",
     contenu:
-      "Nos observations de cet adversaire apres nos matchs contre lui : dispositif, points forts, pressing, coups de pied arretes...",
+      "Nos observations de cet adversaire après nos matchs contre lui : dispositif, points forts, pressing, coups de pied arrêtés...",
     groupe: "analyse",
   },
-  ambiance: { titre: "Ambiance & infos", contenu: "Public, dernieres confrontations, arbitrage, infos pratiques", groupe: "modele" },
-  cles: { titre: "Nos 3 cles du match", contenu: "Trois consignes et le message du coach", groupe: "modele" },
+  ambiance: { titre: "Ambiance & infos", contenu: "Public, dernières confrontations, arbitrage, infos pratiques", groupe: "modele" },
+  cles: { titre: "Nos 3 clés du match", contenu: "Trois consignes et le message du coach", groupe: "modele" },
 };
 
 /**

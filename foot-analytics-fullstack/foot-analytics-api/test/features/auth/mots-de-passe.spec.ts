@@ -8,9 +8,9 @@ describe("politique des mots de passe", () => {
   });
 
   it(`refuse moins de ${LONGUEUR_MIN} caracteres, ou trop peu de caracteres differents`, () => {
-    expect(defautsMotDePasse("Court1!")).toContain(`au moins ${LONGUEUR_MIN} caracteres`);
-    expect(defautsMotDePasse("aaaaaaaaaaaabbbb")).toContain("au moins 5 caracteres differents");
-    expect(defautsMotDePasse("x".repeat(129))).toContain("au plus 128 caracteres");
+    expect(defautsMotDePasse("Court1!")).toContain(`au moins ${LONGUEUR_MIN} caractères`);
+    expect(defautsMotDePasse("aaaaaaaaaaaabbbb")).toContain("au moins 5 caractères différents");
+    expect(defautsMotDePasse("x".repeat(129))).toContain("au plus 128 caractères");
   });
 
   it("refuse les mots de passe courants, meme decores", () => {
@@ -22,8 +22,8 @@ describe("politique des mots de passe", () => {
 
   it("refuse le login, le prenom ou le nom", () => {
     const compte = { login: "LDURAND", prenom: "Lucien", nom: "Durand" };
-    expect(defautsMotDePasse("ldurand-2026-ok", compte)).toContain("ni ton login, ni ton prenom, ni ton nom");
-    expect(defautsMotDePasse("Vive LUCIEN et le foot", compte)).toContain("ni ton login, ni ton prenom, ni ton nom");
+    expect(defautsMotDePasse("ldurand-2026-ok", compte)).toContain("ni ton login, ni ton prénom, ni ton nom");
+    expect(defautsMotDePasse("Vive LUCIEN et le foot", compte)).toContain("ni ton login, ni ton prénom, ni ton nom");
   });
 
   it("mot de passe temporaire : aleatoire, lisible, assez long", () => {

@@ -29,7 +29,7 @@ describe("decider : le nouveau modele remplace-t-il l'actif ?", () => {
     expect(decider(true, comparaison(mesure(0.7, 0.4), mesure(0.7, 0.4))).action).toBe("remplace");
     const pire = decider(true, comparaison(mesure(0.7, 0.5), mesure(0.7, 0.4)));
     expect(pire.action).toBe("conserve");
-    expect(pire.raison).toMatch(/moins bien calibrees/);
+    expect(pire.raison).toMatch(/moins bien calibrées/);
   });
 
   it("trop peu de feuilles posterieures : comparaison impossible, l'actif est conserve", () => {

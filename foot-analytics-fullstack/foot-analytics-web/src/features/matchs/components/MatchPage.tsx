@@ -1,25 +1,30 @@
+// src/features/matchs/components/MatchPage.tsx
+//
 // Page detail d'un match. Pour la FMI importee, on dispose des compositions
 // completes des 2 equipes + toute la timeline (cartons, remplacements, blessures).
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import {
-  ArrowLeft, Calendar, Clock, ClipboardCheck, FileText, Goal, MapPin, Radio, Target, User, Users,
-} from "lucide-react";
+import { ClipboardCheck, Radio, Target } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
 import { getOwnClubIdServer } from "@/features/equipes/lib/own-club";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { ordonnerOnze } from "@/features/matchs/lib/onze";
-import { Pitch } from "@/shared/ui/Pitch";
+import { dateLongueFr } from "@/features/matchs/lib/matchs-equipe";
+import { minuteFait, phraseFait } from "@/features/matchs/lib/feuille-terrain";
+import { Carton } from "@/shared/ui/FaitsMatch";
 import { PitchHeatmap } from "@/shared/ui/Charts";
 import { PlanRealise } from "@/features/tactique/components/PlanRealise";
 import type { EvenementMatch } from "@/shared/lib/types";
 
 import { ArbitresMatchBlock } from "./ArbitresMatchBlock";
+import { FeuilleTerrain } from "./FeuilleTerrain";
+import { IconeFait } from "./IconeFait";
 import { MatchActions } from "./MatchActions";
 import { SystemeMatch } from "./SystemeMatch";
 import { libelleFormation } from "@/shared/lib/formation";
+import { LienRetour } from "@/features/shell/components/LienRetour";
 
 /** Un match sans feuille n'a pas de score : le statut remplace le "resultat final". */
 const LIBELLE_STATUT: Record<string, string> = { prevu: "À venir", a_venir: "À venir", reporte: "Reporté", annule: "Annulé" };
@@ -78,15 +83,21 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
   const titulairesDom = ordonnerOnze((m.compoDom ?? []).filter((p: any) => p.titulaire));
   const titulairesExt = ordonnerOnze((m.compoExt ?? []).filter((p: any) => p.titulaire));
 
+  // Seulement ce que le terrain dessine : ces objets partent au navigateur.
+  const clubTerrain = (c: any) => ({ id: c.id, nom: c.nom, couleur: c.couleur, couleur2: c.couleur2 });
+  const titulairesTerrain = (onze: any[]) => onze.map((p) => ({
+    numero: p.numero, nom: p.nom, prenom: p.prenom, capitaine: !!p.capitaine, carton: cartonsParJoueur.get(`${p.nom} ${p.prenom}`),
+  }));
+
   // Arbitre principal : lien vers sa fiche quand la FMI l'a rattache a un arbitre.
   const arbitrePrincipal = (arbitresLiens as any[]).find(
     (l) => l.role === "principal" && l.arbitre?.id,
   )?.arbitre;
 
   // Libelles tolerants aux champs vides (FMI incomplete, match saisi a la main).
-  const dispositif = (f?: string | null) => (f ? ` · ${libelleFormation(f)}` : "");
+  const dispositif = (f?: string | null) => (f ? `, ${libelleFormation(f)}` : "");
   const libelleCompetition = [m.competition, m.poule ? `Poule ${m.poule}` : null]
-    .filter(Boolean).join(" · ") || "—";
+    .filter(Boolean).join(", ") || "—";
 
   // Heatmap ILLUSTRATIVE (matrice fixe, pas calculee depuis les evenements)
   const heatmap = [
@@ -100,13 +111,11 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
   return (
     <div className="space-y-6 fade-up">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/matchs" className="text-xs text-muted hover:text-ink flex items-center gap-1">
-          <ArrowLeft size={12}/> Retour aux matchs
-        </Link>
+        <LienRetour repli="/matchs" libelle="aux matchs" />
         <div className="flex flex-wrap items-center gap-2">
           {/* Un seul point d'entree : « Direct ». Il mene a l'avant-match tant que le onze n'est pas fait, puis au direct, puis a l'apres-match. */}
           {peutNoter && match.droits?.modifier !== false && statut !== "reporte" && statut !== "annule" && (
-            <Link href={`/matchs/${match.id}/direct`} className="btn btn-primary text-xs" data-testid="ouvrir-direct">
+            <Link href={`/matchs/${match.id}/direct`} className="btn btn-primary" data-testid="ouvrir-direct">
               <Radio size={12}/> Direct
             </Link>
           )}
@@ -126,96 +135,56 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
       </div>
 
       {/* En-tete match */}
-      <header className="panel p-4 sm:p-6 relative overflow-hidden">
+      <header className="panel p-5 sm:px-6">
         <h1 className="sr-only">{dom.nom} contre {ext.nom}</h1>
-        <div className="absolute -top-24 -right-24 w-80 h-80 bg-accent/5 rounded-full blur-3xl"/>
-        <div className="relative flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6">
-          <Link href={`/club/${dom.id}`} className="flex items-center gap-3 sm:flex-1 min-w-0 w-full sm:w-auto justify-center sm:justify-start hover:text-accent">
-            <ClubBadge clubId={dom.id} size={64}/>
-            <div>
-              <div className="font-display text-xl font-bold text-ink">{dom.nom}</div>
-              <div className="text-[11px] text-faint uppercase tracking-wider">
-                Recevant{dispositif(m.formationDom)}
-              </div>
-            </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-6">
+          <Link href={`/club/${dom.id}`} className="flex min-w-0 items-center gap-4 hover:text-accent max-sm:flex-col max-sm:gap-2 max-sm:text-center">
+            <ClubBadge clubId={dom.id} size={44}/>
+            <span className="min-w-0 max-w-full">
+              <span className="block font-display text-base font-bold leading-tight text-ink break-words sm:text-[22px]">{dom.nom}</span>
+              <span className="mt-0.5 block text-[13px] text-muted">Recevant{dispositif(m.formationDom)}</span>
+            </span>
           </Link>
-
-          <div className="text-center px-4">
-            <div className="text-[10px] uppercase tracking-[0.18em] text-faint mb-1">
-              {LIBELLE_STATUT[statut] ?? "Résultat final"}
-            </div>
-            <div className="font-display text-5xl sm:text-6xl font-black text-ink tabular-nums leading-none">
-              {LIBELLE_STATUT[statut]
-                ? <span className="text-faint">VS</span>
-                : <>{m.scoreDom}<span className="text-muted mx-3 font-light">–</span>{m.scoreExt}</>}
-            </div>
-            <div className="flex items-center justify-center gap-3 text-[11px] text-muted mt-3">
-              <span className="flex items-center gap-1"><Calendar size={11}/>{m.date}</span>
-              <span className="flex items-center gap-1"><Clock size={11}/>{m.heure}</span>
-            </div>
+          <div className="text-center font-display text-[40px] font-bold leading-none tabular-nums text-ink sm:text-[56px]">
+            {LIBELLE_STATUT[statut]
+              ? <span className="text-xl text-muted sm:text-2xl">{LIBELLE_STATUT[statut]}</span>
+              : <>{m.scoreDom}<span className="mx-2 text-faint sm:mx-3">–</span>{m.scoreExt}</>}
           </div>
-
-          <Link href={`/club/${ext.id}`} className="flex items-center gap-3 sm:flex-1 min-w-0 w-full sm:w-auto justify-center sm:justify-end hover:text-accent">
-            <div className="text-right">
-              <div className="font-display text-xl font-bold text-ink">{ext.nom}</div>
-              <div className="text-[11px] text-faint uppercase tracking-wider">
-                Visiteur{dispositif(m.formationExt)}
-              </div>
-            </div>
-            <ClubBadge clubId={ext.id} size={64}/>
+          <Link href={`/club/${ext.id}`} className="flex min-w-0 items-center justify-end gap-4 text-right hover:text-accent max-sm:flex-col-reverse max-sm:justify-end max-sm:gap-2 max-sm:text-center">
+            <span className="min-w-0 max-w-full">
+              <span className="block font-display text-base font-bold leading-tight text-ink break-words sm:text-[22px]">{ext.nom}</span>
+              <span className="mt-0.5 block text-[13px] text-muted">Visiteur{dispositif(m.formationExt)}</span>
+            </span>
+            <ClubBadge clubId={ext.id} size={44}/>
           </Link>
         </div>
 
-        {/* meta sous le score */}
-        <div className="relative grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-2 mt-5 pt-5 border-t border-line text-xs">
-          <Meta icon={<MapPin size={12}/>} label="Terrain" value={m.terrain ?? "—"}/>
-          <Meta icon={<User size={12}/>} label="Arbitre" value={
+        {/* La feuille en une ligne, sous le score */}
+        <dl className="mt-5 flex flex-wrap gap-x-7 gap-y-2 border-t border-line pt-4 text-sm">
+          <Meta label="Date" value={[dateLongueFr(m.date), m.heure].filter(Boolean).join(", ") || "—"}/>
+          <Meta label="Terrain" value={m.terrain ?? "—"}/>
+          <Meta label="Arbitre" value={
             arbitrePrincipal
               ? <Link href={`/arbitres/${arbitrePrincipal.id}`} className="hover:text-accent">{m.arbitre ?? arbitrePrincipal.nom}</Link>
               : (m.arbitre ?? "—")
           }/>
-          <Meta icon={<FileText size={12}/>} label="N° FMI" value={m.numeroFmi ?? "—"}/>
-          <Meta icon={<span className="text-accent">●</span>} label="Compétition" value={libelleCompetition}/>
-        </div>
+          <Meta label="N° FMI" value={m.numeroFmi ?? "—"}/>
+          <Meta label="Compétition" value={libelleCompetition}/>
+        </dl>
       </header>
 
-      {/* Compositions sur terrain */}
-      <section className="grid grid-cols-12 gap-4">
-        <div className="col-span-12 md:col-span-6">
-          <Pitch
-            formation={m.formationDom}
-            joueurs={titulairesDom.map((p: any) => ({
-              numero: p.numero,
-              nom: p.nom,
-              capitaine: p.capitaine,
-              carton: cartonsParJoueur.get(`${p.nom} ${p.prenom}`),
-            }))}
-            titre={`${dom.nom} · titulaires`}
-            couleur="rgb(var(--accent))"
-            oriente="haut"
-          />
-        </div>
-        <div className="col-span-12 md:col-span-6">
-          <Pitch
-            formation={m.formationExt}
-            joueurs={titulairesExt.map((p: any) => ({
-              numero: p.numero,
-              nom: p.nom,
-              capitaine: p.capitaine,
-              carton: cartonsParJoueur.get(`${p.nom} ${p.prenom}`),
-            }))}
-            titre={`${ext.nom} · titulaires`}
-            couleur="rgb(var(--sky))"
-            oriente="bas"
-          />
-        </div>
-      </section>
+      {/* Le fil du match et les deux onze sur un seul terrain */}
+      <FeuilleTerrain
+        dom={{ club: clubTerrain(dom), formation: m.formationDom || null, titulaires: titulairesTerrain(titulairesDom) }}
+        ext={{ club: clubTerrain(ext), formation: m.formationExt || null, titulaires: titulairesTerrain(titulairesExt) }}
+        evenements={m.evenements ?? []}
+      />
 
       {/* Systemes de jeu : saisie du staff (la FMI n'en contient pas), base de la prediction du systeme adverse */}
       {statut === "joue" && (
-        <section className="panel p-4" aria-labelledby="systemes-match">
+        <section className="panel p-5" aria-labelledby="systemes-match">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 id="systemes-match" className="h-section">Systèmes de jeu</h2>
+            <h2 id="systemes-match" className="font-display text-xl font-bold text-ink">Systèmes de jeu</h2>
             <span className="text-[11px] text-faint">
               renseignés par le staff : la feuille de match n'en contient pas. Ils servent à prédire le système du prochain adversaire.
               {verrouille && " Sur ce match, tu peux renseigner un système vide ; un système déjà saisi ne se corrige que depuis un club du match."}
@@ -232,7 +201,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
       {planRealise?.etat === "ok" && (
         <section className="panel p-5" aria-labelledby="plan-realise">
           <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 id="plan-realise" className="h-section flex items-center gap-2"><ClipboardCheck size={11} className="text-accent"/>Plan contre réalisé</h2>
+            <h2 id="plan-realise" className="font-display text-xl font-bold text-ink">Plan contre réalisé</h2>
             <span className="text-[11px] text-faint">le onze préparé dans l'onglet Tactique, compare à la feuille de match</span>
           </div>
           <PlanRealise donnees={planRealise} />
@@ -254,14 +223,14 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
       {/* Timeline + heatmap */}
       <section className="grid grid-cols-12 items-start gap-4">
         <div className="col-span-12 lg:col-span-7 panel p-5">
-          <div className="h-section mb-3">Chronologie du match</div>
+          <h2 className="mb-2 font-display text-xl font-bold text-ink">Chronologie du match</h2>
           <Timeline events={m.evenements ?? []} domNom={dom.abbr} extNom={ext.abbr}/>
         </div>
         <div className="col-span-12 lg:col-span-5 panel p-5">
-          <div className="h-section mb-3 flex items-center gap-2">
-            Heatmap pression · zones du terrain
+          <h2 className="mb-3 flex flex-wrap items-center gap-2 font-display text-xl font-bold text-ink">
+            Heatmap pression, zones du terrain
             <span className="badge badge-amber">Illustratif</span>
-          </div>
+          </h2>
           <div className="mx-auto max-w-[320px]"><PitchHeatmap matrix={heatmap}/></div>
           <p className="text-[11px] text-muted mt-2">
             Données illustratives : cette carte n'est pas calculée à partir du
@@ -285,9 +254,7 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
       {/* Encadrement : educateurs / dirigeants releves sur la FMI */}
       {(staffLiens as any[]).length > 0 && (
         <section className="panel p-5">
-          <div className="h-section mb-3 flex items-center gap-2">
-            <Users size={11} className="text-accent"/> Encadrement
-          </div>
+          <h2 className="mb-3 font-display text-xl font-bold text-ink">Encadrement</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {([["dom", dom], ["ext", ext]] as const).map(([cote, club]) => (
               <div key={cote}>
@@ -312,12 +279,11 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
 }
 
 /* ---- sous-composants ---- */
-function Meta({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
+function Meta({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-2 text-muted min-w-0">
-      <span className="text-faint mt-0.5 shrink-0">{icon}</span>
-      <span className="text-faint uppercase tracking-wider text-[10px] mt-0.5 shrink-0">{label}</span>
-      <span className="text-ink min-w-0 break-words">{value}</span>
+    <div className="flex min-w-0 gap-1.5">
+      <dt className="shrink-0 text-muted">{label}</dt>
+      <dd className="min-w-0 break-words text-ink">{value}</dd>
     </div>
   );
 }
@@ -326,7 +292,7 @@ function BancCard({ club, compo, cartons }: any) {
     <div className="col-span-12 md:col-span-6 panel p-4 sm:p-5">
       <div className="flex items-center gap-2 mb-3">
         <ClubBadge clubId={club.id} size={20}/>
-        <div className="h-section">Banc · {club.abbr}</div>
+        <h2 className="font-display text-xl font-bold text-ink">Banc, {club.nom}</h2>
       </div>
       <div className="flex flex-wrap gap-2">
         {compo.map((p: any) => {
@@ -334,12 +300,7 @@ function BancCard({ club, compo, cartons }: any) {
           return (
             <span key={p.numero} className="badge inline-flex items-center gap-1.5">
               #{p.numero} {p.nom}
-              {carton === "jaune" && (
-                <span className="inline-block w-[6px] h-[9px] bg-amber rounded-[1px]"/>
-              )}
-              {carton === "rouge" && (
-                <span className="inline-block w-[6px] h-[9px] bg-danger rounded-[1px]"/>
-              )}
+              {carton && <Carton couleur={carton} libelle={`Carton ${carton}`} className="!h-[11px] !w-2" />}
             </span>
           );
         })}
@@ -364,7 +325,7 @@ function CompoTable({ club, compo, joueurs, cartons }: any) {
     <div className="col-span-12 md:col-span-6 panel p-5">
       <div className="flex items-center gap-2 mb-3">
         <ClubBadge clubId={club.id} size={20}/>
-        <div className="h-section">Composition · {club.nom}</div>
+        <h2 className="font-display text-xl font-bold text-ink">Composition, {club.nom}</h2>
       </div>
       <table className="table-fm table-fm-compact">
         <thead>
@@ -386,15 +347,7 @@ function CompoTable({ club, compo, joueurs, cartons }: any) {
                     ) : (
                       <>{p.prenom} {p.nom}</>
                     )}
-                    {/* Icone carton : petit rectangle vertical jaune ou rouge */}
-                    {carton === "jaune" && (
-                      <span className="inline-block w-[7px] h-[10px] bg-amber rounded-[1px]"
-                        title="Carton jaune"/>
-                    )}
-                    {carton === "rouge" && (
-                      <span className="inline-block w-[7px] h-[10px] bg-danger rounded-[1px]"
-                        title="Carton rouge"/>
-                    )}
+                    {carton && <Carton couleur={carton} libelle={`Carton ${carton}`} />}
                     {p.capitaine && <span className="ml-1 badge badge-amber">C</span>}
                   </span>
                 </td>
@@ -419,57 +372,20 @@ function Timeline({ events, domNom, extNom }: { events: EvenementMatch[]; domNom
   const tries = [...events].sort(
     (a, b) => (a.minute ?? 0) - (b.minute ?? 0) || (a.arret ?? 0) - (b.arret ?? 0),
   );
+  if (tries.length === 0) return <p className="py-4 text-sm text-muted">Aucun fait relevé sur la feuille.</p>;
   return (
-    <ul className="space-y-3">
-      {tries.map((e, i) => {
-        const m = `${e.minute ?? "?"}${e.arret ? `+${e.arret}` : ""}'`;
-        let icon: React.ReactNode = null;
-        let color = "text-muted";
-        let title = "";
-        if (e.type === "carton") {
-          icon = <span className={`w-2.5 h-3.5 rounded-sm ${e.sousType === "rouge" ? "bg-danger" : "bg-amber"}`}/>;
-          color = e.sousType === "rouge" ? "text-danger" : "text-amber";
-          title = `Carton ${e.sousType} · ${e.joueur}`;
-        } else if (e.type === "carton_staff") {
-          // Carton de l'entraineur ou d'un dirigeant : affiche, mais jamais compte comme un carton de joueur.
-          icon = <span className={`w-2.5 h-3.5 rounded-sm border ${e.sousType === "rouge" ? "border-danger" : "border-amber"}`}/>;
-          color = e.sousType === "rouge" ? "text-danger" : "text-amber";
-          title = `Carton ${e.sousType} · banc · ${e.joueur}`;
-        } else if (e.type === "carton_vert") {
-          icon = <span className="w-2.5 h-3.5 rounded-sm bg-win"/>;
-          color = "text-win";
-          title = `Carton vert (fair-play) · ${e.joueur}`;
-        } else if (e.type === "remplacement") {
-          icon = <span className="inline-block text-sky">⇆</span>;
-          color = "text-sky";
-          title = `${e.joueur} → ${e.joueur2}`;
-        } else if (e.type === "blessure") {
-          icon = <span className="inline-block text-danger">+</span>;
-          color = "text-danger";
-          title = `Blessure · ${e.joueur} (${e.sousType})`;
-        } else if (e.type === "but") {
-          icon = <Goal size={14} className="text-accent"/>;
-          color = "text-accent";
-          title = `BUT · ${e.joueur}`;
-        }
-        return (
-          <li key={i} className="flex items-center gap-4">
-            <div className="w-12 text-right font-mono text-xs text-faint">{m}</div>
-            <div className={`w-6 flex justify-center ${color}`}>{icon}</div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-faint">
-                  {e.equipe === "dom" ? domNom : extNom}
-                </span>
-                <span className="text-sm text-ink">{title}</span>
-              </div>
-              {e.motif && (
-                <div className="text-[11px] text-muted italic mt-0.5">"{e.motif}"</div>
-              )}
-            </div>
-          </li>
-        );
-      })}
+    <ul className="divide-y divide-line">
+      {tries.map((e, i) => (
+        <li key={i} className="flex items-start gap-3 py-2.5">
+          <span className="w-12 shrink-0 text-sm tabular-nums text-muted">{minuteFait(e)}</span>
+          <span className="flex h-5 w-6 shrink-0 items-center justify-center"><IconeFait fait={e} /></span>
+          <span className="min-w-0 flex-1 text-sm">
+            <span className="text-ink">{phraseFait(e)}</span>
+            {e.motif && <span className="block text-[13px] text-muted">{e.motif}</span>}
+          </span>
+          <span className="shrink-0 text-[13px] text-muted">{e.equipe === "dom" ? domNom : extNom}</span>
+        </li>
+      ))}
     </ul>
   );
 }

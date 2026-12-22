@@ -135,14 +135,15 @@ describe("statutMutationDeduit", () => {
     expect(statutMutationDeduit({ ...base, actuel: "Pas mutation", saisi: true, changement: "club_different" })).toBe("Pas mutation");
   });
 
-  it("parcours insuffisant : la valeur en place, sinon la valeur par defaut", () => {
-    expect(statutMutationDeduit({ parDefaut: "Pas mutation", actuel: null, saisi: false, changement: "inconnu" })).toBe("Pas mutation");
-    expect(statutMutationDeduit({ parDefaut: "Pas mutation", actuel: "Non connu", saisi: false, changement: "inconnu" })).toBe(
+  it("parcours insuffisant : Non connu par defaut, meme sur un Pas mutation non saisi ; seule une saisie du staff est gardee", () => {
+    expect(statutMutationDeduit({ parDefaut: "Non connu", actuel: null, saisi: false, changement: "inconnu" })).toBe("Non connu");
+    expect(statutMutationDeduit({ parDefaut: "Non connu", actuel: "Non connu", saisi: false, changement: "inconnu" })).toBe("Non connu");
+    expect(statutMutationDeduit({ parDefaut: "Non connu", actuel: "Pas mutation", saisi: false, changement: "inconnu" })).toBe("Non connu");
+    expect(statutMutationDeduit({ parDefaut: "Non connu", actuel: "Pas mutation", saisi: true, changement: "inconnu" })).toBe(
       "Pas mutation",
     );
-    expect(statutMutationDeduit({ parDefaut: "Non connu", actuel: "Non connu", saisi: false, changement: "inconnu" })).toBe("Non connu");
-    expect(statutMutationDeduit({ parDefaut: "Non connu", actuel: "Pas mutation", saisi: false, changement: "inconnu" })).toBe(
-      "Pas mutation",
+    expect(statutMutationDeduit({ parDefaut: "Non connu", actuel: "Mutation hors delai", saisi: true, changement: "inconnu" })).toBe(
+      "Mutation hors delai",
     );
   });
 

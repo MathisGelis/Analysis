@@ -1,8 +1,11 @@
+// src/features/analyse/components/DisciplineCard.tsx
+//
 // Cartons : total, rythme par match (recent contre avant) et repartition par tranche de
 // 15 minutes quand la feuille de match donne la minute.
 
 import type { Tendances } from "@/features/analyse/lib/analyse-types";
 import { decimal } from "@/features/analyse/lib/tendances-format";
+import { NbCartons } from "@/shared/ui/FaitsMatch";
 
 const TRANCHES = ["0-15", "16-30", "31-45", "46-60", "61-75", "76-90+"];
 
@@ -12,28 +15,24 @@ export function DisciplineCard({
   const max = Math.max(...d.parTranche, 1);
   return (
     <div className={large ? "grid grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" : "space-y-4"}>
-      <div className="grid grid-cols-3 gap-3">
-        <div className="stat-tile !p-3">
-          <div className="stat-label">Jaunes</div>
-          <div className="mt-1 font-display text-2xl font-bold tabular-nums text-amber">{d.jaunes}</div>
-          <div className="text-[11px] text-faint">{decimal(d.jaunesParMatch)} / match</div>
-        </div>
-        <div className="stat-tile !p-3">
-          <div className="stat-label">Rouges</div>
-          <div className="mt-1 font-display text-2xl font-bold tabular-nums text-danger">{d.rouges}</div>
-          <div className="text-[11px] text-faint">sur {matchs} matchs</div>
-        </div>
-        <div className="stat-tile !p-3">
-          <div className="stat-label">Rythme</div>
-          <div className="mt-1 font-display text-2xl font-bold tabular-nums text-ink">{decimal(d.recentJaunesParMatch)}</div>
-          <div className="text-[11px] text-faint">récent, contre {decimal(d.avantJaunesParMatch)}</div>
-        </div>
-      </div>
+      <dl className="grid grid-cols-3 divide-x divide-line">
+        {[
+          { label: "Jaunes", valeur: <NbCartons couleur="jaune" n={d.jaunes} zero />, note: `${decimal(d.jaunesParMatch)} par match` },
+          { label: "Rouges", valeur: <NbCartons couleur="rouge" n={d.rouges} zero />, note: `sur ${matchs} matchs` },
+          { label: "Rythme", valeur: decimal(d.recentJaunesParMatch), note: `récent, contre ${decimal(d.avantJaunesParMatch)}` },
+        ].map((c) => (
+          <div key={c.label} className="px-4 first:pl-0 last:pr-0">
+            <dt className="text-sm text-muted">{c.label}</dt>
+            <dd className="mt-0.5 font-display text-2xl font-bold tabular-nums text-ink">{c.valeur}</dd>
+            <dd className="text-[13px] leading-snug text-muted">{c.note}</dd>
+          </div>
+        ))}
+      </dl>
 
       {d.cartonsAvecMinute >= 5 ? (
         <div>
           <div className="mb-2 flex items-baseline justify-between">
-            <span className="h-section">Par tranche de 15 minutes</span>
+            <span className="text-sm text-muted">Par tranche de 15 minutes</span>
             {d.partFinDeMatch !== null && (
               <span className="text-[11px] text-muted">{Math.round(d.partFinDeMatch * 100)} % après la 75e</span>
             )}
@@ -50,7 +49,7 @@ export function DisciplineCard({
           </div>
         </div>
       ) : (
-        <p className="text-xs text-faint">Les feuilles ne donnent pas assez de minutes de cartons pour les repartir par tranche.</p>
+        <p className="text-xs text-faint">Les feuilles ne donnent pas assez de minutes de cartons pour les répartir par tranche.</p>
       )}
     </div>
   );

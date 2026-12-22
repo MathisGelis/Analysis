@@ -7,17 +7,19 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Pencil, Plus, Save, Search, Trash2, Users, X } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
+import { Maillot } from "@/features/clubs/components/Maillot";
 import { useOwnClubId } from "@/features/equipes/lib/own-club-context";
 import { useOwnEquipe } from "@/features/equipes/lib/own-equipe-context";
 import { Modal } from "@/shared/ui/Modal";
 import { EtatVide } from "@/shared/ui/EtatVide";
+import { Segments } from "@/shared/ui/Segments";
 import { Select } from "@/shared/ui/Select";
 import { optionsSimples } from "@/shared/lib/selecteur";
 import type { Joueur } from "@/shared/lib/types";
 import { debug } from "@/shared/lib/debug";
 import { STATUTS_MUTATION } from "@/features/tactique/lib/mutations";
 import { useFeedback } from "@/shared/lib/feedback-context";
-import { COLONNES_VUE, lireVue, VUE_PAR_DEFAUT, VUES_EFFECTIF, type VueEffectif } from "@/features/joueurs/lib/vues-effectif";
+import { COLONNES_VUE, lireVue, VUE_PAR_DEFAUT, VUES_EFFECTIF, type BlessureEffectif, type VueEffectif } from "@/features/joueurs/lib/vues-effectif";
 import { COLONNES_TRI, sensParDefaut, trierEffectif, type CleTri, type Sens } from "@/features/joueurs/lib/tri-effectif";
 
 import { JoueurAddModal } from "./JoueurAddModal";
@@ -40,12 +42,20 @@ export default function EffectifPage() {
   const [posteFilter, setPosteFilter] = useState("TOUS");
   const [vue, setVue] = useState<VueEffectif>(VUE_PAR_DEFAUT);
   useEffect(() => { try { setVue(lireVue(localStorage.getItem("fa.vue.effectif"))); } catch { /* stockage indisponible */ } }, []);
-  const changerVue = (v: string) => {
-    const choisie = lireVue(v);
+  const changerVue = (choisie: VueEffectif) => {
     setVue(choisie);
     try { localStorage.setItem("fa.vue.effectif", choisie); } catch { /* facultatif */ }
   };
   const ids = COLONNES_VUE[vue];
+  // Les blessures ne sont lues que pour la vue qui les montre : chaque lecture medicale est tracee cote API.
+  const [blessures, setBlessures] = useState<BlessureEffectif[] | null>(null);
+  const avecEtat = ids.includes("etat");
+  useEffect(() => {
+    if (!avecEtat || blessures) return;
+    let annule = false;
+    api.blessures().then((b) => { if (!annule) setBlessures(b); }).catch(() => { /* la colonne garde ses tirets */ });
+    return () => { annule = true; };
+  }, [avecEtat, blessures]);
   const [tri, setTri] = useState<{ cle: CleTri; sens: Sens }>({ cle: "matchs", sens: "desc" });
   const [edit, setEdit] = useState<Joueur | null>(null);
   const [creating, setCreating] = useState(false);
@@ -134,24 +144,28 @@ export default function EffectifPage() {
 
   return (
     <div className="space-y-6 fade-up">
-      <header className="flex items-end justify-between flex-wrap gap-3">
-        <div>
-          <div className="h-section">{equipeNom || "Aucune équipe sélectionnée"}</div>
-          <h1 className="font-display text-2xl font-bold text-ink">
-            Effectif <span className="text-muted font-light">({data.length})</span>
-          </h1>
+      <header className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="font-display text-2xl font-bold text-ink">Effectif</h1>
+            <div className="h-section mt-1">
+              {equipeNom ? `${data.length} joueur${data.length > 1 ? "s" : ""}, ${equipeNom}` : "Aucune équipe sélectionnée"}
+            </div>
+          </div>
+          <button className="btn btn-primary" onClick={()=>setCreating(true)}>
+            <Plus size={14}/> Ajouter
+          </button>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-line bg-panel">
-            <Search size={13} className="text-faint"/>
+        <div className="flex flex-wrap items-center gap-2">
+          <Segments options={VUES_EFFECTIF} valeur={vue} onChange={changerVue} label="Vue de l'effectif" className="mr-auto" />
+          <div className="flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-1.5">
+            <Search size={13} className="text-faint" aria-hidden />
             <input
               value={q} onChange={(e)=>setQ(e.target.value)}
-              placeholder="Filtrer par nom"
-              className="bg-transparent outline-none text-sm w-44 placeholder:text-faint"
+              placeholder="Filtrer par nom" aria-label="Filtrer par nom"
+              className="w-36 bg-transparent text-sm outline-none placeholder:text-faint"
             />
           </div>
-          <Select valeur={vue} onChange={changerVue} className="btn" ariaLabel="Vue de l'effectif" recherche={false}
-            options={VUES_EFFECTIF.map((v) => ({ valeur: v.id, libelle: `Vue · ${v.libelle}` }))}/>
           <Select valeur={posteFilter} onChange={setPosteFilter} className="btn" ariaLabel="Filtrer par poste" options={OPTIONS_POSTES_FILTRE} recherche={false}/>
           <div className="flex items-center gap-1">
             <Select valeur={tri.cle} onChange={(v)=>{ const cle = v as CleTri; setTri({ cle, sens: sensParDefaut(cle) }); }}
@@ -162,9 +176,6 @@ export default function EffectifPage() {
               {tri.sens === "asc" ? <ArrowUp size={14}/> : <ArrowDown size={14}/>}
             </button>
           </div>
-          <button className="btn btn-primary" onClick={()=>setCreating(true)}>
-            <Plus size={14}/> Ajouter
-          </button>
         </div>
       </header>
 
@@ -189,9 +200,10 @@ export default function EffectifPage() {
             />
           )
         ) : (
-        <table className="table-fm table-dense">
+        <table className="table-fm table-dense table-compact">
           <thead>
             <tr>
+              <ThTri cle="numero" tri={tri} onTri={trierPar} titre="Numéro le plus porté cette saison">N°</ThTri>
               <ThTri cle="nom" tri={tri} onTri={trierPar}>Joueur</ThTri>
               {ids.map((id) => {
                 const c = COLONNES[id];
@@ -206,24 +218,18 @@ export default function EffectifPage() {
           <tbody>
             {data.map((j)=>(
               <tr key={j.id}>
+                <td className="w-12 sm:w-16">
+                  <Maillot clubId={j.clubId} numero={j.numeroFavori ?? null} gardien={j.poste === "GB"} />
+                </td>
                 <td>
-                  <div className="flex items-center gap-2 sm:gap-3">
-                    <span className="grid h-7 w-7 shrink-0 max-sm:hidden sm:h-8 sm:w-8 place-items-center rounded-lg bg-panel3 font-display text-sm font-bold text-muted"
-                      title="Numéro le plus porté cette saison">{j.numeroFavori ?? "—"}</span>
-                    <div className="min-w-0 max-w-[9rem] sm:max-w-[13rem]">
-                      <Link href={`/joueur/${j.id}`} className="font-semibold leading-snug text-ink transition-colors hover:text-accent">
-                        {j.prenom} {j.nom}
-                      </Link>
-                      {j.typeDiscipline && (
-                        <div className="mt-0.5"><span className="badge badge-danger !px-1.5 !py-0 text-[10px]!">{j.typeDiscipline}</span></div>
-                      )}
-                    </div>
-                  </div>
+                  <Link href={`/joueur/${j.id}`} className="font-semibold leading-snug text-ink transition-colors hover:text-accent">
+                    {j.prenom} {j.nom}
+                  </Link>
                 </td>
                 {ids.map((id) => {
                   const c = COLONNES[id];
                   const masque = vue === "general" ? c.masque ?? "" : "";
-                  return <td key={id} className={`${c.align ?? ""} ${c.classe ?? ""} ${masque}`}>{c.cell(j, { patchStat })}</td>;
+                  return <td key={id} className={`${c.align ?? ""} ${c.classe ?? ""} ${masque}`}>{c.cell(j, { patchStat, blessures })}</td>;
                 })}
                 <td className="col-fixe">
                   <div className="flex items-center gap-1 justify-end">
@@ -310,7 +316,7 @@ function ThTri({
   return (
     <th className={className} aria-sort={actif ? (tri.sens === "asc" ? "ascending" : "descending") : "none"}>
       <button type="button" onClick={() => onTri(cle)}
-        className={`group inline-flex items-center gap-1 uppercase tracking-[inherit] transition-colors hover:text-ink ${actif ? "text-ink" : ""}`}
+        className={`group inline-flex items-center gap-1 whitespace-nowrap uppercase tracking-[inherit] transition-colors hover:text-ink ${actif ? "text-ink" : ""}`}
         title={titre ? `${titre} (cliquer pour trier)` : `Trier par ${libelle.toLowerCase()}`}>
         {children}
         {actif
@@ -331,7 +337,7 @@ function JoueurForm({
     prenom: joueur?.prenom ?? "",
     poste: joueur?.poste ?? "MIL",
     numeroFavori: joueur?.numeroFavori ?? undefined,
-    statutMutation: joueur?.statutMutation ?? "Pas mutation",
+    statutMutation: joueur?.statutMutation ?? "Non connu",
     commentaire: joueur?.commentaire ?? "",
   });
   const [saving, setSaving] = useState(false);

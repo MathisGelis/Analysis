@@ -12,18 +12,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  AlertTriangle, CalendarClock, Eraser, Info, Plus, Save, Sparkles, X,
+  AlertTriangle, Eraser, Info, Plus, Save, Sparkles, X,
 } from "lucide-react";
 
 import { api, ApiError } from "@/shared/lib/api";
 import { useOwnEquipe } from "@/features/equipes/lib/own-equipe-context";
 import { useFeedback } from "@/shared/lib/feedback-context";
 import { useClub } from "@/features/clubs/lib/clubs-context";
-import { prochainMatch, resultatsDeLEquipe } from "@/features/matchs/lib/matchs-equipe";
+import { prochainMatch, resultatsDeLEquipe, dateLongueFr } from "@/features/matchs/lib/matchs-equipe";
 import { dispositifAffiche } from "@/features/analyse/lib/dispositif-equipe";
 import {
   changerDispositif, FORMATION_DEFAUT, formationDeDepart, formationsProposees, ligneDuPoste, MAX_REMPLACANTS, NB_TITULAIRES,
-  nettoyerComposition, optionsJoueurs, slotsDeFormation, suggererOnze, vigilances, parseFormation,
+  nettoyerComposition, optionsJoueurs, slotsDeFormation, messageSuggestion, suggererOnze, vigilances, parseFormation,
   type JoueurTactique,
 } from "@/features/tactique/lib/composition";
 import { bilanMutations, categorieMutation, SIGLE_CATEGORIE } from "@/features/tactique/lib/mutations";
@@ -31,7 +31,6 @@ import type { TactiquePlan } from "@/shared/lib/types";
 import { Pitch, type JoueurTerrain } from "@/shared/ui/Pitch";
 import { SaisonGuard, useLectureSeule } from "@/features/saisons/components/SaisonGuard";
 import { Select } from "@/shared/ui/Select";
-import { optionsSimples } from "@/shared/lib/selecteur";
 import { FatigueBar } from "@/features/joueurs/components/FatigueBar";
 
 import { RegleMutations } from "./RegleMutations";
@@ -39,6 +38,8 @@ import { SelecteurJoueur } from "./SelecteurJoueur";
 import { DernierPlanRealise } from "./DernierPlanRealise";
 import { libelleFormation } from "@/shared/lib/formation";
 import { AvertissementSante } from "@/shared/ui/AvertissementSante";
+import { useOwnClubId } from "@/features/equipes/lib/own-club-context";
+import { encreSur, identiteClub } from "@/features/clubs/lib/club-identite";
 
 export default function Tactique() {
   return (
@@ -54,6 +55,8 @@ interface ProchainMatch { id: string; date: string; domicile: boolean; adversair
 function TactiqueContent() {
   const lectureSeule = useLectureSeule();
   const { equipeId, saisonId } = useOwnEquipe();
+  const monClub = useClub(useOwnClubId());
+  const couleurClub = monClub ? identiteClub(monClub).couleurPerso ?? undefined : undefined;
   const { notifier, confirmer } = useFeedback();
 
   const [chargement, setChargement] = useState(true);
@@ -225,10 +228,7 @@ function TactiqueContent() {
     setRemplacants(s.remplacants);
     setCapitaineId(null);
     setErreurRegle(null);
-    const regle = s.ecartes.filter((e) => e.raison === "regle des mutes").length;
-    const indispo = s.ecartes.filter((e) => e.raison === "indisponible").length;
-    const details = [indispo ? `${indispo} indisponible${indispo > 1 ? "s" : ""} ecarte${indispo > 1 ? "s" : ""}` : null, regle ? `${regle} ecarte${regle > 1 ? "s" : ""} par la règle des mutés` : null].filter(Boolean);
-    notifier.info(`Onze suggéré d'après le temps de jeu, la note et la fraîcheur${details.length ? ` (${details.join(", ")})` : ""}.`);
+    notifier.info(messageSuggestion(s.ecartes));
   }
   async function vider() {
     if (groupe.length > 0 && !(await confirmer({ titre: "Vider la composition ?", message: "Les titulaires et les remplaçants sont retirés (rien n'est supprimé tant que tu n'enregistres pas).", libelleConfirmer: "Vider" }))) return;
@@ -255,7 +255,7 @@ function TactiqueContent() {
         setErreurRegle(corps.violations ?? [corps.message]);
         notifier.erreur(corps.message);
       } else {
-        notifier.erreur(corps?.message ? String(corps.message) : "Enregistrement impossible. Reessaie dans un instant.");
+        notifier.erreur(corps?.message ? String(corps.message) : "Enregistrement impossible. Réessaie dans un instant.");
       }
     } finally {
       setSauvegarde(false);
@@ -298,8 +298,8 @@ function TactiqueContent() {
     <div className="space-y-6 fade-up">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-          <div className="h-section">Plan de jeu{equipeNom ? ` · ${equipeNom}` : ""}</div>
           <h1 className="font-display text-2xl font-bold text-ink">Tactique</h1>
+          <p className="mt-1 text-sm text-muted">Plan de jeu{equipeNom ? ` · ${equipeNom}` : ""}</p>
           <ProchainMatchPuce prochain={prochain} />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -324,34 +324,59 @@ function TactiqueContent() {
       </p>
 
       <section className="grid grid-cols-12 gap-4">
-        {/* Terrain */}
+        {/* Terrain, vigilances */}
         <div className="col-span-12 space-y-4 lg:col-span-7">
-          <Pitch formation={formation} joueurs={terrain} libellesPostes={slots.map((s) => s.libelle)}
+          <Pitch large formation={formation} joueurs={terrain} libellesPostes={slots.map((s) => s.libelle)}
             onSelectionne={lectureSeule ? undefined : choisirPoste} indexSelectionne={poste}
-            titre={`Composition · ${formation}`} oriente="bas" />
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[11px] text-faint">
+            titre="Composition" oriente="bas"
+            couleur={couleurClub} encre={couleurClub ? encreSur(couleurClub) : undefined} />
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[13px] text-muted">
             <span className="flex items-center gap-1.5"><span className="rounded-full bg-amber px-1.5 text-[9px] font-extrabold text-[rgb(var(--bg))]">M</span> Muté</span>
             <span className="flex items-center gap-1.5"><span className="rounded-full bg-danger px-1.5 text-[9px] font-extrabold text-[rgb(var(--bg))]">HD</span> Muté hors délai</span>
             <span>Clique un poste pour le choisir.</span>
           </div>
+
+          <section className="panel p-5" aria-labelledby="vigilances">
+            <h2 id="vigilances" className="titre-bloc mb-3">Points de vigilance</h2>
+            {alertes.length === 0 ? (
+              <p className="text-sm text-muted">Rien à signaler : onze complet, joueurs disponibles et reposés.</p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {alertes.map((a) => (
+                  <li key={a.texte} className={`flex items-start gap-2 py-2.5 text-sm first:pt-0 ${a.niveau === "alerte" ? "text-danger" : "text-muted"}`}>
+                    {a.niveau === "alerte" ? <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden /> : <Info size={14} className="mt-0.5 shrink-0 text-faint" aria-hidden />}
+                    {a.texte}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <label className="mt-4 block text-xs text-muted">
+              <span className="mb-1 block text-sm text-muted">Consignes</span>
+              <textarea className="inp w-full resize-y text-xs" rows={3} maxLength={600} value={notes} disabled={lectureSeule}
+                onChange={(e) => setNotes(e.target.value)} placeholder="Coups de pied arrêtés, pressing, joueur à surveiller..." />
+              <AvertissementSante texte={notes} className="mt-1" />
+            </label>
+          </section>
+
+          {equipeId && <DernierPlanRealise equipeId={equipeId} />}
         </div>
 
-        {/* Regle, onze, banc, vigilances */}
+        {/* Regle, onze, banc */}
         <div className="col-span-12 space-y-4 lg:col-span-5">
           <RegleMutations bilan={bilan} effectifTotal={joueurs.length} />
           {erreurRegle && (
             <p role="alert" className="flex items-start gap-2 rounded-xl border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger">
               <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden />
-              Le serveur a refuse cette composition : {erreurRegle.join(" ")}
+              Le serveur a refusé cette composition : {erreurRegle.join(" ")}
             </p>
           )}
 
           <section className="panel p-5" aria-labelledby="onze-depart">
             <div className="mb-3 flex items-center justify-between">
-              <h2 id="onze-depart" className="h-section">11 de départ</h2>
-              <span className="badge badge-accent" data-testid="nb-titulaires">{titulaires.filter(Boolean).length}/{NB_TITULAIRES}</span>
+              <h2 id="onze-depart" className="titre-bloc">11 de départ</h2>
+              <span className="text-sm tabular-nums text-muted" data-testid="nb-titulaires">{titulaires.filter(Boolean).length}/{NB_TITULAIRES}</span>
             </div>
-            <ol className="space-y-2">
+            <ol className="divide-y divide-line">
               {slots.map((slot) => {
                 const courant = titulaires[slot.index];
                 const j = courant ? parId.get(courant) : null;
@@ -361,8 +386,8 @@ function TactiqueContent() {
                 const horsLigne = !!j && ligneDuPoste(j.poste) !== null && ligneDuPoste(j.poste) !== slot.ligne;
                 return (
                   <li key={slot.index}
-                    className={`flex items-center gap-2 rounded-lg ${poste === slot.index ? "bg-accent/10 ring-1 ring-accent/40" : ""}`}>
-                    <span className="badge w-14 shrink-0 justify-center" title={horsLigne ? "Hors de sa ligne" : undefined}>{slot.libelle}</span>
+                    className={`flex items-center gap-2 py-1.5 first:pt-0 ${poste === slot.index ? "bg-accent/10" : ""}`}>
+                    <span className={`w-14 shrink-0 text-sm ${horsLigne ? "text-amber" : "text-muted"}`} title={horsLigne ? "Hors de sa ligne" : undefined}>{slot.libelle}</span>
                     <SelecteurJoueur ref={(el) => { selects.current[slot.index] = el; }}
                       ariaLabel={`Joueur pour le poste ${slot.libelle}`} valeur={courant ?? ""} options={options}
                       groupePoste={slot.ligne} vide="— Vide —" disabled={lectureSeule}
@@ -373,7 +398,7 @@ function TactiqueContent() {
               })}
             </ol>
             <label className="mt-4 flex items-center gap-2 text-xs text-muted">
-              <span className="w-14 shrink-0 text-[11px] uppercase tracking-wider text-faint">Capitaine</span>
+              <span className="w-14 shrink-0 text-sm text-muted">Capitaine</span>
               <Select className="inp min-w-0 flex-1 text-xs" valeur={capitaineId ?? ""} disabled={lectureSeule} ariaLabel="Capitaine"
                 onChange={(v) => setCapitaineId(v || null)}
                 options={[
@@ -388,20 +413,20 @@ function TactiqueContent() {
 
           <section className="panel p-5" aria-labelledby="remplacants">
             <div className="mb-3 flex items-center justify-between">
-              <h2 id="remplacants" className="h-section">Remplaçants</h2>
-              <span className="badge" data-testid="nb-remplacants">{remplacants.length}/{MAX_REMPLACANTS}</span>
+              <h2 id="remplacants" className="titre-bloc">Remplaçants</h2>
+              <span className="text-sm tabular-nums text-muted" data-testid="nb-remplacants">{remplacants.length}/{MAX_REMPLACANTS}</span>
             </div>
             {remplacants.length === 0 ? (
               <p className="mb-3 text-xs text-faint">Aucun remplaçant : ajoute-les ci-dessous.</p>
             ) : (
-              <ul className="mb-3 space-y-1.5">
+              <ul className="mb-3 divide-y divide-line">
                 {remplacants.map((id) => {
                   const j = parId.get(id);
                   if (!j) return null;
                   const sigle = SIGLE_CATEGORIE[categorieMutation(j.statutMutation)];
                   return (
-                    <li key={id} className="flex items-center gap-2 rounded-lg bg-panel2 px-2.5 py-1.5 text-xs">
-                      <span className="badge w-10 justify-center">{j.poste ?? "?"}</span>
+                    <li key={id} className="flex items-center gap-2 py-1.5 text-sm">
+                      <span className="w-10 shrink-0 text-muted">{j.poste ?? "?"}</span>
                       <span className={`min-w-0 flex-1 truncate ${j.indisponible ? "text-danger line-through" : "text-ink"}`}>
                         {j.numeroFavori != null ? `#${j.numeroFavori} ` : ""}{j.prenom} {j.nom}
                       </span>
@@ -425,30 +450,6 @@ function TactiqueContent() {
               </div>
             )}
           </section>
-
-          <section className="panel p-5" aria-labelledby="vigilances">
-            <h2 id="vigilances" className="h-section mb-3">Points de vigilance</h2>
-            {alertes.length === 0 ? (
-              <p className="text-xs text-muted">Rien à signaler : onze complet, joueurs disponibles et reposes.</p>
-            ) : (
-              <ul className="space-y-2">
-                {alertes.map((a) => (
-                  <li key={a.texte} className={`flex items-start gap-2 rounded-lg px-3 py-2 text-xs ${a.niveau === "alerte" ? "bg-danger/10 text-danger" : "bg-panel2 text-muted"}`}>
-                    {a.niveau === "alerte" ? <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden /> : <Info size={14} className="mt-0.5 shrink-0 text-faint" aria-hidden />}
-                    {a.texte}
-                  </li>
-                ))}
-              </ul>
-            )}
-            <label className="mt-4 block text-xs text-muted">
-              <span className="mb-1 block text-[11px] uppercase tracking-wider text-faint">Consignes</span>
-              <textarea className="inp w-full resize-y text-xs" rows={3} maxLength={600} value={notes} disabled={lectureSeule}
-                onChange={(e) => setNotes(e.target.value)} placeholder="Coups de pied arrêtés, pressing, joueur à surveiller..." />
-              <AvertissementSante texte={notes} className="mt-1" />
-            </label>
-          </section>
-
-          {equipeId && <DernierPlanRealise equipeId={equipeId} />}
         </div>
       </section>
     </div>
@@ -458,10 +459,9 @@ function TactiqueContent() {
 function ProchainMatchPuce({ prochain }: { prochain: ProchainMatch | null }) {
   const adversaire = useClub(prochain?.adversaireId ?? "");
   return (
-    <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-      <CalendarClock size={12} className="text-faint" aria-hidden />
+    <p className="mt-0.5 text-sm text-muted">
       {prochain
-        ? <>Prochain match : <b className="text-ink">{adversaire?.nom ?? "adversaire"}</b> · {prochain.date || "date à confirmer"} · {prochain.domicile ? "domicile" : "extérieur"}</>
+        ? <>Prochain match : <b className="text-ink">{adversaire?.nom ?? "adversaire"}</b> · {prochain.date ? dateLongueFr(prochain.date) : "date à confirmer"} · {prochain.domicile ? "domicile" : "extérieur"}</>
         : "Aucun match à venir : la composition enregistrée est le plan courant de l'équipe."}
     </p>
   );
@@ -471,8 +471,8 @@ function EtatVide({ titre, texte, lien }: { titre: string; texte: string; lien?:
   return (
     <div className="space-y-6 fade-up">
       <header>
-        <div className="h-section">Plan de jeu</div>
         <h1 className="font-display text-2xl font-bold text-ink">Tactique</h1>
+        <p className="mt-1 text-sm text-muted">Plan de jeu</p>
       </header>
       <section className="panel p-8 text-center">
         <div className="mb-2 text-sm font-semibold text-ink">{titre}</div>

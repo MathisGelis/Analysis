@@ -613,12 +613,12 @@ export class DerivationService implements OnApplicationBootstrap {
       const scoreDiscipline = scoreDisciplineFor(discKey);
 
       // Statut de mutation d'apres le parcours de clubs (voir features/joueurs/parcours-joueur.ts). Sans parcours exploitable,
-      // la valeur en place ; a defaut mon club passe en "Pas mutation" et les adversaires en "Non connu".
+      // la saisie du staff ; a defaut "Non connu", pour mon club comme pour les adversaires.
       const statutMutation = statutMutationDeduit({
         actuel: (found as any)?.statutMutation,
         saisi: statutSaisi((found as any)?.statutMutation, (found as any)?.statutMutationSaisi),
         changement: changementDeClub(parcours, saisonsRef),
-        parDefaut: isMine ? "Pas mutation" : "Non connu",
+        parDefaut: "Non connu",
       });
 
       toSave.push({
@@ -1399,8 +1399,8 @@ export class DerivationService implements OnApplicationBootstrap {
       feuillesImportees: total,
       dispositifsInventes: concernes.length,
       suite: appliquer
-        ? "Dispositifs effaces : la prediction de systeme ne repose plus que sur ce que le staff renseigne."
-        : "Simulation : rien n'a ete modifie. Relance avec ?appliquer=true pour effacer ces dispositifs inventes.",
+        ? "Dispositifs effacés : la prédiction de système ne repose plus que sur ce que le staff renseigne."
+        : "Simulation : rien n'a été modifié. Relance avec ?appliquer=true pour effacer ces dispositifs inventés.",
     };
   }
 
@@ -1462,7 +1462,7 @@ export class DerivationService implements OnApplicationBootstrap {
       exemples: candidats.slice(0, 8).map((e) => ({ matchId: e.matchId, joueur: e.joueur, minute: e.minute })),
       suite: appliquer
         ? "Statistiques recalculees."
-        : "Simulation : rien n'a ete modifie. Relance avec ?appliquer=true pour reclasser ces cartons en cartons verts.",
+        : "Simulation : rien n'a été modifié. Relance avec ?appliquer=true pour reclasser ces cartons en cartons verts.",
     } as { [k: string]: any };
     if (!appliquer || candidats.length === 0) return rapport;
 

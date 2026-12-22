@@ -1,5 +1,9 @@
-// On raisonne par id d'equipe (equipeDomId / equipeExtId) et non par club : un club aligne plusieurs equipes
-// (Seniors, U20...) dont les matchs ne doivent pas etre additionnes. Fonctions pures.
+// src/features/matchs/lib/matchs-equipe.ts
+//
+// Lecture des matchs du point de vue d'UNE equipe : resultats, bilan, matchs a
+// venir. Fonctions pures. On raisonne par id d'equipe (equipeDomId /
+// equipeExtId) et non par club : un club aligne plusieurs equipes (Seniors,
+// U20...) dont les matchs ne doivent pas etre additionnes.
 
 import type { Issue, Match } from "@/shared/lib/types";
 
@@ -133,4 +137,20 @@ export function dateLongueFr(s?: string | null): string {
   if (!t) return s ?? "";
   const d = new Date(t);
   return `${JOURS_LONGS[d.getDay()]} ${d.getDate()} ${MOIS_LONGS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+const MOIS_COURTS = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+/** "18 oct. 2026" pour une date FMI ou ISO ; la date telle quelle si illisible, vide si absente. */
+export function dateCourteFr(s?: string | null): string {
+  const t = parseDateMatch(s);
+  if (!t) return s ?? "";
+  const d = new Date(t);
+  return `${d.getDate()} ${MOIS_COURTS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/** "J11" : certaines sources ecrivent la journee "11", d'autres "J11". "–" si inconnue. */
+export function libelleJournee(j?: string | null): string {
+  const n = (j ?? "").trim().replace(/^J\s*(?=\d)/i, "");
+  return !n || n === "—" ? "–" : `J${n}`;
 }

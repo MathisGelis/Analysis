@@ -1,6 +1,14 @@
-// Politique (CNIL / NIST : longueur et refus des mots de passe connus plutot que regles de composition) : 12 a 128 caracteres, au moins 5 distincts,
-// pas que des chiffres, ni login, prenom ou nom, ni mot de passe courant meme decore ("Azerty123!"). Temporaire : tire au hasard (crypto), a usage
-// unique (changement force a la premiere connexion), communique hors bande par le gestionnaire. Fonctions pures.
+// src/features/auth/mots-de-passe.ts
+//
+// Politique des mots de passe (fonctions pures) et mots de passe temporaires.
+//
+// Politique (recommandations CNIL / NIST : la longueur et le refus des mots de passe connus plutot que des regles de
+// composition) : 12 caracteres minimum, 128 maximum, au moins 5 caracteres distincts, pas que des chiffres, ni le
+// login, ni le prenom ou le nom, ni un mot de passe courant (meme decore d'une majuscule, de chiffres ou d'un symbole
+// a la fin : "Azerty123!").
+//
+// Mot de passe temporaire : tire au hasard (crypto), a usage unique (le compte doit le changer a la premiere
+// connexion, voir AccesGuard), communique hors bande par le gestionnaire qui cree ou reinitialise le compte.
 
 import { randomInt } from "node:crypto";
 
@@ -142,10 +150,10 @@ export function defautsMotDePasse(
   compte: { login?: string | null; prenom?: string | null; nom?: string | null } = {},
 ): string[] {
   const defauts: string[] = [];
-  if (typeof mdp !== "string" || mdp.length < LONGUEUR_MIN) defauts.push(`au moins ${LONGUEUR_MIN} caracteres`);
-  if (typeof mdp === "string" && mdp.length > LONGUEUR_MAX) defauts.push(`au plus ${LONGUEUR_MAX} caracteres`);
+  if (typeof mdp !== "string" || mdp.length < LONGUEUR_MIN) defauts.push(`au moins ${LONGUEUR_MIN} caractères`);
+  if (typeof mdp === "string" && mdp.length > LONGUEUR_MAX) defauts.push(`au plus ${LONGUEUR_MAX} caractères`);
   if (typeof mdp !== "string") return defauts;
-  if (new Set(mdp).size < 5) defauts.push("au moins 5 caracteres differents");
+  if (new Set(mdp).size < 5) defauts.push("au moins 5 caractères différents");
   if (/^\d+$/.test(mdp)) defauts.push("pas uniquement des chiffres");
   const bas = mdp.toLowerCase();
   if (COURANTS.has(bas) || COURANTS.has(racine(mdp)) || COURANTS.has(bas.replace(/[^a-z]/g, ""))) {
@@ -154,7 +162,7 @@ export function defautsMotDePasse(
   const personnels = [compte.login, compte.prenom, compte.nom]
     .map((x) => (x ?? "").toLowerCase().replace(/\s+/g, ""))
     .filter((x) => x.length >= 3);
-  if (personnels.some((x) => bas.replace(/\s+/g, "").includes(x))) defauts.push("ni ton login, ni ton prenom, ni ton nom");
+  if (personnels.some((x) => bas.replace(/\s+/g, "").includes(x))) defauts.push("ni ton login, ni ton prénom, ni ton nom");
   return defauts;
 }
 

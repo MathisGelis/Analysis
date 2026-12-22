@@ -1,5 +1,10 @@
-// Adresse IP du client pour la limitation de debit. L'API voit l'adresse du serveur Next (BFF) : le BFF transmet l'adresse reelle dans X-FA-Client-Ip avec le secret
-// BFF_SECRET (X-FA-Bff) ; sans ce secret l'en-tete est ignore (sinon n'importe qui s'inventerait une adresse pour contourner les limites). A defaut : req.ip d'Express (suit TRUST_PROXY).
+// src/features/limites/ip-client.ts
+//
+// Adresse IP du client, pour la limitation de debit. Le navigateur ne parle jamais a l'API directement : ses requetes
+// passent par le serveur Next (BFF), si bien que l'API voit l'adresse du serveur Next, la meme pour tout le monde.
+// Le BFF transmet donc l'adresse reelle dans X-FA-Client-Ip, accompagnee du secret partage BFF_SECRET (X-FA-Bff) :
+// sans ce secret, l'en-tete est ignore (n'importe qui pourrait sinon s'inventer une adresse pour contourner les
+// limites). A defaut, l'adresse vue par Express (req.ip, qui suit TRUST_PROXY derriere un proxy).
 
 import { timingSafeEqual } from "node:crypto";
 
@@ -36,8 +41,8 @@ export function verifierBffSecret(env: Record<string, string | undefined> = proc
   const production = (env.NODE_ENV ?? "").trim().toLowerCase() === "production";
   if (production && !env.BFF_SECRET?.trim()) {
     throw new Error(
-      "BFF_SECRET est obligatoire en production (secret partage avec le front, meme valeur des deux cotes). " +
-        "Genere-le : openssl rand -hex 32",
+      "BFF_SECRET est obligatoire en production (secret partagé avec le front, même valeur des deux côtés). " +
+        "Génère-le : openssl rand -hex 32",
     );
   }
 }

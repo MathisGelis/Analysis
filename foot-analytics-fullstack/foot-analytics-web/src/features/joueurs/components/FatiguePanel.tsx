@@ -95,10 +95,10 @@ export function FatigueLegende() {
         <span className="underline decoration-dotted underline-offset-2">Comment la fatigue est-elle calculée ?</span>
       </summary>
       <div className="mt-2 space-y-1.5 leading-relaxed">
-        <p>Un seul score de 0 (frais) a 100 (surcharge), à partir de la charge d'entraînement ET de la charge en match des 28 derniers jours.</p>
+        <p>Un seul score de 0 (frais) à 100 (surcharge), à partir de la charge d'entraînement ET de la charge en match des 28 derniers jours.</p>
         <ul className="list-disc space-y-0.5 pl-4">
-          <li><b className="text-ink">Charge de la semaine (40 %)</b> : charge des 7 derniers jours comparée à la moyenne hebdomadaire (ACWR). Zone saine : 0,8 a 1,3.</li>
-          <li><b className="text-ink">Efforts des derniers jours (30 %)</b> : ce qui reste dans les jambes des séances et matchs des 3 a 5 derniers jours.</li>
+          <li><b className="text-ink">Charge de la semaine (40 %)</b> : charge des 7 derniers jours comparée à la moyenne hebdomadaire (ACWR). Zone saine : 0,8 à 1,3.</li>
+          <li><b className="text-ink">Efforts des derniers jours (30 %)</b> : ce qui reste dans les jambes des séances et matchs des 3 à 5 derniers jours.</li>
           <li><b className="text-ink">Matchs récents (20 %)</b> : minutes jouées sur 7 et 14 jours. Deux matchs pleins en une semaine = maximum.</li>
           <li><b className="text-ink">Vulnérabilité (10 %)</b> : blessures antérieures, retour de blessure récent, âge.</li>
         </ul>

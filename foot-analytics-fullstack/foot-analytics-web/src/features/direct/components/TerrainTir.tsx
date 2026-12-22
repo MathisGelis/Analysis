@@ -48,7 +48,7 @@ export function TerrainTir({ position, zone, onChoisir }: Props) {
 
   return (
     <div>
-      <div className="relative overflow-hidden rounded-xl border-2" style={{ borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}>
+      <div className="terrain relative overflow-hidden rounded-xl border-2" style={{ borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}>
         <svg viewBox={`0 0 ${W} ${H}`} className="block w-full" aria-hidden>
           <g fill="none" stroke="rgb(var(--terrain-trace) / 0.85)" strokeWidth={2.5}>
             <rect x={m(13.84)} y={0} width={m(40.32)} height={m(16.5)} />

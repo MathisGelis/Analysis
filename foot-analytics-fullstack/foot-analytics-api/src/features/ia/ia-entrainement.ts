@@ -1,6 +1,18 @@
-// Marche avant dans le temps, sans jamais regarder l'avenir : chaque semaine est PREDITE avec ce que l'on sait (erreurs notees),
-// puis decouverte et le modele REAJUSTE ; la premiere semaine n'a rien a predire. Aucune fuite : seuls des matchs et des poids
-// STRICTEMENT anterieurs servent. Plusieurs hyperparametres sont essayes, on garde la perte logarithmique la plus basse. Fonctions pures.
+// src/features/ia/ia-entrainement.ts
+//
+// L'ENTRAINEMENT : une marche avant dans le temps, sans jamais regarder l'avenir.
+//
+//   etape 1 (la premiere semaine de matchs) : on la decouvre ; rien a predire, personne n'a d'historique ;
+//   etape 2 : on PREDIT les compos de toutes les rencontres de la semaine avec ce que l'on sait, on les compare a la
+//             realite (les erreurs sont notees), puis on decouvre la semaine et on REAJUSTE le modele ;
+//   etape 3 : meme chose, avec un modele qui a deja appris des etapes precedentes ;  et ainsi de suite.
+//
+// Aucune fuite : la prediction d'un match n'utilise que les feuilles STRICTEMENT anterieures de la meme equipe, et des
+// poids appris sur les semaines STRICTEMENT anterieures. Le score final est donc celui qu'aurait obtenu le modele s'il avait
+// ete utilise en direct pendant toute la periode.
+//
+// Plusieurs jeux d'hyperparametres (taille de fenetre, regularisation, oubli) sont essayes ; on garde celui dont la perte
+// logarithmique est la plus basse. Fonctions pures (l'acces a la base est dans ia.service.ts).
 
 import { fusionnerSystemes } from "@/features/analyse/systeme-probable";
 import { attendusPoisson, issueDepuisAttendus } from "@/features/analyse/projection";
@@ -484,7 +496,7 @@ async function essayer(hyper: Hyper, prepares: FeuillePreparee[], ctx: Contexte)
 
   let faites = 0;
   for (const etape of ctx.jeu.etapes) {
-    if (ctx.options.annule?.()) throw new Error("Entrainement annule");
+    if (ctx.options.annule?.()) throw new Error("Entraînement annulé");
     const feuilles = parEtapeIndice.get(etape.indice) ?? [];
     const agregats = agregatsVides();
     let perteEtape = 0;
@@ -758,19 +770,19 @@ async function essayer(hyper: Hyper, prepares: FeuillePreparee[], ctx: Contexte)
   });
 
   const alertes: string[] = [];
-  if (evaluees < 30) alertes.push(`Seulement ${evaluees} compositions predites : trop peu pour que les moyennes soient fiables.`);
+  if (evaluees < 30) alertes.push(`Seulement ${evaluees} compositions prédites : trop peu pour que les moyennes soient fiables.`);
   if (global.modele.nPostes < Math.max(10, evaluees / 4))
-    alertes.push("Peu de feuilles aux numeros lisibles (convention des postes) : la precision par poste est peu significative.");
-  if (stats.n > 0 && stats.n < 20) alertes.push(`Seulement ${stats.n} dispositifs saisis : la lecture du systeme reste indicative.`);
+    alertes.push("Peu de feuilles aux numéros lisibles (convention des postes) : la précision par poste est peu significative.");
+  if (stats.n > 0 && stats.n < 20) alertes.push(`Seulement ${stats.n} dispositifs saisis : la lecture du système reste indicative.`);
   if (score && !score.retenu) {
     alertes.push(
       score.n < MIN_MATCHS_SCORE_COMPARES
-        ? `Seulement ${score.n} matchs pour comparer le score appris au modele de Poisson : il n'est pas utilise au pre-match.`
-        : "Le score appris n'a pas fait mieux que le modele de Poisson sur les memes matchs : il n'est pas utilise au pre-match.",
+        ? `Seulement ${score.n} matchs pour comparer le score appris au modèle de Poisson : il n'est pas utilisé au pré-match.`
+        : "Le score appris n'a pas fait mieux que le modèle de Poisson sur les mêmes matchs : il n'est pas utilisé au pré-match.",
     );
   }
   if (systemeAppris && !poidsFinaux.systemeRetenu)
-    alertes.push("Le modele de dispositif a fait moins bien que le moteur a regles sur les memes matchs : il n'est pas utilise en direct.");
+    alertes.push("Le modèle de dispositif a fait moins bien que le moteur à règles sur les mêmes matchs : il n'est pas utilisé en direct.");
 
   return {
     hyper,
@@ -887,11 +899,11 @@ export async function entrainer(jeu: JeuDonnees, options: OptionsEntrainement = 
   const debut = Date.now();
   if (jeu.etapes.length < 2) {
     throw new DonneesInsuffisantes(
-      `Il faut au moins deux semaines de matchs datees pour apprendre en predisant la suivante (${jeu.etapes.length} trouvee${jeu.etapes.length > 1 ? "s" : ""}).`,
+      `Il faut au moins deux semaines de matchs datées pour apprendre en prédisant la suivante (${jeu.etapes.length} trouvée${jeu.etapes.length > 1 ? "s" : ""}).`,
     );
   }
   const grille = options.grille?.length ? options.grille : [HYPER_PAR_DEFAUT];
-  options.progression?.({ pourcentage: 2, message: `Preparation de ${jeu.resume.feuilles} feuilles sur ${jeu.etapes.length} semaines` });
+  options.progression?.({ pourcentage: 2, message: `Préparation de ${jeu.resume.feuilles} feuilles sur ${jeu.etapes.length} semaines` });
 
   let communs: Commun[] | null = null;
   const parFenetre = new Map<number, FeuillePreparee[]>();
@@ -902,7 +914,7 @@ export async function entrainer(jeu: JeuDonnees, options: OptionsEntrainement = 
     parFenetre.set(h.fenetre, prepares);
     if (options.cooperer) await options.cooperer();
   }
-  options.progression?.({ pourcentage: 10, message: "Preparation terminee" });
+  options.progression?.({ pourcentage: 10, message: "Préparation terminée" });
 
   const commun = { jeu, options };
   let gagnant: ResultatEssai;
@@ -973,9 +985,9 @@ export async function entrainer(jeu: JeuDonnees, options: OptionsEntrainement = 
     essais = [{ hyper: gagnant.hyper, perte: gagnant.perte, onze: gagnant.global.modele.onze, postes: gagnant.global.modele.postes }];
   }
   if (gagnant.global.modele.n === 0) {
-    throw new DonneesInsuffisantes("Aucune composition n'a pu etre predite : aucune equipe n'a d'historique avant l'un de ses matchs.");
+    throw new DonneesInsuffisantes("Aucune composition n'a pu être prédite : aucune équipe n'a d'historique avant l'un de ses matchs.");
   }
-  options.progression?.({ pourcentage: 100, message: "Entrainement termine" });
+  options.progression?.({ pourcentage: 100, message: "Entraînement terminé" });
   return { ...gagnant, donnees: jeu.resume, dureeMs: Date.now() - debut, essais };
 }
 

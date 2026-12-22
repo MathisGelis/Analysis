@@ -1,3 +1,5 @@
+// src/features/clubs/clubs.controller.ts
+
 import { ApiOkResponse } from "@nestjs/swagger";
 import { SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, ForbiddenException, Get, Param, Patch, Post } from "@nestjs/common";
@@ -28,7 +30,7 @@ export class ClubsController {
   }
   @Patch(":id") update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: UpsertClubDto) {
     if (!ctx.admin) {
-      if (!ctx.referent) throw new ForbiddenException("Seuls l'administrateur et le referent du club modifient un club.");
+      if (!ctx.referent) throw new ForbiddenException("Seuls l'administrateur et le référent du club modifient un club.");
       this.acces.exigerClub(ctx, id);
     }
     return this.svc.update(id, dto);

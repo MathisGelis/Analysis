@@ -1,3 +1,5 @@
+// src/shared/ui/Pitch.tsx
+//
 // Terrain vu de dessus avec joueurs disposes selon une formation textuelle.
 // Toutes les couleurs utilisent les CSS vars du theme.
 
@@ -27,8 +29,12 @@ interface PitchProps {
   onSelectionne?: (index: number) => void;
   indexSelectionne?: number | null;
   couleur?: string;
+  /** Couleur des numeros sur `couleur` ; a donner quand `couleur` ne vient pas du theme. */
+  encre?: string;
   titre?: string;
   oriente?: "haut" | "bas";
+  /** Terrain principal de la page : plus grand. */
+  large?: boolean;
 }
 
 /** Dispositif utilise quand la formation est absente ou illisible. */
@@ -43,7 +49,7 @@ function parseFormation(f: string | null | undefined): number[] {
 }
 
 export function Pitch({
-  formation, joueurs, libellesPostes, onSelectionne, indexSelectionne, couleur = "rgb(var(--accent))", titre, oriente = "haut",
+  formation, joueurs, libellesPostes, onSelectionne, indexSelectionne, couleur = "rgb(var(--accent))", encre = "rgb(var(--bg))", titre, oriente = "haut", large = false,
 }: PitchProps) {
   const lignes = parseFormation(formation);
   const formationConnue = !!formation && formation.trim().length > 0;
@@ -61,28 +67,18 @@ export function Pitch({
   });
 
   return (
-    <div className="panel mx-auto w-full max-w-[400px] p-3">
+    <div className={`panel mx-auto w-full p-3 ${large ? "sm:p-4" : "max-w-[400px]"}`}>
       {titre && (
-        <div className="flex items-center justify-between mb-2">
-          <div className="h-section">{titre}</div>
-          <span className="badge badge-accent">{libelleFormation(formationAffichee)}</span>
+        <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
+          <h2 className="titre-bloc">{titre}</h2>
+          <span className="font-display text-xl font-bold tabular-nums text-ink">{libelleFormation(formationAffichee)}</span>
         </div>
       )}
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto rounded-md">
-        <defs>
-          {/* Pelouse : utilise --surface-2 et --bg du theme */}
-          <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgb(var(--surface-2))" />
-            <stop offset="100%" stopColor="rgb(var(--bg))" />
-          </linearGradient>
-          <pattern id="stripes" width="40" height="40" patternUnits="userSpaceOnUse">
-            <rect width="40" height="40" fill="url(#grass)" />
-            <rect width="40" height="20" fill="rgb(var(--accent) / 0.03)" />
-          </pattern>
-        </defs>
-        <rect width={W} height={H} fill="url(#stripes)" />
-        {/* Lignes du terrain : couleur --line-strong pour lisibilite. */}
-        <g stroke="rgb(var(--line-strong))" strokeWidth="1" fill="none">
+      <svg viewBox={`0 0 ${W} ${H}`} className={`terrain mx-auto h-auto w-full rounded-lg ${large ? "max-w-[520px]" : ""}`}>
+        {/* Pelouse tondue en bandes : le vert du theme (--terrain), le meme que sur le direct. */}
+        <rect width={W} height={H} fill="rgb(var(--terrain))" />
+        {Array.from({ length: 5 }, (_, i) => <rect key={i} y={(i * 2 * H) / 10} width={W} height={H / 10} fill="#fff" opacity="0.035" />)}
+        <g stroke="rgb(var(--terrain-trace) / 0.55)" strokeWidth="1" fill="none">
           <rect x="6" y="6" width={W - 12} height={H - 12} />
           <line x1="6" x2={W - 6} y1={H / 2} y2={H / 2} />
           <circle cx={W / 2} cy={H / 2} r="40" />
@@ -91,7 +87,7 @@ export function Pitch({
           <rect x={(W - 140) / 2} y={H - 62} width="140" height="56" />
           <rect x={(W - 60) / 2} y={H - 26} width="60" height="20" />
         </g>
-        {/* Joueurs : couleur rouge/amber selon carton, sinon accent */}
+        {/* Joueurs : un aplat a la couleur de l'equipe, jaune ou rouge selon le carton. */}
         {placements.map((p, i) => {
           const j = joueurs[i];
           if (j === undefined) return null;
@@ -111,10 +107,10 @@ export function Pitch({
             return (
               <g key={i} {...groupe}>
                 {choisi && <circle r="18" fill="none" stroke="rgb(var(--accent))" strokeWidth="1.5" opacity=".7" />}
-                <circle r="13" fill="rgb(var(--bg))" stroke="rgb(var(--line-strong))" strokeWidth="1.5" strokeDasharray="3 3" />
-                <text textAnchor="middle" dy="4" fontSize="13" fill="rgb(var(--faint))">+</text>
-                <text textAnchor="middle" y="26" fontSize="8" fontWeight="600" fill="rgb(var(--faint))"
-                  fontFamily="'Bricolage Grotesque Variable', ui-sans-serif, sans-serif">{libellesPostes?.[i] ?? ""}</text>
+                <circle r="13" fill="rgb(var(--bg))" stroke="rgb(var(--line-strong))" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.85" />
+                <text textAnchor="middle" dy="4" fontSize="13" fill="rgb(var(--ink))">+</text>
+                <text textAnchor="middle" y="26" fontSize="8" fontWeight="600" fill="rgb(var(--terrain-trace))"
+                  className="font-display">{libellesPostes?.[i] ?? ""}</text>
               </g>
             );
           }
@@ -123,14 +119,14 @@ export function Pitch({
           return (
             <g key={i} {...groupe}>
               {choisi && <circle r="18" fill="none" stroke="rgb(var(--accent))" strokeWidth="1.5" opacity=".7" />}
-              <circle r="13" fill="rgb(var(--bg))" stroke={c} strokeWidth="2" />
+              <circle r="13" fill={c} stroke="rgb(var(--terrain-trace) / 0.85)" strokeWidth="1.25" />
               <text textAnchor="middle" dy="3.6" fontSize="11" fontWeight="700"
-                fill={c} fontFamily="'Bricolage Grotesque Variable', ui-sans-serif, sans-serif">
+                fill={c === couleur ? encre : "rgb(var(--bg))"} className="font-display">
                 {j.numero}
               </text>
               <text textAnchor="middle" y="26" fontSize="8.5" fontWeight="600"
-                fill="rgb(var(--ink))" textDecoration={j.indisponible ? "line-through" : undefined}
-                fontFamily="'Bricolage Grotesque Variable', ui-sans-serif, sans-serif">
+                fill="rgb(var(--terrain-trace))" textDecoration={j.indisponible ? "line-through" : undefined}
+                className="font-display">
                 {j.nom.split(" ")[0].slice(0, 9)}
                 {j.capitaine && (
                   <tspan dx="2" fill="rgb(var(--amber))" fontSize="7">(C)</tspan>
@@ -141,7 +137,7 @@ export function Pitch({
                   <rect x="-1" y="-7" width={j.marque === "HD" ? 17 : 12} height="11" rx="5.5"
                     fill={j.marque === "HD" ? "rgb(var(--danger))" : "rgb(var(--amber))"} stroke="rgb(var(--bg))" strokeWidth="1.5" />
                   <text x={j.marque === "HD" ? 7.5 : 5} y="1.2" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="rgb(var(--bg))"
-                    fontFamily="'Bricolage Grotesque Variable', ui-sans-serif, sans-serif">{j.marque}</text>
+                    className="font-display">{j.marque}</text>
                 </g>
               )}
             </g>

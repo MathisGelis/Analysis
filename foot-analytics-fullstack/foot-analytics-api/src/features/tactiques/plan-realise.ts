@@ -1,3 +1,5 @@
+// src/features/tactiques/plan-realise.ts
+//
 // Plan de jeu CONTRE REALISE : ce que le staff avait prepare (dispositif, onze, banc, capitaine) mis
 // en regard de la feuille de match reellement jouee. Fonction pure : les joueurs du plan sont des
 // identifiants d'effectif, la feuille ne porte que des noms (et parfois des licences), donc le
@@ -209,10 +211,10 @@ function observer(c: {
   const de = (ecart: Ecart, prevu?: RolePrevu) => c.lignes.filter((l) => l.ecart === ecart && (prevu === undefined || l.prevu === prevu));
 
   if (c.adequation !== null && c.prevus >= 5) {
-    const d = `${c.conformes} titulaire${c.conformes > 1 ? "s" : ""} sur ${c.prevus} ${c.conformes > 1 ? "ont" : "a"} demarre comme prevu (${c.adequation} %).`;
+    const d = `${c.conformes} titulaire${c.conformes > 1 ? "s" : ""} sur ${c.prevus} ${c.conformes > 1 ? "ont" : "a"} démarré comme prévu (${c.adequation} %).`;
     if (c.adequation >= 80) obs.push({ ton: "atout", importance: 2, titre: "Onze conforme au plan", detail: d });
-    else if (c.adequation >= 60) obs.push({ ton: "info", importance: 2, titre: "Plan en partie respecte", detail: d });
-    else obs.push({ ton: "vigilance", importance: 3, titre: "Onze tres different du plan", detail: d });
+    else if (c.adequation >= 60) obs.push({ ton: "info", importance: 2, titre: "Plan en partie respecté", detail: d });
+    else obs.push({ ton: "vigilance", importance: 3, titre: "Onze très différent du plan", detail: d });
   }
 
   const absents = de("absent").filter((l) => l.prevu === "titulaire");
@@ -220,8 +222,8 @@ function observer(c: {
     obs.push({
       ton: "vigilance",
       importance: 3,
-      titre: `${absents.length} titulaire${absents.length > 1 ? "s" : ""} prevu${absents.length > 1 ? "s" : ""} absent${absents.length > 1 ? "s" : ""} de la feuille`,
-      detail: `${liste(absents)} ne figure${absents.length > 1 ? "nt" : ""} pas sur la feuille de match : indisponibilite de derniere minute, ou plan a mettre a jour plus tot.`,
+      titre: `${absents.length} titulaire${absents.length > 1 ? "s" : ""} prévu${absents.length > 1 ? "s" : ""} absent${absents.length > 1 ? "s" : ""} de la feuille`,
+      detail: `${liste(absents)} ne figure${absents.length > 1 ? "nt" : ""} pas sur la feuille de match : indisponibilité de dernière minute, ou plan à mettre à jour plus tôt.`,
     });
   }
   const releguesBanc = de("relegue");
@@ -229,8 +231,8 @@ function observer(c: {
     obs.push({
       ton: "info",
       importance: 2,
-      titre: `Prevu${releguesBanc.length > 1 ? "s" : ""} titulaire${releguesBanc.length > 1 ? "s" : ""}, finalement au banc`,
-      detail: `${releguesBanc.map((l) => `${l.nom}${l.reel === "entre" ? ` (entre en jeu${l.minutes ? `, ${l.minutes} min` : ""})` : " (non utilise)"}`).join(", ")}.`,
+      titre: `Prévu${releguesBanc.length > 1 ? "s" : ""} titulaire${releguesBanc.length > 1 ? "s" : ""}, finalement au banc`,
+      detail: `${releguesBanc.map((l) => `${l.nom}${l.reel === "entre" ? ` (entré en jeu${l.minutes ? `, ${l.minutes} min` : ""})` : " (non utilisé)"}`).join(", ")}.`,
     });
   }
   const surprises = de("surprise");
@@ -238,8 +240,8 @@ function observer(c: {
     obs.push({
       ton: "info",
       importance: 2,
-      titre: `${surprises.length} titulaire${surprises.length > 1 ? "s" : ""} non prevu${surprises.length > 1 ? "s" : ""}`,
-      detail: `${liste(surprises)} ${surprises.length > 1 ? "ont" : "a"} demarre sans figurer dans le onze prepare.`,
+      titre: `${surprises.length} titulaire${surprises.length > 1 ? "s" : ""} non prévu${surprises.length > 1 ? "s" : ""}`,
+      detail: `${liste(surprises)} ${surprises.length > 1 ? "ont" : "a"} démarré sans figurer dans le onze préparé.`,
     });
   }
   const promus = de("promu");
@@ -247,8 +249,8 @@ function observer(c: {
     obs.push({
       ton: "info",
       importance: 1,
-      titre: "Remplacant prevu promu titulaire",
-      detail: `${liste(promus)} ${promus.length > 1 ? "etaient" : "etait"} prevu${promus.length > 1 ? "s" : ""} sur le banc et ${promus.length > 1 ? "ont" : "a"} demarre.`,
+      titre: "Remplaçant prévu promu titulaire",
+      detail: `${liste(promus)} ${promus.length > 1 ? "étaient" : "était"} prévu${promus.length > 1 ? "s" : ""} sur le banc et ${promus.length > 1 ? "ont" : "a"} démarré.`,
     });
   }
   const entrees = c.lignes.filter((l) => l.reel === "entre");
@@ -258,23 +260,23 @@ function observer(c: {
       ton: "info",
       importance: 1,
       titre: "Remplacements",
-      detail: `${entrees.length} joueur${entrees.length > 1 ? "s" : ""} entre${entrees.length > 1 ? "s" : ""} en jeu, dont ${prevus} prevu${prevus > 1 ? "s" : ""} sur le banc.`,
+      detail: `${entrees.length} joueur${entrees.length > 1 ? "s" : ""} entré${entrees.length > 1 ? "s" : ""} en jeu, dont ${prevus} prévu${prevus > 1 ? "s" : ""} sur le banc.`,
     });
   }
   if (c.capitaine.identique === false) {
     obs.push({
       ton: "info",
       importance: 1,
-      titre: "Capitaine different",
-      detail: `Prevu : ${c.capitaine.prevu}. Sur la feuille : ${c.capitaine.reel}.`,
+      titre: "Capitaine différent",
+      detail: `Prévu : ${c.capitaine.prevu}. Sur la feuille : ${c.capitaine.reel}.`,
     });
   }
   if (c.formation.identique === false) {
     obs.push({
       ton: "info",
       importance: 2,
-      titre: "Dispositif different",
-      detail: `Prevu en ${c.formation.prevue}, joue en ${c.formation.reelle}.`,
+      titre: "Dispositif différent",
+      detail: `Prévu en ${c.formation.prevue}, joué en ${c.formation.reelle}.`,
     });
   }
   return obs.sort((a, b) => b.importance - a.importance);

@@ -54,14 +54,14 @@ export function ObservationsAdversaire({ matchId, sauvegarde, onErreur }: {
         Ce que tu as vu de l&apos;adversaire : des choix rapides par sujet. Ça resservira dans le rapport pré-match quand vous le jouerez à nouveau.
         {" "}<span className="font-semibold text-ink" aria-live="polite">{nbRemplies(valeurs)} sur {etat.catalogue.length} sujets renseignés.</span>
       </p>
-      <ul className="space-y-2">
+      <ul className="panel divide-y divide-line px-4">
         {etat.catalogue.map((s) => {
           const v = valeurs[s.id] ?? {};
           const ouvert = ouverte === s.id;
           return (
-            <li key={s.id} className="panel-inset">
+            <li key={s.id}>
               <button type="button" aria-expanded={ouvert} aria-controls={`obs-${s.id}`} onClick={() => setOuverte(ouvert ? null : s.id)}
-                className="flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left">
+                className="flex min-h-11 w-full items-center justify-between gap-3 py-2.5 text-left">
                 <span className="min-w-0">
                   <span className="block text-sm font-semibold text-ink">{s.titre}</span>
                   {s.aide && <span className="block text-xs text-muted">{s.aide}</span>}
@@ -72,7 +72,7 @@ export function ObservationsAdversaire({ matchId, sauvegarde, onErreur }: {
                 </span>
               </button>
               {ouvert && (
-                <div id={`obs-${s.id}`} className="space-y-3 border-t border-line px-3 pb-3 pt-2">
+                <div id={`obs-${s.id}`} className="space-y-3 pb-4 pt-1">
                   {s.champs.map((c) => <Champ key={c.id} champ={c} section={s} valeurs={v} onChange={(n) => changer(s, n)} />)}
                 </div>
               )}
@@ -93,7 +93,7 @@ function Champ({ champ, section, valeurs, onChange }: {
     const choisie = (o: string) => (champ.type === "multi" ? Array.isArray(actuel) && (actuel as string[]).includes(o) : actuel === o);
     return (
       <div role="group" aria-label={nom} className="space-y-1.5">
-        <div className="text-xs font-semibold uppercase tracking-wide text-muted">{champ.libelle}</div>
+        <div className="text-sm text-muted">{champ.libelle}</div>
         <div className="flex flex-wrap gap-1.5">
           {champ.options!.map((o) => (
             <button key={o} type="button" aria-pressed={choisie(o)}
@@ -107,7 +107,7 @@ function Champ({ champ, section, valeurs, onChange }: {
   if (champ.type === "note") {
     return (
       <div role="group" aria-label={nom} className="space-y-1.5">
-        <div className="text-xs font-semibold uppercase tracking-wide text-muted">{champ.libelle}</div>
+        <div className="text-sm text-muted">{champ.libelle}</div>
         <div className="flex gap-1.5">
           {[1, 2, 3, 4, 5].map((n) => (
             <button key={n} type="button" aria-pressed={valeurs[champ.id] === n} aria-label={`${n} sur 5`} onClick={() => onChange(noter(valeurs, champ.id, n))}
@@ -121,7 +121,7 @@ function Champ({ champ, section, valeurs, onChange }: {
   if (champ.type === "texte") {
     return (
       <label className="block space-y-1.5">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted">{champ.libelle}</span>
+        <span className="text-sm text-muted">{champ.libelle}</span>
         <input className="inp" maxLength={MAX_TEXTE} value={typeof valeurs[champ.id] === "string" ? (valeurs[champ.id] as string) : ""} placeholder="Une phrase si besoin"
           onChange={(e) => onChange(ecrire(valeurs, champ.id, e.target.value))} />
       </label>
@@ -141,7 +141,7 @@ function ChampJoueurs({ champ, nom, valeurs, onChange }: {
   const maj = (liste: JoueurObserve[]) => { setBrouillon(liste); onChange(ecrireJoueurs(valeurs, champ.id, liste)); };
   return (
     <div role="group" aria-label={nom} className="space-y-1.5">
-      <div className="text-xs font-semibold uppercase tracking-wide text-muted">{champ.libelle}</div>
+      <div className="text-sm text-muted">{champ.libelle}</div>
       {brouillon.map((j, i) => (
         <div key={i} className="flex items-center gap-2">
           <input className="inp !w-16 text-center tabular-nums" inputMode="numeric" aria-label={`Numéro du joueur ${i + 1}`} placeholder="N°" value={j.numero > 0 ? j.numero : ""}

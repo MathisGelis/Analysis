@@ -1,5 +1,13 @@
-// Restreinte au CHAMPIONNAT PROPRE (meme saison, competition et poule que l'equipe propre). Sur une nouvelle saison
-// sans matchs joues le tableau est VIDE (voulu) et le filtre "Equipe" ne montre que les equipes du championnat.
+// src/features/matchs/components/MatchsPage.tsx
+//
+// Liste des matchs — restreinte au CHAMPIONNAT PROPRE (meme saison,
+// meme competition, meme poule que l'equipe propre selectionnee).
+// Utilise le composant MatchsTable qui filtre par saison et permet
+// des filtres complementaires (Equipe, Journee).
+//
+// Sur une nouvelle saison sans matchs joues, le tableau est VIDE
+// (comportement voulu) et le filtre "Equipe" ne montre que les
+// equipes du championnat courant (Seniors D2 uniquement, pas U18 etc).
 
 import Link from "next/link";
 import { Upload } from "lucide-react";
@@ -54,8 +62,8 @@ export default async function MatchsPage() {
     <div className="space-y-6 fade-up">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="h-section">{headerLibelle}</div>
           <h1 className="font-display text-2xl font-bold text-ink">Matchs de la saison</h1>
+          <p className="mt-1 text-sm text-muted">{headerLibelle}</p>
         </div>
         <Link href="/import" className="btn btn-accent">
           <Upload size={14}/> Importer une feuille FMI

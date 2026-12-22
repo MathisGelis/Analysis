@@ -1,3 +1,5 @@
+// src/features/analyse-jeu/components/AnalysesHub.tsx
+//
 // Les analyses du Data Hub, une section par question : comment on se crée des occasions, comment on en concède, contre quels dispositifs
 // on joue et avec quel résultat, comment l'équipe se comporte selon le score et dans le temps, son profil et sa tendance. Chaque graphique
 // a sa lecture ; chaque lecture dit sur quel échantillon elle repose. Rien n'est affirmé sur trop peu de matchs.
@@ -23,10 +25,10 @@ function Bloc({ titre, aide, children, testid, titreVisible = true }: { titre: s
 
 function Tuile({ libelle, valeur, detail }: { libelle: string; valeur: string | number; detail?: string }) {
   return (
-    <div className="panel-inset p-3 text-center">
-      <div className="text-[11px] uppercase tracking-wide text-muted">{libelle}</div>
-      <div className="font-display text-2xl font-bold tabular-nums text-ink">{valeur}</div>
-      {detail && <div className="text-[11px] text-faint">{detail}</div>}
+    <div className="min-w-0 border-t border-line pt-2.5">
+      <div className="text-sm text-muted">{libelle}</div>
+      <div className="font-display text-[26px] leading-tight font-bold tabular-nums text-ink">{valeur}</div>
+      {detail && <div className="text-[13px] leading-snug text-muted">{detail}</div>}
     </div>
   );
 }

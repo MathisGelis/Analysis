@@ -1,3 +1,5 @@
+// src/features/direct/direct.service.ts
+//
 // Le direct d'un match de MON equipe : chrono, evenements, score. Tout passe par `matchGere` (le match doit etre celui de mon
 // club, d'une saison ouverte, et d'une equipe qui m'est attribuee). La feuille de match officielle (FMI) fait foi pour le
 // score, les buteurs et les cartons une fois importee : le direct ne la modifie jamais, il complete (minutes precises, zones).
@@ -245,7 +247,7 @@ export class DirectService {
     this.exigerOuvert(await this.direct(matchId));
     this.valider(dto);
     const existant = await this.evenements.findOne({ where: { id } });
-    if (existant && existant.matchId !== matchId) throw new ConflictException("Cet identifiant d'evenement appartient a un autre match.");
+    if (existant && existant.matchId !== matchId) throw new ConflictException("Cet identifiant d'événement appartient à un autre match.");
     const champs = {
       cote: dto.cote,
       type: dto.type,
@@ -352,7 +354,7 @@ export class DirectService {
     const m = await this.acces.matchGere(ctx, matchId);
     this.exigerOuvert(await this.direct(matchId));
     const e = await this.evenements.findOne({ where: { id, matchId } });
-    if (!e) throw new NotFoundException("Evenement introuvable.");
+    if (!e) throw new NotFoundException("Événement introuvable.");
     if (!e.supprimeLe) {
       e.supprimeLe = new Date(maintenant).toISOString();
       await this.evenements.save(e);
@@ -366,7 +368,7 @@ export class DirectService {
   async cloturer(ctx: ContexteAcces, matchId: string, maintenant = Date.now()) {
     const m = await this.acces.matchGere(ctx, matchId);
     const d = await this.direct(matchId);
-    if (d.statut !== "termine") throw new ConflictException("Le match n'est pas termine : siffle la fin avant de le cloturer.");
+    if (d.statut !== "termine") throw new ConflictException("Le match n'est pas terminé : siffle la fin avant de le clôturer.");
     if (!d.clotureLe) {
       d.clotureLe = new Date(maintenant).toISOString();
       d.cloturePar = ctx.compte.id;
@@ -389,7 +391,7 @@ export class DirectService {
   }
 
   private exigerOuvert(d: Direct) {
-    if (d.clotureLe) throw new ConflictException("Le match est cloture : rouvre-le pour modifier le direct.");
+    if (d.clotureLe) throw new ConflictException("Le match est clôturé : rouvre-le pour modifier le direct.");
   }
 
   /** Un resultat doit etre de la liste du type ; le cadre n'a de sens que pour un tir cadre ou un but. */
@@ -398,14 +400,14 @@ export class DirectService {
     if (dto.type !== "systeme" && (dto.contextes?.length ?? 0) > 6) throw new BadRequestException("Six contextes au plus.");
     if (dto.type === "systeme") {
       if (!formationValide(dto.resultat))
-        throw new BadRequestException("Un changement de systeme doit donner un dispositif valide (ex. 4-3-3).");
+        throw new BadRequestException("Un changement de système doit donner un dispositif valide (ex. 4-3-3).");
       return;
     }
     const permis = RESULTATS_PAR_TYPE[dto.type as keyof typeof RESULTATS_PAR_TYPE];
     if (dto.resultat && !permis?.includes(dto.resultat))
       throw new BadRequestException(`Resultat « ${dto.resultat} » impossible pour ${dto.type}.`);
     if (dto.zoneCadre !== undefined && dto.zoneCadre !== null && !["but", "cadre", "arrete"].includes(dto.resultat ?? "")) {
-      throw new BadRequestException("La zone du cadre ne se precise que pour un but ou un tir cadre.");
+      throw new BadRequestException("La zone du cadre ne se précise que pour un but ou un tir cadré.");
     }
     if ((dto.zoneTier == null) !== (dto.zoneCouloir == null))
       throw new BadRequestException("La zone se donne en entier : tiers et couloir.");
