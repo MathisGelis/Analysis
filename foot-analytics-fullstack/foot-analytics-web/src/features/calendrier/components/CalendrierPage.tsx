@@ -340,7 +340,7 @@ function CalendrierContent() {
         </div>
         <div className="grid grid-cols-1 gap-px bg-line md:grid-cols-7">
           {/* Hors du mois : une seule plage au fond de la page, avant le 1er puis apres le dernier jour. */}
-          {debutColonne > 1 && <div aria-hidden className="hidden bg-bg md:block" style={{ gridColumn: `1 / ${debutColonne}` }} />}
+          {debutColonne > 1 && <div aria-hidden className="hidden bg-[rgb(var(--bg))] md:block" style={{ gridColumn: `1 / ${debutColonne}` }} />}
           {mois.map((slot, i) => {
             const iso = slot.iso;
             const isToday = iso === todayIso;
@@ -466,7 +466,7 @@ function CalendrierContent() {
               </div>
             );
           })}
-          {finColonne <= 7 && <div aria-hidden className="hidden bg-bg md:block" style={{ gridColumn: `${finColonne} / 8` }} />}
+          {finColonne <= 7 && <div aria-hidden className="hidden bg-[rgb(var(--bg))] md:block" style={{ gridColumn: `${finColonne} / 8` }} />}
         </div>
       </section>
 

@@ -606,11 +606,11 @@ test("rapport d'équipe : sans match analyse sur la saison, la page l'explique s
   await cliquerJusquaNavigation(page.getByRole("link", { name: /^Analyse d'équipe : OL Sud E2E/ }), /\/rapports\/equipe\//);
 
   await expect(page.getByRole("heading", { level: 1, name: /OL Sud E2E/ })).toBeVisible();
-  await expect(page.getByText("Pas encore de match analyse")).toBeVisible();
+  await expect(page.getByText("Pas encore de match analysé")).toBeVisible();
   // Aucune section de tendance sans echantillon : ni constats, ni courbe, ni navigation par sections.
   await expect(page.getByText("Ce qu'il faut retenir")).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Sections du rapport" })).toHaveCount(0);
-  // La dynamique n'est pas chiffree : l'anneau est remplace par un tiret expliquant pourquoi.
+  // La dynamique n'est pas chiffree : le score est remplace par un tiret expliquant pourquoi.
   await expect(page.getByRole("img", { name: /au moins 6 matchs pour juger une dynamique/ })).toBeVisible();
 });
 

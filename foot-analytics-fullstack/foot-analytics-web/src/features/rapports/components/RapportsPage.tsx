@@ -87,7 +87,7 @@ export default async function Rapports() {
           {prochain && prochainAdvId ? (
             <>
               <ClubBadge clubId={prochainAdvId} size={48} />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-52">
                 <h2 className="truncate font-display text-xl font-bold text-ink">{clubs.find((c) => c.id === prochainAdvId)?.nom ?? "Adversaire"}</h2>
                 <p className="mt-0.5 text-sm text-muted">
                   Prochain match{prochain.journee ? `, ${libelleJournee(prochain.journee)}` : ""}{prochain.date ? `, ${dateLongueFr(prochain.date)}` : ""}

@@ -483,7 +483,8 @@ function ScoutingPanel({
 
       {/* Dispositif + suspendus/cles */}
       <section className="grid grid-cols-12 gap-4">
-        <div className="col-span-12 lg:col-span-4 panel p-5">
+        <div className="col-span-12 flex flex-col gap-4 lg:col-span-5">
+        <div className="panel p-5">
           <h2 className="titre-bloc mb-3">Dispositif</h2>
           <Dispositif dispositif={dispositif} situation={situation} grand />
           {(capitaine || rapport?.capitaine) && (
@@ -519,8 +520,41 @@ function ScoutingPanel({
           )}
         </div>
 
+      {/* Derniere composition detaillee */}
+      {onze && (
+        <div className="panel flex-1 p-5">
+          <h2 className="titre-bloc mb-3">Dernière composition</h2>
+          <table className="table-fm">
+            <thead>
+              <tr><th>#</th><th>Joueur</th><th>Poste</th><th>Rôle</th></tr>
+            </thead>
+            <tbody>
+              {[...onze.titulaires.map((j) => ({ j, titulaire: true })), ...onze.remplacants.map((j) => ({ j, titulaire: false }))].map(({ j, titulaire }) => {
+                const label = `${j.prenom ?? ""} ${nomDeFamille(j.nom)}`.trim();
+                return (
+                  <tr key={`${titulaire ? "t" : "r"}-${j.numero}-${j.nom}`}>
+                    <td className="font-mono text-muted">{j.numero}</td>
+                    <td className="font-semibold">
+                      {j.joueurId ? <Link href={`/joueur/${j.joueurId}`} className="hover:text-accent">{label}</Link> : label}
+                    </td>
+                    <td className="text-xs text-muted">{j.poste ?? "–"}</td>
+                    <td>
+                      {j.capitaine ? <span className="badge badge-amber">Capitaine</span>
+                        : titulaire ? <span className="badge badge-accent">Titulaire</span>
+                        : j.minutes > 0 ? <span className="badge">Remplaçant · {j.minutes}'</span>
+                        : <span className="badge text-faint">Banc</span>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+        </div>
+
         {onze ? (
-          <div className="col-span-12 lg:col-span-8">
+          <div className="col-span-12 lg:col-span-7">
             {formationOnze ? (
               <div>
               <Pitch large
@@ -555,7 +589,7 @@ function ScoutingPanel({
             </p>
           </div>
         ) : (
-          <div className="col-span-12 lg:col-span-8 panel p-5 flex items-center justify-center">
+          <div className="col-span-12 lg:col-span-7 panel p-5 flex items-center justify-center">
             <p className="text-sm text-muted text-center">
               Pas de composition récente pour ce club.<br/>
               Importez une feuille FMI pour générer le dernier onze.
@@ -609,38 +643,6 @@ function ScoutingPanel({
           />
         </section>
       )}
-
-      {/* Derniere composition detaillee */}
-      {onze && (
-        <section className="panel p-5">
-          <h2 className="titre-bloc mb-3">Dernière composition</h2>
-          <table className="table-fm">
-            <thead>
-              <tr><th>#</th><th>Joueur</th><th>Poste</th><th>Rôle</th></tr>
-            </thead>
-            <tbody>
-              {[...onze.titulaires.map((j) => ({ j, titulaire: true })), ...onze.remplacants.map((j) => ({ j, titulaire: false }))].map(({ j, titulaire }) => {
-                const label = `${j.prenom ?? ""} ${nomDeFamille(j.nom)}`.trim();
-                return (
-                  <tr key={`${titulaire ? "t" : "r"}-${j.numero}-${j.nom}`}>
-                    <td className="font-mono text-muted">{j.numero}</td>
-                    <td className="font-semibold">
-                      {j.joueurId ? <Link href={`/joueur/${j.joueurId}`} className="hover:text-accent">{label}</Link> : label}
-                    </td>
-                    <td className="text-xs text-muted">{j.poste ?? "–"}</td>
-                    <td>
-                      {j.capitaine ? <span className="badge badge-amber">Capitaine</span>
-                        : titulaire ? <span className="badge badge-accent">Titulaire</span>
-                        : j.minutes > 0 ? <span className="badge">Remplaçant · {j.minutes}'</span>
-                        : <span className="badge text-faint">Banc</span>}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </section>
-      )}
     </div>
   );
 }
@@ -656,7 +658,7 @@ function Dispositif({
     const p = situation?.systeme.probable;
     return grand ? (
       <div>
-        <div className="font-display text-4xl font-black text-accent">{dispositif.systeme}</div>
+        <div className="font-display text-4xl font-black text-ink">{dispositif.systeme}</div>
         <div className="mt-1 text-xs text-muted">
           {dispositif.source === "prevu" ? "Prévu : " : ""}{dispositif.detail}
           {dispositif.source !== "prevu" && p && p.alternatives.length > 0 && (
