@@ -6,6 +6,7 @@
 // cote (par 90 minutes ou totaux) et, pour mes joueurs, les stats saisies en direct. La selection vit dans l'URL (?j=a,b,c) : on peut
 // partager ou rouvrir une comparaison.
 
+import { Cartons } from "@/shared/ui/FaitsMatch";
 import { LegendeScores } from "@/features/transparence/components/LegendeScores";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
@@ -179,7 +180,7 @@ export function Comparateur({ pool, cles, directs, monClubId, libelleChampionnat
                     <tr><td>Matchs · titularisations</td>{lignes.map((l) => <td key={l.cle} className="text-right tabular-nums text-muted">{l.joueur.matchs} · {l.joueur.titularisations}</td>)}</tr>
                     <tr><td>Minutes jouées</td>{lignes.map((l) => <td key={l.cle} className="text-right tabular-nums text-muted">{l.joueur.minutes}</td>)}</tr>
                     <tr><td>Buts · passes décisives</td>{lignes.map((l) => <td key={l.cle} className="text-right tabular-nums text-muted">{l.joueur.buts} · {l.joueur.passesDecisives}</td>)}</tr>
-                    <tr><td>Cartons jaunes · rouges</td>{lignes.map((l) => <td key={l.cle} className="text-right tabular-nums text-muted">{l.joueur.cartonsJaunes} · {l.joueur.cartonsRouges}</td>)}</tr>
+                    <tr><td>Cartons</td>{lignes.map((l) => <td key={l.cle} className="text-right tabular-nums text-muted"><Cartons jaunes={l.joueur.cartonsJaunes} rouges={l.joueur.cartonsRouges} /></td>)}</tr>
                   </tbody>
                 </table>
               </div>

@@ -252,8 +252,8 @@ test("effectif 2026-2027 : ajout d'un joueur existant (recherche floue) puis d'u
   await expect(page.getByRole("link", { name: /KABIFUP/ })).toBeVisible();
   // Avec des joueurs : plus d'état vide, et la légende explique les abréviations des colonnes.
   await expect(vide).toHaveCount(0);
-  await expect(page.getByTestId("legende-colonnes")).toContainText("CJ cartons jaunes");
-  await expect(page.getByTestId("legende-colonnes")).toContainText("PD passes décisives");
+  await expect(page.getByTestId("legende-colonnes")).toContainText("Titu titularisations");
+  await expect(page.getByTestId("legende-colonnes")).toContainText("P. déc. passes décisives");
 
   // Nouveau joueur.
   await page.getByRole("button", { name: /Ajouter/ }).first().click();
@@ -271,14 +271,15 @@ test("effectif : la vue change les colonnes (Stats, Médical, Discipline, Profil
   await expect(entetes).toContainText("Fatigue");
 
   const choisir = async (vue: string) => {
-    await page.getByRole("combobox", { name: "Vue de l'effectif" }).click();
-    await page.getByRole("option", { name: new RegExp(vue) }).click();
+    await page.getByRole("group", { name: "Vue de l'effectif" }).getByRole("button", { name: vue, exact: true }).click();
   };
   await choisir("Stats");
   await expect(entetes).toContainText("B+PD");
   await expect(entetes).not.toContainText("Fatigue");
   await choisir("Médical");
   await expect(entetes).toContainText("ACWR");
+  await expect(entetes).toContainText("État");
+  await expect(page.locator("table.table-fm tbody")).toContainText("Disponible");
   await choisir("Discipline");
   await expect(entetes).toContainText("Disc.");
   await choisir("Profil");
@@ -1227,7 +1228,7 @@ test("effectif : trier par n'importe quelle colonne de stats, en cliquant son en
   await expect(ligne.first()).toBeVisible();
   const entete = (nom: string) => page.locator("table.table-fm thead th").filter({ has: page.getByRole("button", { name: nom, exact: true }) });
   const trier = (nom: string) => entete(nom).getByRole("button", { name: nom, exact: true }).click();
-  const noms = async () => (await ligne.locator("td:first-child a").allInnerTexts()).map((t) => t.trim());
+  const noms = async () => (await ligne.locator("td:nth-child(2) a").allInnerTexts()).map((t) => t.trim());
 
   // Un clic sur "Joueur" : A-Z ; un second : Z-A (l'etat est annonce par aria-sort).
   await trier("Joueur");
@@ -1241,9 +1242,9 @@ test("effectif : trier par n'importe quelle colonne de stats, en cliquant son en
   // Une colonne de stats : buts, du plus eleve au moins eleve (celui qui en a marque passe en tete).
   const premier = ligne.first();
   await premier.getByRole("button", { name: "augmenter" }).first().click();       // +1 but
-  await trier("B");
-  await expect(entete("B")).toHaveAttribute("aria-sort", "descending");
-  await expect(ligne.first().locator("td").nth(7)).toContainText("1");
+  await trier("Buts");
+  await expect(entete("Buts")).toHaveAttribute("aria-sort", "descending");
+  await expect(ligne.first().locator("td").nth(8)).toContainText("1");
   // Le selecteur propose les memes tris, y compris les colonnes masquees sur petit ecran.
   await page.getByRole("combobox", { name: "Trier l'effectif par" }).click();
   await expect(page.getByRole("option", { name: "Tri · Passes décisives" })).toBeVisible();
@@ -1290,7 +1291,7 @@ test("calendrier : un match ajoute (adversaire choisi dans une liste) apparaît 
   const echeance = page.locator("section").filter({ hasText: "Prochaine échéance" }).first();
   await expect(echeance).toContainText("Olympique Test FC");
   await expect(echeance).not.toContainText("Aucun match à venir");
-  await expect(echeance).toContainText(/(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d{1,2} \S+ \d{4}/);
+  await expect(echeance).toContainText(/(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d{1,2} \S+ \d{4}/i);
 
   // Page Matchs : aucun filtre n'est pre-applique.
   await page.goto("/matchs");

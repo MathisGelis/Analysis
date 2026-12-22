@@ -7,15 +7,17 @@
 import { useState } from "react";
 import { Minus, Pause, Play, Plus } from "lucide-react";
 
+import { ClubBadge } from "@/features/clubs/components/ClubBadge";
+import { useClub } from "@/features/clubs/lib/clubs-context";
 import { Modal } from "@/shared/ui/Modal";
 
 import { libellePeriode } from "../lib/chrono";
 import type { ActionChrono, ChronoDirect } from "../lib/direct-types";
 
 export function Tableau({
-  nomNous, nomEux, scoreNous, scoreEux, chrono, affichage, minute, occupe, cloture, onAction, chronoPermis = true,
+  nomNous, nomEux, clubNous, clubEux, scoreNous, scoreEux, chrono, affichage, minute, occupe, cloture, onAction, chronoPermis = true,
 }: {
-  nomNous: string; nomEux: string; scoreNous: number; scoreEux: number; chrono: ChronoDirect; affichage: string; minute: number;
+  nomNous: string; nomEux: string; clubNous: string; clubEux: string; scoreNous: number; scoreEux: number; chrono: ChronoDirect; affichage: string; minute: number;
   occupe: boolean; cloture: boolean; onAction: (a: ActionChrono, minute?: number) => void;
   /** false : l'invite ne pilote pas le chrono (il le lit seulement). */
   chronoPermis?: boolean;
@@ -29,20 +31,12 @@ export function Tableau({
 
   return (
     <section className="panel p-4" aria-label="Tableau de marque">
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="h-section">Nous</div>
-          <div className="truncate font-display text-[15px] font-bold text-ink">{nomNous}</div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+        <Equipe clubId={clubNous} nom={nomNous} role="Nous" />
+        <div className="whitespace-nowrap font-display text-[48px] font-bold leading-none tabular-nums text-ink sm:text-[56px]" aria-label={`Score : ${scoreNous} à ${scoreEux}`}>
+          {scoreNous}<span className="mx-2 text-faint sm:mx-3">–</span>{scoreEux}
         </div>
-        <div className="flex items-baseline gap-2.5 font-display font-black tabular-nums" aria-label={`Score : ${scoreNous} à ${scoreEux}`}>
-          <span className="text-5xl leading-none text-accent">{scoreNous}</span>
-          <span className="text-2xl text-muted">-</span>
-          <span className="text-5xl leading-none text-sky">{scoreEux}</span>
-        </div>
-        <div className="min-w-0 flex-1 text-right">
-          <div className="h-section">Adversaire</div>
-          <div className="truncate font-display text-[15px] font-bold text-ink">{nomEux}</div>
-        </div>
+        <Equipe clubId={clubEux} nom={nomEux} role="Adversaire" />
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
@@ -84,5 +78,19 @@ export function Tableau({
         </Modal>
       )}
     </section>
+  );
+}
+
+/** Un cote du tableau : l'ecusson (si le club est connu : un saisisseur invite n'a pas la liste des clubs), le nom, le role. */
+function Equipe({ clubId, nom, role }: { clubId: string; nom: string; role: string }) {
+  const connu = !!useClub(clubId);
+  return (
+    <div className={"flex min-w-0 flex-col items-center gap-1.5 text-center"}>
+      {connu && <ClubBadge clubId={clubId} size={40} />}
+      <div className="min-w-0 max-w-full">
+        <div className="font-display text-[15px] font-bold leading-tight text-ink break-words sm:text-lg">{nom}</div>
+        <div className="mt-0.5 text-[13px] text-muted">{role}</div>
+      </div>
+    </div>
   );
 }

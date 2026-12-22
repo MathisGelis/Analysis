@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpDown, Scale } from "lucide-react";
 
+import { Cartons, NbCartons } from "@/shared/ui/FaitsMatch";
 import { TabBar } from "@/shared/ui/TabBar";
 import { FairPlayPanneau } from "./FairPlayPanneau";
 import { ResultatsBulle } from "./ResultatsBulle";
@@ -105,6 +106,8 @@ function TableClassement({ classement, clubs, matchs, ownClubId }:
     },
   );
 
+  const maxPts = Math.max(0, ...classement.map((l) => l.pts));
+
   if (classement.length === 0) {
     return (
       <div className="panel-inset p-4 text-sm text-muted">
@@ -129,6 +132,7 @@ function TableClassement({ classement, clubs, matchs, ownClubId }:
                 />
               </th>
             ))}
+            <th className="w-[18%] max-lg:hidden">Écart avec le premier</th>
             <th className="max-sm:hidden">Forme</th>
           </tr>
         </thead>
@@ -150,10 +154,16 @@ function TableClassement({ classement, clubs, matchs, ownClubId }:
               ))}
               <td className="text-center tabular-nums max-sm:hidden">{l.bp}</td>
               <td className="text-center tabular-nums max-sm:hidden">{l.bc}</td>
-              <td className={`text-right tabular-nums ${l.diff>=0?"text-win":"text-loss"}`}>
-                {l.diff>=0?"+":""}{l.diff}
+              <td className="text-right tabular-nums">{l.diff > 0 ? `+${l.diff}` : l.diff < 0 ? `−${-l.diff}` : 0}</td>
+              <td className="text-right font-display text-[22px] font-bold leading-none tabular-nums">{l.pts}</td>
+              <td className="max-lg:hidden">
+                <span className="flex items-center gap-2.5">
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-panel3" aria-hidden>
+                    <span className={`block h-full ${l.clubId === ownClubId ? "bg-accent" : "bg-faint"}`} style={{ width: `${maxPts > 0 ? Math.max(0, (l.pts / maxPts) * 100) : 0}%` }} />
+                  </span>
+                  <span className="w-7 text-right text-xs tabular-nums text-muted">{l.pts === maxPts ? "–" : `−${maxPts - l.pts}`}</span>
+                </span>
               </td>
-              <td className="text-right font-display font-bold">{l.pts}</td>
               <td className="max-sm:hidden"><FormeStrip values={(l.forme ?? []) as Issue[]}/></td>
             </tr>
           ))}
@@ -237,8 +247,8 @@ const VUES_EQUIPE: { id: VueEquipe; label: string; tri: TeamKey; cols: ColEquipe
   ] },
   { id: "discipline", label: "Discipline", tri: "cjMoy", cols: [
     CLUB, COL_J,
-    { key: "cj", label: "CJ", align: "text-center", title: "Cartons jaunes (joueurs)", classe: "text-amber" },
-    { key: "cr", label: "CR", align: "text-center", title: "Cartons rouges (joueurs)", classe: "text-danger" },
+    { key: "cj", label: "CJ", align: "text-center", title: "Cartons jaunes (joueurs)", format: (r) => <NbCartons couleur="jaune" n={r.cj} /> },
+    { key: "cr", label: "CR", align: "text-center", title: "Cartons rouges (joueurs)", format: (r) => <NbCartons couleur="rouge" n={r.cr} /> },
     { key: "cjMoy", label: "CJ/m", align: "text-right", title: "Cartons jaunes par match", format: (r) => dec2(r.cjMoy) },
     { key: "crMoy", label: "CR/m", align: "text-right", title: "Cartons rouges par match", format: (r) => dec2(r.crMoy) },
   ] },
@@ -410,9 +420,9 @@ function KpiCard({ label, club, val }: { label: string; club: TeamRow; val: stri
 /* ============================================================ */
 /*                          Stats joueurs                         */
 /* ============================================================ */
-type PlayerRow = JoueurClassement & { clubNom: string };
+type PlayerRow = JoueurClassement & { clubNom: string; /** Un rouge pese trois jaunes : ordre de tri de la colonne Cartons. */ cartons: number };
 type PlayerKey = "clubNom"|"prenom"|"nom"|"matchs"|"titularisations"|"minutes"
-  |"buts"|"passesDecisives"|"cartonsJaunes"|"cartonsRouges"|"noteMoyenne"|"scoreFatigue";
+  |"buts"|"passesDecisives"|"cartons"|"noteMoyenne"|"scoreFatigue";
 
 const PLAYER_COLS: { key: PlayerKey; label: string; align?: string; secondaire?: boolean }[] = [
   { key: "nom",             label: "Joueur" },
@@ -422,8 +432,7 @@ const PLAYER_COLS: { key: PlayerKey; label: string; align?: string; secondaire?:
   { key: "minutes",         label: "Min.", align: "text-center", secondaire: true },
   { key: "buts",            label: "B",    align: "text-center" },
   { key: "passesDecisives", label: "PD",   align: "text-center" },
-  { key: "cartonsJaunes",   label: "CJ",   align: "text-center", secondaire: true },
-  { key: "cartonsRouges",   label: "CR",   align: "text-center", secondaire: true },
+  { key: "cartons",         label: "Cartons", secondaire: true },
   { key: "noteMoyenne",     label: "Note", align: "text-right" },
   { key: "scoreFatigue",    label: "Fatigue", align: "text-right", secondaire: true },
 ];
@@ -431,7 +440,7 @@ const PLAYER_COLS: { key: PlayerKey; label: string; align?: string; secondaire?:
 function PlayerStats({ joueurs, clubs, ownClubId }:
   { joueurs: JoueurClassement[]; clubs: Club[]; ownClubId: string }) {
   const rows: PlayerRow[] = useMemo(() => joueurs.map((j) => ({
-    ...j, clubNom: clubs.find((c) => c.id === j.clubId)?.nom ?? "",
+    ...j, clubNom: clubs.find((c) => c.id === j.clubId)?.nom ?? "", cartons: (j.cartonsJaunes ?? 0) + 3 * (j.cartonsRouges ?? 0),
   })), [joueurs, clubs]);
 
   const { rows: sorted, sortKey, sortDir, toggleSort } = useSortable<PlayerRow>(
@@ -514,11 +523,10 @@ function PlayerStats({ joueurs, clubs, ownClubId }:
               <td className={`text-center tabular-nums ${isMine ? "text-sky" : ""}`}>
                 {showOff(j.passesDecisives)}
               </td>
-              <td className="text-center tabular-nums text-amber max-sm:hidden">{j.cartonsJaunes || ""}</td>
-              <td className="text-center tabular-nums text-danger max-sm:hidden">{j.cartonsRouges || ""}</td>
+              <td className="max-sm:hidden"><Cartons jaunes={j.cartonsJaunes} rouges={j.cartonsRouges} /></td>
               {avecNote && (
-                <td className="text-right font-semibold text-accent tabular-nums">
-                  {j.noteMoyenne != null ? j.noteMoyenne.toFixed(1) : "—"}
+                <td className="text-right tabular-nums">
+                  {j.noteMoyenne != null ? j.noteMoyenne.toFixed(1).replace(".", ",") : "—"}
                 </td>
               )}
               <td className="text-right max-sm:hidden">

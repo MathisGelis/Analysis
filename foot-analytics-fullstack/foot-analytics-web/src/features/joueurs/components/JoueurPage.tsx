@@ -14,8 +14,11 @@ import { getOwnSaisonIdServer } from "@/features/equipes/lib/own-equipe";
 import { getOwnClubIdServer } from "@/features/equipes/lib/own-club";
 import { StatsDirectJoueur } from "@/features/analyse-jeu/components/StatsDirectJoueur";
 import { choisirSaisonFiche, indiceDiscipline, numeroPrincipal } from "@/features/joueurs/lib/fiche-joueur";
-import { DonutStat, Sparkline } from "@/shared/ui/Charts";
-import { COULEUR_NIVEAU, LIBELLE_NIVEAU, lireDetailFatigue, niveauFatigue } from "@/features/joueurs/lib/fatigue";
+import { BandeChiffres } from "@/shared/ui/BandeChiffres";
+import { Sparkline } from "@/shared/ui/Charts";
+import { Cartons } from "@/shared/ui/FaitsMatch";
+import { decimal } from "@/features/analyse/lib/tendances-format";
+import { LIBELLE_NIVEAU, lireDetailFatigue, niveauFatigue, TEXTE_NIVEAU } from "@/features/joueurs/lib/fatigue";
 import { classeBadgeMutation } from "@/features/tactique/lib/mutations";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { Maillot } from "@/features/clubs/components/Maillot";
@@ -23,6 +26,8 @@ import { BlessuresEditeur } from "@/features/medical/components/BlessuresEditeur
 
 import { JoueurEditButton } from "./JoueurEditButton";
 import { InfoScore } from "@/features/transparence/components/InfoScore";
+import { FatigueBar } from "./FatigueBar";
+import { MinutesParMatch } from "./MinutesParMatch";
 import { FatiguePanel, FatigueLegende } from "./FatiguePanel";
 import { SignalerErreur } from "./SignalerErreur";
 import { TerrainPostes } from "./TerrainPostes";
@@ -62,7 +67,7 @@ export default async function JoueurPage({
 
   const [entrainements, matchsJoues] = await Promise.all([
     equipe ? api.entrainements(equipe.id) : Promise.resolve([]),
-    saison ? api.joueurMatchs(j.id, saison.id, 8) : Promise.resolve([]),
+    saison ? api.joueurMatchs(j.id, saison.id, 50) : Promise.resolve([]),
   ]);
 
   // Saisons proposees : celles du parcours + la saison consultee.
@@ -107,93 +112,59 @@ export default async function JoueurPage({
         </nav>
       )}
 
-      {/* IDENTITE */}
-      <header className="panel relative grid grid-cols-12 gap-4 overflow-hidden p-4 sm:gap-5 sm:p-6">
-        <div className="deco-wash pointer-events-none absolute inset-0 bg-linear-to-br from-accentstrong/[0.16] via-transparent to-accent2/[0.06]" />
-        <div className="pitch-lines hidden sm:block" />
-        <div className="relative col-span-12 flex items-center gap-4 sm:gap-5 md:col-span-6">
+      {/* IDENTITE : le maillot, le nom, une phrase, puis les chiffres de la saison */}
+      <header className="panel overflow-hidden">
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-5 p-5 sm:p-6">
           <span className="shrink-0" title="Numéro le plus porté sur la saison">
-            <Maillot clubId={club?.id ?? j.clubId} numero={numero} nom={j.nom} gardien={j.poste === "GB"} taille={104} className="max-sm:h-[76px] max-sm:w-[72px]" />
+            <Maillot clubId={club?.id ?? j.clubId} numero={numero} nom={j.nom} gardien={j.poste === "GB"} taille={104} className="max-sm:h-[80px] max-sm:w-[76px]" />
           </span>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs uppercase tracking-[0.18em] text-faint">{j.poste ?? "—"}</div>
-            <h1 className="font-display text-2xl font-bold leading-tight text-ink break-words sm:text-4xl">
-              {j.prenom} <span className="text-muted font-light">{j.nom}</span>
-            </h1>
-            <div className="flex items-center gap-2 mt-2 flex-wrap">
+          <div className="min-w-0 flex-1 basis-[180px] sm:basis-[260px]">
+            <h1 className="font-display text-2xl font-bold leading-tight text-ink break-words sm:text-4xl">{j.prenom} {j.nom}</h1>
+            <p className="mt-1 text-[15px] leading-relaxed text-muted">
+              {[numero !== null ? `N° ${numero}` : null, j.poste ?? null].filter(Boolean).join(", ")}
+              {club && <>{numero !== null || j.poste ? ", " : ""}<Link href={`/club/${club.id}`} className="text-ink hover:text-accent">{club.nom}</Link></>}
+              {equipe && <>, <span title={equipe.nom}>{[equipe.categorie, equipe.division, equipe.poule ? `Poule ${equipe.poule}` : null].filter(Boolean).join(" ")}</span></>}
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               <span className={`badge ${classeBadgeMutation(j.statutMutation)}`}>{j.statutMutation ?? "—"}</span>
-              {club && (
-                <Link href={`/club/${club.id}`} className="badge flex items-center gap-1 hover:text-accent">
-                  <ClubBadge clubId={club.id} size={14}/> {club.nom}
-                </Link>
-              )}
-              {equipe && (
-                <span className="badge" title={equipe.nom}>
-                  {equipe.categorie ?? ""} {equipe.division ?? ""}{equipe.poule ? ` · Poule ${equipe.poule}` : ""}
-                </span>
-              )}
-              {j.typeDiscipline && (
-                <span className="badge badge-danger">{j.typeDiscipline}</span>
-              )}
+              {j.typeDiscipline && <span className="badge badge-danger">{j.typeDiscipline}</span>}
             </div>
-            {j.commentaire && (
-              <div className="text-xs text-faint italic mt-2">« {j.commentaire} »</div>
-            )}
+            {j.commentaire && <p className="mt-2 text-[13px] text-faint">« {j.commentaire} »</p>}
           </div>
+          <dl className="flex flex-wrap gap-x-9 gap-y-3">
+            <Grand label="Matchs joués">{totaux.matchs}</Grand>
+            <Grand label="Buts">{totaux.buts}</Grand>
+            <Grand label="Passes déc.">{totaux.passesDecisives}</Grand>
+            <Grand label="Minutes">{totaux.minutes}</Grand>
+            {/* La note est une evaluation calculee par l'app : reservee au club du joueur. */}
+            {estMonClub && <Grand label={<>Note<InfoScore id="note" /></>}>{totaux.noteMoyenne != null ? decimal(totaux.noteMoyenne, 1) : <span className="text-faint">–</span>}</Grand>}
+          </dl>
         </div>
-
-        <div className="relative col-span-12 grid grid-cols-1 gap-3 min-[480px]:grid-cols-3 md:col-span-6">
-          {estMonClub ? (
-            <>
-          <Card label="Fatigue" info="fatigue" big={
-            fatigue != null && niveau ? (
-              <div className="flex flex-col items-center gap-1">
-                <DonutStat value={fatigue} size={96} stroke={9} color={COULEUR_NIVEAU[niveau]} label="/ 100" />
-                <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: COULEUR_NIVEAU[niveau] }}>
-                  {LIBELLE_NIVEAU[niveau]}
-                </span>
-              </div>
-            ) : (
-              <Indisponible pourquoi={
-                !saisonActive ? "Mesure de la saison en cours"
-                : detailFatigue?.raison === "indisponible" ? "Joueur indisponible"
-                : "Pas de charge récente"} />
-            )
-          } />
-          {/* La note est une evaluation calculee par l'app : reservee au club du joueur. */}
-          {j.clubId === clubProprId && (
-            <Card label="Note moyenne" info="note" big={
-            totaux.noteMoyenne != null ? (
-              <div className="font-display text-5xl font-black text-accent">
-                {totaux.noteMoyenne.toFixed(1)}
-              </div>
-            ) : (
-              <Indisponible pourquoi="Aucun match cette saison" />
-            )
-          } />
-          )}
-          <Card label="Charge 7 jours" info="acwr" big={
-            saisonActive && j.chargeAcute7j != null ? (
-              <div className="flex flex-col items-center">
-                <div className="font-display text-4xl font-black tabular-nums text-ink">{Math.round(j.chargeAcute7j)}</div>
-                <div className="mt-1 text-[10px] uppercase tracking-wider text-faint">
-                  UA{j.acwr != null ? ` · ACWR ${j.acwr.toFixed(2)}` : ""}
-                </div>
-              </div>
-            ) : (
-              <Indisponible pourquoi={saisonActive ? "Pas de charge suivie" : "Mesure de la saison en cours"} />
-            )
-          } />
-            </>
-          ) : (
-            <>
-              {/* Autre club : les faits des feuilles de match seulement. */}
-              <Card label="Matchs joués" big={<div className="font-display text-5xl font-black tabular-nums text-ink">{totaux.matchs}</div>} />
-              <Card label="Minutes" big={<div className="font-display text-5xl font-black tabular-nums text-ink">{totaux.minutes}</div>} />
-              <Card label="Buts" big={<div className="font-display text-5xl font-black tabular-nums text-ink">{totaux.buts}</div>} />
-            </>
-          )}
-        </div>
+        {/* L'etat du moment : seulement pour le club du joueur (autre club : les faits des feuilles de match seulement). */}
+        {estMonClub && (
+          <dl className="flex flex-wrap items-center gap-x-10 gap-y-3 border-t border-line px-5 py-3.5 text-sm sm:px-6">
+            <div className="flex items-center gap-3">
+              <dt className="flex items-center gap-1 text-muted"><span>Fatigue</span><InfoScore id="fatigue" /></dt>
+              <dd>
+                {fatigue != null && niveau ? (
+                  <span className="flex items-center gap-2"><FatigueBar score={fatigue} detail={j.fatigueDetail} largeur="w-24" /><span className={TEXTE_NIVEAU[niveau]}>{LIBELLE_NIVEAU[niveau]}</span></span>
+                ) : (
+                  <span className="text-faint">{!saisonActive ? "Mesure de la saison en cours" : detailFatigue?.raison === "indisponible" ? "Joueur indisponible" : "Pas de charge récente"}</span>
+                )}
+              </dd>
+            </div>
+            <div className="flex items-center gap-3">
+              <dt className="flex items-center gap-1 text-muted"><span>Charge 7 jours</span><InfoScore id="acwr" /></dt>
+              <dd>
+                {saisonActive && j.chargeAcute7j != null ? (
+                  <span className="tabular-nums text-ink">{Math.round(j.chargeAcute7j)} UA{j.acwr != null && <span className="text-muted">, ACWR {decimal(j.acwr, 2)}</span>}</span>
+                ) : (
+                  <span className="text-faint">{saisonActive ? "Pas de charge suivie" : "Mesure de la saison en cours"}</span>
+                )}
+              </dd>
+            </div>
+          </dl>
+        )}
       </header>
 
       <JoueurTabs
@@ -238,86 +209,78 @@ export default async function JoueurPage({
                 <span className="text-faint">· pas encore joué de match</span>
               )}
             </div>
-            {/* KPI stats */}
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-              <Kpi label="Matchs joués" value={totaux.matchs} icon={<Calendar size={14}/>} />
-              <Kpi label="Titularisations" value={totaux.titularisations} icon={<Target size={14}/>}/>
-              <Kpi label="Minutes" value={totaux.minutes} suffix="min" icon={<Activity size={14}/>}/>
-              <Kpi label="Buts" value={totaux.buts} icon={<Target size={14}/>}/>
-              <Kpi label="Passes décisives" value={totaux.passesDecisives} icon={<Star size={14}/>}/>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              <Kpi label="Cartons jaunes" value={totaux.cartonsJaunes} icon={<span className="w-2.5 h-3 bg-amber rounded-sm"/>}/>
-              <Kpi label="Cartons rouges" value={totaux.cartonsRouges} icon={<span className="w-2.5 h-3 bg-danger rounded-sm"/>}/>
-              {/* Indice calcule par l'app : une evaluation, reservee au club du joueur (les cartons restent des faits visibles de tous). */}
-              {j.clubId === clubProprId && (
-                <Kpi
-                  label="Indice discipline"
-                  value={`${discipline}/100`}
-                  icon={<AlertTriangle size={14}/>}
-                  accent={
-                    discipline >= 80 ? "accent"
-                    : discipline >= 60 ? "amber"
-                    : "danger"
-                  }
-                />
-              )}
-            </div>
+            {/* Ce que l'en-tete ne dit pas deja */}
+            <BandeChiffres aria-label="Statistiques de la saison" chiffres={[
+              { label: "Titularisations", valeur: totaux.titularisations, note: `sur ${totaux.matchs} match${totaux.matchs > 1 ? "s" : ""}` },
+              { label: "Minutes par match", valeur: totaux.matchs ? Math.round(totaux.minutes / totaux.matchs) : "–" },
+              { label: "Buts et passes", valeur: totaux.buts + totaux.passesDecisives, note: `${totaux.buts} but${totaux.buts > 1 ? "s" : ""}, ${totaux.passesDecisives} passe${totaux.passesDecisives > 1 ? "s" : ""}` },
+              { label: "Cartons", valeur: totaux.cartonsJaunes + totaux.cartonsRouges, note: <Cartons jaunes={totaux.cartonsJaunes} rouges={totaux.cartonsRouges} tiret={false} /> },
+              // Indice calcule par l'app : une evaluation, reservee au club du joueur (les cartons restent des faits visibles de tous).
+              ...(estMonClub ? [{
+                label: "Indice discipline",
+                valeur: <span className={discipline >= 80 ? "" : discipline >= 60 ? "text-amber" : "text-danger"}>{discipline}</span>, note: "sur 100",
+              }] : []),
+            ]} />
 
-            {/* Terrain + derniers matchs */}
-            <div className="grid grid-cols-12 gap-4">
-              <div className="col-span-12 md:col-span-5">
-                <TerrainPostes numerosFreq={totaux.numeros} />
-              </div>
-              <div className="col-span-12 md:col-span-7 panel p-5">
-                <div className="h-section mb-3">Derniers matchs · {saison?.nom ?? "—"}</div>
+            {/* Temps de jeu et derniers matchs, postes occupes */}
+            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+              <div className="panel p-5">
+                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <h2 className="font-display text-xl font-bold text-ink">Minutes par match</h2>
+                  {matchsJoues.length > 0 && <span className="text-[13px] text-muted">Titulaire plein, remplaçant en contour</span>}
+                </div>
                 {matchsJoues.length === 0 ? (
                   <p className="text-sm text-muted py-4">
                     Aucune apparition en feuille de match sur cette saison.
                   </p>
                 ) : (
-                  <table className="table-fm">
+                  <>
+                  <MinutesParMatch matchs={[...matchsJoues].reverse()} nomClub={(cid) => clubs.find((c) => c.id === cid)?.nom ?? cid} />
+                  <h3 className="mb-1 mt-6 text-sm text-muted">Derniers matchs</h3>
+                  <table className="table-fm table-compact">
                     <thead>
                       <tr>
-                        <th>J</th><th>Adversaire</th><th>Score</th>
-                        <th className="max-sm:hidden">Statut</th><th className="text-right max-sm:hidden">Min.</th><th>Faits</th>
+                        <th>J.</th><th>Adversaire</th><th className="text-right">Score</th>
+                        <th className="text-right max-sm:hidden">Min.</th><th>Faits</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {matchsJoues.map((m) => {
+                      {matchsJoues.slice(0, 8).map((m) => {
                         const adv = clubs.find((c) => c.id === m.adversaireId);
+                        const faits = [
+                          m.buts > 0 ? `${m.buts} but${m.buts > 1 ? "s" : ""}` : null,
+                          m.passesDecisives > 0 ? `${m.passesDecisives} passe${m.passesDecisives > 1 ? "s" : ""}` : null,
+                        ].filter(Boolean).join(", ");
+                        const sansFait = !faits && !m.cartonsJaunes && !m.cartonsRouges;
                         return (
                           <tr key={m.matchId}>
-                            <td className="font-mono text-muted">{m.journee ?? "—"}</td>
+                            <td className="tabular-nums text-muted">{m.journee?.replace(/\D/g, "") || "—"}</td>
                             <td>
-                              <Link href={`/club/${m.adversaireId}`} className="font-semibold hover:text-accent">
-                                {adv?.nom ?? m.adversaireId}
+                              <Link href={`/club/${m.adversaireId}`} className="flex items-center gap-2.5 hover:text-accent">
+                                <ClubBadge clubId={m.adversaireId} size={24} className="max-sm:hidden" />
+                                <span>{adv?.nom ?? m.adversaireId}</span>
                               </Link>
                             </td>
-                            <td>
-                              <Link href={`/matchs/${m.matchId}`} className="font-mono font-semibold tabular-nums hover:text-accent">
-                                {m.scoreEquipe}–{m.scoreAdversaire}
+                            <td className="text-right">
+                              <Link href={`/matchs/${m.matchId}`} className="font-semibold tabular-nums hover:text-accent">
+                                {m.scoreEquipe}-{m.scoreAdversaire}
                               </Link>
                             </td>
-                            <td className="max-sm:hidden">
-                              <span className={`badge ${m.titulaire ? "badge-accent" : ""}`}>
-                                {m.titulaire ? "Titulaire" : "Remplaçant"}
+                            <td className="text-right tabular-nums max-sm:hidden" title={m.titulaire ? "Titulaire" : "Remplaçant"}>{m.minutes}</td>
+                            <td className="text-muted">
+                              <span className="flex flex-wrap items-center gap-2">
+                                {faits}<Cartons jaunes={m.cartonsJaunes} rouges={m.cartonsRouges} tiret={sansFait} />
                               </span>
-                            </td>
-                            <td className="text-right font-mono tabular-nums text-muted max-sm:hidden">{m.minutes}'</td>
-                            <td className="text-xs">
-                              {m.buts > 0 && <span className="text-accent mr-1.5">{m.buts} but{m.buts > 1 ? "s" : ""}</span>}
-                              {m.passesDecisives > 0 && <span className="text-sky mr-1.5">{m.passesDecisives} PD</span>}
-                              {m.cartonsJaunes > 0 && <span className="text-amber mr-1.5">CJ</span>}
-                              {m.cartonsRouges > 0 && <span className="text-danger">CR</span>}
                             </td>
                           </tr>
                         );
                       })}
                     </tbody>
                   </table>
+                  </>
                 )}
               </div>
+              <TerrainPostes numerosFreq={totaux.numeros} />
             </div>
 
             {/* Ce que le direct attribue au joueur, selon son poste : seulement les joueurs de mon club */}
@@ -404,20 +367,12 @@ export default async function JoueurPage({
 }
 
 /* ----- sous-composants ----- */
-function Card({ label, big, info }: { label: string; big: React.ReactNode; info?: string }) {
+/** Un chiffre de l'en-tete, sans cadre. */
+function Grand({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="stat-tile flex flex-col items-center justify-center gap-2">
-      <div className="stat-label flex items-center gap-1">{label}{info && <InfoScore id={info} />}</div>
-      {big}
-    </div>
-  );
-}
-/** Placeholder d'une mesure sans valeur sur la saison consultee. */
-function Indisponible({ pourquoi }: { pourquoi: string }) {
-  return (
-    <div className="flex flex-col items-center gap-1 text-center">
-      <div className="font-display text-3xl font-black text-faint">—</div>
-      <div className="text-[10px] uppercase tracking-wider text-faint">{pourquoi}</div>
+    <div>
+      <dt className="flex items-center gap-1 text-sm text-muted">{typeof label === "string" ? <span>{label}</span> : label}</dt>
+      <dd className="font-display text-[34px] font-bold leading-[1.1] tabular-nums text-ink">{children}</dd>
     </div>
   );
 }
@@ -429,24 +384,6 @@ function Mini({ icon, label, value }: { icon: React.ReactNode; label: string; va
         <span className="stat-label">{label}</span>
       </div>
       <div className="font-display text-lg font-bold text-ink tabular-nums">{value}</div>
-    </div>
-  );
-}
-function Kpi({ label, value, suffix, icon, accent }: any) {
-  // accent = "accent" | "amber" | "danger" | undefined -> couleur du gros chiffre
-  const accentClass =
-    accent === "accent" ? "text-accent"
-    : accent === "amber" ? "text-amber"
-    : accent === "danger" ? "text-danger"
-    : "";
-  return (
-    <div className="stat-tile">
-      <div className="flex items-center justify-between">
-        <span className="stat-label">{label}</span>
-        <span className="text-faint">{icon}</span>
-      </div>
-      <div className={`stat-value tabular-nums ${accentClass}`}>{value}</div>
-      {suffix && <div className="stat-suffix">{suffix}</div>}
     </div>
   );
 }

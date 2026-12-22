@@ -9,6 +9,7 @@
 // Filtres : recherche texte par nom, role (principal/assistant/autre),
 // profil (Permissif/Standard/Strict/Sans profil).
 
+import { NbCartons } from "@/shared/ui/FaitsMatch";
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { ChevronRight, Filter, Search, X } from "lucide-react";
@@ -307,8 +308,8 @@ export function ArbitresFiltrable({
                     </td>
                     <td className="text-center tabular-nums font-semibold">{s.matchsPrincipal || <span className="text-faint">—</span>}</td>
                     <td className="text-center tabular-nums">{s.matchsOfficies}</td>
-                    <td className="text-center text-amber font-mono">{s.cartonsJaunesDonnes || ""}</td>
-                    <td className="text-center text-danger font-mono">{s.cartonsRougesDonnes || ""}</td>
+                    <td className="text-center"><NbCartons couleur="jaune" n={s.cartonsJaunesDonnes} /></td>
+                    <td className="text-center"><NbCartons couleur="rouge" n={s.cartonsRougesDonnes} /></td>
                     <td className="max-sm:hidden">
                       {s.profil ? (
                         <span className={`badge ${

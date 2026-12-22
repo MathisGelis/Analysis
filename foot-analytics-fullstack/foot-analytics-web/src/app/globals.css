@@ -355,6 +355,13 @@ body::before {
     background-image: linear-gradient(rgb(var(--accent) / .09), rgb(var(--accent) / .09));
   }
 
+  /* Un carton, comme l'arbitre le montre : la couleur ne depend pas du theme. */
+  .carton { display: inline-block; flex: none; width: 10px; height: 14px; border-radius: 2px; background-color: #E9B81F; }
+  .carton-rouge { background-color: #D8343A; }
+  .carton-vert { background-color: #2F9E5F; }
+  .carton-banc { background-color: transparent; border: 2px solid #E9B81F; }
+  .carton-banc.carton-rouge { border-color: #D8343A; }
+
   /* En-tetes de section */
   .h-section {
     font-size: 11px;

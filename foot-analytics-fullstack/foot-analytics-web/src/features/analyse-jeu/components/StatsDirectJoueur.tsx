@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { Cartons } from "@/shared/ui/FaitsMatch";
 import { api, messageApi } from "@/shared/lib/api";
 import { Spinner } from "@/shared/ui/Spinner";
 
@@ -268,7 +269,7 @@ function TableauMatchs({ s, famille }: { s: StatsJoueurDirect; famille: FamilleP
                   : <><td className="text-center tabular-nums">{m.buts || ""}</td><td className="text-center tabular-nums">{m.passes || ""}</td><td className="text-center tabular-nums">{m.tirs || ""}</td><td className="text-right tabular-nums max-sm:hidden">{m.tirs ? nb(m.xg, 2) : ""}</td></>}
                 <td className="text-center tabular-nums max-sm:hidden">{m.passesCles || ""}</td>
                 <td className="text-center tabular-nums max-sm:hidden">{m.fautes || ""}</td>
-                <td className="text-center text-xs">{m.jaunes > 0 && <span className="text-amber">CJ</span>}{m.rouges > 0 && <span className="ml-1 text-danger">CR</span>}</td>
+                <td className="text-center text-xs"><Cartons jaunes={m.jaunes} rouges={m.rouges} tiret={false} /></td>
               </tr>
             ))}
           </tbody>

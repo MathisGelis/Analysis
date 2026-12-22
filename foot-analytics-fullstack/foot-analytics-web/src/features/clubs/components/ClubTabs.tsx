@@ -6,6 +6,7 @@
 // Les noms de joueurs sont resolus en liens vers leur fiche si le joueur
 // existe en base ; sinon affichage en clair.
 
+import { Cartons, NbCartons } from "@/shared/ui/FaitsMatch";
 import { Abr, LegendeColonnes } from "@/shared/ui/LegendeColonnes";
 import { useState } from "react";
 import Link from "next/link";
@@ -229,8 +230,8 @@ function OverviewPanel({
           <Mini label="Buts / match" value={bilan.bpMoy != null ? bilan.bpMoy : (bilan.joues ? +(bilan.bp / bilan.joues).toFixed(2) : 0)} />
           <Mini label="Encaissés / match" value={bilan.bcMoy != null ? bilan.bcMoy : (bilan.joues ? +(bilan.bc / bilan.joues).toFixed(2) : 0)} />
           <Mini label="Différence" value={bilan.diff ?? bilan.bp - bilan.bc} accent={bilan.bp - bilan.bc >= 0 ? "win" : "loss"} />
-          <Mini label="Cartons jaunes" value={cumulCJ} accent="amber" />
-          <Mini label="Cartons rouges" value={cumulCR} accent="loss" />
+          <Mini label="Cartons jaunes" value={<NbCartons couleur="jaune" n={cumulCJ} zero />} />
+          <Mini label="Cartons rouges" value={<NbCartons couleur="rouge" n={cumulCR} zero />} />
           <Dispositif dispositif={dispositif} situation={situation} />
         </div>
       </div>
@@ -342,7 +343,7 @@ function EffectifPanel({ joueurs, isMine }: { joueurs: Joueur[]; isMine: boolean
             {isMine && <th className="max-sm:hidden">Note</th>}<th className="max-sm:hidden">Fatigue</th>
             <th className="text-center"><Abr k="B" /></th>
             <th className="text-center max-sm:hidden"><Abr k="PD" /></th>
-            <th className="text-center"><Abr k="CJ" /></th><th className="text-center"><Abr k="CR" /></th>
+            <th>Cartons</th>
             <th className="max-sm:hidden">Statut</th>
           </tr>
         </thead>
@@ -359,18 +360,17 @@ function EffectifPanel({ joueurs, isMine }: { joueurs: Joueur[]; isMine: boolean
                   <span className="font-semibold">{j.prenom} {j.nom}</span>
                 )}
               </td>
-              <td><span className="badge">{j.poste ?? "—"}</span></td>
+              <td className="text-muted">{j.poste ?? "—"}</td>
               <td className="text-center tabular-nums">{j.matchs}</td>
               <td className="text-center tabular-nums max-sm:hidden">{j.titularisations}</td>
               {isMine && <td className="tabular-nums text-muted max-sm:hidden">{j.minutes}'</td>}
-              {isMine && <td className="font-semibold text-accent tabular-nums max-sm:hidden">{j.noteMoyenne?.toFixed(1)}</td>}
+              {isMine && <td className="font-semibold tabular-nums max-sm:hidden">{j.noteMoyenne?.toFixed(1).replace(".", ",")}</td>}
               <td className="max-sm:hidden">
                 <FatigueBar score={j.scoreFatigue} detail={j.fatigueDetail} largeur="w-12" />
               </td>
               <td className="text-center text-accent font-mono">{j.buts || ""}</td>
               <td className="text-center text-sky font-mono max-sm:hidden">{j.passesDecisives || ""}</td>
-              <td className="text-center text-amber font-mono">{j.cartonsJaunes || ""}</td>
-              <td className="text-center text-danger font-mono">{j.cartonsRouges || ""}</td>
+              <td><Cartons jaunes={j.cartonsJaunes} rouges={j.cartonsRouges} /></td>
               <td className="max-sm:hidden">
                 {j.statutMutation && (
                   <span className={`badge ${classeBadgeMutation(j.statutMutation)}`}>{j.statutMutation}</span>
@@ -380,7 +380,7 @@ function EffectifPanel({ joueurs, isMine }: { joueurs: Joueur[]; isMine: boolean
           ))}
         </tbody>
       </table>
-      <LegendeColonnes abreviations={["Mat.", "Titu", "B", "PD", "CJ", "CR"]} />
+      <LegendeColonnes abreviations={["Mat.", "Titu", "B", "PD"]} />
     </section>
   );
 }
@@ -478,8 +478,8 @@ function ScoutingPanel({
       <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Kpi label="Buts marqués" value={bilan.bp} sub={`${(bilan.bp/Math.max(bilan.joues,1)).toFixed(2)} / match`}/>
         <Kpi label="Buts encaissés" value={bilan.bc} sub={`${(bilan.bc/Math.max(bilan.joues,1)).toFixed(2)} / match`}/>
-        <Kpi label="Cartons jaunes" value={cumulCJ} sub="cumul saison" accent="amber"/>
-        <Kpi label="Cartons rouges" value={cumulCR} sub="cumul saison" accent="loss"/>
+        <Kpi label="Cartons jaunes" value={<NbCartons couleur="jaune" n={cumulCJ} zero />} sub="cumul saison"/>
+        <Kpi label="Cartons rouges" value={<NbCartons couleur="rouge" n={cumulCR} zero />} sub="cumul saison"/>
       </section>
 
       {/* Dispositif + suspendus/cles */}

@@ -13,6 +13,7 @@ import { TabBar } from "@/shared/ui/TabBar";
 
 import { api, messageApi } from "@/shared/lib/api";
 import { BarsChart, FormeStrip } from "@/shared/ui/Charts";
+import { NbCartons } from "@/shared/ui/FaitsMatch";
 import { Spinner } from "@/shared/ui/Spinner";
 
 import type { DataHub, ReponseDataHub } from "../lib/data-hub-types";
@@ -292,8 +293,8 @@ function Joueurs({ h }: { h: DataHub }) {
                 <td className="text-right tabular-nums">{j.xg ? nb(j.xg, 2) : ""}</td>
                 <td className={`text-right tabular-nums max-sm:hidden ${j.ecartXg === null ? "" : j.ecartXg >= 0 ? "text-win" : "text-loss"}`}>{j.ecartXg === null ? "" : signe(j.ecartXg)}</td>
                 <td className="text-center tabular-nums max-sm:hidden">{j.arrets || ""}</td>
-                <td className="text-center tabular-nums text-amber max-sm:hidden">{j.jaunes || ""}</td>
-                <td className="text-center tabular-nums text-danger max-sm:hidden">{j.rouges || ""}</td>
+                <td className="text-center max-sm:hidden"><NbCartons couleur="jaune" n={j.jaunes} /></td>
+                <td className="text-center max-sm:hidden"><NbCartons couleur="rouge" n={j.rouges} /></td>
                 <td className="text-right tabular-nums text-muted max-sm:hidden">{j.scoreFatigue ?? "–"}</td>
               </tr>
             ))}
