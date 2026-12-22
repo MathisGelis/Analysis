@@ -37,7 +37,7 @@ const SECRET_DEV = "dev-secret-foot-analytics-change-me";
 const JWT_SECRET = process.env.JWT_SECRET || SECRET_DEV;
 // En production, le secret par defaut est public (il est dans le depot) : n'importe qui pourrait forger un jeton admin.
 if (process.env.NODE_ENV === "production" && (JWT_SECRET === SECRET_DEV || JWT_SECRET.length < 32)) {
-  throw new Error("JWT_SECRET obligatoire en production (32 caracteres minimum). Genere-le avec : openssl rand -hex 32");
+  throw new Error("JWT_SECRET obligatoire en production (32 caractères minimum). Génère-le avec : openssl rand -hex 32");
 }
 
 /** Duree de vie d'un jeton d'acces, en secondes. */
@@ -75,7 +75,7 @@ export interface JetonsSession {
 export function buildLogin(prenom: string, nom: string): string {
   const p = (prenom ?? "").trim();
   const n = (nom ?? "").trim();
-  if (!p || !n) throw new BadRequestException("Prenom et nom requis");
+  if (!p || !n) throw new BadRequestException("Prénom et nom requis");
   return (p[0] + n).replace(/\s+/g, "").toUpperCase();
 }
 
@@ -142,7 +142,7 @@ export class AuthService {
         ip,
       });
       throw new HttpException(
-        { statusCode: 429, code: "COMPTE_VERROUILLE", message: `Trop d'essais : reessaie dans ${minutes} min.` },
+        { statusCode: 429, code: "COMPTE_VERROUILLE", message: `Trop d'essais : réessaie dans ${minutes} min.` },
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }
@@ -165,7 +165,7 @@ export class AuthService {
       throw new UnauthorizedException({
         statusCode: 401,
         code: "MOT_DE_PASSE_PERIME",
-        message: "Ce mot de passe initial n'est plus valable : demande a ton referent ou a l'administrateur de le reinitialiser.",
+        message: "Ce mot de passe initial n'est plus valable : demande à ton référent ou à l'administrateur de le réinitialiser.",
       });
     }
     if (u.desactiveLe) {
@@ -178,7 +178,7 @@ export class AuthService {
       throw new ForbiddenException({
         statusCode: 403,
         code: "COMPTE_DESACTIVE",
-        message: "Compte desactive : demande a ton referent ou a l'administrateur de le reactiver.",
+        message: "Compte désactivé : demande à ton référent ou à l'administrateur de le réactiver.",
       });
     }
     u.echecsConnexion = 0;
@@ -232,7 +232,7 @@ export class AuthService {
     try {
       return jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] }) as JwtPayload;
     } catch {
-      throw new UnauthorizedException("Token invalide ou expire");
+      throw new UnauthorizedException("Token invalide ou expiré");
     }
   }
 
@@ -263,12 +263,12 @@ export class AuthService {
     const s = refreshToken ? await this.sessions.findOne({ where: { empreinte: empreinteJeton(refreshToken) } }) : null;
     const maintenant = Date.now();
     if (!s || s.revoqueeLe || Date.parse(s.expireLe) <= maintenant) {
-      throw new UnauthorizedException("Session expiree : reconnecte-toi.");
+      throw new UnauthorizedException("Session expirée : reconnecte-toi.");
     }
     const u = await this.repo.findOne({ where: { id: s.utilisateurId } });
     if (!u || u.desactiveLe) {
       await this.revoquerFamille(s.famille);
-      throw new UnauthorizedException("Session expiree : reconnecte-toi.");
+      throw new UnauthorizedException("Session expirée : reconnecte-toi.");
     }
     if (s.remplaceeLe) {
       // Deux requetes du meme navigateur ont presente le meme jeton : la seconde recoit un jeton d'acces, sans
@@ -280,7 +280,7 @@ export class AuthService {
       await this.revoquerFamille(s.famille);
       await this.journal.noter("session.rejeu", { acteur: u, details: { famille: s.famille } });
       this.log.warn("Rejeu d'un jeton de rafraichissement : la famille de sessions est revoquee (voir le journal d'audit)");
-      throw new UnauthorizedException("Session revoquee : reconnecte-toi.");
+      throw new UnauthorizedException("Session révoquée : reconnecte-toi.");
     }
     // Remplacement conditionnel : si une requete concurrente vient de le faire, on retombe sur le cas simultane.
     const r = await this.sessions.update({ id: s.id, remplaceeLe: IsNull() }, { remplaceeLe: new Date(maintenant).toISOString() });
@@ -313,10 +313,10 @@ export class AuthService {
    */
   async changerMotDePasse(utilisateurId: string, ancien: string, nouveau: string): Promise<{ u: Utilisateur; jetons: JetonsSession }> {
     const u = await this.repo.findOne({ where: { id: utilisateurId } });
-    if (!u) throw new UnauthorizedException("Compte inconnu ou supprime");
+    if (!u) throw new UnauthorizedException("Compte inconnu ou supprimé");
     if (!(await bcrypt.compare(ancien ?? "", u.passwordHash))) throw new UnauthorizedException("Ancien mot de passe invalide");
     const defauts = defautsMotDePasse(nouveau, u);
-    if (nouveau === ancien) defauts.push("different de l'ancien");
+    if (nouveau === ancien) defauts.push("différent de l'ancien");
     if (defauts.length) throw new BadRequestException({ statusCode: 400, code: "MOT_DE_PASSE_FAIBLE", message: messageRefus(defauts) });
     u.passwordHash = await AuthService.hash(nouveau);
     u.mustChangePassword = false;
@@ -330,7 +330,7 @@ export class AuthService {
   /** Enregistre l'acceptation des conditions d'utilisation (version courante). */
   async accepterCgu(utilisateurId: string, version: string): Promise<Utilisateur> {
     const u = await this.repo.findOne({ where: { id: utilisateurId } });
-    if (!u) throw new UnauthorizedException("Compte inconnu ou supprime");
+    if (!u) throw new UnauthorizedException("Compte inconnu ou supprimé");
     u.cguVersion = version;
     u.cguAccepteesLe = maintenantIso();
     const saved = await this.repo.save(u);

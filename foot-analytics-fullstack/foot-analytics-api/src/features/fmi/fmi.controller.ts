@@ -34,7 +34,7 @@ export class FmiController {
   @UseGuards(AdministrateurGuard)
   @UseInterceptors(FileInterceptor("file"))
   async parseDebug(@UploadedFile() file: Express.Multer.File) {
-    if (!file) throw new BadRequestException("Aucun fichier recu (champ 'file').");
+    if (!file) throw new BadRequestException("Aucun fichier reçu (champ 'file').");
     exigerPdf([file]);
     const parsed = await (this.svc as any).parseBuffer(file.buffer, file.originalname);
     // Diagnostic : champs vitaux + compositions
@@ -56,12 +56,12 @@ export class FmiController {
     };
     // Liste des problemes detectes
     const problemes: string[] = [];
-    if (!diagnostic.equipe_recevante) problemes.push("equipe recevante non extraite");
-    if (!diagnostic.equipe_visiteuse) problemes.push("equipe visiteuse non extraite");
+    if (!diagnostic.equipe_recevante) problemes.push("équipe recevante non extraite");
+    if (!diagnostic.equipe_visiteuse) problemes.push("équipe visiteuse non extraite");
     if (!diagnostic.score) problemes.push("score non extrait");
-    if (!diagnostic.numero_match) problemes.push("numero FMI non extrait");
+    if (!diagnostic.numero_match) problemes.push("numéro FMI non extrait");
     if (diagnostic.compo_recevante + diagnostic.compo_visiteuse < 11) {
-      problemes.push("compositions tres courtes — possible probleme d'extraction");
+      problemes.push("compositions très courtes — possible problème d'extraction");
     }
     return { diagnostic, problemes, parsed_brut: parsed };
   }
@@ -73,7 +73,7 @@ export class FmiController {
   @Post("import")
   @UseInterceptors(FileInterceptor("file"))
   async import(@Acces() ctx: ContexteAcces, @UploadedFile() file: Express.Multer.File, @Query("recompute") recompute?: string) {
-    if (!file) throw new BadRequestException("Aucun fichier recu (champ 'file').");
+    if (!file) throw new BadRequestException("Aucun fichier reçu (champ 'file').");
     exigerPdf([file]);
     return this.svc.importPdf(file.buffer, file.originalname, recompute !== "false", ctx.compte);
   }
@@ -86,7 +86,7 @@ export class FmiController {
   @UseInterceptors(FilesInterceptor("files"))
   async importBatch(@Acces() ctx: ContexteAcces, @UploadedFiles() files: Express.Multer.File[]) {
     if (!files?.length) {
-      throw new BadRequestException("Aucun fichier recu (champ 'files').");
+      throw new BadRequestException("Aucun fichier reçu (champ 'files').");
     }
     exigerPdf(files);
     return this.svc.importMany(

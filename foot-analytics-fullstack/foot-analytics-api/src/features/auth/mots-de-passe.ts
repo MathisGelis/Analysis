@@ -150,10 +150,10 @@ export function defautsMotDePasse(
   compte: { login?: string | null; prenom?: string | null; nom?: string | null } = {},
 ): string[] {
   const defauts: string[] = [];
-  if (typeof mdp !== "string" || mdp.length < LONGUEUR_MIN) defauts.push(`au moins ${LONGUEUR_MIN} caracteres`);
-  if (typeof mdp === "string" && mdp.length > LONGUEUR_MAX) defauts.push(`au plus ${LONGUEUR_MAX} caracteres`);
+  if (typeof mdp !== "string" || mdp.length < LONGUEUR_MIN) defauts.push(`au moins ${LONGUEUR_MIN} caractères`);
+  if (typeof mdp === "string" && mdp.length > LONGUEUR_MAX) defauts.push(`au plus ${LONGUEUR_MAX} caractères`);
   if (typeof mdp !== "string") return defauts;
-  if (new Set(mdp).size < 5) defauts.push("au moins 5 caracteres differents");
+  if (new Set(mdp).size < 5) defauts.push("au moins 5 caractères différents");
   if (/^\d+$/.test(mdp)) defauts.push("pas uniquement des chiffres");
   const bas = mdp.toLowerCase();
   if (COURANTS.has(bas) || COURANTS.has(racine(mdp)) || COURANTS.has(bas.replace(/[^a-z]/g, ""))) {
@@ -162,7 +162,7 @@ export function defautsMotDePasse(
   const personnels = [compte.login, compte.prenom, compte.nom]
     .map((x) => (x ?? "").toLowerCase().replace(/\s+/g, ""))
     .filter((x) => x.length >= 3);
-  if (personnels.some((x) => bas.replace(/\s+/g, "").includes(x))) defauts.push("ni ton login, ni ton prenom, ni ton nom");
+  if (personnels.some((x) => bas.replace(/\s+/g, "").includes(x))) defauts.push("ni ton login, ni ton prénom, ni ton nom");
   return defauts;
 }
 

@@ -63,7 +63,7 @@ export class ClassementService implements OnApplicationBootstrap {
    */
   async predit(equipeId: string): Promise<(ClassementPredit & ReponsePredit) | null> {
     const equipe = await this.equipes.findOne({ where: { id: equipeId } });
-    if (!equipe) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
+    if (!equipe) throw new NotFoundException(`Équipe ${equipeId} introuvable`);
     const memeChampionnat = (e: Equipe) =>
       (e.saisonId ?? null) === (equipe.saisonId ?? null) &&
       (e.competitionLibelle ?? null) === (equipe.competitionLibelle ?? null) &&

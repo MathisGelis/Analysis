@@ -24,7 +24,7 @@ class OuvrirDto {
 }
 
 const idValide = (id: string) => {
-  if (!ID_CLIENT.test(id)) throw new BadRequestException("Identifiant d'evenement invalide.");
+  if (!ID_CLIENT.test(id)) throw new BadRequestException("Identifiant d'événement invalide.");
   return id;
 };
 /** Ce que l'invite a le droit de voir d'un evenement : jamais l'identifiant du compte qui l'a saisi. */

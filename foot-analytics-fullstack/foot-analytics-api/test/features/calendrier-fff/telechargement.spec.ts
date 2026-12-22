@@ -39,6 +39,6 @@ describe("telechargerCalendrier", () => {
     spy.mockResolvedValueOnce(new Response("<html></html>"));
     await expect(telechargerCalendrier(ADRESSE)).rejects.toThrow(/n'est pas un calendrier/);
     spy.mockResolvedValueOnce(new Response("", { status: 403 }));
-    await expect(telechargerCalendrier(ADRESSE)).rejects.toThrow(/refuse la demande \(403\)/);
+    await expect(telechargerCalendrier(ADRESSE)).rejects.toThrow(/refusé la demande \(403\)/);
   });
 });

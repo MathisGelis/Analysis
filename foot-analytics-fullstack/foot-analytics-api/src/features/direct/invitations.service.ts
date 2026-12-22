@@ -74,7 +74,7 @@ export class InvitationsService {
   ) {
     const m = await this.acces.matchGere(ctx, matchId);
     const libelle = dto.libelle.trim().slice(0, 60);
-    if (!libelle) throw new ConflictException("Donne un nom a la personne invitee.");
+    if (!libelle) throw new ConflictException("Donne un nom à la personne invitée.");
     const duree = Math.min(DUREE_MAX_H, Math.max(1, dto.dureeHeures ?? DUREE_DEFAUT_H));
     const actives = (await this.invitations.find({ where: { matchId, revoqueLe: IsNull() } })).filter(
       (i) => Date.parse(i.expireLe) > maintenant,

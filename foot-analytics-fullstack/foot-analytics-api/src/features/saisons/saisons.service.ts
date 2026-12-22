@@ -118,7 +118,7 @@ export class SaisonsService {
             clubs: 0,
             creees: 0,
             existaient: 0,
-            message: `Aucune saison anterieure avec des equipes pour le club ${clubId}. Verifie que ton club a bien des equipes sur une saison anterieure.`,
+            message: `Aucune saison antérieure avec des équipes pour le club ${clubId}. Vérifie que ton club a bien des équipes sur une saison antérieure.`,
           };
         }
         const r = await this.equipesService.cloneSaison({
@@ -146,7 +146,7 @@ export class SaisonsService {
           clubs: 0,
           creees: 0,
           existaient: 0,
-          message: "Aucune saison anterieure trouvee.",
+          message: "Aucune saison antérieure trouvée.",
         };
       }
       const r = await this.equipesService.cloneSaisonForAllClubs({

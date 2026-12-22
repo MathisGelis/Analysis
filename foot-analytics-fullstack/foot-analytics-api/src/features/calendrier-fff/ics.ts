@@ -269,7 +269,7 @@ export function analyserCalendrier(texte: string): CalendrierAnalyse {
     const dh = debut ? dateHeureParis(debut.valeur.trim()) : null;
     const clubs = clubsDuTitre(titre);
     if (!uid || !dh || !clubs) {
-      ignores.push(titre || uid || "evenement sans titre");
+      ignores.push(titre || uid || "événement sans titre");
       continue;
     }
     const description = texteDe(val(e.props, "DESCRIPTION")?.valeur ?? "");
@@ -308,7 +308,7 @@ export function analyserCalendrier(texte: string): CalendrierAnalyse {
   const matchs: MatchCalendrier[] = [];
   for (const b of bruts) {
     if (!notre) {
-      ignores.push(`${b.dom} - ${b.ext} (equipe du calendrier non identifiee)`);
+      ignores.push(`${b.dom} - ${b.ext} (équipe du calendrier non identifiée)`);
       continue;
     }
     const domicile = norme(b.dom) === norme(notre);

@@ -46,20 +46,20 @@ export async function telechargerCalendrier(adresse: string, delaiMs = 15_000): 
     });
   } catch (e) {
     throw new CalendrierInjoignable(
-      `Calendrier FFF injoignable (${(e as Error).name === "TimeoutError" ? "delai depasse" : "connexion impossible"}).`,
+      `Calendrier FFF injoignable (${(e as Error).name === "TimeoutError" ? "délai dépassé" : "connexion impossible"}).`,
     );
   }
   if (!reponse.ok) {
     throw new CalendrierInjoignable(
       reponse.status === 404
-        ? "Calendrier introuvable (404) : l'adresse a peut-etre change, ou la FFF ne l'a pas encore publie."
-        : `La FFF a refuse la demande (${reponse.status}).`,
+        ? "Calendrier introuvable (404) : l'adresse a peut-être changé, ou la FFF ne l'a pas encore publié."
+        : `La FFF a refusé la demande (${reponse.status}).`,
     );
   }
   const annonce = Number(reponse.headers.get("content-length") ?? 0);
-  if (annonce > TAILLE_MAX_CALENDRIER) throw new CalendrierInjoignable("Fichier trop volumineux pour un calendrier d'equipe.");
+  if (annonce > TAILLE_MAX_CALENDRIER) throw new CalendrierInjoignable("Fichier trop volumineux pour un calendrier d'équipe.");
   const texte = await reponse.text();
-  if (texte.length > TAILLE_MAX_CALENDRIER) throw new CalendrierInjoignable("Fichier trop volumineux pour un calendrier d'equipe.");
-  if (!/^\s*BEGIN:VCALENDAR/i.test(texte)) throw new CalendrierInjoignable("La reponse de la FFF n'est pas un calendrier (.ics).");
+  if (texte.length > TAILLE_MAX_CALENDRIER) throw new CalendrierInjoignable("Fichier trop volumineux pour un calendrier d'équipe.");
+  if (!/^\s*BEGIN:VCALENDAR/i.test(texte)) throw new CalendrierInjoignable("La réponse de la FFF n'est pas un calendrier (.ics).");
   return texte;
 }

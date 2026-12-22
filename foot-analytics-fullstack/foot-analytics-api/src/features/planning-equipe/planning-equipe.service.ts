@@ -40,7 +40,7 @@ export class PlanningEquipeService {
   /** Idempotent : l'identifiant est celui de l'appareil. Un identifiant deja pris par une autre equipe est refuse (sans le reveler). */
   async enregistrerEvenement(equipeId: string, id: string, dto: EvenementEquipeDto) {
     const existant = await this.evenements.findOne({ where: { id } });
-    if (existant && existant.equipeId !== equipeId) throw new NotFoundException("Evenement introuvable.");
+    if (existant && existant.equipeId !== equipeId) throw new NotFoundException("Événement introuvable.");
     const e = await this.evenements.save(
       this.evenements.create({
         ...(existant ?? { id, equipeId }),

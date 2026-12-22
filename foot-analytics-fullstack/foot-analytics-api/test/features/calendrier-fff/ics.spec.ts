@@ -37,7 +37,7 @@ describe("analyserCalendrier", () => {
     // Un seul match : impossible de savoir qui est « nous ».
     const seul = analyserCalendrier(construireIcs(saisonFictive().slice(0, 1)));
     expect(seul.matchs).toEqual([]);
-    expect(seul.ignores[0]).toContain("equipe du calendrier non identifiee");
+    expect(seul.ignores[0]).toContain("équipe du calendrier non identifiée");
   });
 
   it("lignes repliees, caracteres echappes, heure UTC convertie en heure de Paris (ete et hiver), journee entiere", () => {

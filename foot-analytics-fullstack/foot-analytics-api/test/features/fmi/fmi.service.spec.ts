@@ -320,7 +320,7 @@ describe("FmiService - import de lot", () => {
     const r = await svc.importMany(fichiers(1));
 
     expect(r.resultats[0]).toMatchObject({ ok: true, statut: "importe" });
-    expect(r.resultats[0].avertissements).toContain("aucun encadrement (entraineur, dirigeant) lu sur la feuille");
+    expect(r.resultats[0].avertissements).toContain("aucun encadrement (entraîneur, dirigeant) lu sur la feuille");
     expect(await ds.getRepository(StaffMatch).count()).toBe(0);
   });
 
@@ -330,7 +330,7 @@ describe("FmiService - import de lot", () => {
     const r = await svc.importMany(fichiers(1));
 
     expect(r.resultats[0]).toMatchObject({ ok: true, statut: "importe" });
-    expect(r.resultats[0].avertissements[0]).toMatch(/compositions incompletes/);
+    expect(r.resultats[0].avertissements[0]).toMatch(/compositions incomplètes/);
   });
 
   it("equipe clonee orpheline de meme categorie : reutilisee, pas de doublon ni d'avertissement", async () => {
@@ -364,7 +364,7 @@ describe("FmiService - import de lot", () => {
     const r = await svc.importMany(fichiers(1));
 
     expect(r.resultats[0]).toMatchObject({ ok: true, statut: "importe" });
-    expect(r.resultats[0].avertissements[0]).toMatch(/equipes non rattachees \(no such column\)/);
+    expect(r.resultats[0].avertissements[0]).toMatch(/équipes non rattachées \(no such column\)/);
     const match = await ds.getRepository(Match).findOneByOrFail({ numeroFmi: "53415223" });
     expect(match.equipeDomId).toBeNull();
   });

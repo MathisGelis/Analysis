@@ -106,7 +106,7 @@ export class FmiService {
     const max = this.entierConfig("FMI_MAX_CONCURRENT_PARSES", 2);
     if (this.parsesActifs >= max) {
       if (this.fileAttente.length >= this.entierConfig("FMI_MAX_QUEUE", 10)) {
-        throw new ServiceUnavailableException("Trop d'imports en cours, reessayez dans un instant.");
+        throw new ServiceUnavailableException("Trop d'imports en cours, réessayez dans un instant.");
       }
       await new Promise<void>((resolve) => this.fileAttente.push(resolve));
     } else {
@@ -126,7 +126,7 @@ export class FmiService {
 
   /** Erreur HTTP sans detail interne pour un parseur tue sur delai. */
   private erreurDelai(): GatewayTimeoutException {
-    return new GatewayTimeoutException("Le traitement du PDF a depasse le delai autorise.");
+    return new GatewayTimeoutException("Le traitement du PDF a dépassé le délai autorisé.");
   }
 
   /** Execute le parser Python sur un buffer PDF et renvoie le JSON parse. */
@@ -150,7 +150,7 @@ export class FmiService {
       this.log.error(`Echec parsing FMI : ${resumeErreur(e)}`);
       if (e instanceof DelaiParseurDepasse) throw this.erreurDelai();
       throw new BadRequestException(
-        "Impossible de parser ce PDF. Verifiez qu'il s'agit bien d'une FMI FFF " +
+        "Impossible de parser ce PDF. Vérifiez qu'il s'agit bien d'une FMI FFF " +
           "et que Python + pdfplumber sont installes (voir parser/requirements.txt).",
       );
     } finally {
@@ -236,7 +236,7 @@ export class FmiService {
     } catch (e: any) {
       this.log.error(`Echec parsing batch FMI : ${resumeErreur(e)}`);
       if (e instanceof DelaiParseurDepasse) throw this.erreurDelai();
-      throw new BadRequestException("Impossible de parser ces PDF en batch. Verifiez Python + pdfplumber.");
+      throw new BadRequestException("Impossible de parser ces PDF en batch. Vérifiez Python + pdfplumber.");
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -355,22 +355,22 @@ export class FmiService {
    *  (le match compte pour le classement meme sans compo). */
   async importParsed(parsed: any, cache?: CacheClubs, rapport: { avertissements: string[] } = { avertissements: [] }) {
     const erreurs: string[] = [];
-    if (!parsed?.equipe_recevante?.trim()) erreurs.push("equipe recevante manquante");
-    if (!parsed?.equipe_visiteuse?.trim()) erreurs.push("equipe visiteuse manquante");
+    if (!parsed?.equipe_recevante?.trim()) erreurs.push("équipe recevante manquante");
+    if (!parsed?.equipe_visiteuse?.trim()) erreurs.push("équipe visiteuse manquante");
     if (parsed?.score_recevant == null || parsed?.score_visiteur == null) {
       erreurs.push("score manquant");
     }
     if (!parsed?.numero_match) {
-      erreurs.push("numero FMI manquant");
+      erreurs.push("numéro FMI manquant");
     }
     if (erreurs.length) {
-      throw new BadRequestException(`FMI invalide ou illisible : ${erreurs.join(", ")}. ` + "Aucun match n'a ete cree.");
+      throw new BadRequestException(`FMI invalide ou illisible : ${erreurs.join(", ")}. ` + "Aucun match n'a été créé.");
     }
     // Compositions trop courtes : on accepte l'import (le match compte pour
     // le classement) mais on le signale dans le rapport de la feuille.
     const compoCount = (parsed?.compo_recevante?.length ?? 0) + (parsed?.compo_visiteuse?.length ?? 0);
     if (compoCount < 11) {
-      rapport.avertissements.push(`compositions incompletes (${compoCount} joueur(s) releves) : effectifs et statistiques partiels`);
+      rapport.avertissements.push(`compositions incomplètes (${compoCount} joueur(s) relevés) : effectifs et statistiques partiels`);
     }
 
     const clubDom = await this.resolveClub(parsed.equipe_recevante, cache, parsed.club_recevant_id ?? undefined);
@@ -387,7 +387,7 @@ export class FmiService {
       this.log.warn(`Saison non deduite (${parsed.date}) : ${e.message}`);
     }
     if (!saisonId) {
-      rapport.avertissements.push("saison non determinee : le match n'est rattache a aucune saison");
+      rapport.avertissements.push("saison non déterminée : le match n'est rattaché à aucune saison");
     }
 
     // Equipes precises : on cree/recupere une equipe par (club,
@@ -416,7 +416,7 @@ export class FmiService {
       // dans un effectif ni dans un championnat : on le dit explicitement
       // (cette erreur etait auparavant avalee sans aucune trace).
       this.log.error(`Rattachement des equipes impossible (FMI ${parsed.numero_match}) : ${e.message}`);
-      rapport.avertissements.push(`equipes non rattachees (${e.message}) : le match n'apparaitra pas dans les effectifs ni le championnat`);
+      rapport.avertissements.push(`équipes non rattachées (${e.message}) : le match n'apparaîtra pas dans les effectifs ni le championnat`);
     }
 
     // Detection de cote pour les evenements : on compare le nom d'equipe
@@ -611,7 +611,7 @@ export class FmiService {
         }
       } catch (e: any) {
         this.log.warn(`Un arbitre non enregistre (FMI ${parsed.numero_match}) : ${resumeErreur(e)}`);
-        rapport.avertissements.push(`arbitre "${nom}" non enregistre`);
+        rapport.avertissements.push(`arbitre "${nom}" non enregistré`);
       }
     }
 
@@ -621,7 +621,7 @@ export class FmiService {
     // Une feuille sans aucun membre du banc est presque toujours un defaut de lecture : on le signale pour que
     // la feuille soit reimportee apres correction plutot que de laisser un match sans entraineur.
     if ((parsed.encadrement ?? []).length === 0) {
-      rapport.avertissements.push("aucun encadrement (entraineur, dirigeant) lu sur la feuille");
+      rapport.avertissements.push("aucun encadrement (entraîneur, dirigeant) lu sur la feuille");
     }
     for (const s of parsed.encadrement ?? []) {
       const nomComplet = (s.nom_complet ?? "").trim();
@@ -645,7 +645,7 @@ export class FmiService {
       } catch (e: any) {
         // Un coach mal parse ne doit pas faire echouer l'import.
         this.log.warn(`Un encadrant non enregistre (FMI ${parsed.numero_match}) : ${resumeErreur(e)}`);
-        rapport.avertissements.push(`encadrant "${nomComplet}" non enregistre`);
+        rapport.avertissements.push(`encadrant "${nomComplet}" non enregistré`);
       }
     }
 
@@ -674,7 +674,7 @@ export class FmiService {
   private ecrituresEnAttente = 0;
   private enFile<T>(travail: () => Promise<T>): Promise<T> {
     if (this.ecrituresEnAttente >= this.entierConfig("FMI_MAX_ECRITURES", 10)) {
-      throw new ServiceUnavailableException("Trop d'imports en cours, reessayez dans un instant.");
+      throw new ServiceUnavailableException("Trop d'imports en cours, réessayez dans un instant.");
     }
     this.ecrituresEnAttente++;
     const execution = this.fileEcritures.then(travail, travail).finally(() => {
@@ -743,7 +743,7 @@ export class FmiService {
         const numero: string | undefined = pr.parsed.numero_match;
         if (numero && vusDansLeLot.has(numero)) {
           rapport.avertissements.push(
-            `meme numero FMI (${numero}) que ${vusDansLeLot.get(numero)} : doublon dans le lot, le match est mis a jour`,
+            `même numéro FMI (${numero}) que ${vusDansLeLot.get(numero)} : doublon dans le lot, le match est mis à jour`,
           );
         } else if (numero) {
           vusDansLeLot.set(numero, pr.originalname);

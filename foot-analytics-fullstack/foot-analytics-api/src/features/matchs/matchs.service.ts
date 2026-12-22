@@ -118,7 +118,7 @@ export class MatchsService {
       if (identique) {
         if (identique.equipeDomId || identique.equipeExtId) {
           throw new ConflictException(
-            "Ce match est deja programme a cette date : modifie-le depuis le calendrier plutot que d'en creer un second.",
+            "Ce match est déjà programmé à cette date : modifie-le depuis le calendrier plutôt que d'en créer un second.",
           );
         }
         // Reliquat d'une ancienne creation (equipes et saison perdues, donc invisible au calendrier) : on le complete.

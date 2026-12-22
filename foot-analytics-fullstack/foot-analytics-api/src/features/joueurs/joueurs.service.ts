@@ -96,7 +96,7 @@ export class JoueursService {
    */
   async effectif(equipeId: string): Promise<any[]> {
     const equipe = await this.equipesRepo.findOne({ where: { id: equipeId } });
-    if (!equipe) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
+    if (!equipe) throw new NotFoundException(`Équipe ${equipeId} introuvable`);
 
     // Determine si l'equipe appartient a la saison active.
     // - Si OUI : on affiche la fatigue globale du joueur (elle evolue en
@@ -317,7 +317,7 @@ export class JoueursService {
    */
   async championnat(equipeId: string): Promise<any[]> {
     const equipe = await this.equipesRepo.findOne({ where: { id: equipeId } });
-    if (!equipe) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
+    if (!equipe) throw new NotFoundException(`Équipe ${equipeId} introuvable`);
 
     // Equipes du meme championnat (saison + competition + poule).
     const equipesChamp = await this.equipesRepo.find({
@@ -504,7 +504,7 @@ export class JoueursService {
   async definirStatEquipe(joueurId: string, equipeId: string, dto: StatEquipeDto, opts: { admin?: boolean } = {}) {
     const j = await this.findOne(joueurId);
     const eq = await this.equipesRepo.findOne({ where: { id: equipeId } });
-    if (!eq) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
+    if (!eq) throw new NotFoundException(`Équipe ${equipeId} introuvable`);
     if (!opts.admin) this.exigerMemeClub(j, eq);
     const ligne =
       (await this.statsEquipeRepo.findOne({ where: { joueurId, equipeId } })) ??
@@ -798,7 +798,7 @@ export class JoueursService {
     const j = await this.repo.findOne({ where: { id: joueurId } });
     if (!j) throw new NotFoundException(`Joueur ${joueurId} introuvable`);
     const eq = await this.equipesRepo.findOne({ where: { id: equipeId } });
-    if (!eq) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
+    if (!eq) throw new NotFoundException(`Équipe ${equipeId} introuvable`);
     if (!opts.admin) this.exigerMemeClub(j, eq);
     const list = new Set(j.equipesAttachees ?? []);
     list.add(equipeId);
@@ -824,7 +824,7 @@ export class JoueursService {
    */
   async createDansEquipe(equipeId: string, data: CreateJoueurDansEquipeDto): Promise<Joueur> {
     const eq = await this.equipesRepo.findOne({ where: { id: equipeId } });
-    if (!eq) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
+    if (!eq) throw new NotFoundException(`Équipe ${equipeId} introuvable`);
     if (!data.nom || !data.nom.trim()) {
       throw new BadRequestException(`Le nom du joueur est requis`);
     }

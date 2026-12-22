@@ -15,7 +15,7 @@ function filtres(q: { equipeId?: string; saisonId?: string; lieu?: string; derni
   if (!(LIEUX as readonly string[]).includes(lieu)) throw new BadRequestException("lieu : tous, domicile ou exterieur.");
   const derniers = q.derniers === undefined || q.derniers === "" ? null : Number(q.derniers);
   if (derniers !== null && (!Number.isInteger(derniers) || derniers < 1 || derniers > 50))
-    throw new BadRequestException("derniers : un entier de 1 a 50.");
+    throw new BadRequestException("derniers : un entier de 1 à 50.");
   return { equipeId: q.equipeId, saisonId: q.saisonId, lieu, derniers };
 }
 

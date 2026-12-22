@@ -39,16 +39,16 @@ export class AccesService {
    */
   async compte(jeton: { sub: string; v?: number }): Promise<Utilisateur> {
     const u = await this.users.findOne({ where: { id: jeton.sub } });
-    if (!u) throw new UnauthorizedException("Compte inconnu ou supprime");
-    if (u.desactiveLe) throw new UnauthorizedException("Compte desactive");
-    if ((jeton.v ?? -1) !== (u.versionJeton ?? 0)) throw new UnauthorizedException("Session revoquee : reconnecte-toi.");
+    if (!u) throw new UnauthorizedException("Compte inconnu ou supprimé");
+    if (u.desactiveLe) throw new UnauthorizedException("Compte désactivé");
+    if ((jeton.v ?? -1) !== (u.versionJeton ?? 0)) throw new UnauthorizedException("Session révoquée : reconnecte-toi.");
     return u;
   }
 
   /** Le perimetre du compte, d'apres la base. */
   async contexte(userId: string): Promise<ContexteAcces> {
     const u = await this.users.findOne({ where: { id: userId } });
-    if (!u) throw new UnauthorizedException("Compte inconnu ou supprime");
+    if (!u) throw new UnauthorizedException("Compte inconnu ou supprimé");
     return this.contexteDe(u);
   }
 
@@ -75,7 +75,7 @@ export class AccesService {
   }
 
   exigerAdmin(ctx: ContexteAcces): void {
-    if (!ctx.admin) throw new ForbiddenException("Operation reservee aux administrateurs.");
+    if (!ctx.admin) throw new ForbiddenException("Opération réservée aux administrateurs.");
   }
 
   /** Le club est celui du compte (ou le compte est admin). */
@@ -86,15 +86,15 @@ export class AccesService {
   /** Une equipe consultable : saison ouverte et, dans mon club, attribuee. Sinon 404. */
   async equipe(ctx: ContexteAcces, id: string): Promise<Equipe> {
     const e = await this.equipes.findOne({ where: { id } });
-    if (!e || !ctx.voitEquipe(e)) throw new NotFoundException(`Equipe ${id} introuvable`);
+    if (!e || !ctx.voitEquipe(e)) throw new NotFoundException(`Équipe ${id} introuvable`);
     return e;
   }
 
   /** Une equipe que le compte gere (privee a son club) : 404 si absente ou de saison fermee, 403 si elle n'est pas a lui. */
   async equipeGeree(ctx: ContexteAcces, id: string): Promise<Equipe> {
     const e = await this.equipes.findOne({ where: { id } });
-    if (!e || !ctx.voitSaison(e.saisonId)) throw new NotFoundException(`Equipe ${id} introuvable`);
-    if (!ctx.gereEquipe(e)) throw new ForbiddenException("Cette equipe n'est pas dans ton perimetre.");
+    if (!e || !ctx.voitSaison(e.saisonId)) throw new NotFoundException(`Équipe ${id} introuvable`);
+    if (!ctx.gereEquipe(e)) throw new ForbiddenException("Cette équipe n'est pas dans ton périmètre.");
     return e;
   }
 
@@ -161,7 +161,7 @@ export class AccesService {
   async exigerEquipesDuMatch(ctx: ContexteAcces, m: Pick<Match, "equipeDomId" | "equipeExtId" | "clubDom" | "clubExt">): Promise<void> {
     if (!ctx.equipesDuMatchGerees(m, await this.equipesDesMatchs([m]))) {
       throw new ForbiddenException(
-        "Cette equipe n'est pas dans ton perimetre : ce match concerne une equipe de ton club qui ne t'est pas attribuee.",
+        "Cette équipe n'est pas dans ton périmètre : ce match concerne une équipe de ton club qui ne t'est pas attribuée.",
       );
     }
   }

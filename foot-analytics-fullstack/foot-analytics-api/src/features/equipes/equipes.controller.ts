@@ -22,7 +22,7 @@ export class EquipesController {
   /** Creer, modifier ou supprimer une equipe : l'administrateur, ou le referent du club de l'equipe. */
   private exigerGestionnaire(ctx: ContexteAcces, clubId: string) {
     if (ctx.admin) return;
-    if (!ctx.referent) throw new ForbiddenException("Seuls l'administrateur et le referent du club gerent les equipes.");
+    if (!ctx.referent) throw new ForbiddenException("Seuls l'administrateur et le référent du club gèrent les équipes.");
     this.acces.exigerClub(ctx, clubId);
   }
 

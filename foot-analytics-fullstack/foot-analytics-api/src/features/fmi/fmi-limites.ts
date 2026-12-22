@@ -12,7 +12,7 @@ export function entierPositif(valeur: unknown, defaut: number): number {
 
 export class DelaiParseurDepasse extends Error {
   constructor() {
-    super("Delai du parseur depasse");
+    super("Délai du parseur dépassé");
     this.name = "DelaiParseurDepasse";
   }
 }

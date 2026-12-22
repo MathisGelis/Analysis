@@ -104,7 +104,7 @@ export class IaService implements OnModuleInit {
       if (maintenant - Date.parse(maj ?? creeLe) < SILENCE_ORPHELIN_MS) continue;
       await this.entrainements.update(id, {
         statut: "echec",
-        message: "Interrompu : le serveur a ete arrete pendant l'entrainement.",
+        message: "Interrompu : le serveur a été arrêté pendant l'entraînement.",
         termineLe: new Date().toISOString(),
       });
     }
@@ -120,7 +120,7 @@ export class IaService implements OnModuleInit {
   ): Promise<EntrainementResume> {
     await this.marquerOrphelins(horloge);
     if ((await this.entrainements.count({ where: { statut: "en_cours" } })) > 0) {
-      throw new ConflictException("Un entrainement est deja en cours : attendez qu'il se termine ou annulez-le.");
+      throw new ConflictException("Un entraînement est déjà en cours : attendez qu'il se termine ou annulez-le.");
     }
     const options: OptionsLancement = {
       optimiser: demande.optimiser !== false,
@@ -159,7 +159,7 @@ export class IaService implements OnModuleInit {
 
   async annuler(id: string): Promise<EntrainementResume> {
     const ligne = await this.entrainements.findOne({ where: { id }, select: this.colonnesLegeres() });
-    if (!ligne) throw new NotFoundException(`Entrainement ${id} introuvable`);
+    if (!ligne) throw new NotFoundException(`Entraînement ${id} introuvable`);
     if (ligne.statut === "en_cours" && this.jobs.has(id)) {
       this.annulations.add(id);
       await this.jobs.get(id);
@@ -232,7 +232,7 @@ export class IaService implements OnModuleInit {
       await this.entrainements.update(id, {
         statut: "termine",
         progression: 100,
-        message: "Termine",
+        message: "Terminé",
         resultat: complet,
         modeleId: modele.id,
         decision,
@@ -247,7 +247,7 @@ export class IaService implements OnModuleInit {
       if (!attendu) this.log.error(`entrainement ${id} : ${err.stack ?? err.message}`);
       await this.entrainements.update(id, {
         statut: (annule ? "annule" : "echec") satisfies StatutEntrainement,
-        message: annule ? "Annule par l'administrateur." : attendu ? err.message : `Erreur inattendue : ${err.message}`,
+        message: annule ? "Annulé par l'administrateur." : attendu ? err.message : `Erreur inattendue : ${err.message}`,
         termineLe: new Date().toISOString(),
       });
     }
@@ -351,7 +351,7 @@ export class IaService implements OnModuleInit {
   /** Un entrainement sans son resultat detaille (liste, suivi de progression). */
   async resume(id: string): Promise<EntrainementResume> {
     const e = await this.entrainements.findOne({ where: { id }, select: this.colonnesLegeres() });
-    if (!e) throw new NotFoundException(`Entrainement ${id} introuvable`);
+    if (!e) throw new NotFoundException(`Entraînement ${id} introuvable`);
     const modele = e.modeleId
       ? await this.modeles.findOne({ where: { id: e.modeleId }, select: { id: true, nom: true, actif: true, resume: true } })
       : null;
@@ -368,7 +368,7 @@ export class IaService implements OnModuleInit {
   /** Un entrainement avec son resultat complet (courbe, erreurs, calibration...) et le vocabulaire de ses poids. */
   async detail(id: string) {
     const e = await this.entrainements.findOne({ where: { id } });
-    if (!e) throw new NotFoundException(`Entrainement ${id} introuvable`);
+    if (!e) throw new NotFoundException(`Entraînement ${id} introuvable`);
     const modele = e.modeleId
       ? await this.modeles.findOne({ where: { id: e.modeleId }, select: { id: true, nom: true, actif: true, resume: true } })
       : null;
@@ -497,7 +497,7 @@ export class IaService implements OnModuleInit {
 
   async activer(id: string): Promise<void> {
     const modele = await this.modeles.findOne({ where: { id }, select: { id: true } });
-    if (!modele) throw new NotFoundException(`Modele ${id} introuvable`);
+    if (!modele) throw new NotFoundException(`Modèle ${id} introuvable`);
     await this.modeles.manager.transaction(async (tx) => {
       await tx.update(IaModele, { actif: true }, { actif: false });
       await tx.update(IaModele, { id }, { actif: true });
@@ -523,8 +523,8 @@ export class IaService implements OnModuleInit {
 
   async supprimerModele(id: string): Promise<void> {
     const modele = await this.modeles.findOne({ where: { id }, select: { id: true, actif: true } });
-    if (!modele) throw new NotFoundException(`Modele ${id} introuvable`);
-    if (modele.actif) throw new ConflictException("Ce modele est actif : desactivez-le avant de le supprimer.");
+    if (!modele) throw new NotFoundException(`Modèle ${id} introuvable`);
+    if (modele.actif) throw new ConflictException("Ce modèle est actif : désactivez-le avant de le supprimer.");
     await this.modeles.delete(id);
     await this.entrainements.update({ modeleId: id }, { modeleId: null });
   }

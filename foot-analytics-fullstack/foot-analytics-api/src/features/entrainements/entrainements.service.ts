@@ -25,7 +25,7 @@ export class EntrainementsService {
   }
   async findOne(id: string) {
     const e = await this.repo.findOne({ where: { id } });
-    if (!e) throw new NotFoundException(`Entrainement ${id} introuvable`);
+    if (!e) throw new NotFoundException(`Entraînement ${id} introuvable`);
     return e;
   }
   /**

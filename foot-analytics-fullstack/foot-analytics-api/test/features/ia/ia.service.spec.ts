@@ -31,7 +31,7 @@ describe("IaService", () => {
 
     await svc.attendre(lance.id);
     const fin = await svc.detail(lance.id);
-    expect(fin).toMatchObject({ statut: "termine", progression: 100, message: "Termine" });
+    expect(fin).toMatchObject({ statut: "termine", progression: 100, message: "Terminé" });
     expect(fin.termineLe).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(fin.resultat!.donnees).toMatchObject({ etapes: 10, equipes: 6 });
     expect(fin.resultat!.courbe).toHaveLength(10);
@@ -62,7 +62,7 @@ describe("IaService", () => {
     await insererLigue(ds, ligue({ clubs: 8, semaines: 25 }));
     const lance = await svc.lancer("admin-1", { optimiser: true });
     const apres = await svc.annuler(lance.id);
-    expect(apres).toMatchObject({ statut: "annule", message: "Annule par l'administrateur.", modele: null });
+    expect(apres).toMatchObject({ statut: "annule", message: "Annulé par l'administrateur.", modele: null });
     expect(await svc.listeModeles()).toEqual([]);
     // Et un nouvel entrainement est de nouveau possible.
     const suivant = await svc.lancer("admin-1", { optimiser: false });
