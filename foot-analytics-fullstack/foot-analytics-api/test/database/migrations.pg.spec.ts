@@ -59,6 +59,7 @@ sur("migrations Postgres", () => {
 
   it("SanteSansTexteLibre : les valeurs libres d'une blessure reviennent aux listes, le commentaire disparait", async () => {
     await ds.runMigrations();
+    await ds.undoLastMigration(); // CouleursClubs (posee apres)
     await ds.undoLastMigration(); // BlessuresSansGravite (posee apres) : la colonne `gravite` existe de nouveau
     await ds.undoLastMigration(); // EffacementsJoueurs (posee apres)
     await ds.undoLastMigration(); // DemandesDroits (posee apres)

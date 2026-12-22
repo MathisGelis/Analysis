@@ -21,6 +21,8 @@ export function Maillot({ clubId, numero, nom, gardien = false, taille = 32, cla
   const fond = hexa ?? `rgb(var(--${club ? id.teinte : "faint"}))`;
   // Les teintes du theme sont claires la nuit et foncees le jour : le fond de page contraste toujours avec elles.
   const encre = hexa ? encreSur(hexa) : "rgb(var(--bg))";
+  // Col et bas des manches a la seconde couleur du club ; blancs pour le gardien ou si elle est inconnue.
+  const bord = (!gardien && id.couleurSecondaire) || "#FFFFFF";
   const forme = `maillot-${useId().replace(/:/g, "")}`;
   // Nom compose : le premier mot suffit au flocage. La taille s'adapte a la largeur du dos.
   const flocage = nom?.trim().split(/\s+/)[0]?.toUpperCase() ?? "";
@@ -34,7 +36,10 @@ export function Maillot({ clubId, numero, nom, gardien = false, taille = 32, cla
         <path d="M0 60L40 95L46 76L26 26ZM200 60L160 95L154 76L174 26Z" />
         <path d="M112 0H212V210H134C148 150 142 80 112 0Z" />
       </g>
-      <path d="M70 14C80 27 120 27 130 14L123 11C113 19 87 19 77 11Z" fill="#fff" stroke="#000" strokeOpacity="0.2" strokeWidth="1" />
+      {!gardien && id.couleurSecondaire && (
+        <path d="M4 78L36 95M196 78L164 95" clipPath={`url(#${forme})`} stroke={bord} strokeWidth="26" fill="none" />
+      )}
+      <path d="M70 14C80 27 120 27 130 14L123 11C113 19 87 19 77 11Z" fill={bord} stroke="#000" strokeOpacity="0.2" strokeWidth="1" />
       <path d={CORPS} fill="none" stroke="rgb(var(--ink))" strokeOpacity="0.28" strokeWidth={taille < 60 ? 5 : 2} />
       {flocage && (
         <text x="100" y="66" textAnchor="middle" className="font-display" fontWeight="600" fontSize={Math.min(23, 108 / (flocage.length * 0.58))} fill={encre}>{flocage}</text>

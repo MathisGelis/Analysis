@@ -322,6 +322,18 @@
           "couleur": {
             "type": "string"
           },
+          "couleur2": {
+            "nullable": true,
+            "type": "string"
+          },
+          "couleursSource": {
+            "enum": [
+              "fmi",
+              "manuel"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
           "creeLe": {
             "format": "date-time",
             "type": "string"
@@ -361,6 +373,8 @@
           "ville",
           "abbr",
           "couleur",
+          "couleur2",
+          "couleursSource",
           "logoUrl",
           "creeLe",
           "equipes",
@@ -4000,7 +4014,7 @@
           "couleur": {
             "type": "string"
           },
-          "id": {
+          "couleur2": {
             "type": "string"
           },
           "logoUrl": {

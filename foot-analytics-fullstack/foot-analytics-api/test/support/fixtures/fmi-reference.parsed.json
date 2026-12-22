@@ -409,5 +409,13 @@
     }
   ],
   "buteurs": [],
+  "couleurs_recevante": [
+    "#174987",
+    "#c62a37"
+  ],
+  "couleurs_visiteuse": [
+    "#f61907",
+    "#3557f8"
+  ],
   "source_fichier": "FMI_reference_anonyme.pdf"
 }

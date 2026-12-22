@@ -9,6 +9,8 @@ export interface Club {
   ville?: string;
   abbr: string;
   couleur: string;
+  /** Seconde couleur, lue sur l'ecusson d'une feuille de match ou choisie. */
+  couleur2?: string | null;
 }
 
 export interface Equipe {

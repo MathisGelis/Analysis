@@ -24,6 +24,7 @@ Donnees extraites
   * cartons_verts    : cartons verts (fair-play), tableau a part : jamais comptes comme sanctions
   * blessures        : equipe, joueur, localisation, minute
   * buteurs          : equipe, buteur, type, passeur, minute
+  * couleurs         : une ou deux couleurs dominantes de l'ecusson de chaque club (l'image n'est pas gardee)
 
 Le parseur s'appuie sur `pdfplumber.extract_tables()` : le gabarit FMI est
 entierement constitue de tableaux bordes, ce qui rend l'extraction fiable.
@@ -162,6 +163,9 @@ class MatchSheet:
     cartons_verts: list[Card] = field(default_factory=list)
     blessures: list[Injury] = field(default_factory=list)
     buteurs: list[Goal] = field(default_factory=list)
+    # Couleurs dominantes de l'ecusson ("#rrggbb", la principale d'abord) ; liste vide si aucun ecusson lisible.
+    couleurs_recevante: list[str] = field(default_factory=list)
+    couleurs_visiteuse: list[str] = field(default_factory=list)
     source_fichier: str | None = None
 
 
@@ -249,6 +253,17 @@ def _classer_couleur(rgb: tuple[float, float, float]) -> str | None:
     return None
 
 
+COTE_MAX_PAGE = 1300             # points : une feuille est en A4 (595 x 842) ; au-dela, le rendu couterait trop de memoire
+PIXELS_MAX_IMAGES = 12_000_000   # total des images de la page, toutes decodees par le rendu
+
+
+def _rendu_raisonnable(page) -> bool:
+    """Le rendu d'une zone dessine toute la page : refuse sur une page ou des images demesurees (PDF piege)."""
+    if page.width > COTE_MAX_PAGE or page.height > COTE_MAX_PAGE:
+        return False
+    return sum(i["srcsize"][0] * i["srcsize"][1] for i in page.images) <= PIXELS_MAX_IMAGES
+
+
 def _couleur_icone(page, cellule) -> str | None:
     """
     Couleur du carton lue sur l'ICONE dessinee dans la cellule (bbox x0, top, x1, bottom).
@@ -261,7 +276,7 @@ def _couleur_icone(page, cellule) -> str | None:
     try:
         icones = [i for i in page.images
                   if i["x0"] >= x0 - 1 and i["x1"] <= x1 + 1 and i["top"] >= top - 1 and i["bottom"] <= bottom + 1]
-        if not icones:
+        if not icones or not _rendu_raisonnable(page):
             return None
         i = icones[0]
         rendu = page.crop((i["x0"], i["top"], i["x1"], i["bottom"])).to_image(resolution=144).original.convert("RGB")
@@ -273,6 +288,94 @@ def _couleur_icone(page, cellule) -> str | None:
         return _classer_couleur((sum(p[0] for p in pixels) / n, sum(p[1] for p in pixels) / n, sum(p[2] for p in pixels) / n))
     except Exception:                                   # noqa: BLE001 - lecture d'image : jamais bloquante
         return None
+
+
+# --------------------------------------------------------------------------- #
+#  Couleurs des clubs, lues sur les ecussons
+# --------------------------------------------------------------------------- #
+ECART_MEME_COULEUR = 70          # distance RVB sous laquelle deux nuances (degrade, bruit JPEG) sont la meme couleur
+ECART_DEUX_COULEURS = 90         # distance RVB minimale entre la premiere et la seconde couleur
+PART_MIN_COULEUR = 0.08          # part des pixels colores en dessous de laquelle une couleur est un detail
+
+
+def _pixels(image) -> list[tuple[int, int, int]]:
+    return list(image.get_flattened_data() if hasattr(image, "get_flattened_data") else image.getdata())
+
+
+def _dominantes(pixels) -> list[str]:
+    """
+    Une ou deux couleurs dominantes d'un ecusson, en "#rrggbb". Le blanc (fond de l'image) et les gris ne comptent pas ;
+    le noir ne sert que s'il n'y a pas assez de vraies couleurs, car il dessine aussi les contours et les lettres.
+    """
+    cases: dict[tuple[int, int, int], list[tuple[int, int, int]]] = {}
+    noirs, visibles = 0, 0
+    for px in pixels:
+        haut, bas = max(px), min(px)
+        if bas > 225:
+            continue
+        visibles += 1
+        if haut < 60:
+            noirs += 1
+        elif haut - bas >= 50 and (haut - bas) / haut >= 0.4:       # ecarte les gris et les bords adoucis vers le blanc
+            cases.setdefault((px[0] >> 4, px[1] >> 4, px[2] >> 4), []).append(px)
+    if visibles < 30:
+        return []
+
+    groupes: list[tuple[tuple[int, int, int], int]] = []            # (couleur de reference, nombre de pixels)
+    for membres in sorted(cases.values(), key=len, reverse=True):
+        n = len(membres)
+        moyenne = tuple(round(sum(m[i] for m in membres) / n) for i in range(3))
+        for k, (ref, total) in enumerate(groupes):
+            if _ecart(ref, moyenne) < ECART_MEME_COULEUR:
+                groupes[k] = (ref, total + n)
+                break
+        else:
+            groupes.append((moyenne, n))
+    groupes = sorted((g for g in groupes if g[1] >= PART_MIN_COULEUR * visibles), key=lambda g: -g[1])
+
+    retenues = [ref for ref, _ in groupes[:1]]
+    for ref, _ in groupes[1:]:
+        if _ecart(ref, retenues[0]) >= ECART_DEUX_COULEURS:
+            retenues.append(ref)
+            break
+    if len(retenues) < 2 and noirs >= 0.25 * visibles and all(_ecart(r, (17, 17, 17)) >= ECART_DEUX_COULEURS for r in retenues):
+        retenues.append((17, 17, 17))
+    return ["#%02x%02x%02x" % r for r in retenues]
+
+
+def _ecart(a, b) -> float:
+    return sum((x - y) ** 2 for x, y in zip(a, b)) ** 0.5
+
+
+def _couleurs_ecussons(page) -> tuple[list[str], list[str]]:
+    """
+    Couleurs des ecussons (recevant, visiteur) : les deux images posees dans les marges, juste sous le titre COMPOSITION.
+    Le logo de la ligue, les icones de carton et les signatures sont ailleurs ou d'une autre taille. Ne garde aucune
+    image. Jamais bloquant : une liste vide si rien n'est lisible.
+    """
+    vide: tuple[list[str], list[str]] = ([], [])
+    try:
+        titres = page.search(r"\bCOMPOSITION\b", regex=True)
+        if not titres or not _rendu_raisonnable(page):
+            return vide
+        haut, bas = titres[0]["top"] - 10, titres[0]["bottom"] + 60
+        zones = {}
+        for i in page.images:
+            largeur, hauteur = i["x1"] - i["x0"], i["bottom"] - i["top"]
+            if not (15 <= largeur <= 90 and 15 <= hauteur <= 90 and i["top"] >= haut and i["bottom"] <= bas):
+                continue
+            centre = (i["x0"] + i["x1"]) / 2 / page.width
+            cote = 0 if centre < 0.25 else 1 if centre > 0.75 else None
+            if cote is None or cote in zones:
+                continue
+            zones[cote] = (max(i["x0"], page.bbox[0]), max(i["top"], page.bbox[1]), min(i["x1"], page.bbox[2]), min(i["bottom"], page.bbox[3]))
+        rendus = {c: _pixels(page.crop(z).to_image(resolution=144).original.convert("RGB")) for c, z in zones.items()}
+        # Le meme dessin des deux cotes : une image par defaut, pas l'ecusson de deux clubs.
+        if len(rendus) == 2 and rendus[0] == rendus[1]:
+            return vide
+        return tuple(_dominantes(rendus[c]) if c in rendus else [] for c in (0, 1))
+    except Exception:                                   # noqa: BLE001 - lecture d'image : jamais bloquante
+        return vide
 
 
 def _est_carton_vert(page, bbox) -> bool:
@@ -530,6 +633,8 @@ def parse_fmi(pdf_path: str | Path) -> MatchSheet:
         m = re.search(r"Match\s*N[°ºo]\s*(\d+)\s*\((\d+)\)", page0_text)
         if m:
             ms.numero_match, ms.numero_affaire = m.group(1), m.group(2)
+
+        ms.couleurs_recevante, ms.couleurs_visiteuse = _couleurs_ecussons(pdf.pages[0])
 
         seen_titulaires = False
         for page in pdf.pages:

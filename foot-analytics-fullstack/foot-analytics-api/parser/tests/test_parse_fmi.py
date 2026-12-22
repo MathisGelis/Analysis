@@ -341,3 +341,98 @@ def test_expulsion_deux_avertissements_ecritures_courantes(information):
 def test_une_information_ordinaire_ne_change_pas_la_couleur(information):
     cartons = _discipline(["Club Test A", "9600000001", "10 - DUPONT Jean", "Comportement antisportif", information, "61' + 0'"])
     assert cartons[0].couleur == "jaune"
+
+
+# --------------------------------------------------------------------------- #
+#  Couleurs des clubs, lues sur les ecussons
+# --------------------------------------------------------------------------- #
+BLANC, NOIR, GRIS = (255, 255, 255), (0, 0, 0), (140, 140, 140)
+BLEU, ROUGE, VERT = (20, 70, 140), (200, 40, 50), (20, 130, 60)
+
+
+def test_couleurs_de_la_feuille_de_reference(neuville):
+    # Un ecusson bleu marine et rouge, un ecusson rouge et bleu.
+    assert neuville["couleurs_recevante"] == ["#174987", "#c62a37"]
+    assert neuville["couleurs_visiteuse"] == ["#f61907", "#3557f8"]
+
+
+@pytest.mark.parametrize("pixels, attendu", [
+    ([BLANC] * 500 + [BLEU] * 300 + [ROUGE] * 200, ["#14468c", "#c82832"]),         # deux couleurs, la principale d'abord
+    ([BLANC] * 500 + [BLEU] * 300, ["#14468c"]),                                   # une seule couleur, sur fond blanc
+    ([BLANC] * 500 + [BLEU] * 300 + [ROUGE] * 5, ["#14468c"]),                      # un detail n'est pas une couleur du club
+    ([BLANC] * 500 + [VERT] * 300 + [NOIR] * 200, ["#14823c", "#111111"]),          # vert et noir
+    ([BLEU] * 300 + [ROUGE] * 200 + [NOIR] * 400, ["#14468c", "#c82832"]),          # le noir ne passe pas devant deux vraies couleurs
+    ([BLANC] * 500 + [NOIR] * 300, ["#111111"]),                                   # noir et blanc
+    ([BLANC] * 500 + [GRIS] * 300, []),                                            # image grise par defaut : rien
+    ([BLANC] * 900, []),
+    ([], []),
+])
+def test_couleurs_dominantes(pixels, attendu):
+    assert p._dominantes(pixels) == attendu
+
+
+def test_couleurs_dominantes_regroupe_les_nuances():
+    nuances = [(20 + k % 12, 70 + k % 12, 140 + k % 12) for k in range(400)]
+    assert len(p._dominantes(nuances)) == 1
+
+
+class FaussePage:
+    """Une page reduite a ce que lit _couleurs_ecussons : le titre, des images de couleur unie et leur position."""
+
+    width, height, bbox = 595, 842, (0, 0, 595, 842)
+
+    def __init__(self, images, titre=True):
+        self.couleurs = {(x0, top): c for x0, top, _, _, c in images}
+        self.images = [{"x0": x0, "top": top, "x1": x0 + l, "bottom": top + h, "srcsize": (100, 100)} for x0, top, l, h, _ in images]
+        self.titre = titre
+
+    def search(self, *_args, **_kwargs):
+        return [{"text": "COMPOSITION", "top": 222, "bottom": 232}] if self.titre else []
+
+    def crop(self, zone):
+        from types import SimpleNamespace
+
+        from PIL import Image
+        couleur = self.couleurs[(zone[0], zone[1])]
+        if couleur is None:
+            raise ValueError("image illisible")
+        image = Image.new("RGB", (60, 80), couleur)
+        return SimpleNamespace(to_image=lambda resolution: SimpleNamespace(original=image))
+
+
+LIGUE = (28, 22, 33, 35, VERT)
+SIGNATURE = (40, 690, 60, 30, NOIR)
+
+
+def test_ecussons_les_deux_images_sous_composition():
+    page = FaussePage([LIGUE, (32, 233, 37, 40, BLEU), (531, 233, 30, 40, ROUGE), SIGNATURE])
+    assert p._couleurs_ecussons(page) == (["#14468c"], ["#c82832"])
+
+
+def test_ecussons_un_seul_club_en_a_un():
+    page = FaussePage([LIGUE, (531, 233, 30, 40, ROUGE), SIGNATURE])
+    assert p._couleurs_ecussons(page) == ([], ["#c82832"])
+
+
+@pytest.mark.parametrize("page", [
+    FaussePage([LIGUE, SIGNATURE]),                                                 # aucun ecusson
+    FaussePage([(32, 233, 37, 40, BLEU)], titre=False),                             # gabarit inconnu
+    FaussePage([(32, 233, 37, 40, None), (531, 233, 30, 40, ROUGE)]),               # image illisible
+    FaussePage([(32, 233, 37, 40, BLEU), (531, 233, 37, 40, BLEU)]),                # meme image par defaut des deux cotes
+    FaussePage([(32, 233, 8, 8, BLEU), (280, 233, 30, 40, ROUGE)]),                 # icone, image au centre
+])
+def test_ecussons_absents_ou_illisibles(page):
+    assert p._couleurs_ecussons(page) == ([], [])
+
+
+@pytest.mark.parametrize("page_geante, image_geante", [(True, False), (False, True)])
+def test_pdf_demesure_jamais_dessine(page_geante, image_geante):
+    # Dessiner une page ou une image enorme saturerait la memoire du serveur : on renonce aux couleurs, pas a l'import.
+    page = FaussePage([(32, 233, 37, 40, BLEU), (531, 233, 30, 40, ROUGE)])
+    page.crop = lambda _zone: pytest.fail("la page ne doit pas etre dessinee")
+    if page_geante:
+        page.height = 14400
+    if image_geante:
+        page.images[0]["srcsize"] = (20000, 20000)
+    assert p._couleurs_ecussons(page) == ([], [])
+    assert p._couleur_icone(page, (30, 230, 75, 280)) is None

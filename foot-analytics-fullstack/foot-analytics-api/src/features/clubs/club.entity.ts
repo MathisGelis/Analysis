@@ -13,6 +13,10 @@ export class Club {
   @Column({ nullable: true }) ville: string;
   @Column({ nullable: true }) abbr: string;
   @Column({ default: "#b6f24a" }) couleur: string;
+  /** Seconde couleur du club (bord de l'ecusson, col du maillot), quand elle est connue. */
+  @Column({ type: "varchar", nullable: true }) couleur2: string | null;
+  /** D'ou viennent les couleurs : "fmi" (lues sur une feuille de match), "manuel" (choisies, jamais ecrasees) ou null (valeur par defaut). */
+  @Column({ type: "varchar", nullable: true }) couleursSource: "fmi" | "manuel" | null;
   @Column({ nullable: true }) logoUrl: string;
   @CreateDateColumn() creeLe: Date;
 
