@@ -1,9 +1,18 @@
 "use client";
-// Les stats sont decomposees sur le championnat de l'equipe propre (saison + competitionLibelle + poule).
+// src/features/arbitres/components/ArbitresFiltrable.tsx
+//
+// Vue filtrable des arbitres pour MON championnat. La liste affiche
+// les stats DECOMPOSEES sur le championnat de l'equipe propre (saison
+// + competitionLibelle + poule). Pour comparer entre saisons, voir la
+// fiche detaillee d'un arbitre.
+//
+// Filtres : recherche texte par nom, role (principal/assistant/autre),
+// profil (Permissif/Standard/Strict/Sans profil).
 
+import { NbCartons, Carton } from "@/shared/ui/FaitsMatch";
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { ChevronRight, Filter, Search, X } from "lucide-react";
+import { ChevronRight, Search } from "lucide-react";
 
 import { groupeArbitre, lireParticipations, participationDuChampionnat, trierArbitres, type FiltreChampionnat } from "@/features/arbitres/lib/arbitres-liste";
 
@@ -71,8 +80,13 @@ export function ArbitresFiltrable({
   const [limite, setLimite] = useState(TAILLE_PAGE);
   useEffect(() => { setLimite(TAILLE_PAGE); }, [q, roles, profils]);
 
-  // Stats EFFECTIVES : avec un championnat propre, celles du JSON `participations` filtre sur ce championnat (arbitres
-  // absents exclus) ; sinon repli sur les stats GLOBALES de l'arbitre (aucune equipe propre resolue, ex. nouveau compte).
+  // 1) Decompose chaque arbitre en ses stats EFFECTIVES :
+  //    - si on a un championnat propre : stats du JSON `participations`
+  //      filtre sur ce championnat (et arbitres absents -> exclus)
+  //    - sinon : on retombe sur les stats GLOBALES de l'arbitre (cumul
+  //      toutes saisons/categories) — comportement de repli quand aucune
+  //      equipe propre n'a pu etre resolue (nouveau compte sans cookie
+  //      et sans equipe dans le club).
   type Stats = {
     matchsOfficies: number;
     matchsPrincipal: number;
@@ -166,35 +180,25 @@ export function ArbitresFiltrable({
     <div className="space-y-4">
       {/* Barre de filtres */}
       <div className="panel p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="h-section flex items-center gap-2">
-            <Filter size={11} className="text-accent"/>Filtres
-          </div>
-          {hasFilter && (
-            <button onClick={reset}
-              className="btn text-xs flex items-center gap-1">
-              <X size={11}/> Réinitialiser
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-md border border-line bg-panel-inset max-w-xs">
-          <Search size={13} className="text-faint"/>
-          <input value={q} onChange={(e) => setQ(e.target.value)}
-            placeholder="Rechercher un nom"
-            className="bg-transparent outline-none text-sm flex-1 text-ink placeholder:text-faint"/>
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="relative block w-full max-w-xs">
+            <span className="sr-only">Rechercher un arbitre</span>
+            <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" aria-hidden />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un nom" className="inp w-full !pl-9 text-sm" />
+          </label>
+          {hasFilter && <button type="button" onClick={reset} className="btn text-sm">Réinitialiser</button>}
         </div>
 
         <div className="flex gap-6 flex-wrap">
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-faint mb-1.5">Rôle</div>
+            <div className="mb-1.5 text-sm text-muted">Rôle</div>
             <div className="flex gap-1.5 flex-wrap">
               {Object.entries(ROLES_LABEL).map(([k, label]) => {
                 const on = roles.has(k);
                 return (
                   <button key={k} type="button" aria-pressed={on}
                     onClick={() => toggle(roles, k, setRoles)}
-                    className={`badge text-[10px] ${on ? "badge-accent" : "text-muted"}`}>
+                    className={`badge px-2.5! py-1! text-[13px] ${on ? "badge-accent" : "text-muted"}`}>
                     {label}
                   </button>
                 );
@@ -203,14 +207,14 @@ export function ArbitresFiltrable({
           </div>
 
           <div>
-            <div className="text-[10px] uppercase tracking-wider text-faint mb-1.5">Profil</div>
+            <div className="mb-1.5 text-sm text-muted">Profil</div>
             <div className="flex gap-1.5 flex-wrap">
               {PROFILS.map((p) => {
                 const on = profils.has(p);
                 return (
                   <button key={p} type="button" aria-pressed={on}
                     onClick={() => toggle(profils, p, setProfils)}
-                    className={`badge text-[10px] ${on
+                    className={`badge px-2.5! py-1! text-[13px] ${on
                       ? (p === "Strict" ? "badge-danger"
                         : p === "Permissif" ? "badge-accent"
                         : p === "Standard" ? "badge-amber" : "badge-accent")
@@ -223,7 +227,7 @@ export function ArbitresFiltrable({
           </div>
         </div>
 
-        <div className="text-[11px] text-faint">
+        <div className="text-sm text-muted">
           {filtered.length} arbitre{filtered.length > 1 ? "s" : ""}
           {hasFilter ? ` sur ${arbitresChamp.length}` : ""}
           {championnat ? (
@@ -239,7 +243,7 @@ export function ArbitresFiltrable({
       {filtered.length === 0 ? (
         <section className="panel p-8 text-sm text-muted text-center">
           {arbitresChamp.length === 0
-            ? "Aucun arbitre n'a encore officie dans ce championnat."
+            ? "Aucun arbitre n'a encore officié dans ce championnat."
             : "Aucun arbitre ne correspond à ces filtres."}
         </section>
       ) : (
@@ -249,10 +253,10 @@ export function ArbitresFiltrable({
               <tr>
                 <th>Arbitre</th>
                 <th className="text-center max-sm:hidden">Rôles</th>
-                <th className="text-center" title="Matchs arbitres au centre">Princ.</th>
-                <th className="text-center" title="Matchs officies"><span className="max-sm:hidden">Officies</span><span className="sm:hidden">Match</span></th>
-                <th className="text-center" title="Cartons jaunes donnes"><span className="max-sm:hidden">CJ donnes</span><span className="sm:hidden">CJ</span></th>
-                <th className="text-center" title="Cartons rouges donnes"><span className="max-sm:hidden">CR donnes</span><span className="sm:hidden">CR</span></th>
+                <th className="text-center" title="Matchs arbitrés au centre">Princ.</th>
+                <th className="text-center" title="Matchs officiés"><span className="max-sm:hidden">Officiés</span><span className="sm:hidden">Match</span></th>
+                <th className="text-center" title="Cartons jaunes donnés"><Carton couleur="jaune" /><span className="sr-only">Jaunes donnés</span></th>
+                <th className="text-center" title="Cartons rouges donnés"><Carton couleur="rouge" /><span className="sr-only">Rouges donnés</span></th>
                 <th className="max-sm:hidden">Profil</th>
                 <th className="max-sm:hidden">Note moy.</th>
                 <th className="max-sm:hidden">Motifs fréquents</th>
@@ -272,7 +276,7 @@ export function ArbitresFiltrable({
                   <Fragment key={a.id}>
                   {nouveauGroupe && (
                     <tr>
-                      <th colSpan={10} scope="colgroup" className="bg-transparent! !py-2 text-left h-section">
+                      <th colSpan={10} scope="colgroup" className="bg-transparent! !py-2 text-left text-sm font-semibold! text-ink!">
                         {groupe === "principal" ? "Arbitres principaux" : "Assistants et autres rôles uniquement"}
                       </th>
                     </tr>
@@ -292,20 +296,20 @@ export function ArbitresFiltrable({
                         ))}
                       </div>
                     </td>
-                    <td className="text-center tabular-nums font-semibold">{s.matchsPrincipal || <span className="text-faint">—</span>}</td>
+                    <td className="text-center tabular-nums font-semibold">{s.matchsPrincipal || <span className="text-faint">–</span>}</td>
                     <td className="text-center tabular-nums">{s.matchsOfficies}</td>
-                    <td className="text-center text-amber font-mono">{s.cartonsJaunesDonnes || ""}</td>
-                    <td className="text-center text-danger font-mono">{s.cartonsRougesDonnes || ""}</td>
+                    <td className="text-center"><NbCartons couleur="jaune" n={s.cartonsJaunesDonnes} /></td>
+                    <td className="text-center"><NbCartons couleur="rouge" n={s.cartonsRougesDonnes} /></td>
                     <td className="max-sm:hidden">
                       {s.profil ? (
                         <span className={`badge ${
                           s.profil === "Strict" ? "badge-danger"
                           : s.profil === "Permissif" ? "badge-accent" : "badge-amber"
                         }`}>{s.profil}</span>
-                      ) : <span className="text-faint">—</span>}
+                      ) : <span className="text-faint">–</span>}
                     </td>
                     <td className="font-semibold text-accent tabular-nums max-sm:hidden">
-                      {s.noteMoyenne != null ? s.noteMoyenne.toFixed(1) : <span className="text-faint">—</span>}
+                      {s.noteMoyenne != null ? s.noteMoyenne.toFixed(1) : <span className="text-faint">–</span>}
                     </td>
                     <td className="text-[11px] text-faint max-sm:hidden">{s.motifsTop ?? ""}</td>
                     <td className="text-right">

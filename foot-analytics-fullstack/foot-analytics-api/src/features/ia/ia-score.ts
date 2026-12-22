@@ -1,6 +1,12 @@
-// Buts attendus de chaque equipe, appris sur les resultats passes (regression de Poisson, lien log) : meme principe que le modele a
-// regles, mais poids appris, moyennes lissees vers celle de la ligue (on ne se fie pas a un 4-0) et forme recente. Il ne remplace le
-// modele a regles que s'il a fait mieux sur les memes matchs pendant l'entrainement. Fonctions pures.
+// src/features/ia/ia-score.ts
+//
+// LE SCORE : buts attendus de chaque equipe, appris sur les resultats passes (regression de Poisson, lien log).
+//
+// Le modele a regles (analyse/projection.ts) croise les moyennes de buts de la saison. Celui-ci part du MEME principe
+// (ce que l'equipe marque, ce que l'autre encaisse, le terrain) mais en apprend les poids sur tous les matchs deja joues,
+// avec des moyennes lissees vers la moyenne de la ligue (peu de matchs : on ne se fie pas a un 4-0), et la forme recente.
+// Il remplace le modele a regles seulement s'il a fait mieux que lui, sur les memes matchs, pendant l'entrainement.
+// Fonctions pures.
 
 import type { Caracteristique, Poids } from "./ia-modele";
 
@@ -20,26 +26,26 @@ export const MIN_MATCHS_SCORE = 3;
 const MOYENNE_LIGUE_DEFAUT = 1.3;
 
 export const CARACTERISTIQUES_SCORE: readonly Caracteristique[] = [
-  { id: "biais", libelle: "Point de depart", aide: "Niveau de buts attendu avant tout indice." },
-  { id: "domicile", libelle: "Avantage du terrain", aide: "Une equipe qui recoit marque plus ; en deplacement, moins." },
+  { id: "biais", libelle: "Point de départ", aide: "Niveau de buts attendu avant tout indice." },
+  { id: "domicile", libelle: "Avantage du terrain", aide: "Une équipe qui reçoit marque plus ; en déplacement, moins." },
   {
     id: "attaque",
-    libelle: "Ce que l'equipe marque (lisse)",
-    aide: "Buts marques par match sur les derniers matchs, tires vers la moyenne de la ligue quand il y en a peu.",
+    libelle: "Ce que l'équipe marque (lissé)",
+    aide: "Buts marqués par match sur les derniers matchs, tirés vers la moyenne de la ligue quand il y en a peu.",
   },
   {
     id: "defenseAdverse",
-    libelle: "Ce que l'adversaire encaisse (lisse)",
-    aide: "Buts encaisses par match de l'adversaire, lisses de la meme facon.",
+    libelle: "Ce que l'adversaire encaisse (lissé)",
+    aide: "Buts encaissés par match de l'adversaire, lissés de la même façon.",
   },
   {
     id: "formeAttaque",
-    libelle: "Forme offensive recente",
+    libelle: "Forme offensive récente",
     aide: "Ses 3 derniers matchs marquent plus ou moins que sa moyenne : la dynamique du moment.",
   },
   {
     id: "formeDefense",
-    libelle: "Forme defensive recente de l'adversaire",
+    libelle: "Forme défensive récente de l'adversaire",
     aide: "Les 3 derniers matchs de l'adversaire encaissent plus ou moins que sa moyenne.",
   },
 ];

@@ -1,3 +1,5 @@
+// src/features/acces/acces.guard.ts
+
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 
@@ -28,7 +30,7 @@ export class AccesGuard implements CanActivate {
       throw new ForbiddenException({
         statusCode: 403,
         code: "MOT_DE_PASSE_A_CHANGER",
-        message: "Choisis d'abord ton nouveau mot de passe (le mot de passe temporaire ne sert qu'a ca).",
+        message: "Choisis d'abord ton nouveau mot de passe (le mot de passe temporaire ne sert qu'à ça).",
       });
     }
     req.acces = await this.acces.contexteDe(u);

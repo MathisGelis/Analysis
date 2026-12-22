@@ -1,6 +1,9 @@
 "use client";
-// Fin de saison simulee des milliers de fois (matchs joues acquis, double confrontation restante tiree avec les
-// buts attendus du modele de score). Zones de montee et de relegation memorisees sur l'appareil.
+// src/features/classement/components/ClassementPredit.tsx
+//
+// Classement final predit : la fin de saison est simulee des milliers de fois (matchs joues acquis, double confrontation
+// restante tiree avec les buts attendus du modele de score). Chargee a l'ouverture de l'onglet seulement. Les zones de montee
+// et de relegation sont au choix de l'utilisateur et memorisees sur l'appareil.
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -59,7 +62,7 @@ export function ClassementPredit({ equipeId, ownClubId }: { equipeId: string | n
     <section className="panel p-5" data-testid="classement-predit">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="h-section">Classement final prédit</div>
+          <h2 className="titre-bloc">Classement final prédit</h2>
           <p className="mt-1 max-w-2xl text-xs text-muted">
             {donnees.simulations.toLocaleString("fr-FR")} fins de saison simulées. Les {donnees.matchsJoues} matchs joués sont acquis ;
             les {donnees.matchsRestants} restants (chaque équipe en rencontre chaque autre deux fois) sont tirés d'après les buts

@@ -55,7 +55,7 @@ describe("SaisonsService", () => {
       const r: any = await svc.autoCloneEquipesFromPreviousSaison(s26, moi.id);
 
       expect(r.creees).toBe(0);
-      expect(r.message).toMatch(/Aucune saison anterieure/);
+      expect(r.message).toMatch(/Aucune saison antérieure/);
     });
 
     it("n'utilise jamais une saison posterieure comme source", async () => {
@@ -102,7 +102,7 @@ describe("SaisonsService", () => {
     it("renvoie un message si aucune saison anterieure n'existe", async () => {
       const s25 = await f.saison("2025-2026", 2025);
       const r: any = await svc.autoCloneEquipesFromPreviousSaison(s25);
-      expect(r.message).toMatch(/Aucune saison anterieure/);
+      expect(r.message).toMatch(/Aucune saison antérieure/);
     });
   });
 

@@ -235,7 +235,7 @@ describe("API : acces", () => {
       expect((await dispositifs(p.libre, etranger.id, { formationDom: "4-3-3", formationExt: "5-3-2" })).statut).toBe(200); // meme valeur + un cote vide
       const corrige = await dispositifs(p.libre, etranger.id, { formationDom: "4-4-2" });
       expect(corrige.statut).toBe(403);
-      expect(corrige.corps.message).toMatch(/deja renseigne \(4-3-3\)/); // une raison, pas un 403 muet
+      expect(corrige.corps.message).toMatch(/déjà renseigné \(4-3-3\)/); // une raison, pas un 403 muet
       expect((await dispositifs(p.libre, etranger.id, { formationDom: "" })).statut).toBe(403);
       expect((await t.appel(p.libre)("GET", `/matchs/${etranger.id}`)).corps.formationDom).toBe("4-3-3");
       // L'admin, lui, corrige.
@@ -641,6 +641,17 @@ describe("API : acces", () => {
       expect((await t.appel(p.admin)("PATCH", `/clubs/${m.mions.id}`, { nom: "Mions", ville: "Mions" })).statut).toBe(200);
       expect((await t.appel(p.referent)("DELETE", `/clubs/${cree.corps.id}`)).statut).toBe(403);
       expect((await t.appel(p.admin)("DELETE", `/clubs/${cree.corps.id}`)).statut).toBe(200);
+    });
+
+    it("clubs : un identifiant glisse dans le corps ne permet pas de reecrire un autre club", async () => {
+      const p = await profils();
+      const avant = (await t.appel(p.admin)("GET", `/clubs/${m.mions.id}`)).corps;
+      const cree = await t.appel(p.libre)("POST", "/clubs", { id: m.mions.id, nom: "Pirate", couleur: "#112233", couleursSource: "fmi" });
+      expect(cree.corps.id).not.toBe(m.mions.id);
+      expect(cree.corps.couleursSource).toBe("manuel");
+      await t.appel(p.referent)("PATCH", `/clubs/${m.ol.id}`, { id: m.mions.id, nom: "OL Sud", couleur: "#112233" });
+      expect((await t.appel(p.admin)("GET", `/clubs/${m.mions.id}`)).corps).toEqual(avant);
+      expect((await t.appel(p.admin)("GET", `/clubs/${m.ol.id}`)).corps.couleur).toBe("#112233");
     });
 
     it("IA (entrainement, modeles) : administrateur seulement ; l'admin entraine, suit, active puis retire un modele par l'API", async () => {

@@ -24,7 +24,7 @@ export function cleDEmpreinte(env: Record<string, string | undefined> = process.
     // En production, une cle dediee et longue est obligatoire : la meme que le jeton changerait a chaque rotation du secret JWT
     // (et les marqueurs ne seraient plus reconnus), et une valeur de developpement rendrait les empreintes devinables.
     if (!dediee || dediee.length < LONGUEUR_MIN_CLE)
-      throw new Error(`ERASURE_HASH_KEY est obligatoire en production (au moins ${LONGUEUR_MIN_CLE} caracteres).`);
+      throw new Error(`ERASURE_HASH_KEY est obligatoire en production (au moins ${LONGUEUR_MIN_CLE} caractères).`);
     return dediee;
   }
   return dediee || env.JWT_SECRET || "dev-erasure-key";

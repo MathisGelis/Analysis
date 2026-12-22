@@ -1,7 +1,9 @@
 "use client";
 
-// Resume de fin de match (onglet Resume de l'apres-match) : lecture rapide, tout tient en un ecran de telephone
-// defile, sans rien a regler.
+// src/features/analyse-jeu/components/ResumeMatchVue.tsx
+//
+// Le resume de fin de match (onglet « Résumé » de l'apres-match) : score, constats, chiffres compares, minutes des buts et carte des
+// tirs. Lecture rapide : tout tient en un ecran de telephone defile, sans rien a regler.
 
 import { useEffect, useState } from "react";
 
@@ -80,7 +82,7 @@ export function ResumeMatchVue({ matchId }: { matchId: string }) {
 
       {r.constats.length > 0 && (
         <section aria-label="Constats" className="space-y-2">
-          <h2 className="h-section">À retenir</h2>
+          <h2 className="titre-bloc">À retenir</h2>
           <ul className="space-y-2">
             {r.constats.map((c) => (
               <li key={c.id} className="rounded-xl border border-l-4 border-line bg-surface px-3 py-2.5" style={{ borderLeftColor: BORD[c.ton] }}>

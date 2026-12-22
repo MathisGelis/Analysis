@@ -1,3 +1,5 @@
+// src/features/fair-play/fair-play.service.ts
+
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { IsNull, Repository } from "typeorm";
@@ -58,7 +60,7 @@ export class FairPlayService {
   async enregistrer(equipe: Equipe, dto: EnregistrerFairPlayDto): Promise<FairPlayReponseDto> {
     const ligue = new Set((await this.championnat(equipe)).map((e) => e.id));
     const hors = dto.lignes.find((l) => !ligue.has(l.equipeId));
-    if (hors) throw new BadRequestException("Une equipe n'est pas dans ce championnat.");
+    if (hors) throw new BadRequestException("Une équipe n'est pas dans ce championnat.");
     const existantes = await this.points.find({ where: { equipeSaisieId: equipe.id, clubId: equipe.clubId } });
     const parEquipe = new Map(existantes.map((e) => [e.equipeId, e]));
     const aSauver = dto.lignes.map((l) => {

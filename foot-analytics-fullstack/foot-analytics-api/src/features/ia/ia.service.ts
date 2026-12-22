@@ -1,6 +1,11 @@
-// Lance un entrainement en arriere-plan, suit sa progression, range le resultat et sert le modele ACTIF a la prediction des compos.
-// Un seul entrainement a la fois, par etapes (une semaine de matchs) en rendant la main entre deux. Une interruption (redemarrage) est
-// detectee au demarrage et marquee en echec, jamais laissee "en cours".
+// src/features/ia/ia.service.ts
+//
+// L'IA cote serveur : lance un entrainement en arriere-plan sur toutes les feuilles de match de la base, suit sa
+// progression, range le resultat et le modele obtenu, et sert le modele ACTIF a la prediction des compos.
+//
+// Un seul entrainement a la fois. Il tourne dans le processus du serveur, par etapes (une semaine de matchs a la fois),
+// en rendant la main entre deux : les requetes continuent d'etre servies. Une interruption (redemarrage du serveur) est
+// detectee au demarrage et marquee comme un echec, jamais laissee "en cours".
 
 import { ConflictException, Injectable, Logger, NotFoundException, OnModuleInit } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -99,7 +104,7 @@ export class IaService implements OnModuleInit {
       if (maintenant - Date.parse(maj ?? creeLe) < SILENCE_ORPHELIN_MS) continue;
       await this.entrainements.update(id, {
         statut: "echec",
-        message: "Interrompu : le serveur a ete arrete pendant l'entrainement.",
+        message: "Interrompu : le serveur a été arrêté pendant l'entraînement.",
         termineLe: new Date().toISOString(),
       });
     }
@@ -115,7 +120,7 @@ export class IaService implements OnModuleInit {
   ): Promise<EntrainementResume> {
     await this.marquerOrphelins(horloge);
     if ((await this.entrainements.count({ where: { statut: "en_cours" } })) > 0) {
-      throw new ConflictException("Un entrainement est deja en cours : attendez qu'il se termine ou annulez-le.");
+      throw new ConflictException("Un entraînement est déjà en cours : attendez qu'il se termine ou annulez-le.");
     }
     const options: OptionsLancement = {
       optimiser: demande.optimiser !== false,
@@ -154,7 +159,7 @@ export class IaService implements OnModuleInit {
 
   async annuler(id: string): Promise<EntrainementResume> {
     const ligne = await this.entrainements.findOne({ where: { id }, select: this.colonnesLegeres() });
-    if (!ligne) throw new NotFoundException(`Entrainement ${id} introuvable`);
+    if (!ligne) throw new NotFoundException(`Entraînement ${id} introuvable`);
     if (ligne.statut === "en_cours" && this.jobs.has(id)) {
       this.annulations.add(id);
       await this.jobs.get(id);
@@ -227,7 +232,7 @@ export class IaService implements OnModuleInit {
       await this.entrainements.update(id, {
         statut: "termine",
         progression: 100,
-        message: "Termine",
+        message: "Terminé",
         resultat: complet,
         modeleId: modele.id,
         decision,
@@ -242,7 +247,7 @@ export class IaService implements OnModuleInit {
       if (!attendu) this.log.error(`entrainement ${id} : ${err.stack ?? err.message}`);
       await this.entrainements.update(id, {
         statut: (annule ? "annule" : "echec") satisfies StatutEntrainement,
-        message: annule ? "Annule par l'administrateur." : attendu ? err.message : `Erreur inattendue : ${err.message}`,
+        message: annule ? "Annulé par l'administrateur." : attendu ? err.message : `Erreur inattendue : ${err.message}`,
         termineLe: new Date().toISOString(),
       });
     }
@@ -346,7 +351,7 @@ export class IaService implements OnModuleInit {
   /** Un entrainement sans son resultat detaille (liste, suivi de progression). */
   async resume(id: string): Promise<EntrainementResume> {
     const e = await this.entrainements.findOne({ where: { id }, select: this.colonnesLegeres() });
-    if (!e) throw new NotFoundException(`Entrainement ${id} introuvable`);
+    if (!e) throw new NotFoundException(`Entraînement ${id} introuvable`);
     const modele = e.modeleId
       ? await this.modeles.findOne({ where: { id: e.modeleId }, select: { id: true, nom: true, actif: true, resume: true } })
       : null;
@@ -363,7 +368,7 @@ export class IaService implements OnModuleInit {
   /** Un entrainement avec son resultat complet (courbe, erreurs, calibration...) et le vocabulaire de ses poids. */
   async detail(id: string) {
     const e = await this.entrainements.findOne({ where: { id } });
-    if (!e) throw new NotFoundException(`Entrainement ${id} introuvable`);
+    if (!e) throw new NotFoundException(`Entraînement ${id} introuvable`);
     const modele = e.modeleId
       ? await this.modeles.findOne({ where: { id: e.modeleId }, select: { id: true, nom: true, actif: true, resume: true } })
       : null;
@@ -492,7 +497,7 @@ export class IaService implements OnModuleInit {
 
   async activer(id: string): Promise<void> {
     const modele = await this.modeles.findOne({ where: { id }, select: { id: true } });
-    if (!modele) throw new NotFoundException(`Modele ${id} introuvable`);
+    if (!modele) throw new NotFoundException(`Modèle ${id} introuvable`);
     await this.modeles.manager.transaction(async (tx) => {
       await tx.update(IaModele, { actif: true }, { actif: false });
       await tx.update(IaModele, { id }, { actif: true });
@@ -505,7 +510,7 @@ export class IaService implements OnModuleInit {
     this.cache = null;
   }
 
-  /** Ne garde que les meilleurs modeles : le reste n'apporte qu'un historique volumineux (poids de chaque modele). */
+  /** Ne garde que les meilleurs modeles (voir `modelesAElaguer`) : le reste n'apporte qu'un historique volumineux (poids de chaque modele). */
   async elaguerModeles(garder = MODELES_GARDES): Promise<number> {
     const tous = await this.modeles.find({ select: { id: true, actif: true, creeLe: true, resume: true } });
     const aSupprimer = modelesAElaguer(tous, garder);
@@ -518,8 +523,8 @@ export class IaService implements OnModuleInit {
 
   async supprimerModele(id: string): Promise<void> {
     const modele = await this.modeles.findOne({ where: { id }, select: { id: true, actif: true } });
-    if (!modele) throw new NotFoundException(`Modele ${id} introuvable`);
-    if (modele.actif) throw new ConflictException("Ce modele est actif : desactivez-le avant de le supprimer.");
+    if (!modele) throw new NotFoundException(`Modèle ${id} introuvable`);
+    if (modele.actif) throw new ConflictException("Ce modèle est actif : désactivez-le avant de le supprimer.");
     await this.modeles.delete(id);
     await this.entrainements.update({ modeleId: id }, { modeleId: null });
   }

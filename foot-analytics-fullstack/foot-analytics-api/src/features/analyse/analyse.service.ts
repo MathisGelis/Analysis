@@ -307,7 +307,7 @@ export class AnalyseService {
         faiblesses.push({
           niveau: "alerte",
           titre: `Ligne ${labelLigne(s.ligne)} instable`,
-          detail: `Stabilite ${s.stabilite}/100 — ${s.effectifUtilise} joueurs differents utilises pour ${totalTitMatchs} matchs, ${s.rotations} changements de face. Suggere un manque de titulaire fixe sur ce secteur.`,
+          detail: `Stabilité ${s.stabilite}/100 — ${s.effectifUtilise} joueurs différents utilisés pour ${totalTitMatchs} matchs, ${s.rotations} changements de face. Suggère un manque de titulaire fixe sur ce secteur.`,
         });
       }
     }
@@ -319,15 +319,15 @@ export class AnalyseService {
     if (matchsDom.length >= 3 && ppmDom < 1.0) {
       faiblesses.push({
         niveau: "critique",
-        titre: "Performance a domicile faible",
-        detail: `Seulement ${ppmDom.toFixed(2)} pts/match a domicile sur ${matchsDom.length} reception(s).`,
+        titre: "Performance à domicile faible",
+        detail: `Seulement ${ppmDom.toFixed(2)} pts/match à domicile sur ${matchsDom.length} réception(s).`,
       });
     }
     if (matchsExt.length >= 3 && ppmExt < 0.8) {
       faiblesses.push({
         niveau: "alerte",
-        titre: "Difficultes a l'exterieur",
-        detail: `${ppmExt.toFixed(2)} pts/match en deplacement sur ${matchsExt.length} match(s).`,
+        titre: "Difficultés à l'extérieur",
+        detail: `${ppmExt.toFixed(2)} pts/match en déplacement sur ${matchsExt.length} match(s).`,
       });
     }
     // 3) Surdependance a un joueur (delta tres eleve)
@@ -335,8 +335,8 @@ export class AnalyseService {
     if (dependance) {
       faiblesses.push({
         niveau: "alerte",
-        titre: `Forte dependance a ${dependance.prenom ?? ""} ${dependance.nom}`,
-        detail: `Sans lui : ${dependance.pointsParMatchSans.toFixed(2)} pts/match. Avec lui : ${dependance.pointsParMatchAvec.toFixed(2)} pts/match. Ecart ${dependance.delta.toFixed(2)} pts.`,
+        titre: `Forte dépendance à ${dependance.prenom ?? ""} ${dependance.nom}`,
+        detail: `Sans lui : ${dependance.pointsParMatchSans.toFixed(2)} pts/match. Avec lui : ${dependance.pointsParMatchAvec.toFixed(2)} pts/match. Écart ${dependance.delta.toFixed(2)} pts.`,
       });
     }
     // 4) Faible attaque / defense
@@ -345,15 +345,15 @@ export class AnalyseService {
     if (totalTitMatchs >= 3 && bpAvg < 1.0) {
       faiblesses.push({
         niveau: "alerte",
-        titre: "Manque d'efficacite offensive",
-        detail: `Moyenne de ${bpAvg.toFixed(2)} but(s) marque(s) par match.`,
+        titre: "Manque d'efficacité offensive",
+        detail: `Moyenne de ${bpAvg.toFixed(2)} but(s) marqué(s) par match.`,
       });
     }
     if (totalTitMatchs >= 3 && bcAvg > 2.0) {
       faiblesses.push({
         niveau: "alerte",
-        titre: "Defense permeable",
-        detail: `${bcAvg.toFixed(2)} but(s) encaisse(s) par match.`,
+        titre: "Défense perméable",
+        detail: `${bcAvg.toFixed(2)} but(s) encaissé(s) par match.`,
       });
     }
     // 5) Position particuliere instable : si un meme dossard (numero) est
@@ -385,9 +385,9 @@ export class AnalyseService {
         niveau: "info",
         titre:
           dossardsInstables.length === 1
-            ? `Numero ${dossardsInstables[0].num} : pas de titulaire fixe`
-            : `${dossardsInstables.length} numeros sans titulaire fixe`,
-        detail: `Numeros portes par plusieurs titulaires sur ${totalTitMatchs} matchs : ${liste}${reste > 0 ? ` et ${reste} autre${reste > 1 ? "s" : ""}` : ""} — peut-etre des zones d'incertitude.`,
+            ? `Numéro ${dossardsInstables[0].num} : pas de titulaire fixe`
+            : `${dossardsInstables.length} numéros sans titulaire fixe`,
+        detail: `Numéros portés par plusieurs titulaires sur ${totalTitMatchs} matchs : ${liste}${reste > 0 ? ` et ${reste} autre${reste > 1 ? "s" : ""}` : ""} — peut-être des zones d'incertitude.`,
       });
     }
     const rangNiveau: Record<Faiblesse["niveau"], number> = { critique: 0, alerte: 1, info: 2 };
@@ -895,7 +895,7 @@ export class AnalyseService {
    */
   async dynamiquePoule(equipeId: string) {
     const ref = await this.equipesRepo.findOne({ where: { id: equipeId } });
-    if (!ref) throw new NotFoundException(`Equipe ${equipeId} introuvable`);
+    if (!ref) throw new NotFoundException(`Équipe ${equipeId} introuvable`);
     const equipes = await this.equipesDuChampionnat(ref);
     const ids = equipes.map((e) => e.id);
     const [matchs, lignes, clubsDeLaPoule] = await Promise.all([
@@ -969,5 +969,5 @@ export class AnalyseService {
 }
 
 function labelLigne(l: string): string {
-  return l === "GB" ? "gardiens" : l === "DEF" ? "defensive" : l === "MIL" ? "milieu" : "offensive";
+  return l === "GB" ? "gardiens" : l === "DEF" ? "défensive" : l === "MIL" ? "milieu" : "offensive";
 }

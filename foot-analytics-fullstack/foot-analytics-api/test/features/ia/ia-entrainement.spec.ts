@@ -87,7 +87,7 @@ describe("entrainer : la marche avant", () => {
       },
     });
     expect(vues[0].pourcentage).toBeLessThanOrEqual(5);
-    expect(vues[vues.length - 1]).toEqual({ pourcentage: 100, message: "Entrainement termine" });
+    expect(vues[vues.length - 1]).toEqual({ pourcentage: 100, message: "Entraînement terminé" });
     const pct = vues.map((v) => v.pourcentage);
     expect([...pct].sort((a, b) => a - b)).toEqual(pct);
     expect(rendues).toBeGreaterThanOrEqual(6);
@@ -95,7 +95,7 @@ describe("entrainer : la marche avant", () => {
 
   it("annulation : l'entrainement s'arrete avec une erreur claire", async () => {
     let etapes = 0;
-    await expect(entrainer(jeu, { grille: UN_SEUL, annule: () => ++etapes > 3 })).rejects.toThrow(/annule/i);
+    await expect(entrainer(jeu, { grille: UN_SEUL, annule: () => ++etapes > 3 })).rejects.toThrow(/annulé/i);
   });
 
   it("deterministe : deux entrainements identiques donnent exactement le meme resultat", async () => {
@@ -207,7 +207,7 @@ describe("entrainer : donnees insuffisantes", () => {
       compos: [...e.compos, ...autre.compos],
     });
     expect(jeu.etapes.length).toBe(2);
-    await expect(entrainer(jeu, { grille: UN_SEUL })).rejects.toThrow(/aucune equipe n'a d'historique/i);
+    await expect(entrainer(jeu, { grille: UN_SEUL })).rejects.toThrow(/aucune équipe n'a d'historique/i);
   });
 });
 

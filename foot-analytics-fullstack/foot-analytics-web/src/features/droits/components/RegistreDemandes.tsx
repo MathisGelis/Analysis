@@ -57,10 +57,10 @@ export function RegistreDemandes() {
       </div>
 
       <form onSubmit={enregistrer} className="flex flex-wrap items-end gap-2">
-        <label className="block"><span className="mb-1 block text-[11px] uppercase tracking-wider text-faint">Type</span>
+        <label className="block"><span className="mb-1 block text-sm text-muted">Type</span>
           <Select valeur={type} onChange={setType} ariaLabel="Type de demande" options={TYPES_DEMANDE.map((t) => ({ valeur: t.id, libelle: t.libelle }))} />
         </label>
-        <label className="block"><span className="mb-1 block text-[11px] uppercase tracking-wider text-faint">Objet</span>
+        <label className="block"><span className="mb-1 block text-sm text-muted">Objet</span>
           <Select valeur={objet} onChange={setObjet} ariaLabel="Objet de la demande" options={OBJETS_DEMANDE.map((t) => ({ valeur: t.id, libelle: t.libelle }))} />
         </label>
         <button type="submit" className="btn btn-primary" disabled={enCours}>Enregistrer une demande reçue</button>

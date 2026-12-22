@@ -1,5 +1,6 @@
-// Service worker de l'application installable, execute dans un faux environnement de worker : il ne met en cache que la
-// page hors ligne et son icone, la sert quand une navigation echoue faute de reseau, et ne touche a rien d'autre.
+// Service worker de l'application installable (public/sw.js), execute dans un faux environnement de worker : il ne met en
+// cache que la page hors ligne et son icone, la sert quand une navigation echoue faute de reseau, et ne touche a rien
+// d'autre (API, pages, donnees).
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -51,8 +52,8 @@ describe("service worker (public/sw.js)", () => {
     sw.caches.set("ancien-cache", new Map([["/matchs", new Response("vieux")]]));
     await sw.attendre("install");
     await sw.attendre("activate");
-    expect([...sw.caches.keys()]).toEqual(["fa-hors-ligne-v1"]);
-    expect([...sw.caches.get("fa-hors-ligne-v1")!.keys()]).toEqual(["/offline.html", "/icons/icon.svg"]);
+    expect([...sw.caches.keys()]).toEqual(["fa-hors-ligne-v2"]);
+    expect([...sw.caches.get("fa-hors-ligne-v2")!.keys()]).toEqual(["/offline.html", "/icons/icon.svg"]);
   });
 
   it("sans reseau, une navigation affiche la page hors ligne", async () => {

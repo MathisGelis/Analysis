@@ -1,6 +1,13 @@
 "use client";
-// Modale d'ajout d'un joueur a un effectif : "Existant" (recherche dans toute la base, pour re-attacher un joueur
-// d'une saison precedente) ou "Nouveau" (tous les champs optionnels sauf le nom, sans stats de match).
+// src/features/joueurs/components/JoueurAddModal.tsx
+//
+// Modale d'ajout d'un joueur a un effectif. Deux modes :
+//   - "Existant" : recherche dans toute la base, autocomplete. Permet
+//     de re-attacher un joueur d'une saison precedente sans le ressaisir
+//     (utile au debut d'une nouvelle saison ou il rejoint l'equipe).
+//   - "Nouveau" : formulaire libre. Tous les champs sont OPTIONNELS
+//     sauf le nom. Pas de stats de match (matchs, buts, etc.) — elles
+//     se construiront automatiquement avec les FMI futures.
 
 import { useEffect, useState } from "react";
 import {
@@ -17,7 +24,7 @@ import { saisonPassee, type DerniereSaison } from "@/features/joueurs/lib/parcou
 
 const POSTES = ["G", "DC", "DD", "DG", "MD", "MC", "MO", "AD", "AG", "BU"];
 const PIEDS = ["", "Droit", "Gauche", "Mixte"];
-const STATUTS_MUTATION = ["Pas mutation", "Mutation", "Mutation hors delai"];
+const STATUTS_MUTATION = ["Non connu", "Pas mutation", "Mutation", "Mutation hors delai"];
 const OPTIONS_POSTES = [{ valeur: "", libelle: "—" }, ...optionsSimples(POSTES)];
 const OPTIONS_PIEDS = PIEDS.map((p) => ({ valeur: p, libelle: p || "—" }));
 const OPTIONS_STATUTS = optionsSimples(STATUTS_MUTATION);
@@ -243,7 +250,7 @@ function NouveauPanel({
     piedFort: "",
     tailleCm: "",
     poidsKg: "",
-    statutMutation: "Pas mutation",
+    statutMutation: "Non connu",
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);

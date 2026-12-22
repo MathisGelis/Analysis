@@ -1,3 +1,5 @@
+// src/features/calendrier-fff/calendrier-fff.controller.ts
+
 import { ApiBody, ApiConsumes, ApiOkResponse } from "@nestjs/swagger";
 import { AdresseCalendrierReponseDto, FichierUniqueDto, ResultatLibreDto } from "@/openapi/reponses.dto";
 import { BadRequestException, Body, Controller, HttpCode, Param, Post, Put, UploadedFile, UseInterceptors } from "@nestjs/common";
@@ -46,7 +48,7 @@ export class CalendrierFffController {
   @UseInterceptors(FileInterceptor("file", { limits: { fileSize: TAILLE_MAX_CALENDRIER, files: 1 } }))
   async importer(@Acces() ctx: ContexteAcces, @Param("equipeId") equipeId: string, @UploadedFile() file: Express.Multer.File) {
     const equipe = await this.acces.equipeGeree(ctx, equipeId);
-    if (!file) throw new BadRequestException("Aucun fichier recu (champ 'file').");
+    if (!file) throw new BadRequestException("Aucun fichier reçu (champ 'file').");
     return this.svc.synchroniser(equipe, file.buffer.toString("utf8"), "fichier", ctx.compte);
   }
 }

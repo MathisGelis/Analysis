@@ -1,3 +1,5 @@
+// src/features/equipes/equipes.controller.ts
+
 import { ApiBody, ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
 import { CloneSaisonDto, ResultatLibreDto, SuppressionDto } from "@/openapi/reponses.dto";
 import { Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
@@ -20,7 +22,7 @@ export class EquipesController {
   /** Creer, modifier ou supprimer une equipe : l'administrateur, ou le referent du club de l'equipe. */
   private exigerGestionnaire(ctx: ContexteAcces, clubId: string) {
     if (ctx.admin) return;
-    if (!ctx.referent) throw new ForbiddenException("Seuls l'administrateur et le referent du club gerent les equipes.");
+    if (!ctx.referent) throw new ForbiddenException("Seuls l'administrateur et le référent du club gèrent les équipes.");
     this.acces.exigerClub(ctx, clubId);
   }
 

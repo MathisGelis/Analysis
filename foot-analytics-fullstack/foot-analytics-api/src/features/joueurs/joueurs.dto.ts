@@ -25,7 +25,7 @@ function DateNaissancePlausible(): PropertyDecorator {
     validator: {
       validate: (v: unknown) =>
         typeof v === "string" && v.slice(0, 10) >= "1900-01-01" && v.slice(0, 10) <= new Date().toISOString().slice(0, 10),
-      defaultMessage: () => "dateNaissance doit etre une date passee posterieure a 1900",
+      defaultMessage: () => "dateNaissance doit être une date passée postérieure à 1900",
     },
   });
 }

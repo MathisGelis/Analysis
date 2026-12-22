@@ -1,5 +1,9 @@
-// Resume des blessures d'une saison precedente, puis leur detail editable (pour corriger un historique).
-// Pas de fatigue : c'est un instantane des 4 dernieres semaines, propre a la saison en cours.
+// src/features/medical/components/ResumeSaison.tsx
+//
+// MEDICAL SUR UNE SAISON PRECEDENTE : le resume des blessures de la saison (voir lib/resume-blessures.ts) : combien de blessures,
+// quels joueurs, quels endroits, quels mois, combien de jours manques. La fatigue est un instantane du moment (4 dernieres
+// semaines) : elle n'existe que sur la saison en cours, donc n'apparait pas ici. Le detail des blessures, avec leur saisie
+// (corriger un historique), reste en bas de page.
 
 import { HeartPulse } from "lucide-react";
 
@@ -7,7 +11,8 @@ import type { Saison } from "@/shared/lib/types";
 
 import { resumerBlessures } from "../lib/resume-blessures";
 import { BlessuresEditeur } from "./BlessuresEditeur";
-import { BlessuresParMois, JoueursTouches, Kpi, RepartitionBarres, Rechutes } from "./ResumeBlessuresView";
+import { BlessuresParMois, JoueursTouches, RepartitionBarres, Rechutes } from "./ResumeBlessuresView";
+import { BandeChiffres } from "@/shared/ui/BandeChiffres";
 
 interface Props {
   saison: Saison;
@@ -22,15 +27,15 @@ export function ResumeSaison({ saison, effectif, blessures, noms, maintenant }: 
 
   return (
     <>
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-5" aria-label="Chiffres clés">
-        <Kpi testid="kpi-blessures" label="Blessures" valeur={resume.total} note={resume.total ? `${resume.retablies} retablie${resume.retablies > 1 ? "s" : ""}` : "sur la saison"} />
-        <Kpi testid="kpi-joueurs" label="Joueurs touchés" valeur={resume.joueursTouches} suffixe={effectif.length ? `/ ${effectif.length}` : undefined}
-          note={effectif.length && resume.total ? `${Math.round((resume.joueursTouches / effectif.length) * 100)} % de l'effectif` : undefined} />
-        <Kpi testid="kpi-jours" label="Jours manqués" valeur={resume.joursManques} note="cumul sur la saison" />
-        <Kpi testid="kpi-duree" label="Durée moyenne" valeur={resume.dureeMoyenne ?? "—"} suffixe={resume.dureeMoyenne !== null ? "j" : undefined}
-          note={resume.plusLongue ? `la plus longue : ${resume.plusLongue.jours} j (${resume.plusLongue.localisation})` : "blessures terminées"} />
-        <Kpi testid="kpi-en-cours" label="Non clôturées" valeur={resume.enCours} ton={resume.enCours > 0 ? "amber" : "neutre"} note="sans date de retour" />
-      </section>
+      <BandeChiffres aria-label="Chiffres clés" chiffres={[
+        { testid: "kpi-blessures", label: "Blessures", valeur: resume.total, note: resume.total ? `${resume.retablies} rétablie${resume.retablies > 1 ? "s" : ""}` : "sur la saison" },
+        { testid: "kpi-joueurs", label: "Joueurs touchés", valeur: <>{resume.joueursTouches}{effectif.length > 0 && <span className="ml-1 text-base font-normal text-muted">/ {effectif.length}</span>}</>,
+          note: effectif.length && resume.total ? `${Math.round((resume.joueursTouches / effectif.length) * 100)} % de l'effectif` : undefined },
+        { testid: "kpi-jours", label: "Jours manqués", valeur: resume.joursManques, note: "cumul sur la saison" },
+        { testid: "kpi-duree", label: "Durée moyenne", valeur: resume.dureeMoyenne !== null ? <>{resume.dureeMoyenne}<span className="ml-1 text-base font-normal text-muted">j</span></> : "–",
+          note: resume.plusLongue ? `la plus longue : ${resume.plusLongue.jours} j (${resume.plusLongue.localisation})` : "blessures terminées" },
+        { testid: "kpi-en-cours", label: "Non clôturées", valeur: resume.enCours, ton: resume.enCours > 0 ? "amber" : undefined, note: "sans date de retour" },
+      ]} />
 
       {resume.total === 0 ? (
         <section className="panel p-8 text-center" data-testid="medical-vide">
@@ -79,7 +84,7 @@ function Bloc({ titre, aide, children, testid }: { titre: string; aide?: string;
   return (
     <section className="panel p-5" data-testid={testid} aria-label={titre}>
       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="h-section">{titre}</h2>
+        <h2 className="titre-bloc">{titre}</h2>
         {aide && <span className="text-[11px] text-faint">{aide}</span>}
       </div>
       {children}

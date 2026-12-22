@@ -1,6 +1,14 @@
-// REGLE DE SECURITE du reentrainement : un nouveau modele ne remplace l'actif que s'il fait AU MOINS AUSSI BIEN ; sinon il est garde
-// dans l'historique et l'actif reste. Comparaison sur les semaines suivant la derniere vue par l'actif (predites en marche avant : sans
-// fuite). Critere : part des 11 titulaires predits (`onze`), a egalite la perte logarithmique. Fonctions pures.
+// src/features/ia/ia-decision.ts
+//
+// LA REGLE DE SECURITE du reentrainement automatique : un nouveau modele ne remplace le modele actif que s'il fait AU
+// MOINS AUSSI BIEN que lui. Sinon il est garde dans l'historique des modeles (rien n'est perdu) et l'actif reste en place.
+//
+// La comparaison se fait sur des feuilles que ni l'un ni l'autre n'a apprises avant de les predire : les semaines qui
+// suivent la derniere vue par le modele actif (voir `reference` dans ia-entrainement.ts). Ce sont des matchs que l'actif
+// n'avait jamais vus, et que le nouveau a predits en marche avant : une comparaison honnete, sans fuite.
+//
+// Critere : la part des 11 titulaires predits (`onze`, ce que l'on attend d'une compo probable) ; a egalite, la perte
+// logarithmique (probabilites mieux calibrees). Fonctions pures.
 
 import type { ComparaisonActif } from "./ia-entrainement";
 
@@ -40,7 +48,7 @@ export function decider(aUnActif: boolean, comparaison: ComparaisonActif | null)
     return {
       action: "sans_actif",
       comparaison: null,
-      raison: "Aucun modele n'est actif : le nouveau modele est range dans l'historique, a activer a la main.",
+      raison: "Aucun modèle n'est actif : le nouveau modèle est rangé dans l'historique, à activer à la main.",
     };
   }
   if (!comparaison || comparaison.feuilles < MIN_FEUILLES_COMPARAISON) {
@@ -48,24 +56,24 @@ export function decider(aUnActif: boolean, comparaison: ComparaisonActif | null)
     return {
       action: "conserve",
       comparaison,
-      raison: `Seulement ${n} feuille${n > 1 ? "s" : ""} posterieure${n > 1 ? "s" : ""} a ce que le modele actif avait vu (il en faut ${MIN_FEUILLES_COMPARAISON}) : comparaison impossible, le modele actif est conserve et le nouveau garde dans l'historique.`,
+      raison: `Seulement ${n} feuille${n > 1 ? "s" : ""} postérieure${n > 1 ? "s" : ""} à ce que le modèle actif avait vu (il en faut ${MIN_FEUILLES_COMPARAISON}) : comparaison impossible, le modèle actif est conservé et le nouveau gardé dans l'historique.`,
     };
   }
   const { nouveau, ancien, actif, feuilles } = comparaison;
-  const base = `sur ${feuilles} feuilles posterieures a celles de ${actif.nom}`;
+  const base = `sur ${feuilles} feuilles postérieures à celles de ${actif.nom}`;
   const dOnze = (nouveau.onze ?? 0) - (ancien.onze ?? 0);
   if (dOnze > EPSILON) {
     return {
       action: "remplace",
       comparaison,
-      raison: `Meilleur que ${actif.nom} ${base} : ${pct(nouveau.onze)} des titulaires predits contre ${pct(ancien.onze)}.`,
+      raison: `Meilleur que ${actif.nom} ${base} : ${pct(nouveau.onze)} des titulaires prédits contre ${pct(ancien.onze)}.`,
     };
   }
   if (dOnze < -EPSILON) {
     return {
       action: "conserve",
       comparaison,
-      raison: `Moins bon que ${actif.nom} ${base} : ${pct(nouveau.onze)} des titulaires predits contre ${pct(ancien.onze)}. Le modele actif est conserve, le nouveau garde dans l'historique.`,
+      raison: `Moins bon que ${actif.nom} ${base} : ${pct(nouveau.onze)} des titulaires prédits contre ${pct(ancien.onze)}. Le modèle actif est conservé, le nouveau gardé dans l'historique.`,
     };
   }
   // Meme part de titulaires : la calibration departage (perte plus basse = mieux ; a perte egale, le plus recent).
@@ -74,12 +82,12 @@ export function decider(aUnActif: boolean, comparaison: ComparaisonActif | null)
     ? {
         action: "remplace",
         comparaison,
-        raison: `Aussi bon que ${actif.nom} ${base} (${pct(nouveau.onze)} des titulaires predits) et probabilites au moins aussi bien calibrees : il le remplace.`,
+        raison: `Aussi bon que ${actif.nom} ${base} (${pct(nouveau.onze)} des titulaires prédits) et probabilités au moins aussi bien calibrées : il le remplace.`,
       }
     : {
         action: "conserve",
         comparaison,
-        raison: `Autant de titulaires predits que ${actif.nom} ${base} (${pct(nouveau.onze)}) mais des probabilites moins bien calibrees : le modele actif est conserve.`,
+        raison: `Autant de titulaires prédits que ${actif.nom} ${base} (${pct(nouveau.onze)}) mais des probabilités moins bien calibrées : le modèle actif est conservé.`,
       };
 }
 

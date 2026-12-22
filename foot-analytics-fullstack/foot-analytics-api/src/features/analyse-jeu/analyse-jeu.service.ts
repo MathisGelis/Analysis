@@ -1,3 +1,5 @@
+// src/features/analyse-jeu/analyse-jeu.service.ts
+//
 // Les analyses tirees du jeu saisi en direct, jointes a la feuille de match (FMI). Lecture seule : ce module ne modifie rien.
 
 import { ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
@@ -136,7 +138,7 @@ export class AnalyseJeuService {
   }
 
   private exigerClub(ctx: ContexteAcces, clubId: string) {
-    if (!ctx.gereClub(clubId)) throw new ForbiddenException("Le jeu saisi est reserve au staff du club.");
+    if (!ctx.gereClub(clubId)) throw new ForbiddenException("Le jeu saisi est réservé au staff du club.");
   }
 
   /** Le jeu de mon equipe sur la saison, filtre par lieu et par nombre de derniers matchs. */

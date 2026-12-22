@@ -1,3 +1,5 @@
+// src/features/analyse-jeu/components/CageTirs.tsx
+//
 // La cage vue de face (2 rangees x 3 colonnes) : ou vont les tirs cadres, et lesquels sont des buts. Seuls les tirs dont la zone du
 // cadre a ete saisie y figurent ; le nombre de ceux qui n'en ont pas est dit sous la cage.
 
@@ -10,7 +12,7 @@ export function CageTirs({ cage, nom, hauteur = 110 }: { cage: { tirs: number[];
     <div>
       <div className="relative mx-auto w-full max-w-[260px]" role="img"
         aria-label={`${nom} : ${total} tir${total > 1 ? "s" : ""} placé${total > 1 ? "s" : ""} dans la cage, dont ${buts} but${buts > 1 ? "s" : ""}. ${NOMS_CAGE.map((z, i) => `${z} ${cage.tirs[i]}`).join(", ")}.`}>
-        <div className="grid grid-cols-3 grid-rows-2 overflow-hidden rounded-t-md border-[3px] border-b-0" style={{ height: hauteur, borderColor: "rgb(var(--terrain-trace) / 0.9)", backgroundColor: "rgb(var(--terrain))" }} aria-hidden>
+        <div className="terrain grid grid-cols-3 grid-rows-2 overflow-hidden rounded-t-md border-[3px] border-b-0" style={{ height: hauteur, borderColor: "rgb(var(--terrain-trace) / 0.9)", backgroundColor: "rgb(var(--terrain))" }} aria-hidden>
           {cage.tirs.map((n, i) => {
             const force = intensite(n, cage.tirs);
             return (

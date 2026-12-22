@@ -1,9 +1,16 @@
 @import "tailwindcss" source("../");
 @config "../../tailwind.config.ts";
 
-/* FOOT ANALYTICS — Design tokens, direction "Soiree de match" : bleu nuit, accent violet, deux modes (nuit par defaut / jour)
-   par data-theme. Couleurs en triplets R G B pour <alpha-value> dans Tailwind (bg-accent/30). Contrastes WCAG AA verifies :
-   texte >= 4.5:1 sur toutes les surfaces, nuit comme jour, fonds teintes compris. Polices auto-hebergees (@fontsource). */
+/* ============================================================
+   FOOT ANALYTICS — Design tokens
+   Direction artistique "Soiree de match" : bleu nuit profond, accent violet
+   electrique, surfaces vitrees, grands chiffres de tableau d'affichage.
+   Deux modes (nuit par defaut / jour), switches par data-theme.
+   Toutes les couleurs sont des triplets R G B pour supporter <alpha-value>
+   dans Tailwind (bg-accent/30 etc.). Contrastes verifies (WCAG AA) :
+   texte >= 4.5:1 sur toutes les surfaces, en nuit comme en jour, y compris sur les fonds teintes (texte sur `bg-<ton>/10`).
+   Les polices sont auto-hebergees (paquets @fontsource, importes dans layout.tsx).
+   ============================================================ */
 
 /* ----- Mode NUIT (par defaut) --------------------------------- */
 :root,
@@ -56,6 +63,7 @@
   --terrain:        31 90 58;     /* #1F5A3A : terrain du direct */
   --terrain-ligne: 127 184 150;   /* #7FB896 */
   --terrain-trace: 242 245 251;   /* surface et but */
+  --choix:         164 151 255;   /* joueur choisi sur la compo */
   --draw:         251 191 36;
   --loss:         248 113 113;
 
@@ -109,6 +117,7 @@
   --terrain:       191 227 204;   /* #BFE3CC : terrain du direct */
   --terrain-ligne:  47 107 74;    /* #2F6B4A */
   --terrain-trace:  16 24 40;     /* surface et but */
+  --choix:         164 151 255;   /* joueur choisi sur la compo */
   --draw:         145 85 0;
   --loss:         190 35 35;
 
@@ -346,6 +355,13 @@ body::before {
     background-image: linear-gradient(rgb(var(--accent) / .09), rgb(var(--accent) / .09));
   }
 
+  /* Un carton, comme l'arbitre le montre : la couleur ne depend pas du theme. */
+  .carton { display: inline-block; flex: none; width: 10px; height: 14px; border-radius: 2px; background-color: #E9B81F; }
+  .carton-rouge { background-color: #D8343A; }
+  .carton-vert { background-color: #2F9E5F; }
+  .carton-banc { background-color: transparent; border: 2px solid #E9B81F; }
+  .carton-banc.carton-rouge { border-color: #D8343A; }
+
   /* En-tetes de section */
   .h-section {
     font-size: 11px;
@@ -353,6 +369,15 @@ body::before {
     letter-spacing: 0.1em;
     text-transform: uppercase;
     color: rgb(var(--faint));
+  }
+
+  /* Titre d'un bloc : police d'affichage, phrase normale. .h-section reste l'etiquette d'un sous-groupe. */
+  .titre-bloc {
+    font-family: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: rgb(var(--ink));
   }
 
   /* Boutons */

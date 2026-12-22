@@ -1,3 +1,5 @@
+// src/features/fmi/fmi-limites.ts
+//
 // Lecture des limites d'import FMI et execution bornee du parseur Python.
 
 import { ChildProcess, execFile, ExecFileOptions } from "child_process";
@@ -10,7 +12,7 @@ export function entierPositif(valeur: unknown, defaut: number): number {
 
 export class DelaiParseurDepasse extends Error {
   constructor() {
-    super("Delai du parseur depasse");
+    super("Délai du parseur dépassé");
     this.name = "DelaiParseurDepasse";
   }
 }

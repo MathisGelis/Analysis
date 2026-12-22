@@ -90,6 +90,33 @@ describe("FmiService - import de lot", () => {
     expect(rebuildAll).toHaveBeenCalledTimes(1);
   });
 
+  it("les ecussons de la feuille donnent leurs couleurs aux deux clubs ; une couleur choisie a la main reste", async () => {
+    const clubs = ds.getRepository(Club);
+    await clubs.save(
+      clubs.create({ id: "club-meys", nom: "Meys Grezieu", numeroFff: "560530", couleur: "#0a7a3c", couleursSource: "manuel" }),
+    );
+    lot({ originalname: "a.pdf", parsed: fmi() });
+
+    await svc.importMany(fichiers(1));
+
+    expect(await clubs.findOneByOrFail({ numeroFff: "504275" })).toMatchObject({
+      couleur: "#174987",
+      couleur2: "#c62a37",
+      couleursSource: "fmi",
+    });
+    expect(await clubs.findOneByOrFail({ id: "club-meys" })).toMatchObject({ couleur: "#0a7a3c", couleur2: null });
+  });
+
+  it("couleurs absentes ou impossibles a enregistrer : la feuille s'importe comme avant", async () => {
+    const { couleurs_recevante: _r, couleurs_visiteuse: _v, ...sans } = fmi();
+    lot({ originalname: "a.pdf", parsed: sans });
+    expect(await svc.importMany(fichiers(1))).toMatchObject({ importes: 1, echecs: 0 });
+
+    jest.spyOn(ClubsService.prototype, "noterCouleursFmi").mockRejectedValue(new Error("base occupee"));
+    lot({ originalname: "a.pdf", parsed: fmi() });
+    expect(await svc.importMany(fichiers(1))).toMatchObject({ mis_a_jour: 1, echecs: 0 });
+  });
+
   it("un club deja cree sous son nom complet (calendrier FFF) est reconnu quand la feuille l'ecrit en sigle : pas de doublon, numero FFF complete", async () => {
     const clubs = ds.getRepository(Club);
     await clubs.save(clubs.create({ id: "club-meys", nom: "Football Club Meys Grezieu" }));
@@ -293,7 +320,7 @@ describe("FmiService - import de lot", () => {
     const r = await svc.importMany(fichiers(1));
 
     expect(r.resultats[0]).toMatchObject({ ok: true, statut: "importe" });
-    expect(r.resultats[0].avertissements).toContain("aucun encadrement (entraineur, dirigeant) lu sur la feuille");
+    expect(r.resultats[0].avertissements).toContain("aucun encadrement (entraîneur, dirigeant) lu sur la feuille");
     expect(await ds.getRepository(StaffMatch).count()).toBe(0);
   });
 
@@ -303,7 +330,7 @@ describe("FmiService - import de lot", () => {
     const r = await svc.importMany(fichiers(1));
 
     expect(r.resultats[0]).toMatchObject({ ok: true, statut: "importe" });
-    expect(r.resultats[0].avertissements[0]).toMatch(/compositions incompletes/);
+    expect(r.resultats[0].avertissements[0]).toMatch(/compositions incomplètes/);
   });
 
   it("equipe clonee orpheline de meme categorie : reutilisee, pas de doublon ni d'avertissement", async () => {
@@ -337,7 +364,7 @@ describe("FmiService - import de lot", () => {
     const r = await svc.importMany(fichiers(1));
 
     expect(r.resultats[0]).toMatchObject({ ok: true, statut: "importe" });
-    expect(r.resultats[0].avertissements[0]).toMatch(/equipes non rattachees \(no such column\)/);
+    expect(r.resultats[0].avertissements[0]).toMatch(/équipes non rattachées \(no such column\)/);
     const match = await ds.getRepository(Match).findOneByOrFail({ numeroFmi: "53415223" });
     expect(match.equipeDomId).toBeNull();
   });

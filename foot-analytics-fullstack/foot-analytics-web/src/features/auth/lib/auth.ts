@@ -1,3 +1,5 @@
+// src/features/auth/lib/auth.ts
+//
 // Session cote front. Les jetons ne sont JAMAIS accessibles au JavaScript de la page : ils vivent dans des cookies
 // HttpOnly poses par le serveur Next (voir session-serveur.ts). Le navigateur ne connait que le profil de
 // l'utilisateur, fourni par le layout (contexte, voir session-context.tsx).
@@ -12,7 +14,7 @@ export interface User {
   role: "admin" | "referent" | "user";
   clubId?: string | null;
   equipeIds?: string[] | null;
-    /** Saisons consultables (educateur). Absent : toutes. */
+  /** Saisons consultables (educateur) : voir features/comptes/lib/acces-saisons.ts. Absent : toutes. */
   toutesSaisons?: boolean | null;
   saisonIds?: string[] | null;
   mustChangePassword: boolean;
@@ -29,10 +31,14 @@ export function oublierAncienStockage(): void {
   try { for (const cle of ANCIENNES_CLES) localStorage.removeItem(cle); } catch { /* stockage indisponible */ }
 }
 
-/** Cote client : efface la liste des imports FMI gardee dans sessionStorage. */
+/** Cote client : efface la liste des imports FMI gardee dans sessionStorage (cle de features/fmi/lib/import-store.ts). */
 function oublierImportsFmi(): void {
   if (typeof window === "undefined") return;
-  try { sessionStorage.removeItem("fa:fmi-imports:v1"); } catch { /* stockage indisponible */ }
+  try {
+    sessionStorage.removeItem("fa:fmi-imports:v1");
+    sessionStorage.removeItem("fa:recherche-joueurs:v1"); // derniere recherche de joueurs (features/recherche-joueurs)
+    sessionStorage.removeItem("fa:navigation:v1"); // pile des pages visitees (features/shell/lib/historique.ts)
+  } catch { /* stockage indisponible */ }
 }
 
 /** Cote client : ferme la session (ou toutes les sessions du compte) puis retourne a l'ecran de connexion. */

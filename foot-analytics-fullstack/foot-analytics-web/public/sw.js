@@ -1,8 +1,10 @@
-// Service worker de l'application installee : il ne garde en cache QUE la page hors ligne et l'icone. Aucune page,
-// reponse d'API ni donnee de joueur n'est conservee sur l'appareil (RGPD : un telephone perdu ne contient rien). Sans
-// reseau, une navigation affiche /offline.html ; tout le reste passe par le reseau.
+// public/sw.js
+//
+// Service worker de l'application installee : il ne garde en cache QUE la page hors ligne et l'icone. Aucune page de
+// l'application, aucune reponse de l'API, aucune donnee de joueur n'est conservee sur l'appareil (RGPD : un telephone
+// perdu ne contient rien). Sans reseau, une navigation affiche /offline.html ; tout le reste passe par le reseau.
 
-const CACHE = "fa-hors-ligne-v1";
+const CACHE = "fa-hors-ligne-v2";
 const FICHIERS = ["/offline.html", "/icons/icon.svg"];
 
 self.addEventListener("install", (event) => {

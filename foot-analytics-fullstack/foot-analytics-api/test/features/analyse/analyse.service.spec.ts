@@ -422,8 +422,8 @@ describe("AnalyseService.rapportClub", () => {
         const adv = await f.club("Adverse");
         const s = await f.saison("2025-2026", 2025, { actif: true });
         const poule = { categorie: "Seniors", division: "D2", competitionLibelle: "Seniors D2", poule: "C", saisonId: s.id };
-        const a = await f.equipe({ clubId: moi.id, nom: "Equipe A", ...poule });
-        const b = await f.equipe({ clubId: moi.id, nom: "Equipe B", ...poule });
+        const a = await f.equipe({ clubId: moi.id, nom: "Équipe A", ...poule });
+        const b = await f.equipe({ clubId: moi.id, nom: "Équipe B", ...poule });
         const advEq = await f.equipe({ clubId: adv.id, nom: "Adverse", ...poule });
         let jour = 1;
         const jouer = async (equipeDomId: string | undefined) => {
@@ -537,7 +537,7 @@ describe("AnalyseService.rapportClub", () => {
       const { faiblesses } = await svc.rapportClub(moi.id, { equipeId: eq.id });
       const dossards = faiblesses.filter((x) => x.titre.includes("sans titulaire fixe") || x.titre.includes("pas de titulaire fixe"));
       expect(dossards).toHaveLength(1);
-      expect(dossards[0].titre).toBe("3 numeros sans titulaire fixe");
+      expect(dossards[0].titre).toBe("3 numéros sans titulaire fixe");
       expect(dossards[0].detail).toContain("2 (8 joueurs)");
       // Les niveaux les plus graves d'abord.
       const rang = { critique: 0, alerte: 1, info: 2 };

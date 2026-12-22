@@ -126,8 +126,8 @@ export function ExerciceEditeur({ exercice, referentiel }: Props) {
       </div>
 
       <header>
-        <div className="h-section">{exercice ? (exercice.exemple ? "Exemple fourni" : `Exercice du club${exercice.auteurNom ? ` · ${exercice.auteurNom}` : ""}`) : "Nouvel exercice"}</div>
         <h1 className="font-display text-2xl font-bold text-ink">{exercice ? exercice.nom : "Créer un exercice"}</h1>
+        <p className="mt-1 text-sm text-muted">{exercice ? (exercice.exemple ? "Exemple fourni" : `Exercice du club${exercice.auteurNom ? ` · ${exercice.auteurNom}` : ""}`) : "Nouvel exercice"}</p>
       </header>
 
       {lectureSeule && (

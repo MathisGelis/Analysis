@@ -1,3 +1,5 @@
+// src/features/derivation/derivation.controller.ts
+
 import { ApiCreatedResponse, ApiOkResponse, ApiResponse } from "@nestjs/swagger";
 import { ResultatLibreDto } from "@/openapi/reponses.dto";
 import { Controller, Get, HttpCode, NotFoundException, Param, Post, Query, UseGuards } from "@nestjs/common";
@@ -37,7 +39,7 @@ export class DerivationController {
   @Get("rebuild/tache/:id")
   etatReconstruction(@Param("id") id: string) {
     const etat = this.taches.etat(id);
-    if (!etat) throw new NotFoundException("Reconstruction inconnue (l'API a peut-etre redemarre) : relance-la.");
+    if (!etat) throw new NotFoundException("Reconstruction inconnue (l'API a peut-être redémarré) : relance-la.");
     return etat;
   }
 

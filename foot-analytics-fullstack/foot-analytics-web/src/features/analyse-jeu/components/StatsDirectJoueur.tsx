@@ -1,13 +1,15 @@
 "use client";
-// Stats d'un joueur de mon club tirees du jeu saisi en direct, selon son poste : un gardien voit arrets et buts
-// encaisses, jamais buts ni tirs ; un joueur de champ voit finition et creation, jamais d'arrets (les passes cles
-// restent pour tous). Rapportees a 90 minutes quand on connait ses minutes.
+// src/features/analyse-jeu/components/StatsDirectJoueur.tsx
+//
+// Les stats d'un joueur de mon club tirees du jeu saisi en direct (onglet « Stats » de sa fiche), selon son poste : un gardien voit ses arrets,
+// ses buts encaisses et ses buts evites, jamais de buts ni de tirs ; un joueur de champ voit sa finition et sa creation, jamais d'arrets (les
+// passes cles restent pour tous). Rapportees a 90 minutes quand on connait ses minutes, comparees a l'effectif et a sa forme recente.
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { Cartons } from "@/shared/ui/FaitsMatch";
 import { api, messageApi } from "@/shared/lib/api";
-import { Spinner } from "@/shared/ui/Spinner";
 
 import type { ReponseStatsJoueur, StatsJoueurDirect } from "../lib/data-hub-types";
 import { nb, pc, signe } from "../lib/format-hub";
@@ -21,10 +23,10 @@ const estZero = (v: string | number) => v === 0 || v === "0" || v === "0/0" || v
 /** Un chiffre cle : etiquette, valeur, precision. Un zero s'efface pour laisser lire ce qui compte. */
 function Tuile({ libelle, valeur, detail }: { libelle: string; valeur: string | number; detail?: string }) {
   return (
-    <div className="panel-inset px-3 py-2.5 text-center">
-      <div className="text-[11px] text-muted">{libelle}</div>
-      <div className={`font-display text-[22px] font-bold leading-tight tabular-nums ${estZero(valeur) ? "text-faint" : "text-ink"}`}>{valeur}</div>
-      {detail && <div className="text-[11px] leading-snug text-faint">{detail}</div>}
+    <div className="min-w-0 border-t border-line pt-2.5">
+      <div className="text-sm text-muted">{libelle}</div>
+      <div className={`font-display text-[26px] font-bold leading-tight tabular-nums ${estZero(valeur) ? "text-faint" : "text-ink"}`}>{valeur}</div>
+      {detail && <div className="text-[13px] leading-snug text-muted">{detail}</div>}
     </div>
   );
 }
@@ -77,7 +79,7 @@ export function StatsDirectJoueur({ joueurId, saisonId, nomSaison, poste, numero
 
   return (
     <section aria-labelledby="titre-stats-direct" className="panel space-y-5 p-5" data-testid="stats-direct-joueur" data-famille={famille}>
-      <h2 id="titre-stats-direct" className="h-section">Stats du direct · {nomSaison ?? "saison"} · {LIBELLE_FAMILLE[famille]}</h2>
+      <h2 id="titre-stats-direct" className="titre-bloc">Stats du direct · {nomSaison ?? "saison"} · {LIBELLE_FAMILLE[famille]}</h2>
       <Contenu r={r} s={s} famille={famille} />
     </section>
   );
@@ -266,7 +268,7 @@ function TableauMatchs({ s, famille }: { s: StatsJoueurDirect; famille: FamilleP
                   : <><td className="text-center tabular-nums">{m.buts || ""}</td><td className="text-center tabular-nums">{m.passes || ""}</td><td className="text-center tabular-nums">{m.tirs || ""}</td><td className="text-right tabular-nums max-sm:hidden">{m.tirs ? nb(m.xg, 2) : ""}</td></>}
                 <td className="text-center tabular-nums max-sm:hidden">{m.passesCles || ""}</td>
                 <td className="text-center tabular-nums max-sm:hidden">{m.fautes || ""}</td>
-                <td className="text-center text-xs">{m.jaunes > 0 && <span className="text-amber">CJ</span>}{m.rouges > 0 && <span className="ml-1 text-danger">CR</span>}</td>
+                <td className="text-center text-xs"><Cartons jaunes={m.jaunes} rouges={m.rouges} tiret={false} /></td>
               </tr>
             ))}
           </tbody>

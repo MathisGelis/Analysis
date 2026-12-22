@@ -2267,6 +2267,9 @@ export interface components {
         Club: {
             abbr: string;
             couleur: string;
+            couleur2: string | null;
+            /** @enum {string|null} */
+            couleursSource: "fmi" | "manuel" | null;
             /** Format: date-time */
             creeLe: string;
             equipes: components["schemas"]["Equipe"][];
@@ -3140,7 +3143,7 @@ export interface components {
         UpsertClubDto: {
             abbr?: string;
             couleur?: string;
-            id?: string;
+            couleur2?: string;
             logoUrl?: string;
             nom: string;
             numeroFff?: string;

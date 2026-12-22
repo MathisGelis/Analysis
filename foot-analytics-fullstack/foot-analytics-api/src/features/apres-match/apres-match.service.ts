@@ -1,3 +1,5 @@
+// src/features/apres-match/apres-match.service.ts
+//
 // L'apres-match de MON equipe : la note de chaque joueur (staff seulement), la note de l'arbitre, les blessures signalees en direct
 // et le bilan de l'entraineur. Le temps de jeu et les faits de chaque joueur viennent du direct (voir temps-de-jeu.ts).
 
@@ -53,7 +55,7 @@ export class ApresMatchService {
     const { cote, equipeId } = await this.direct.nous(ctx, m);
     const d = await this.directs.findOne({ where: { matchId } });
     if (m.statut !== "joue" && (!d || d.statut === "avant"))
-      throw new ConflictException("Le match n'a pas encore eu lieu : l'apres-match s'ouvre apres le coup d'envoi.");
+      throw new ConflictException("Le match n'a pas encore eu lieu : l'après-match s'ouvre après le coup d'envoi.");
     return { m, cote, d, equipeId, clubId: cote === "dom" ? m.clubDom : m.clubExt };
   }
 
@@ -197,7 +199,7 @@ export class ApresMatchService {
     const { m, clubId, equipeId } = await this.contexte(ctx, matchId);
     const effectif = equipeId ? await this.direct.joueursDe(equipeId, matchId) : [];
     if (!effectif.some((j) => j.id === joueurId))
-      throw new NotFoundException("Ce joueur n'est pas dans l'effectif de cette equipe pour ce match.");
+      throw new NotFoundException("Ce joueur n'est pas dans l'effectif de cette équipe pour ce match.");
     const id = `${matchId}:${joueurId}`;
     const existante = await this.notes.findOne({ where: { id } });
     const n = this.notes.create({ ...(existante ?? { id, matchId, joueurId, clubId }), auteurId: ctx.compte.id });

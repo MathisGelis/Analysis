@@ -9,6 +9,8 @@ export interface Club {
   ville?: string;
   abbr: string;
   couleur: string;
+  /** Seconde couleur, lue sur l'ecusson d'une feuille de match ou choisie. */
+  couleur2?: string | null;
 }
 
 export interface Equipe {
@@ -113,10 +115,10 @@ export interface Joueur {
   cartonsJaunes: number;
   cartonsRouges: number;
   noteMoyenne?: number;
-    // Score de FATIGUE 0-100 (bas = frais, haut = surcharge) : charge d'entrainement + charge en match
-    // + congestion + antecedents. Recalcule a chaque lecture cote API.
+  // Score de FATIGUE 0-100 (bas = frais, haut = surcharge) : charge d'entrainement + charge en match
+  // + congestion + antecedents. Recalcule a chaque lecture cote API (common/fatigue.ts).
   scoreFatigue?: number | null;
-    // Decomposition du score (JSON).
+  // Decomposition du score (JSON) : voir features/joueurs/lib/fatigue.ts (lireDetailFatigue).
   fatigueDetail?: string | null;
   acwr?: number | null;
   chargeAcute7j?: number | null;
@@ -126,6 +128,8 @@ export interface Joueur {
   // saisis manuellement depuis la vue Effectif (mon club).
   buts?: number;
   passesDecisives?: number;
+  // expulse au dernier match de son equipe : calcule par l'API, dans l'effectif seulement.
+  suspendu?: boolean;
   // historique de blessures (alimente par la derivation backend).
   blessuresAnt?: number | null;
   // donnees morphologiques (saisie manuelle, mon effectif).

@@ -1,3 +1,5 @@
+// src/features/joueurs/joueur.entity.ts
+
 import { ApiPropertyOptional } from "@nestjs/swagger";
 import { AfterLoad, Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, Relation } from "typeorm";
 
@@ -15,13 +17,15 @@ export class Joueur {
   @JoinColumn({ name: "club_id" })
   club: Relation<Club>;
   @Index() @Column({ name: "club_id", nullable: true }) clubId: string;
-  // Equipes auxquelles le joueur est explicitement attache, en plus des matchs joues : permet de constituer l'effectif
-  // d'une saison future sans FMI importee. CSV stocke par TypeORM.
+  // Equipes auxquelles le joueur est explicitement attache (en plus
+  // des matchs joues). Permet de constituer l'effectif d'une saison
+  // future avant qu'aucune FMI n'ait ete importee : on cree le joueur
+  // et on lui attache son equipe (Seniors D2 2026-2027 par ex.).
+  // Format CSV stocke par TypeORM.
   @Column({ type: "simple-array", nullable: true }) equipesAttachees: string[];
   @Column({ nullable: true }) poste: string;
   @Column({ type: "int", nullable: true }) numeroFavori: number;
-  // "Pas mutation" (defaut pour mon club), "Mutation", "Mutation hors delai",
-  // ou "Non connu" (uniquement adversaires).
+  // "Non connu" (defaut : sans club precedent connu on ne sait pas), "Pas mutation", "Mutation" ou "Mutation hors delai".
   @Column({ nullable: true }) statutMutation: string;
   // Vrai quand le staff a MODIFIE le statut a la main : le calcul automatique (club different de la saison
   // precedente => Mutation) ne le remplace plus.
@@ -46,8 +50,9 @@ export class Joueur {
   // Nombre de blessures cumulees historiquement (impacte le risque).
   @ApiPropertyOptional({ type: Number, nullable: true }) @Column({ type: "int", default: 0 }) blessuresAnt: number;
   @Column({ type: "float", nullable: true }) noteMoyenne: number;
-  // Score de FATIGUE 0-100 (bas = frais, haut = surcharge), derive de la charge d'entrainement, de la charge en match, de la
-  // congestion et des antecedents. Recalcule a chaque lecture depuis `fatigueEntree` : il depend de la date du jour.
+  // Score de FATIGUE 0-100 (bas = frais, haut = surcharge), derive de la charge d'entrainement, de la
+  // charge en match, de la congestion et des antecedents (voir features/joueurs/fatigue.ts). Recalcule a chaque
+  // lecture depuis `fatigueEntree` : la fatigue depend de la date du jour.
   @ApiPropertyOptional({ type: Number, nullable: true }) @Column({ type: "int", nullable: true }) scoreFatigue: number;
   // Entrees du calcul (efforts des 28 derniers jours, statut, antecedents), JSON compact.
   @ApiPropertyOptional({ type: String, nullable: true }) @Column({ type: "text", nullable: true }) fatigueEntree: string;

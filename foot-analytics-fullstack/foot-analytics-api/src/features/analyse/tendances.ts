@@ -1,6 +1,12 @@
-// Tendances d'une equipe sur une suite de matchs : dynamique recente, series, domicile/exterieur, scores, discipline,
-// rotation, niveau des adversaires. Fonctions pures (ni base ni horloge). Aucune conclusion d'un echantillon trop petit :
-// chaque mesure declare son seuil (MIN_*) et retombe sur "insuffisant" en dessous.
+// src/features/analyse/tendances.ts
+//
+// Tendances d'une equipe sur une suite de matchs : dynamique recente contre le
+// reste de la saison, series en cours, domicile / exterieur, profil des scores,
+// discipline, rotation du onze, niveau des adversaires. Fonctions pures : aucune
+// base, aucune horloge ; le service les alimente et les teste sur des matchs fictifs.
+//
+// Regle d'or : on ne tire aucune conclusion d'un echantillon trop petit. Chaque
+// mesure declare son seuil (MIN_*) et retombe sur "insuffisant" en dessous.
 
 import { trierChronologiquement } from "@/common/dates";
 
@@ -190,13 +196,13 @@ export function dynamiqueForme(matchs: MatchTendance[]): DynamiqueForme {
   const score = Math.round(100 * (0.6 * (recente.ppm / 3) + 0.4 * ((borne(ecartPpm, -1.5, 1.5) + 1.5) / 3)));
   const libelle =
     score >= 70
-      ? "Tres bonne dynamique"
+      ? "Très bonne dynamique"
       : score >= 55
         ? "Bonne dynamique"
         : score >= 40
           ? "Dynamique neutre"
           : score >= 25
-            ? "En difficulte"
+            ? "En difficulté"
             : "En crise";
   return {
     fenetre: k,
@@ -535,12 +541,12 @@ const quant = (x: number, singulier: string, plur: string) => `${fr(x)} ${x >= 2
 
 const LIBELLE_SERIE: Record<TypeSerie, (n: number) => string> = {
   victoires: (n) => `${n} victoires de suite`,
-  invaincu: (n) => `${n} matchs sans defaite`,
-  defaites: (n) => `${n} defaites de suite`,
+  invaincu: (n) => `${n} matchs sans défaite`,
+  defaites: (n) => `${n} défaites de suite`,
   sans_victoire: (n) => `${n} matchs sans victoire`,
   sans_encaisser: (n) => `${n} matchs sans encaisser`,
   sans_marquer: (n) => `${n} matchs sans marquer`,
-  marque: (n) => `un but marque a chacun des ${n} derniers matchs`,
+  marque: (n) => `un but marqué à chacun des ${n} derniers matchs`,
 };
 
 /**
@@ -581,8 +587,8 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
         ton: "positif",
         categorie: "attaque",
         importance: 2,
-        titre: "L'attaque se libere",
-        detail: `${quant(r.bpm, "but marque", "buts marques")} par match recemment, contre ${fr(a.bpm)} avant.`,
+        titre: "L'attaque se libère",
+        detail: `${quant(r.bpm, "but marqué", "buts marqués")} par match récemment, contre ${fr(a.bpm)} avant.`,
       });
     } else if (forme.attaque === "baisse") {
       add({
@@ -591,7 +597,7 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
         categorie: "attaque",
         importance: 2,
         titre: "L'attaque s'essouffle",
-        detail: `${quant(r.bpm, "but marque", "buts marques")} par match recemment, contre ${fr(a.bpm)} avant.`,
+        detail: `${quant(r.bpm, "but marqué", "buts marqués")} par match récemment, contre ${fr(a.bpm)} avant.`,
       });
     }
     if (forme.defense === "hausse") {
@@ -600,8 +606,8 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
         ton: "positif",
         categorie: "defense",
         importance: 2,
-        titre: "La defense se resserre",
-        detail: `${quant(r.bcm, "but encaisse", "buts encaisses")} par match recemment, contre ${fr(a.bcm)} avant.`,
+        titre: "La défense se resserre",
+        detail: `${quant(r.bcm, "but encaissé", "buts encaissés")} par match récemment, contre ${fr(a.bcm)} avant.`,
       });
     } else if (forme.defense === "baisse") {
       add({
@@ -609,8 +615,8 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
         ton: "negatif",
         categorie: "defense",
         importance: 2,
-        titre: "La defense se fragilise",
-        detail: `${quant(r.bcm, "but encaisse", "buts encaisses")} par match recemment, contre ${fr(a.bcm)} avant.`,
+        titre: "La défense se fragilise",
+        detail: `${quant(r.bcm, "but encaissé", "buts encaissés")} par match récemment, contre ${fr(a.bcm)} avant.`,
       });
     }
   }
@@ -625,7 +631,7 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
       ton: positive ? "positif" : "negatif",
       categorie: s.type === "sans_marquer" || s.type === "marque" ? "attaque" : s.type === "sans_encaisser" ? "defense" : "forme",
       importance: s.longueur >= 5 ? 3 : 2,
-      titre: `Serie en cours : ${LIBELLE_SERIE[s.type](s.longueur)}`,
+      titre: `Série en cours : ${LIBELLE_SERIE[s.type](s.longueur)}`,
       detail: `Record de la saison : ${t.series.records.find((r) => r.type === s.type)?.longueur ?? s.longueur}.`,
     });
   }
@@ -638,8 +644,8 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
       ton: "neutre",
       categorie: "domicile",
       importance: 2,
-      titre: dom ? "Bien plus fort a domicile" : "Plus a l'aise a l'exterieur",
-      detail: `${fr(l.domicile.ppm)} pt/match a domicile (${pluriel(l.domicile.joues, "match")}) contre ${fr(l.exterieur.ppm)} a l'exterieur (${pluriel(l.exterieur.joues, "match")}).`,
+      titre: dom ? "Bien plus fort à domicile" : "Plus à l'aise à l'extérieur",
+      detail: `${fr(l.domicile.ppm)} pt/match à domicile (${pluriel(l.domicile.joues, "match")}) contre ${fr(l.exterieur.ppm)} à l'extérieur (${pluriel(l.exterieur.joues, "match")}).`,
     });
   }
   if (l.exterieur.joues >= MIN_MATCHS_LIEU && l.exterieur.bcm >= 2) {
@@ -648,8 +654,8 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
       ton: "negatif",
       categorie: "defense",
       importance: 2,
-      titre: "Fragile en deplacement",
-      detail: `${fr(l.exterieur.bcm)} buts encaisses par match a l'exterieur.`,
+      titre: "Fragile en déplacement",
+      detail: `${fr(l.exterieur.bcm)} buts encaissés par match à l'extérieur.`,
     });
   }
 
@@ -662,7 +668,7 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
         ton: "positif",
         categorie: "defense",
         importance: 2,
-        titre: "Defense solide",
+        titre: "Défense solide",
         detail: `${pluriel(p.matchsSansEncaisser, "match")} sans encaisser (${taux(p.matchsSansEncaisser)} %).`,
       });
     }
@@ -683,8 +689,8 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
         ton: rs.ppm >= 1.8 ? "positif" : rs.ppm <= 1 ? "negatif" : "neutre",
         categorie: "forme",
         importance: 1,
-        titre: "Beaucoup de matchs serres",
-        detail: `${p.matchsSerres} matchs sur ${p.matchs} se jouent a un but : ${rs.v}V ${rs.n}N ${rs.d}D dans ces matchs (${fr(rs.ppm)} pt/match)${rs.ppm >= 1.8 ? ", reussite a confirmer" : ""}.`,
+        titre: "Beaucoup de matchs serrés",
+        detail: `${p.matchsSerres} matchs sur ${p.matchs} se jouent à un but : ${rs.v}V ${rs.n}N ${rs.d}D dans ces matchs (${fr(rs.ppm)} pt/match)${rs.ppm >= 1.8 ? ", réussite à confirmer" : ""}.`,
       });
     }
     if (p.grossesDefaites >= 2) {
@@ -693,8 +699,8 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
         ton: "negatif",
         categorie: "defense",
         importance: 2,
-        titre: "Des defaites lourdes",
-        detail: `${pluriel(p.grossesDefaites, "defaite")} avec 3 buts d'ecart ou plus.`,
+        titre: "Des défaites lourdes",
+        detail: `${pluriel(p.grossesDefaites, "défaite")} avec 3 buts d'écart ou plus.`,
       });
     }
   }
@@ -708,7 +714,7 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
       categorie: "forme",
       importance: 1,
       titre: hausse ? "Meilleure seconde partie de saison" : "Seconde partie de saison plus difficile",
-      detail: `${fr(t.moities.premiere.ppm)} pt/match sur la premiere moitie, ${fr(t.moities.seconde.ppm)} sur la seconde.`,
+      detail: `${fr(t.moities.premiere.ppm)} pt/match sur la première moitié, ${fr(t.moities.seconde.ppm)} sur la seconde.`,
     });
   }
 
@@ -723,7 +729,7 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
         categorie: "adversaires",
         importance: 2,
         titre: "Perd des points contre le bas du classement",
-        detail: `${fr(bas.ppm)} pt/match contre les equipes du dernier tiers (${bas.v}V ${bas.n}N ${bas.d}D).`,
+        detail: `${fr(bas.ppm)} pt/match contre les équipes du dernier tiers (${bas.v}V ${bas.n}N ${bas.d}D).`,
       });
     }
     if (haut.joues >= MIN_MATCHS_NIVEAU && haut.ppm >= 1.6) {
@@ -732,7 +738,7 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
         ton: "positif",
         categorie: "adversaires",
         importance: 2,
-        titre: "Tient tete aux meilleurs",
+        titre: "Tient tête aux meilleurs",
         detail: `${fr(haut.ppm)} pt/match contre le premier tiers du classement (${haut.v}V ${haut.n}N ${haut.d}D).`,
       });
     } else if (haut.joues >= MIN_MATCHS_NIVEAU && haut.ppm < 0.7) {
@@ -754,7 +760,7 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
       ton: "negatif",
       categorie: "discipline",
       importance: 2,
-      titre: "Des expulsions a repetition",
+      titre: "Des expulsions à répétition",
       detail: `${pluriel(d.rouges, "carton rouge")} cette saison.`,
     });
   }
@@ -765,7 +771,7 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
       categorie: "discipline",
       importance: 2,
       titre: "Les cartons s'accumulent",
-      detail: `${quant(d.recentJaunesParMatch, "jaune", "jaunes")} par match recemment, contre ${fr(d.avantJaunesParMatch)} avant.`,
+      detail: `${quant(d.recentJaunesParMatch, "jaune", "jaunes")} par match récemment, contre ${fr(d.avantJaunesParMatch)} avant.`,
     });
   }
   if (d.partFinDeMatch !== null && d.cartonsAvecMinute >= 6 && d.partFinDeMatch >= 0.4) {
@@ -775,7 +781,7 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
       categorie: "discipline",
       importance: 1,
       titre: "Les cartons tombent en fin de match",
-      detail: `${Math.round(d.partFinDeMatch * 100)} % des cartons apres la 75e minute : la fatigue coute des fautes.`,
+      detail: `${Math.round(d.partFinDeMatch * 100)} % des cartons après la 75e minute : la fatigue coûte des fautes.`,
     });
   }
 
@@ -790,8 +796,8 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
         ton: "negatif",
         categorie: "defense",
         importance: 1,
-        titre: "Encaisse aux extremites du match",
-        detail: `${b.contre[0] + b.contre[5]} buts encaisses sur ${totalContre} tombent dans les 15 premieres ou 15 dernieres minutes.`,
+        titre: "Encaisse aux extrémités du match",
+        detail: `${b.contre[0] + b.contre[5]} buts encaissés sur ${totalContre} tombent dans les 15 premières ou 15 dernières minutes.`,
       });
     }
     if (totalPour >= 6 && (b.pour[3] + b.pour[4] + b.pour[5]) / totalPour >= 0.6) {
@@ -801,7 +807,7 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
         categorie: "attaque",
         importance: 1,
         titre: "Finit fort",
-        detail: `${b.pour[3] + b.pour[4] + b.pour[5]} buts marques sur ${totalPour} apres la 45e minute.`,
+        detail: `${b.pour[3] + b.pour[4] + b.pour[5]} buts marqués sur ${totalPour} après la 45e minute.`,
       });
     }
   }
@@ -814,7 +820,7 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
       categorie: "effectif",
       importance: 2,
       titre: "Le onze bouge de plus en plus",
-      detail: `${quant(t.rotation.recente, "titulaire different", "titulaires differents")} d'un match a l'autre recemment, contre ${fr(t.rotation.avant)} avant.`,
+      detail: `${quant(t.rotation.recente, "titulaire différent", "titulaires différents")} d'un match à l'autre récemment, contre ${fr(t.rotation.avant)} avant.`,
     });
   } else if (t.rotation.sens === "baisse") {
     add({
@@ -823,7 +829,7 @@ export function genererInsights(t: Omit<Tendances, "insights">): Insight[] {
       categorie: "effectif",
       importance: 1,
       titre: "Le onze se stabilise",
-      detail: `${quant(t.rotation.recente, "changement", "changements")} par match recemment, contre ${fr(t.rotation.avant)} avant.`,
+      detail: `${quant(t.rotation.recente, "changement", "changements")} par match récemment, contre ${fr(t.rotation.avant)} avant.`,
     });
   }
 

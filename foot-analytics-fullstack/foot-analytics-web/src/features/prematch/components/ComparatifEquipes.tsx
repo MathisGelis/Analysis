@@ -1,3 +1,5 @@
+// src/features/prematch/components/ComparatifEquipes.tsx
+//
 // Les deux equipes face a face, critere par critere. La meilleure valeur de chaque ligne chiffree
 // est mise en avant ; une equipe sans match joue s'affiche en tirets (aucun chiffre invente).
 
@@ -18,9 +20,27 @@ function meilleur(a: number | null, b: number | null, plusHaut: boolean): Cote {
 
 const rang = (r: number | null) => (r === null ? "—" : r === 1 ? "1er" : `${r}e`);
 
-function Ligne({ label, moi, adv, avantage }: { label: string; moi: ReactNode; adv: ReactNode; avantage?: Cote }) {
-  const style = (c: "moi" | "adv") => (avantage === c ? "font-bold text-accent" : "text-ink");
-  const libelle = "text-[11px] font-semibold uppercase tracking-[0.08em] text-faint";
+/** Deux barres en miroir, a la meme echelle : la notre part du milieu vers la gauche, la leur vers la droite. */
+function Barre({ part, cote }: { part: number; cote: "moi" | "adv" }) {
+  return (
+    <span aria-hidden className={`flex h-3 min-w-0 flex-1 ${cote === "moi" ? "justify-end" : ""}`}>
+      <span className={`block h-full rounded-[3px] ${cote === "moi" ? "bg-accent" : "bg-faint"}`} style={{ width: `${part * 100}%` }} />
+    </span>
+  );
+}
+
+function Ligne({ label, moi, adv, avantage, barres }: {
+  label: string; moi: ReactNode; adv: ReactNode; avantage?: Cote; /** Les deux valeurs a dessiner en barres. */ barres?: [number, number] | null;
+}) {
+  const style = (c: "moi" | "adv") => (avantage === c ? "font-semibold text-accent" : "text-ink");
+  const libelle = "text-[13px] font-normal text-muted";
+  const max = barres ? Math.max(...barres) : 0;
+  const avecBarre = (valeur: ReactNode, cote: "moi" | "adv") => (!barres || max <= 0 ? valeur : (
+    <span className={`flex items-center gap-3 ${cote === "adv" ? "flex-row-reverse" : ""}`}>
+      <span className="w-10 shrink-0 text-center font-display text-lg font-semibold leading-none">{valeur}</span>
+      <Barre part={barres[cote === "moi" ? 0 : 1] / max} cote={cote} />
+    </span>
+  ));
   return (
     <>
       {/* Telephone : le critere passe au-dessus des deux valeurs, qui se partagent la largeur a egalite. */}
@@ -28,9 +48,9 @@ function Ligne({ label, moi, adv, avantage }: { label: string; moi: ReactNode; a
         <th colSpan={3} scope="colgroup" className={`px-2 pt-2.5 text-center ${libelle}`}>{label}</th>
       </tr>
       <tr className="sm:border-t sm:border-line">
-        <td className={`py-2.5 pr-3 text-right tabular-nums max-sm:w-1/2 max-sm:pt-1 sm:w-[38%] ${style("moi")}`}>{moi}</td>
+        <td className={`py-2.5 pr-3 text-right tabular-nums max-sm:w-1/2 max-sm:pt-1 sm:w-[38%] ${style("moi")}`}>{avecBarre(moi, "moi")}</td>
         <th scope="row" className={`px-2 py-2.5 text-center max-sm:hidden sm:w-[24%] ${libelle}`}>{label}</th>
-        <td className={`py-2.5 pl-3 text-left tabular-nums max-sm:w-1/2 max-sm:pt-1 sm:w-[38%] ${style("adv")}`}>{adv}</td>
+        <td className={`py-2.5 pl-3 text-left tabular-nums max-sm:w-1/2 max-sm:pt-1 sm:w-[38%] ${style("adv")}`}>{avecBarre(adv, "adv")}</td>
       </tr>
     </>
   );
@@ -46,6 +66,7 @@ export function ComparatifEquipes({
   ) : <span className="text-faint">—</span>;
   const lieu = (p: ProfilPrematch, cle: "domicile" | "exterieur") =>
     p[cle].joues === 0 ? "—" : `${decimal(p[cle].ppm, 2)} pts/match (${p[cle].joues} m.)`;
+  const paire = (a: number | null, b: number | null): [number, number] | null => (a === null || b === null || vide(moi) || vide(adv) ? null : [a, b]);
   const ordre = (p: ProfilPrematch) => (p.rang === null ? null : p.rang);
 
   return (
@@ -60,14 +81,14 @@ export function ComparatifEquipes({
       </thead>
       <tbody>
         <Ligne label="Classement" moi={rang(moi.rang)} adv={rang(adv.rang)} avantage={meilleur(ordre(moi), ordre(adv), false)} />
-        <Ligne label="Points" moi={moi.pts ?? "—"} adv={adv.pts ?? "—"} avantage={meilleur(moi.pts, adv.pts, true)} />
+        <Ligne label="Points" moi={moi.pts ?? "—"} adv={adv.pts ?? "—"} avantage={meilleur(moi.pts, adv.pts, true)} barres={paire(moi.pts, adv.pts)} />
         <Ligne label="Matchs joués" moi={moi.matchs} adv={adv.matchs} />
         <Ligne label="Points / match" moi={num(moi, moi.ppm)} adv={num(adv, adv.ppm)}
-          avantage={vide(moi) || vide(adv) ? null : meilleur(moi.ppm, adv.ppm, true)} />
+          avantage={vide(moi) || vide(adv) ? null : meilleur(moi.ppm, adv.ppm, true)} barres={paire(moi.ppm, adv.ppm)} />
         <Ligne label="Buts marqués / match" moi={num(moi, moi.bpm)} adv={num(adv, adv.bpm)}
-          avantage={vide(moi) || vide(adv) ? null : meilleur(moi.bpm, adv.bpm, true)} />
+          avantage={vide(moi) || vide(adv) ? null : meilleur(moi.bpm, adv.bpm, true)} barres={paire(moi.bpm, adv.bpm)} />
         <Ligne label="Buts encaissés / match" moi={num(moi, moi.bcm)} adv={num(adv, adv.bcm)}
-          avantage={vide(moi) || vide(adv) ? null : meilleur(moi.bcm, adv.bcm, false)} />
+          avantage={vide(moi) || vide(adv) ? null : meilleur(moi.bcm, adv.bcm, false)} barres={paire(moi.bcm, adv.bcm)} />
         <Ligne label="Dynamique"
           moi={moi.sens === "insuffisant" ? <span className="text-faint">Trop tôt</span> : <PastilleSens sens={moi.sens} libelle={moi.libelle} />}
           adv={adv.sens === "insuffisant" ? <span className="text-faint">Trop tôt</span> : <PastilleSens sens={adv.sens} libelle={adv.libelle} />} />

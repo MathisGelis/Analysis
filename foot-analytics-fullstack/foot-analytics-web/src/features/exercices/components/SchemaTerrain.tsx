@@ -22,8 +22,8 @@ interface Props {
 }
 
 // Terrain vert fonce dans tous les themes : buts blancs, cerceaux jaunes et fleches restent lisibles (le terrain clair du theme jour les noie).
-const PELOUSE = "#1F5A3A";
-const LIGNE = "#7FB896";
+const PELOUSE = "#2F4F3B";
+const LIGNE = "#A3BDAC";
 
 function Objet({ e }: { e: Exclude<ElementSchema, { t: "passe" | "course" }> }) {
   switch (e.t) {

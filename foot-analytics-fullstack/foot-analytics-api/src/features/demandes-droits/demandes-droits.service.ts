@@ -111,7 +111,7 @@ export class DemandesDroitsService {
     const d = await this.demandes.findOne({ where: { id } });
     if (!d) throw new NotFoundException("Demande introuvable.");
     if (estTerminee(d.statut as StatutDemande) && !estTerminee(statut as StatutDemande))
-      throw new BadRequestException("Une demande terminee ne se rouvre pas.");
+      throw new BadRequestException("Une demande terminée ne se rouvre pas.");
     d.statut = statut;
     d.traiteeLe = estTerminee(statut as StatutDemande) ? maintenant.toISOString() : null;
     await this.demandes.save(d);

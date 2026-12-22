@@ -1,8 +1,9 @@
 "use client";
 
-// Avant-match de mon equipe (maquette « Avant ») : dispositif et onze de depart sur le terrain, groupe et banc, arbitre
-// designe. Le plan est celui de l'onglet Tactique (meme enregistrement, meme regle des mutes) : modifie ici, il l'est
-// aussi la-bas.
+// src/features/avant-match/components/AvantMatchPage.tsx
+//
+// L'avant-match de mon equipe (maquette « Avant ») : le dispositif et le onze de depart sur le terrain, le groupe et le banc, l'arbitre
+// designe. Le plan est celui de l'onglet Tactique (meme enregistrement, meme regle des mutes) : modifie ici, il l'est la-bas.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,7 +15,7 @@ import { useOwnEquipe } from "@/features/equipes/lib/own-equipe-context";
 import { Modal } from "@/shared/ui/Modal";
 import { Spinner } from "@/shared/ui/Spinner";
 import type { EtatDirect, JoueurDirect } from "@/features/direct/lib/direct-types";
-import { FORMATION_DEFAUT, formationsProposees, MAX_REMPLACANTS, NB_TITULAIRES } from "@/features/tactique/lib/composition";
+import { FORMATION_DEFAUT, formationsProposees, MAX_REMPLACANTS } from "@/features/tactique/lib/composition";
 
 import { lireSaisie, numeroEffectif, numerosAEnvoyer, numerosOk, verifierNumeros, type Choisis } from "../lib/numeros";
 import { affecter, basculerBanc, nbTitulaires, onzeComplet, postesDeFormation } from "../lib/terrain-avant";
@@ -198,7 +199,7 @@ export default function AvantMatchPage({ matchId, force = false }: { matchId: st
             <button type="button" onClick={() => setChoixDispositif(true)} aria-label={`Dispositif : ${libelleFormation(plan.formation)}. Changer`} className="btn !h-9 font-display font-bold">{libelleFormation(plan.formation)}</button>
           </div>
 
-          <div className="relative h-[340px] overflow-hidden rounded-2xl border-2" style={{ borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}>
+          <div className="terrain relative h-[340px] overflow-hidden rounded-2xl border-2" style={{ borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}>
             <div className="absolute inset-x-0 top-1/2 h-0.5" style={{ backgroundColor: "rgb(var(--terrain-trace) / 0.35)" }} aria-hidden />
             <div className="absolute left-1/2 top-1/2 h-[70px] w-[70px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2" style={{ borderColor: "rgb(var(--terrain-trace) / 0.35)" }} aria-hidden />
             {postes.map((p) => {
@@ -215,7 +216,7 @@ export default function AvantMatchPage({ matchId, force = false }: { matchId: st
           </div>
 
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 pt-1">
-            <h2 className="h-section">Groupe : {joueurs.length} joueur{joueurs.length > 1 ? "s" : ""}</h2>
+            <h2 className="titre-bloc">Groupe : {joueurs.length} joueur{joueurs.length > 1 ? "s" : ""}</h2>
             <span className="text-xs text-muted">Banc {plan.remplacants.length}/{MAX_REMPLACANTS} · touche pour changer</span>
           </div>
           {joueurs.length === 0 ? (

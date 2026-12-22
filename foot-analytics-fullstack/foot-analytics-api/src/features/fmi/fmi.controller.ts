@@ -1,3 +1,5 @@
+// src/features/fmi/fmi.controller.ts
+
 import { ApiBody, ApiConsumes, ApiCreatedResponse } from "@nestjs/swagger";
 import { FichierUniqueDto, FichiersMultiplesDto, ResultatLibreDto } from "@/openapi/reponses.dto";
 import { BadRequestException, Controller, Post, Query, UploadedFile, UploadedFiles, UseGuards, UseInterceptors } from "@nestjs/common";
@@ -20,9 +22,11 @@ function exigerPdf(files: { buffer: Buffer }[]): void {
 export class FmiController {
   constructor(private svc: FmiService) {}
 
-  // Dry-run : ne cree rien en base, renvoie le JSON brut du parser et un diagnostic des champs vitaux.
-  // Reserve a l'administrateur : la sortie brute contient toutes les donnees de la feuille (licences des deux equipes et
-  // des officiels), sans le filtrage de la matrice de visibilite.
+  // POST /fmi/parse  (multipart, champ "file") -> dry-run, ne cree rien en base.
+  // Utile pour diagnostiquer une FMI qui ne s'importe pas correctement :
+  // retourne le JSON brut tel que le parser le voit, plus un diagnostic
+  // sur les champs vitaux. Reserve a l'administrateur : la sortie brute contient toutes les donnees de la feuille
+  // (licences des deux equipes et des officiels), sans le filtrage de la matrice de visibilite.
   @ApiCreatedResponse({ type: ResultatLibreDto })
   @ApiConsumes("multipart/form-data")
   @ApiBody({ type: FichierUniqueDto })
@@ -30,7 +34,7 @@ export class FmiController {
   @UseGuards(AdministrateurGuard)
   @UseInterceptors(FileInterceptor("file"))
   async parseDebug(@UploadedFile() file: Express.Multer.File) {
-    if (!file) throw new BadRequestException("Aucun fichier recu (champ 'file').");
+    if (!file) throw new BadRequestException("Aucun fichier reçu (champ 'file').");
     exigerPdf([file]);
     const parsed = await (this.svc as any).parseBuffer(file.buffer, file.originalname);
     // Diagnostic : champs vitaux + compositions
@@ -52,12 +56,12 @@ export class FmiController {
     };
     // Liste des problemes detectes
     const problemes: string[] = [];
-    if (!diagnostic.equipe_recevante) problemes.push("equipe recevante non extraite");
-    if (!diagnostic.equipe_visiteuse) problemes.push("equipe visiteuse non extraite");
+    if (!diagnostic.equipe_recevante) problemes.push("équipe recevante non extraite");
+    if (!diagnostic.equipe_visiteuse) problemes.push("équipe visiteuse non extraite");
     if (!diagnostic.score) problemes.push("score non extrait");
-    if (!diagnostic.numero_match) problemes.push("numero FMI non extrait");
+    if (!diagnostic.numero_match) problemes.push("numéro FMI non extrait");
     if (diagnostic.compo_recevante + diagnostic.compo_visiteuse < 11) {
-      problemes.push("compositions tres courtes — possible probleme d'extraction");
+      problemes.push("compositions très courtes — possible problème d'extraction");
     }
     return { diagnostic, problemes, parsed_brut: parsed };
   }
@@ -69,7 +73,7 @@ export class FmiController {
   @Post("import")
   @UseInterceptors(FileInterceptor("file"))
   async import(@Acces() ctx: ContexteAcces, @UploadedFile() file: Express.Multer.File, @Query("recompute") recompute?: string) {
-    if (!file) throw new BadRequestException("Aucun fichier recu (champ 'file').");
+    if (!file) throw new BadRequestException("Aucun fichier reçu (champ 'file').");
     exigerPdf([file]);
     return this.svc.importPdf(file.buffer, file.originalname, recompute !== "false", ctx.compte);
   }
@@ -82,7 +86,7 @@ export class FmiController {
   @UseInterceptors(FilesInterceptor("files"))
   async importBatch(@Acces() ctx: ContexteAcces, @UploadedFiles() files: Express.Multer.File[]) {
     if (!files?.length) {
-      throw new BadRequestException("Aucun fichier recu (champ 'files').");
+      throw new BadRequestException("Aucun fichier reçu (champ 'files').");
     }
     exigerPdf(files);
     return this.svc.importMany(

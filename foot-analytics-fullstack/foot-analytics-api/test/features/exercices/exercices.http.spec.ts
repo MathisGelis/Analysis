@@ -99,7 +99,11 @@ describe("exercise library: routes", () => {
     expect((await t.appel(collegue)("PATCH", `/exercices/${id}`, exercice({ nom: "Piraté" }))).statut).toBe(403);
     expect((await t.appel(collegue)("DELETE", `/exercices/${id}`)).statut).toBe(403);
 
-    const ok = await t.appel(auteur)("PATCH", `/exercices/${id}`, exercice({ nom: "Modifié par l'auteur", rpe: 8, themes: ["pressing"], terrain: "25 × 18 m, couloir" }));
+    const ok = await t.appel(auteur)(
+      "PATCH",
+      `/exercices/${id}`,
+      exercice({ nom: "Modifié par l'auteur", rpe: 8, themes: ["pressing"], terrain: "25 × 18 m, couloir" }),
+    );
     expect(ok.statut).toBe(200);
     expect(ok.corps).toMatchObject({ nom: "Modifié par l'auteur", rpe: 8, themes: ["pressing"], terrain: "25 × 18 m, couloir" });
 

@@ -1,6 +1,13 @@
-// Synchronise le calendrier FFF (.ics) d'une equipe avec ses matchs : match absent cree "prevu" (jamais un match deja passe : sans score il fausserait
-// classement et stats, la feuille le creera) ; date, heure ou lieu changes : mis a jour et signale ; match programme disparu : SIGNALE (reporte ? annule ?),
-// jamais supprime. Un match qui a deja sa feuille ou son score n'est jamais modifie.
+// src/features/calendrier-fff/calendrier-fff.service.ts
+//
+// Synchronisation du calendrier FFF d'une equipe (fichier .ics, voir ics.ts) avec les matchs de l'application :
+//   - un match du calendrier qui n'existe pas encore est cree "prevu" (comme depuis la page Calendrier) ; la feuille de match
+//     importee plus tard le complete (rapprochement existant : features/matchs/programme.ts) ;
+//   - un match connu dont la ligue a change la date, l'heure ou le lieu est mis a jour (et signale dans le rapport) ;
+//   - un match programme qui a disparu du calendrier est SIGNALE (reporte ? annule ?), jamais supprime tout seul ;
+//   - les matchs deja passes ne sont pas crees : sans score, ils fausseraient classement et statistiques (la feuille de match
+//     les creera) ; un match qui a deja sa feuille ou son score n'est jamais modifie.
+// Source : l'adresse enregistree sur l'equipe (telechargement quotidien) ou un fichier depose a la main : meme traitement.
 
 import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -88,7 +95,7 @@ export class CalendrierFffService {
     const adresse = normaliserAdresseCalendrier(entree);
     if (!adresse) {
       throw new BadRequestException(
-        "Adresse invalide : colle l'adresse du calendrier de l'equipe (media.fff.fr/calendars/AAAA/eq/....ics), " +
+        "Adresse invalide : colle l'adresse du calendrier de l'équipe (media.fff.fr/calendars/AAAA/eq/....ics), " +
           "celle que myFFF propose pour ajouter les matchs au calendrier.",
       );
     }
@@ -98,7 +105,7 @@ export class CalendrierFffService {
 
   /** Telecharge le calendrier a l'adresse de l'equipe et le synchronise. */
   async synchroniserAdresse(equipe: Equipe, acteur?: ActeurAudit | null, maintenant = new Date()): Promise<RapportSynchro> {
-    if (!equipe.calendrierUrl) throw new BadRequestException("Cette equipe n'a pas d'adresse de calendrier FFF.");
+    if (!equipe.calendrierUrl) throw new BadRequestException("Cette équipe n'a pas d'adresse de calendrier FFF.");
     let texte: string;
     try {
       texte = await telechargerCalendrier(equipe.calendrierUrl);
@@ -120,8 +127,8 @@ export class CalendrierFffService {
     const analyse = analyserCalendrier(texte);
     if (analyse.matchs.length === 0) {
       throw new BadRequestException(
-        "Aucun match lisible dans ce fichier : est-ce bien le calendrier d'une equipe de la FFF (fichier .ics de myFFF) ?" +
-          (analyse.ignores.length ? ` Evenements ignores : ${analyse.ignores.slice(0, 3).join(" ; ")}.` : ""),
+        "Aucun match lisible dans ce fichier : est-ce bien le calendrier d'une équipe de la FFF (fichier .ics de myFFF) ?" +
+          (analyse.ignores.length ? ` Événements ignorés : ${analyse.ignores.slice(0, 3).join(" ; ")}.` : ""),
       );
     }
     const rapport: RapportSynchro = {
@@ -142,8 +149,8 @@ export class CalendrierFffService {
     const saison = equipe.saisonId ? await this.saisons.findOne({ where: { id: equipe.saisonId } }) : null;
     if (analyse.saisonDebut !== null && saison && saison.anneeDebut !== analyse.saisonDebut) {
       throw new BadRequestException(
-        `Ce calendrier est celui de la saison ${analyse.saisonDebut}/${analyse.saisonDebut + 1} : l'equipe ${equipe.nom} ` +
-          `est dans la saison ${saison.nom}. Choisis la bonne equipe, ou la bonne saison, avant de l'importer.`,
+        `Ce calendrier est celui de la saison ${analyse.saisonDebut}/${analyse.saisonDebut + 1} : l'équipe ${equipe.nom} ` +
+          `est dans la saison ${saison.nom}. Choisis la bonne équipe, ou la bonne saison, avant de l'importer.`,
       );
     }
     const club = await this.clubs.findOne({ where: { id: equipe.clubId } });
@@ -156,11 +163,11 @@ export class CalendrierFffService {
       const siens = new Set(mots(club.nom));
       if (mots(nomDuClub).length && !mots(nomDuClub).some((m) => siens.has(m))) {
         rapport.avertissements.push(
-          `Ce calendrier est celui de « ${nomDuClub} », l'equipe appartient au club « ${club.nom} » : verifie que c'est la bonne.`,
+          `Ce calendrier est celui de « ${nomDuClub} », l'équipe appartient au club « ${club.nom} » : vérifie que c'est la bonne.`,
         );
       }
     }
-    if (analyse.ignores.length) rapport.avertissements.push(`${analyse.ignores.length} evenement(s) du fichier ignores (titre illisible).`);
+    if (analyse.ignores.length) rapport.avertissements.push(`${analyse.ignores.length} événement(s) du fichier ignorés (titre illisible).`);
 
     const deLEquipe = (await this.matchs.find({ where: [{ equipeDomId: equipe.id }, { equipeExtId: equipe.id }] })).filter(
       (m) => !equipe.saisonId || m.saisonId === equipe.saisonId,
@@ -169,8 +176,8 @@ export class CalendrierFffService {
     const connus = deLEquipe.filter((m) => m.idFff && estProgramme(m));
     if (connus.length >= 3 && !connus.some((m) => idsDuFichier.has(m.idFff!))) {
       throw new BadRequestException(
-        "Ce calendrier n'a aucun match en commun avec celui deja synchronise pour cette equipe : ce n'est probablement pas " +
-          "la meme equipe. Pour changer de calendrier, supprime d'abord l'adresse, ou verifie l'equipe choisie.",
+        "Ce calendrier n'a aucun match en commun avec celui déjà synchronisé pour cette équipe : ce n'est probablement pas " +
+          "la même équipe. Pour changer de calendrier, supprime d'abord l'adresse, ou vérifie l'équipe choisie.",
       );
     }
 
@@ -193,9 +200,10 @@ export class CalendrierFffService {
         adversaire: ev.adversaireComplet ?? ev.adversaire,
       };
 
-      // Rattachement : 1) match deja relie (identifiant FFF ou numero de feuille) ; 2) match programme a la main, meme sens, a quelques jours pres ;
-      // 3) match deja joue le meme jour (feuille importee avant le calendrier). Jamais le match d'une AUTRE equipe du club (U20 contre le meme
-      // adversaire la semaine d'apres) : il doit etre rattache a cette equipe, ou a aucune.
+      // 1) Le match deja relie (identifiant FFF, ou numero de feuille identique) ; 2) un match programme a la main, meme sens,
+      // a quelques jours pres ; 3) un match deja joue le meme jour (feuille importee avant le calendrier).
+      // Jamais le match d'une AUTRE equipe du club (U20 contre le meme adversaire, la semaine d'apres) : de notre cote, le match
+      // doit etre rattache a cette equipe, ou a aucune.
       const monCote = (m: Match) => (ev.domicile ? m.equipeDomId : m.equipeExtId);
       const entreCes2Clubs = (await this.matchs.find({ where: { clubDom, clubExt } }))
         .filter((m) => !equipe.saisonId || !m.saisonId || m.saisonId === equipe.saisonId)
@@ -252,7 +260,7 @@ export class CalendrierFffService {
             else existant.clubDom = adversaireId;
             const nouveau = listeClubs.find((c) => c.id === adversaireId)?.nom ?? ev.adversaire;
             rapport.avertissements.push(
-              `L'adversaire de la journee ${ev.journee ?? "?"} est relie au club « ${nouveau} » deja connu (au lieu d'un doublon).`,
+              `L'adversaire de la journée ${ev.journee ?? "?"} est relié au club « ${nouveau} » déjà connu (au lieu d'un doublon).`,
             );
             await this.matchs.save(existant);
             await this.supprimerSiOrphelin(ancien, cleClubs, listeClubs);

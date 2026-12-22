@@ -1,10 +1,12 @@
+// src/features/joueurs/components/HistoriqueClub.tsx
+//
 // Parcours d'un joueur par saison, calcule depuis ses compositions
 // reelles. Affiche une frise verticale "2025-2026 -> 2024-2025 -> ..."
 // avec, pour chaque saison, le ou les clubs/equipes ou il a evolue.
 
-import { Calendar } from "lucide-react";
 
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
+import { NbCartons } from "@/shared/ui/FaitsMatch";
 import type { HistoriqueSaison } from "@/shared/lib/types";
 
 interface Props {
@@ -18,28 +20,27 @@ export function HistoriqueClub({ historique, clubs }: Props) {
 
   return (
     <section className="panel p-5">
-      <div className="h-section mb-3 flex items-center gap-2">
-        <Calendar size={11} className="text-accent"/>
+      <h2 className="titre-bloc mb-3 flex items-center gap-2">
         Historique
-      </div>
+      </h2>
       {historique.length === 0 ? (
         <p className="text-xs text-faint py-4">
           Aucune participation en feuille de match pour ce joueur.
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-line">
           {historique.map((s) => (
-            <li key={s.saisonId ?? "_"} className="panel-inset p-3">
+            <li key={s.saisonId ?? "_"} className="py-3.5 first:pt-0 last:pb-0">
               <div className="flex items-center justify-between mb-2">
                 <div className="font-display font-bold text-ink">{s.saisonNom}</div>
-                <div className="text-[10px] uppercase tracking-wider text-faint tabular-nums">
+                <div className="text-[13px] tabular-nums text-muted">
                   {s.lignes.reduce((sum, l) => sum + l.matchs, 0)} match
                   {s.lignes.reduce((sum, l) => sum + l.matchs, 0) > 1 ? "s" : ""}
                 </div>
               </div>
               <ul className="space-y-1.5">
                 {s.lignes.map((l, i) => (
-                  <li key={i} className="flex items-center gap-2 text-xs">
+                  <li key={i} className="flex items-center gap-2 text-sm">
                     <ClubBadge clubId={l.clubId} size={18}/>
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-ink truncate">
@@ -63,8 +64,8 @@ export function HistoriqueClub({ historique, clubs }: Props) {
                       {(l.buts > 0 || l.passesDecisives > 0 || l.cartonsJaunes > 0 || l.cartonsRouges > 0) && (
                         <div className="text-[10px] text-faint">
                           {l.buts} B · {l.passesDecisives} PD
-                          {l.cartonsJaunes > 0 && <span className="text-amber"> · {l.cartonsJaunes} CJ</span>}
-                          {l.cartonsRouges > 0 && <span className="text-danger"> · {l.cartonsRouges} CR</span>}
+                          {l.cartonsJaunes > 0 && <> · <NbCartons couleur="jaune" n={l.cartonsJaunes} /></>}
+                          {l.cartonsRouges > 0 && <> · <NbCartons couleur="rouge" n={l.cartonsRouges} /></>}
                         </div>
                       )}
                     </div>

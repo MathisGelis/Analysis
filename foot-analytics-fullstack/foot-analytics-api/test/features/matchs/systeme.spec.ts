@@ -128,7 +128,7 @@ describe("refusSaisieDispositifs : qui peut saisir un dispositif", () => {
 
   it("ils ne corrigent ni n'effacent un dispositif deja saisi, et la raison dit lequel", () => {
     const saisi = { formationDom: "4-3-3", formationExt: null };
-    expect(refusSaisieDispositifs(saisi, { formationDom: "4-4-2" }, false)).toMatch(/recevante.*deja renseigne \(4-3-3\)/);
+    expect(refusSaisieDispositifs(saisi, { formationDom: "4-4-2" }, false)).toMatch(/recevante.*déjà renseigné \(4-3-3\)/);
     expect(refusSaisieDispositifs(saisi, { formationDom: "" }, false)).toMatch(/recevante/);
     expect(refusSaisieDispositifs({ formationDom: null, formationExt: "3-5-2" }, { formationExt: "4-4-2" }, false)).toMatch(
       /visiteuse.*\(3-5-2\)/,

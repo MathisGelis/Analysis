@@ -33,7 +33,7 @@ describe("analyserNumeros : postes", () => {
     expect(a.systeme).toBeNull();
     expect(a.indices).toEqual([]);
     expect(a.structure).toEqual({ defense: null, attaque: null });
-    expect(a.notes.join(" ")).toMatch(/Aucun changement de numero/);
+    expect(a.notes.join(" ")).toMatch(/Aucun changement de numéro/);
   });
 
   it("un gardien en 16 occupe le poste du gardien (1), sans fausser le systeme ni le onze", () => {
@@ -59,7 +59,7 @@ describe("analyserNumeros : postes", () => {
     expect(a.onze).toEqual([]);
     expect(a.profils).toEqual([]);
     expect(a.systeme).toBeNull();
-    expect(a.notes[0]).toMatch(/Numeros peu fiables : 100 %/);
+    expect(a.notes[0]).toMatch(/Numéros peu fiables : 100 %/);
   });
 
   it("pas de feuille avec onze (que des remplacants) : rien a lire", () => {
@@ -136,7 +136,7 @@ describe("analyserNumeros : systeme d'apres les changements de numero", () => {
     const indice = a.indices.find((i) => i.regle === "lateral-axe");
     expect(indice).toBeDefined();
     expect(indice!.texte).toMatch(
-      /Joueur 2 porte le 2 \(3 fois\) et le 4 \(2 fois\) : un lateral qui passe dans l'axe \(DD\/DG vers DC\) : defense a 4/,
+      /Joueur 2 porte le 2 \(3 fois\) et le 4 \(2 fois\) : un latéral qui passe dans l'axe \(DD\/DG vers DC\) : défense à 4/,
     );
     expect(a.structure.defense).toEqual({ lignes: 4, part: 100 });
     expect(a.structure.attaque).toBeNull(); // trois systemes a 4 derriere, 1, 2 ou 3 devant : rien d'affirme
@@ -187,7 +187,7 @@ describe("analyserNumeros : systeme d'apres les changements de numero", () => {
     const isole = analyserNumeros(saison({}, {}, {}, {}, { p9: 10, p10: 9 })); // un seul changement, tout recent
     expect(isole.systeme).toBeNull();
     expect(isole.structure).toEqual({ defense: null, attaque: null });
-    expect(isole.notes.join(" ")).toMatch(/Peu de changements de numero/);
+    expect(isole.notes.join(" ")).toMatch(/Peu de changements de numéro/);
 
     const epais = analyserNumeros(saison(...echanges(6, "lateral", "attaque", "ailiers"))).systeme;
     const net = analyserNumeros(saison(...echanges(6, "lateral", "attaque"))).systeme!;

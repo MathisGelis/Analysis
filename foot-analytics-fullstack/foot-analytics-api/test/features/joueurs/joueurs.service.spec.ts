@@ -572,15 +572,24 @@ describe("JoueursService", () => {
       expect((await svc.attachEquipe(j.id, seniors26.id)).statutMutation).toBe("Pas mutation");
     });
 
-    it("sans parcours connu, le statut en place n'est pas touche ; une saisie du staff n'est pas ecrasee", async () => {
+    it("sans parcours connu : Non connu (un Pas mutation suppose n'est pas garde) ; une saisie du staff n'est pas ecrasee", async () => {
       const { mions, seniors26, jouerL } = await saisonsEtEquipes();
       const inconnu = await f.joueur({ nom: "NEUF", prenom: "Zed", clubId: mions.id, statutMutation: "Pas mutation" });
-      expect((await svc.attachEquipe(inconnu.id, seniors26.id, { admin: true })).statutMutation).toBe("Pas mutation");
+      expect((await svc.attachEquipe(inconnu.id, seniors26.id, { admin: true })).statutMutation).toBe("Non connu");
 
       const p = { nom: "VOULU", prenom: "Pas", licence: "222" };
       const voulu = await f.joueur({ ...p, clubId: mions.id, statutMutation: "Pas mutation", statutMutationSaisi: true });
       await jouerL(mions, "07/12/2025", p);
       expect((await svc.attachEquipe(voulu.id, seniors26.id, { admin: true })).statutMutation).toBe("Pas mutation");
+    });
+
+    it("creation dans une equipe : un statut choisi (hors Non connu) est une saisie respectee ; sans statut, Non connu", async () => {
+      const { seniors26 } = await saisonsEtEquipes();
+      const choisi = await svc.createDansEquipe(seniors26.id, { nom: "CREEA", prenom: "Xa", statutMutation: "Pas mutation" } as any);
+      const sans = await svc.createDansEquipe(seniors26.id, { nom: "CREEB", prenom: "Yb" } as any);
+      expect(choisi).toMatchObject({ statutMutation: "Pas mutation", statutMutationSaisi: true });
+      expect(sans.statutMutation ?? "Non connu").toBe("Non connu");
+      expect(sans.statutMutationSaisi).toBe(false);
     });
 
     it("modifier le statut a la main pose le drapeau de saisie ; renvoyer la meme valeur ne le pose pas", async () => {

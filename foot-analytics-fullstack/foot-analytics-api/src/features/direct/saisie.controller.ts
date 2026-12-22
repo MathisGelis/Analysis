@@ -1,3 +1,5 @@
+// src/features/direct/saisie.controller.ts
+//
 // Le direct vu par un saisisseur invite (sans compte) : ouvrir son lien, lire le match, saisir et annuler des evenements, et, si
 // l'invitation l'autorise, piloter le chrono. Rien d'autre : pas de cloture, pas de reouverture, pas d'invitation, pas d'autre match.
 // Les identifiants de comptes ne sortent jamais d'ici.
@@ -22,7 +24,7 @@ class OuvrirDto {
 }
 
 const idValide = (id: string) => {
-  if (!ID_CLIENT.test(id)) throw new BadRequestException("Identifiant d'evenement invalide.");
+  if (!ID_CLIENT.test(id)) throw new BadRequestException("Identifiant d'événement invalide.");
   return id;
 };
 /** Ce que l'invite a le droit de voir d'un evenement : jamais l'identifiant du compte qui l'a saisi. */

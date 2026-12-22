@@ -1,5 +1,10 @@
-// Saison en cours ou a venir : suivi de l'effectif (fatigue et blessures). Saison precedente : resume des blessures ;
-// la fatigue, instantane du moment, n'a plus de sens. Une blessure appartient a la saison ou elle commence (aout -> juillet).
+// src/features/medical/components/MedicalPage.tsx
+//
+// MEDICAL : deux lectures selon la position de la saison choisie par rapport a la saison en cours.
+//  - saison en cours (ou a venir) : le suivi de l'effectif, avec la FATIGUE (toujours affichee sur la saison en cours) et les
+//    blessures (SuiviEffectif) ;
+//  - saison precedente : le RESUME des blessures de la saison (ResumeSaison) ; la fatigue, instantane du moment, n'a plus de sens.
+// SAISON-SENSITIVE : une blessure appartient a la saison ou elle commence (aout -> juillet).
 
 import { HeartPulse } from "lucide-react";
 
@@ -19,8 +24,8 @@ export default async function Medical() {
     return (
       <div className="space-y-6 fade-up">
         <header>
-          <div className="h-section">Médical</div>
           <h1 className="font-display text-2xl font-bold text-ink">Suivi de l&apos;effectif</h1>
+          <p className="mt-1 text-sm text-muted">Médical</p>
         </header>
         <section className="panel p-8 text-center">
           <div className="mb-2 text-sm text-muted">Aucune équipe sélectionnée.</div>
@@ -43,8 +48,8 @@ export default async function Medical() {
   return (
     <div className="space-y-6 fade-up">
       <header>
-        <div className="h-section">{passee ? "Médical · résumé de la saison" : "Médical & fatigue"}</div>
-        <h1 className="font-display text-2xl font-bold text-ink">{libelleEquipe}</h1>
+        <h1 className="font-display text-2xl font-bold text-ink">{passee ? "Médical, résumé de la saison" : "Médical et fatigue"}</h1>
+        <p className="mt-1 text-sm text-muted">{libelleEquipe}</p>
         {saison && (
           <div className="mt-1 flex items-center gap-1.5 text-xs text-muted" data-testid="medical-saison">
             <HeartPulse size={11} className="text-accent" aria-hidden />
