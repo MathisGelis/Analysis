@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  changerDispositif, FORMATION_DEFAUT, FORMATIONS, formationDeDepart, formationsProposees, ligneDuPoste, nettoyerComposition, optionsJoueurs, parseFormation, slotsDeFormation, suggererOnze, vigilances,
+  changerDispositif, FORMATION_DEFAUT, FORMATIONS, formationDeDepart, formationsProposees, ligneDuPoste, messageSuggestion, nettoyerComposition, optionsJoueurs, parseFormation, slotsDeFormation, suggererOnze, vigilances,
   type JoueurTactique,
 } from "@/features/tactique/lib/composition";
 import { bilanMutations } from "@/features/tactique/lib/mutations";
@@ -133,7 +133,16 @@ describe("suggererOnze", () => {
     expect(b.mutes).toBeLessThanOrEqual(6);
     expect(b.horsDelai).toBeLessThanOrEqual(2);
     expect(r.ecartes.some((e) => e.raison === "règle des mutés")).toBe(true);
+    const exclus = r.ecartes.length;
+    expect(messageSuggestion(r.ecartes)).toContain(`(${exclus} écarté${exclus > 1 ? "s" : ""} par la règle des mutés)`);
     expect(r.titulaires.every(Boolean)).toBe(true);            // la regle n'empeche pas d'avoir un onze complet
+  });
+
+  it("le message dit combien de joueurs sont ecartes, et pourquoi", () => {
+    expect(messageSuggestion([])).toBe("Onze suggéré d'après le temps de jeu, la note et la fraîcheur.");
+    expect(messageSuggestion([
+      { id: "a", raison: "indisponible" }, { id: "b", raison: "règle des mutés" }, { id: "c", raison: "règle des mutés" },
+    ])).toContain("(1 indisponible écarté, 2 écartés par la règle des mutés)");
   });
 
   it("pas assez de joueurs : les postes non pourvus restent vides", () => {

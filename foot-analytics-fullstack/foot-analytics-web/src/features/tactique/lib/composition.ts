@@ -108,11 +108,13 @@ function valeurJoueur(j: JoueurTactique, max: { titularisations: number; minutes
   return titu + minutes + note + fatigue;
 }
 
+type RaisonEcart = "indisponible" | "règle des mutés";
+
 export interface Suggestion {
   /** 11 cases dans l'ordre des postes ; null = personne pour ce poste. */
   titulaires: (string | null)[];
   remplacants: string[];
-  ecartes: { id: string; raison: string }[];
+  ecartes: { id: string; raison: RaisonEcart }[];
 }
 
 /**
@@ -126,7 +128,7 @@ export function suggererOnze(entree: {
   const slots = slotsDeFormation(entree.formation);
   const maxRemplacants = Math.min(entree.maxRemplacants ?? REMPLACANTS_PAR_DEFAUT, MAX_REMPLACANTS);
   const dispo = entree.joueurs.filter((j) => !j.indisponible);
-  const ecartes = entree.joueurs.filter((j) => j.indisponible).map((j) => ({ id: j.id, raison: "indisponible" }));
+  const ecartes: Suggestion["ecartes"] = entree.joueurs.filter((j) => j.indisponible).map((j) => ({ id: j.id, raison: "indisponible" }));
   const max = {
     titularisations: Math.max(1, ...dispo.map((j) => j.titularisations ?? 0)),
     minutes: Math.max(1, ...dispo.map((j) => j.minutes ?? 0)),
@@ -160,6 +162,18 @@ export function suggererOnze(entree: {
     if (!pris.has(j.id) && motifRefus(statuts, j.statutMutation) !== null) ecartes.push({ id: j.id, raison: "règle des mutés" });
   }
   return { titulaires, remplacants, ecartes };
+}
+
+/** Message affiche apres « Onze suggéré » : combien de joueurs ont ete ecartes, et pourquoi. */
+export function messageSuggestion(ecartes: Suggestion["ecartes"]): string {
+  const compter = (raison: RaisonEcart) => ecartes.filter((e) => e.raison === raison).length;
+  const indispo = compter("indisponible");
+  const regle = compter("règle des mutés");
+  const details = [
+    indispo ? `${indispo} indisponible${indispo > 1 ? "s" : ""} écarté${indispo > 1 ? "s" : ""}` : null,
+    regle ? `${regle} écarté${regle > 1 ? "s" : ""} par la règle des mutés` : null,
+  ].filter(Boolean);
+  return `Onze suggéré d'après le temps de jeu, la note et la fraîcheur${details.length ? ` (${details.join(", ")})` : ""}.`;
 }
 
 const ORDRE_LIGNES: Record<Ligne, number> = { GB: 0, DEF: 1, MIL: 2, ATT: 3 };
