@@ -96,7 +96,7 @@ export default function DirectPage({ matchId, source: sourceFournie }: { matchId
 
   const colonneSaisie = (
     <div className="space-y-3">
-      <Tableau nomNous={nomNous} nomEux={nomEux} scoreNous={d.score[nous]} scoreEux={d.score[eux]} chrono={etat.chrono}
+      <Tableau nomNous={nomNous} nomEux={nomEux} clubNous={nous === "dom" ? etat.match.clubDom : etat.match.clubExt} clubEux={nous === "dom" ? etat.match.clubExt : etat.match.clubDom} scoreNous={d.score[nous]} scoreEux={d.score[eux]} chrono={etat.chrono}
         affichage={d.chronoAffiche} minute={d.minute} occupe={d.occupe} cloture={cloture} onAction={(a, m) => void d.chrono(a, m)}
         chronoPermis={!invite || !!etat.invitation?.peutChrono} />
 

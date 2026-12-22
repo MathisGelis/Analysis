@@ -6,6 +6,7 @@
 
 import { useMemo, useState } from "react";
 
+import { IconeAction } from "./IconeAction";
 import { joueurLibelle, libelleEvenement, zoneCourte } from "../lib/actions";
 import { libelleMinute } from "../lib/chrono";
 import type { Cote, EvenementDirect } from "../lib/direct-types";
@@ -38,7 +39,7 @@ export function FriseDirect({
         </div>
       )}
       {liste.length === 0 && <p className="panel-inset p-3 text-sm text-muted">Aucun événement pour l&apos;instant.</p>}
-      <ul className="space-y-1.5">
+      <ul className="divide-y divide-line">
         {liste.map((e) => {
           const nous = e.cote === nousCote;
           const joueur = joueurLibelle(e.joueurNumero, e.joueurNom);
@@ -46,9 +47,9 @@ export function FriseDirect({
           return (
             <li key={e.id}>
               <button type="button" disabled={desactive} onClick={() => onChoisir(e)} aria-label={`${libelleMinute(e.minute, e.periode, dureePeriodeMin)}e minute : ${detail}. Modifier`}
-                className="flex w-full items-center gap-2.5 rounded-xl border border-line bg-surface px-2.5 py-2 text-left transition-colors hover:bg-surface-2 disabled:opacity-70">
-                <span className="w-10 shrink-0 font-display text-sm font-bold tabular-nums text-muted">{libelleMinute(e.minute, e.periode, dureePeriodeMin)}&apos;</span>
-                <span className={`h-2 w-2 shrink-0 rounded-full ${nous ? "bg-accent" : "bg-sky"}`} aria-hidden />
+                className="flex w-full items-center gap-3 rounded-lg px-1.5 py-3 text-left transition-colors hover:bg-panel2 disabled:opacity-70">
+                <span className="w-11 shrink-0 font-display text-base font-semibold tabular-nums text-ink">{libelleMinute(e.minute, e.periode, dureePeriodeMin)}&apos;</span>
+                <span className="flex w-5 shrink-0 justify-center"><IconeAction id={e.resultat === "but" ? "but" : e.type} taille={18} /></span>
                 <span className="min-w-0 flex-1 truncate text-sm text-ink">{detail}{!nous && " (adversaire)"}</span>
                 <span className="shrink-0 text-xs text-muted">{zoneCourte(e.zoneTier, e.zoneCouloir)}</span>
               </button>

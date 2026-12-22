@@ -138,3 +138,13 @@ export function dateLongueFr(s?: string | null): string {
   const d = new Date(t);
   return `${JOURS_LONGS[d.getDay()]} ${d.getDate()} ${MOIS_LONGS[d.getMonth()]} ${d.getFullYear()}`;
 }
+
+const MOIS_COURTS = ["janv.", "févr.", "mars", "avril", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+
+/** "18 oct. 2026" pour une date FMI ou ISO ; la date telle quelle si illisible, vide si absente. */
+export function dateCourteFr(s?: string | null): string {
+  const t = parseDateMatch(s);
+  if (!t) return s ?? "";
+  const d = new Date(t);
+  return `${d.getDate()} ${MOIS_COURTS[d.getMonth()]} ${d.getFullYear()}`;
+}
