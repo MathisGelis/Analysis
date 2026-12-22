@@ -80,7 +80,7 @@ describe("dynamiqueForme", () => {
     expect(f.attaque).toBe("hausse");
     expect(f.defense).toBe("hausse"); // encaisse moins
     expect(f.score).toBeGreaterThanOrEqual(80);
-    expect(f.libelle).toBe("Tres bonne dynamique");
+    expect(f.libelle).toBe("Très bonne dynamique");
   });
   it("baisse : la defense qui prend l'eau est signalee dans le bon sens", () => {
     const f = dynamiqueForme(scores("2-0", "2-0", "2-0", "2-0", "2-0", "0-3", "0-3", "0-3", "0-3", "0-3"));
@@ -272,9 +272,9 @@ describe("genererInsights", () => {
     const ins = calculerTendances(scores("2-0", "3-0", "2-1", "1-0", "2-0", "0-2", "0-1", "1-3", "0-2", "0-2")).insights;
     const attaque = ins.find((i) => i.id === "attaque-baisse")!;
     // 1 but marque sur les 5 derniers matchs : 0,2 par match, donc singulier.
-    expect(attaque.detail).toMatch(/^\d,\d buts? marques? par match recemment/);
+    expect(attaque.detail).toMatch(/^\d,\d buts? marqués? par match récemment/);
     expect(ins.every((i) => !/\(s\)/.test(i.detail))).toBe(true);
-    expect(attaque.detail).toContain("0,2 but marque par match");
+    expect(attaque.detail).toContain("0,2 but marqué par match");
   });
 
   it("ecart domicile / exterieur", () => {
