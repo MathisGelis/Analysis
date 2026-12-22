@@ -920,7 +920,7 @@ test("système de jeu : un éducateur d'un autre club renseigné un système vid
     // Premier onglet, reste ouvert sur l'ancien etat : corriger ce systeme est refuse, et la raison est dite
     // (au lieu d'un "API 403 sur /matchs/..." muet).
     await choisir(a.getByRole("combobox", { name: /^Système de jeu de / }), "4-4-2");
-    await expect(a.getByText(/Enregistrement impossible : Le dispositif de l'equipe visiteuse est deja renseigne \(3-5-2\)/)).toBeVisible();
+    await expect(a.getByText(/Enregistrement impossible : Le dispositif de l'équipe visiteuse est déjà renseigné \(3-5-2\)/)).toBeVisible();
     await a.reload();
     await expect(a.getByRole("combobox", { name: /^Système de jeu de / })).toHaveCount(0);
     await expect(sections.getByText("3-5-2", { exact: true })).toBeVisible();

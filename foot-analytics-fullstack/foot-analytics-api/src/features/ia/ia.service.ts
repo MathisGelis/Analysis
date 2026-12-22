@@ -232,7 +232,7 @@ export class IaService implements OnModuleInit {
       await this.entrainements.update(id, {
         statut: "termine",
         progression: 100,
-        message: "Termine",
+        message: "Terminé",
         resultat: complet,
         modeleId: modele.id,
         decision,

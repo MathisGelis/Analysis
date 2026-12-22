@@ -31,7 +31,7 @@ describe("IaService", () => {
 
     await svc.attendre(lance.id);
     const fin = await svc.detail(lance.id);
-    expect(fin).toMatchObject({ statut: "termine", progression: 100, message: "Termine" });
+    expect(fin).toMatchObject({ statut: "termine", progression: 100, message: "Terminé" });
     expect(fin.termineLe).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(fin.resultat!.donnees).toMatchObject({ etapes: 10, equipes: 6 });
     expect(fin.resultat!.courbe).toHaveLength(10);
