@@ -54,7 +54,7 @@ test("saisons : changer de saison depuis la poule retombe sur la poule, jamais s
   await choisirSaison(page, "2025-2026");
   await expect(selecteur(page)).toContainText("Seniors D2 Poule C");
   await expect(page.getByRole("heading", { name: "Classement", level: 1 })).toBeVisible();
-  await expect(page.locator("main header").first()).toContainText("Seniors D2");
+  await expect(page.locator("header .h-section").first()).toContainText("Seniors D2");
 
   // Le menu range les equipes de championnat avant la coupe.
   await selecteur(page).click();
