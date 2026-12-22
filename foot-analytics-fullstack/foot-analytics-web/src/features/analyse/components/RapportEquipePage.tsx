@@ -8,6 +8,7 @@
 // tendances), les courbes de dynamique (forme, attaque, defense, lieux, adversaires,
 // discipline), puis le detail de l'effectif (joueurs cles, rotation, compo, staff, impact).
 
+import { Cartons } from "@/shared/ui/FaitsMatch";
 import { Abr, LegendeColonnes } from "@/shared/ui/LegendeColonnes";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -544,8 +545,7 @@ export default async function RapportEquipe({
                 <th className="text-center">Matchs</th>
                 <th className="text-center max-sm:hidden"><Abr k="V-N-D" /></th>
                 <th className="text-right"><Abr k="% V" /></th>
-                <th className="text-center max-sm:hidden"><Abr k="CJ" /></th>
-                <th className="text-center max-sm:hidden"><Abr k="CR" /></th>
+                <th className="max-sm:hidden">Cartons</th>
                 <th className="max-sm:hidden">Période</th>
               </tr>
             </thead>
@@ -578,8 +578,7 @@ export default async function RapportEquipe({
                     c.txReussite >= 60 ? "text-accent"
                     : c.txReussite >= 30 ? "text-amber" : "text-danger"
                   }`}>{c.txReussite}%</td>
-                  <td className="text-center text-amber font-mono max-sm:hidden">{c.cartonsJaunes || ""}</td>
-                  <td className="text-center text-danger font-mono max-sm:hidden">{c.cartonsRouges || ""}</td>
+                  <td className="max-sm:hidden"><Cartons jaunes={c.cartonsJaunes} rouges={c.cartonsRouges} /></td>
                   <td className="text-[10px] text-faint max-sm:hidden">
                     {c.premierMatch && c.dernierMatch ? (
                       c.premierMatch === c.dernierMatch ? c.premierMatch
@@ -590,7 +589,7 @@ export default async function RapportEquipe({
               ))}
             </tbody>
           </table>
-          <LegendeColonnes abreviations={["V-N-D", "% V", "CJ", "CR"]} />
+          <LegendeColonnes abreviations={["V-N-D", "% V"]} />
         </section>
       )}
 

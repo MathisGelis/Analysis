@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Award, Star } from "lucide-react";
 
+import { NbCartons } from "@/shared/ui/FaitsMatch";
 import { api } from "@/shared/lib/api";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { resolveEquipePropre } from "@/features/equipes/lib/resolve-equipe-propre";
@@ -128,8 +129,8 @@ export default async function ArbitreDetail({
         </div>
 
         <div className="col-span-12 md:col-span-5 grid grid-cols-3 gap-3">
-          <Card label="CJ donnes" value={totaux.cartonsJaunesDonnes} color="text-amber"/>
-          <Card label="CR donnes" value={totaux.cartonsRougesDonnes} color="text-danger"/>
+          <Card label="Jaunes donnés" value={<NbCartons couleur="jaune" n={totaux.cartonsJaunesDonnes} zero />} color="text-ink"/>
+          <Card label="Rouges donnés" value={<NbCartons couleur="rouge" n={totaux.cartonsRougesDonnes} zero />} color="text-ink"/>
           <Card label="Note moy." value={totaux.noteMoyenne != null ? totaux.noteMoyenne.toFixed(1) : "—"} color="text-accent"/>
         </div>
       </header>
@@ -183,12 +184,12 @@ export default async function ArbitreDetail({
                     <div className="text-[9px] text-faint uppercase">principal</div>
                   </div>
                   <div>
-                    <div className="font-semibold text-amber tabular-nums text-sm">{c.cartonsJaunesDonnes}</div>
-                    <div className="text-[9px] text-faint uppercase">CJ</div>
+                    <div className="font-semibold text-ink text-sm"><NbCartons couleur="jaune" n={c.cartonsJaunesDonnes} zero /></div>
+                    <div className="text-[9px] text-faint uppercase">jaunes</div>
                   </div>
                   <div>
-                    <div className="font-semibold text-danger tabular-nums text-sm">{c.cartonsRougesDonnes}</div>
-                    <div className="text-[9px] text-faint uppercase">CR</div>
+                    <div className="font-semibold text-ink text-sm"><NbCartons couleur="rouge" n={c.cartonsRougesDonnes} zero /></div>
+                    <div className="text-[9px] text-faint uppercase">rouges</div>
                   </div>
                 </div>
                 {c.motifsTop && (

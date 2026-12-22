@@ -58,8 +58,8 @@ export default async function Classement() {
   return (
     <div className="space-y-6 fade-up">
       <header>
-        <div className="h-section">{headerLibelle}</div>
         <h1 className="font-display text-2xl font-bold text-ink">Classement</h1>
+        <div className="h-section mt-1">{headerLibelle}</div>
         {equipePropre && classement.length === 0 && estEquipeDeCoupe(equipePropre) && (
           <p className="text-xs text-faint mt-2">
             Cette équipe joue une coupe : une coupe n'a pas de classement. Choisis une équipe de championnat dans

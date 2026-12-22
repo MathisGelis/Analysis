@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Shield, Users } from "lucide-react";
 
+import { NbCartons } from "@/shared/ui/FaitsMatch";
 import { api } from "@/shared/lib/api";
 import { resolveEquipePropre } from "@/features/equipes/lib/resolve-equipe-propre";
 import { parsePortee } from "@/features/arbitres/lib/arbitre-portee";
@@ -133,7 +134,7 @@ export default async function CoachDetail({
             </ol>
             {(coach.cartonsJaunes > 0 || coach.cartonsRouges > 0) && (
               <p className="mt-4 text-xs text-muted">
-                Cartons reçus sur le banc : <b className="text-amber">{coach.cartonsJaunes}</b> jaune{coach.cartonsJaunes > 1 ? "s" : ""}, <b className="text-danger">{coach.cartonsRouges}</b> rouge{coach.cartonsRouges > 1 ? "s" : ""}
+                Cartons reçus sur le banc : <NbCartons couleur="jaune" n={coach.cartonsJaunes} zero />, <NbCartons couleur="rouge" n={coach.cartonsRouges} zero />
                 {coach.motifsTop ? ` · ${coach.motifsTop}` : ""}.
               </p>
             )}
