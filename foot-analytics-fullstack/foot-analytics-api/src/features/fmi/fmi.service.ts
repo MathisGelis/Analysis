@@ -325,6 +325,17 @@ export class FmiService {
     return created.id;
   }
 
+  /** Couleurs des deux clubs, lues sur les ecussons de la feuille. Un confort d'affichage : un echec ne bloque jamais l'import. */
+  private async noterCouleurs(clubDom: string, clubExt: string, parsed: any) {
+    if (clubDom === clubExt) return;
+    try {
+      await this.clubs.noterCouleursFmi(clubDom, parsed.couleurs_recevante);
+      await this.clubs.noterCouleursFmi(clubExt, parsed.couleurs_visiteuse);
+    } catch (e: any) {
+      this.log.warn(`Couleurs des clubs non enregistrees (FMI ${parsed.numero_match}) : ${resumeErreur(e)}`);
+    }
+  }
+
   /** Construit le cache de clubs au debut d'un batch d'import. */
   private async buildClubCache() {
     const clubs = await this.clubs.findAll();
@@ -364,6 +375,7 @@ export class FmiService {
 
     const clubDom = await this.resolveClub(parsed.equipe_recevante, cache, parsed.club_recevant_id ?? undefined);
     const clubExt = await this.resolveClub(parsed.equipe_visiteuse, cache, parsed.club_visiteur_id ?? undefined);
+    await this.noterCouleurs(clubDom, clubExt, parsed);
 
     // Saison : on tente de la deduire de la date du match. Si la date
     // est absente, on retombe sur la saison active (ou null si aucune).

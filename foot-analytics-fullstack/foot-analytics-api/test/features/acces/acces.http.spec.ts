@@ -643,6 +643,17 @@ describe("API : acces", () => {
       expect((await t.appel(p.admin)("DELETE", `/clubs/${cree.corps.id}`)).statut).toBe(200);
     });
 
+    it("clubs : un identifiant glisse dans le corps ne permet pas de reecrire un autre club", async () => {
+      const p = await profils();
+      const avant = (await t.appel(p.admin)("GET", `/clubs/${m.mions.id}`)).corps;
+      const cree = await t.appel(p.libre)("POST", "/clubs", { id: m.mions.id, nom: "Pirate", couleur: "#112233", couleursSource: "fmi" });
+      expect(cree.corps.id).not.toBe(m.mions.id);
+      expect(cree.corps.couleursSource).toBe("manuel");
+      await t.appel(p.referent)("PATCH", `/clubs/${m.ol.id}`, { id: m.mions.id, nom: "OL Sud", couleur: "#112233" });
+      expect((await t.appel(p.admin)("GET", `/clubs/${m.mions.id}`)).corps).toEqual(avant);
+      expect((await t.appel(p.admin)("GET", `/clubs/${m.ol.id}`)).corps.couleur).toBe("#112233");
+    });
+
     it("IA (entrainement, modeles) : administrateur seulement ; l'admin entraine, suit, active puis retire un modele par l'API", async () => {
       const p = await profils();
       const routes: [string, string][] = [

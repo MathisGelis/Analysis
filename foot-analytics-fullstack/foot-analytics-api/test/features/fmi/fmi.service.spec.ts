@@ -90,6 +90,33 @@ describe("FmiService - import de lot", () => {
     expect(rebuildAll).toHaveBeenCalledTimes(1);
   });
 
+  it("les ecussons de la feuille donnent leurs couleurs aux deux clubs ; une couleur choisie a la main reste", async () => {
+    const clubs = ds.getRepository(Club);
+    await clubs.save(
+      clubs.create({ id: "club-meys", nom: "Meys Grezieu", numeroFff: "560530", couleur: "#0a7a3c", couleursSource: "manuel" }),
+    );
+    lot({ originalname: "a.pdf", parsed: fmi() });
+
+    await svc.importMany(fichiers(1));
+
+    expect(await clubs.findOneByOrFail({ numeroFff: "504275" })).toMatchObject({
+      couleur: "#174987",
+      couleur2: "#c62a37",
+      couleursSource: "fmi",
+    });
+    expect(await clubs.findOneByOrFail({ id: "club-meys" })).toMatchObject({ couleur: "#0a7a3c", couleur2: null });
+  });
+
+  it("couleurs absentes ou impossibles a enregistrer : la feuille s'importe comme avant", async () => {
+    const { couleurs_recevante: _r, couleurs_visiteuse: _v, ...sans } = fmi();
+    lot({ originalname: "a.pdf", parsed: sans });
+    expect(await svc.importMany(fichiers(1))).toMatchObject({ importes: 1, echecs: 0 });
+
+    jest.spyOn(ClubsService.prototype, "noterCouleursFmi").mockRejectedValue(new Error("base occupee"));
+    lot({ originalname: "a.pdf", parsed: fmi() });
+    expect(await svc.importMany(fichiers(1))).toMatchObject({ mis_a_jour: 1, echecs: 0 });
+  });
+
   it("un club deja cree sous son nom complet (calendrier FFF) est reconnu quand la feuille l'ecrit en sigle : pas de doublon, numero FFF complete", async () => {
     const clubs = ds.getRepository(Club);
     await clubs.save(clubs.create({ id: "club-meys", nom: "Football Club Meys Grezieu" }));
