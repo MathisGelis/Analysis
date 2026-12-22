@@ -7,7 +7,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Award, Save, Star } from "lucide-react";
+import { Save, Star } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
 import { useFeedback } from "@/shared/lib/feedback-context";
@@ -66,10 +66,9 @@ export function ArbitresMatchBlock({
 
   return (
     <section className="panel p-5">
-      <div className="h-section mb-3 flex items-center gap-2">
-        <Award size={11} className="text-accent"/>
+      <h2 className="titre-bloc mb-3 flex items-center gap-2">
         Arbitres ({sorted.length})
-      </div>
+      </h2>
 
       {sorted.length === 0 ? (
         <p className="text-sm text-muted py-2">Aucun arbitre enregistré sur ce match.</p>

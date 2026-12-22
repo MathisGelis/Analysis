@@ -292,7 +292,7 @@ export default async function JoueurPage({
             {/* FATIGUE + CHARGE */}
             <div className="grid grid-cols-12 gap-4">
               <div className="col-span-12 md:col-span-5 panel p-5">
-                <div className="h-section mb-3">Fatigue</div>
+                <h2 className="titre-bloc mb-3">Fatigue</h2>
                 {saisonActive ? (
                   <FatiguePanel score={fatigue} detail={detailFatigue} acwr={j.acwr} chargeAigue={j.chargeAcute7j} />
                 ) : (
@@ -304,7 +304,7 @@ export default async function JoueurPage({
               </div>
               <div className="col-span-12 space-y-4 md:col-span-7">
               <div className="panel p-5">
-                <div className="h-section mb-3">Charge des séances · {saison?.nom ?? "—"}</div>
+                <h2 className="titre-bloc mb-3">Charge des séances · {saison?.nom ?? "—"}</h2>
                 {chargesRecentes.length === 0 ? (
                   <p className="text-sm text-muted py-4">
                     Aucune présence enregistrée aux entraînements de cette saison.
@@ -336,10 +336,9 @@ export default async function JoueurPage({
             {/* SILHOUETTE + LISTE BLESSURES */}
             <div className="grid grid-cols-12 gap-4">
               <div className="col-span-12 md:col-span-5 panel p-5">
-                <div className="h-section mb-3 flex items-center gap-2">
-                  <AlertTriangle size={11} className="text-danger"/>
+                <h2 className="titre-bloc mb-3 flex items-center gap-2">
                   Zones touchées
-                </div>
+                </h2>
                 <CorpsHumain blessures={blessures} height={360}/>
                 <p className="text-[11px] text-faint text-center mt-2">
                   Rouge = blessure en cours, gris = anciennes blessures.

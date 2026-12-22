@@ -18,10 +18,10 @@ export function PageLegale({ titre, majLe, children }: { titre: string; majLe: s
         </Link>
         <Logo size={32} />
       </div>
-      <article className="panel space-y-6 p-6 text-sm leading-relaxed text-muted sm:p-8 [&_h2]:mt-2 [&_h2]:font-display [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-ink [&_li]:ml-4 [&_li]:list-disc [&_strong]:text-ink">
+      <article className="page-legale panel space-y-6 p-6 text-sm leading-relaxed text-muted sm:p-8 [&_h2]:mt-2 [&_h2]:text-[20px] [&_h2]:font-bold [&_h2]:text-ink [&_li]:ml-4 [&_li]:list-disc [&_strong]:text-ink">
         <header>
           <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">{titre}</h1>
-          <p className="mt-1 text-xs text-faint">Mise à jour : {majLe}</p>
+          <p className="mt-1 text-sm text-muted">Mise à jour : {majLe}</p>
         </header>
         {children}
       </article>

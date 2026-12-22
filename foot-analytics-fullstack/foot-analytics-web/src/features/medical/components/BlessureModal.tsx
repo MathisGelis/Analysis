@@ -20,6 +20,7 @@ import { DatePicker } from "@/shared/ui/DatePicker";
 import { Select, type OptionSelect } from "@/shared/ui/Select";
 import { optionsSimples } from "@/shared/lib/selecteur";
 import { api, ApiError, messageApi } from "@/shared/lib/api";
+import { dateCourteFr } from "@/features/matchs/lib/matchs-equipe";
 
 // Regions du corps groupees pour le select. Aligne sur les zones
 // reconnues par le composant CorpsHumain.
@@ -237,7 +238,7 @@ export function BlessureModal({ open, onClose, onSaved, blessure, joueurs, joueu
             <ul className="list-disc pl-4 text-muted">
               {conflits.map((c) => (
                 <li key={c.id}>
-                  {c.dateDebut ?? "?"} → {c.retourEstime ?? "en cours"} · {c.statut ?? "statut inconnu"}
+                  {dateCourteFr(c.dateDebut) || "?"} → {dateCourteFr(c.retourEstime) || "en cours"} · {c.statut ?? "statut inconnu"}
                 </li>
               ))}
             </ul>

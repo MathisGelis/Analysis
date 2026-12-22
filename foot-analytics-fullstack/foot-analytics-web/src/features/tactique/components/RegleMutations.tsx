@@ -27,13 +27,12 @@ export function RegleMutations({ bilan, effectifTotal }: { bilan: BilanMutations
     <section className={`panel p-5 ${valide ? "" : "border-danger/50"}`} aria-labelledby="regle-mutes">
       <div className="mb-3 flex items-start justify-between gap-3">
         <div>
-          <h2 id="regle-mutes" className="h-section">Règle des mutés</h2>
-          <p className="mt-1 text-[11px] leading-relaxed text-faint">
+          <h2 id="regle-mutes" className="titre-bloc">Règle des mutés</h2>
+          <p className="mt-1 text-[13px] leading-relaxed text-muted">
             Au plus {MAX_MUTES} joueurs mutés sur la feuille de match (titulaires et remplaçants), dont {MAX_HORS_DELAI} maximum hors délai.
           </p>
         </div>
-        <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${
-          valide ? "border-win/35 bg-win/10 text-win" : "border-danger/40 bg-danger/10 text-danger"}`}>
+        <span className={`inline-flex shrink-0 items-center gap-1 pt-1 text-sm font-semibold ${valide ? "text-win" : "text-danger"}`}>
           {valide ? <CheckCircle2 size={13} aria-hidden /> : <AlertTriangle size={13} aria-hidden />}
           {valide ? "Conforme" : "Non conforme"}
         </span>
@@ -41,7 +40,7 @@ export function RegleMutations({ bilan, effectifTotal }: { bilan: BilanMutations
 
       <div className="space-y-3">
         <div>
-          <div className="mb-1 flex items-baseline justify-between text-xs">
+          <div className="mb-1 flex items-baseline justify-between text-sm">
             <span className="text-muted">Joueurs mutés</span>
             <b className={`font-display text-base tabular-nums ${mutes > MAX_MUTES ? "text-danger" : "text-ink"}`} data-testid="mutes">
               {mutes}<span className="text-xs font-medium text-faint"> / {MAX_MUTES}</span>
@@ -50,7 +49,7 @@ export function RegleMutations({ bilan, effectifTotal }: { bilan: BilanMutations
           <Cases total={MAX_MUTES} occupees={mutes} ton={mutes > MAX_MUTES ? "danger" : "amber"} />
         </div>
         <div>
-          <div className="mb-1 flex items-baseline justify-between text-xs">
+          <div className="mb-1 flex items-baseline justify-between text-sm">
             <span className="text-muted">dont hors délai</span>
             <b className={`font-display text-base tabular-nums ${horsDelai > MAX_HORS_DELAI ? "text-danger" : "text-ink"}`} data-testid="hors-delai">
               {horsDelai}<span className="text-xs font-medium text-faint"> / {MAX_HORS_DELAI}</span>

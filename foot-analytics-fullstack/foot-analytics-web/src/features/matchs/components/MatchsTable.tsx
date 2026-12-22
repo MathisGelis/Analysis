@@ -6,7 +6,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Filter, X } from "lucide-react";
+import { X } from "lucide-react";
 
 import { useOwnEquipe } from "@/features/equipes/lib/own-equipe-context";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
@@ -15,6 +15,7 @@ import type { Match, Club } from "@/shared/lib/types";
 
 import { estMatchJoue } from "../lib/match-joue";
 import { DeleteMatchButton } from "./DeleteMatchButton";
+import { dateCourteFr, libelleJournee } from "../lib/matchs-equipe";
 
 interface Props {
   matchs: Match[];
@@ -109,26 +110,21 @@ export function MatchsTable({ matchs, clubs, saisons = [], equipes = [] }: Props
     <section className="panel p-5 space-y-4">
       {/* Barre de filtres */}
       <div className="flex flex-wrap items-center gap-3 pb-3 border-b border-line">
-        <div className="flex items-center gap-2 text-xs text-muted">
-          <Filter size={12} className="text-accent"/>
-          <span className="uppercase tracking-wider font-bold">Filtres</span>
-        </div>
-
         {/* Saison : pas de UI ici, c'est le switcher en bas a gauche qui
             pilote globalement. On affiche juste le nom de la saison
             courante en lecture seule pour le contexte. */}
         {saisonId !== "all" && (() => {
           const s = saisons.find((x) => x.id === saisonId);
           return s ? (
-            <span className="text-[10px] uppercase tracking-wider text-faint">
+            <span className="text-sm text-muted">
               Saison <span className="text-ink font-semibold">{s.nom}</span>
-              {s.actif && <span className="text-accent ml-1">★</span>}
+              {s.actif && <span>, en cours</span>}
             </span>
           ) : null;
         })()}
 
         {equipesPourSaison.length > 0 && (
-          <label className="flex items-center gap-2 text-xs">
+          <label className="flex items-center gap-2 text-sm">
             <span className="text-faint">Équipe</span>
             <Select
               valeur={equipeId} onChange={setEquipeId} className="select-fm min-w-[200px]" ariaLabel="Équipe"
@@ -143,13 +139,13 @@ export function MatchsTable({ matchs, clubs, saisons = [], equipes = [] }: Props
           </label>
         )}
 
-        <label className="flex items-center gap-2 text-xs">
+        <label className="flex items-center gap-2 text-sm">
           <span className="text-faint">Journée</span>
           <Select
             valeur={journee} onChange={setJournee} className="select-fm" ariaLabel="Journée"
             options={[
               { valeur: "all", libelle: `Toutes (${journees.length})` },
-              ...journees.map((j) => ({ valeur: String(j), libelle: `J${j}` })),
+              ...journees.map((j) => ({ valeur: String(j), libelle: libelleJournee(j) })),
             ]}
           />
         </label>
@@ -183,8 +179,8 @@ export function MatchsTable({ matchs, clubs, saisons = [], equipes = [] }: Props
             return (
               <li key={m.id} className="py-3">
                 <div className="flex items-center justify-between gap-2 text-xs text-faint">
-                  <span className="font-mono">
-                    {m.journee && m.journee !== "—" ? `J${m.journee}` : "—"}{m.date ? ` · ${m.date}` : ""}
+                  <span>
+                    {libelleJournee(m.journee)}{m.date ? `, ${dateCourteFr(m.date)}` : ""}
                   </span>
                   {m.numeroFmi && <span className="badge badge-accent">FMI</span>}
                 </div>
@@ -193,7 +189,7 @@ export function MatchsTable({ matchs, clubs, saisons = [], equipes = [] }: Props
                     <ClubBadge clubId={m.clubDom} size={22} />
                     <span className="truncate">{dom?.nom ?? "—"}</span>
                   </Link>
-                  <span className="text-center font-mono font-bold tabular-nums">
+                  <span className="text-center font-display text-xl font-bold tabular-nums">
                     {estMatchJoue(m) ? <>{m.scoreDom}–{m.scoreExt}</> : <span className="text-xs font-sans font-semibold text-muted">À venir</span>}
                   </span>
                   <Link href={`/club/${m.clubExt}`} className="flex min-w-0 items-center justify-end gap-2 text-right font-semibold hover:text-accent">
@@ -203,7 +199,7 @@ export function MatchsTable({ matchs, clubs, saisons = [], equipes = [] }: Props
                 </div>
                 <div className="mt-2 flex items-center justify-end gap-1">
                   <Link href={`/matchs/${m.id}`} className="btn text-xs">Détail</Link>
-                  {m.modifiable !== false && <DeleteMatchButton matchId={m.id} label={`J${m.journee} ${m.scoreDom}-${m.scoreExt}`}/>}
+                  {m.modifiable !== false && <DeleteMatchButton matchId={m.id} label={`${libelleJournee(m.journee)} ${m.scoreDom}-${m.scoreExt}`}/>}
                 </div>
               </li>
             );
@@ -229,18 +225,17 @@ export function MatchsTable({ matchs, clubs, saisons = [], equipes = [] }: Props
               const isFmi = !!m.numeroFmi;
               return (
                 <tr key={m.id}>
-                  <td className="font-mono text-muted">
-                    {m.journee && m.journee !== "—" ? `J${m.journee}` : "—"}
-                    <div className="text-[10px] font-sans text-faint sm:hidden">{(m.date || "").slice(0, 5)}</div>
+                  <td className="tabular-nums text-muted">
+                    {libelleJournee(m.journee)}
                   </td>
-                  <td className="text-xs text-muted max-sm:hidden">{m.date || "—"}</td>
+                  <td className="whitespace-nowrap text-sm text-muted max-sm:hidden">{dateCourteFr(m.date) || "–"}</td>
                   <td>
                     <Link href={`/club/${m.clubDom}`} className="flex items-center gap-2 hover:text-accent">
                       <ClubBadge clubId={m.clubDom} size={20} className="max-sm:hidden"/>
                       <span className="font-semibold">{dom?.nom}</span>
                     </Link>
                   </td>
-                  <td className="text-center font-mono font-bold tabular-nums">
+                  <td className="whitespace-nowrap text-center font-display text-lg font-bold tabular-nums">
                     {estMatchJoue(m) ? <>{m.scoreDom}–{m.scoreExt}</> : <span className="text-xs font-sans font-semibold text-muted">À venir</span>}
                   </td>
                   <td>
@@ -249,12 +244,12 @@ export function MatchsTable({ matchs, clubs, saisons = [], equipes = [] }: Props
                       <span className="font-semibold">{ext?.nom}</span>
                     </Link>
                   </td>
-                  <td className="max-sm:hidden"><span className="badge">{m.competition}</span></td>
+                  <td className="text-sm text-muted max-sm:hidden">{m.competition}</td>
                   <td className="max-sm:hidden">{isFmi && <span className="badge badge-accent">FMI</span>}</td>
                   <td className="text-right">
                     <div className="inline-flex items-center gap-1">
                       <Link href={`/matchs/${m.id}`} className="btn text-xs max-sm:!px-2 max-sm:!py-1.5">Détail</Link>
-                      {m.modifiable !== false && <DeleteMatchButton matchId={m.id} label={`J${m.journee} ${m.scoreDom}-${m.scoreExt}`}/>}
+                      {m.modifiable !== false && <DeleteMatchButton matchId={m.id} label={`${libelleJournee(m.journee)} ${m.scoreDom}-${m.scoreExt}`}/>}
                     </div>
                   </td>
                 </tr>

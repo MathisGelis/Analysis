@@ -9,7 +9,6 @@
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Award, Star } from "lucide-react";
 
 import { NbCartons } from "@/shared/ui/FaitsMatch";
 import { api } from "@/shared/lib/api";
@@ -22,6 +21,8 @@ import {
 import { estMatchJoue } from "@/features/matchs/lib/match-joue";
 import { MotifsCartons } from "./MotifsCartons";
 import { LienRetour } from "@/features/shell/components/LienRetour";
+import { BandeChiffres } from "@/shared/ui/BandeChiffres";
+import { libelleJournee } from "@/features/matchs/lib/matchs-equipe";
 
 const ROLE_LIBELLE: Record<string, string> = {
   principal: "Principal",
@@ -105,39 +106,31 @@ export default async function ArbitreDetail({
         </nav>
       </div>
 
-      <header className="panel p-6 grid grid-cols-12 gap-5">
-        <div className="col-span-12 md:col-span-7 flex items-center gap-4">
-          <div className="w-20 h-20 rounded-md bg-panel2 border border-line grid place-items-center">
-            <Award size={28} className="text-accent"/>
-          </div>
-          <div>
-            <div className="text-xs uppercase tracking-[0.18em] text-faint">Arbitre</div>
-            <h1 className="font-display text-3xl font-bold text-ink leading-tight">
-              {arb.prenom ? <span className="text-muted font-light">{arb.prenom} </span> : null}
-              {arb.nom}
-            </h1>
-            <div className="flex items-center gap-2 mt-2 flex-wrap">
-              {totaux.profil ? (
-                <span className={`badge ${
-                  totaux.profil === "Strict" ? "badge-danger"
-                  : totaux.profil === "Permissif" ? "badge-accent" : "badge-amber"
-                }`}>Profil {totaux.profil}</span>
-              ) : null}
-              <span className="badge">{totaux.matchsOfficies} match{totaux.matchsOfficies > 1 ? "s" : ""} officie{totaux.matchsOfficies > 1 ? "s" : ""}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="col-span-12 md:col-span-5 grid grid-cols-3 gap-3">
-          <Card label="Jaunes donnés" value={<NbCartons couleur="jaune" n={totaux.cartonsJaunesDonnes} zero />} color="text-ink"/>
-          <Card label="Rouges donnés" value={<NbCartons couleur="rouge" n={totaux.cartonsRougesDonnes} zero />} color="text-ink"/>
-          <Card label="Note moy." value={totaux.noteMoyenne != null ? totaux.noteMoyenne.toFixed(1) : "—"} color="text-accent"/>
+      <header>
+        <h1 className="font-display text-3xl font-bold text-ink leading-tight">
+          {arb.prenom ? <span className="text-muted font-light">{arb.prenom} </span> : null}
+          {arb.nom}
+        </h1>
+        <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted">
+          <span>Arbitre, {totaux.matchsOfficies} match{totaux.matchsOfficies > 1 ? "s" : ""} officié{totaux.matchsOfficies > 1 ? "s" : ""}</span>
+          {totaux.profil ? (
+            <span className={`badge ${
+              totaux.profil === "Strict" ? "badge-danger"
+              : totaux.profil === "Permissif" ? "badge-accent" : "badge-amber"
+            }`}>Profil {totaux.profil}</span>
+          ) : null}
         </div>
       </header>
 
+      <BandeChiffres aria-label="Chiffres de l'arbitre" chiffres={[
+        { label: "Jaunes donnés", valeur: <NbCartons couleur="jaune" n={totaux.cartonsJaunesDonnes} zero /> },
+        { label: "Rouges donnés", valeur: <NbCartons couleur="rouge" n={totaux.cartonsRougesDonnes} zero /> },
+        { label: "Note moyenne", valeur: totaux.noteMoyenne != null ? totaux.noteMoyenne.toFixed(1).replace(".", ",") : "–", note: "donnée par ton staff" },
+      ]} />
+
       {portee === "saison" && parChampionnat.length === 0 && liensMatchs.length === 0 && (
         <section className="panel p-5 text-sm text-muted">
-          Cet arbitre n'a officie dans aucun match de la saison{" "}
+          Cet arbitre n'a officié dans aucun match de la saison{" "}
           {saison?.nom ?? "sélectionnée"}.{" "}
           <Link href={hrefPortee("carriere")} className="text-accent hover:underline">
             Voir la carrière complète
@@ -150,19 +143,18 @@ export default async function ArbitreDetail({
 
       {parChampionnat.length > 0 && (
         <section className="panel p-5">
-          <div className="h-section mb-3 flex items-center gap-2">
-            <Award size={11} className="text-accent"/>
+          <h2 className="titre-bloc mb-3 flex items-center gap-2">
             Profil par championnat ({parChampionnat.length})
-          </div>
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          </h2>
+          <ul className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
             {parChampionnat.map((c: any, i: number) => (
-              <li key={i} className="panel-inset p-3">
+              <li key={i} className="border-t border-line py-3">
                 <div className="flex items-center justify-between mb-2">
                   <div>
                     <div className="font-display font-bold text-ink text-sm">
                       {c.saisonNom ?? "Saison inconnue"}
                     </div>
-                    <div className="text-[10px] text-faint">
+                    <div className="text-[13px] text-muted">
                       {c.competitionLibelle ?? "?"}
                       {c.poule ? ` · Poule ${c.poule}` : ""}
                     </div>
@@ -174,26 +166,26 @@ export default async function ArbitreDetail({
                     }`}>{c.profil}</span>
                   ) : <span className="badge opacity-60">Sans profil</span>}
                 </div>
-                <div className="grid grid-cols-4 gap-1 text-center">
+                <div className="grid grid-cols-4 gap-2">
                   <div>
-                    <div className="font-semibold text-ink tabular-nums text-sm">{c.matchsOfficies}</div>
-                    <div className="text-[9px] text-faint uppercase">officies</div>
+                    <div className="font-semibold text-ink tabular-nums font-display text-xl">{c.matchsOfficies}</div>
+                    <div className="text-[13px] text-muted">officiés</div>
                   </div>
                   <div>
-                    <div className="font-semibold text-ink tabular-nums text-sm">{c.matchsPrincipal}</div>
-                    <div className="text-[9px] text-faint uppercase">principal</div>
+                    <div className="font-semibold text-ink tabular-nums font-display text-xl">{c.matchsPrincipal}</div>
+                    <div className="text-[13px] text-muted">principal</div>
                   </div>
                   <div>
-                    <div className="font-semibold text-ink text-sm"><NbCartons couleur="jaune" n={c.cartonsJaunesDonnes} zero /></div>
-                    <div className="text-[9px] text-faint uppercase">jaunes</div>
+                    <div className="font-display text-xl font-semibold text-ink"><NbCartons couleur="jaune" n={c.cartonsJaunesDonnes} zero /></div>
+                    <div className="text-[13px] text-muted">jaunes</div>
                   </div>
                   <div>
-                    <div className="font-semibold text-ink text-sm"><NbCartons couleur="rouge" n={c.cartonsRougesDonnes} zero /></div>
-                    <div className="text-[9px] text-faint uppercase">rouges</div>
+                    <div className="font-display text-xl font-semibold text-ink"><NbCartons couleur="rouge" n={c.cartonsRougesDonnes} zero /></div>
+                    <div className="text-[13px] text-muted">rouges</div>
                   </div>
                 </div>
                 {c.motifsTop && (
-                  <div className="mt-2 text-[10px] text-faint truncate">
+                  <div className="mt-2 text-[13px] text-muted truncate">
                     {c.motifsTop}
                   </div>
                 )}
@@ -209,7 +201,7 @@ export default async function ArbitreDetail({
       )}
 
       <section className="panel p-5">
-        <div className="h-section mb-3">Historique des matchs ({liensMatchs.length})</div>
+        <h2 className="titre-bloc mb-3">Historique des matchs ({liensMatchs.length})</h2>
         {liensMatchs.length === 0 ? (
           <p className="text-sm text-muted py-4 text-center">
             Aucune participation enregistrée{portee === "saison" ? " sur cette saison" : ""}.
@@ -233,12 +225,12 @@ export default async function ArbitreDetail({
                 const ext = clubs.find((c: any) => c.id === m.clubExt);
                 return (
                   <tr key={p.id}>
-                    <td className="font-mono text-muted">{m.journee ?? "—"}</td>
+                    <td className="font-mono text-muted">{libelleJournee(m.journee)}</td>
                     <td>
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         {dom && <ClubBadge clubId={dom.id} size={16} className="max-sm:hidden"/>}
                         <span className="text-sm">{dom?.nom ?? m.clubDom}</span>
-                        <span className="text-faint">vs</span>
+                        <span className="text-faint">contre</span>
                         {ext && <ClubBadge clubId={ext.id} size={16} className="max-sm:hidden"/>}
                         <span className="text-sm">{ext?.nom ?? m.clubExt}</span>
                       </div>
@@ -252,7 +244,7 @@ export default async function ArbitreDetail({
                     <td>
                       {p.note != null ? (
                         <span className="font-display font-bold text-accent tabular-nums flex items-center gap-1">
-                          <Star size={11}/> {p.note}
+                          {p.note}
                         </span>
                       ) : <span className="text-faint text-xs">non notée</span>}
                     </td>
@@ -263,15 +255,6 @@ export default async function ArbitreDetail({
           </table>
         )}
       </section>
-    </div>
-  );
-}
-
-function Card({ label, value, color }: { label: string; value: any; color: string }) {
-  return (
-    <div className="stat-tile flex flex-col items-center justify-center">
-      <div className="stat-label">{label}</div>
-      <div className={`font-display text-3xl font-black ${color} tabular-nums mt-1`}>{value}</div>
     </div>
   );
 }

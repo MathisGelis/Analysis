@@ -371,6 +371,15 @@ body::before {
     color: rgb(var(--faint));
   }
 
+  /* Titre d'un bloc : police d'affichage, phrase normale. .h-section reste l'etiquette d'un sous-groupe. */
+  .titre-bloc {
+    font-family: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: rgb(var(--ink));
+  }
+
   /* Boutons */
   .btn {
     display: inline-flex;

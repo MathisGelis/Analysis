@@ -20,10 +20,10 @@ import { PoidsAppris } from "./PoidsAppris";
 
 function Tuile({ label, valeur, aide, testid }: { label: string; valeur: string; aide?: string; testid?: string }) {
   return (
-    <div className="stat-tile" data-testid={testid}>
-      <div className="stat-label">{label}</div>
-      <div className="stat-value mt-2 text-[28px]!">{valeur}</div>
-      {aide && <div className="mt-1.5 text-xs text-muted">{aide}</div>}
+    <div className="min-w-0 border-t border-line pt-2.5" data-testid={testid}>
+      <div className="text-sm text-muted">{label}</div>
+      <div className="stat-value mt-1 text-[28px]!">{valeur}</div>
+      {aide && <div className="mt-1 text-[13px] text-muted">{aide}</div>}
     </div>
   );
 }
@@ -48,7 +48,7 @@ function FaceAuModeleActif({ detail }: { detail: EntrainementDetail }) {
       aide="Un nouveau modèle ne remplace l'actif que s'il fait au moins aussi bien sur des semaines que l'actif n'avait pas vues : le nouveau les a prédites en marche avant, l'actif avec ses réglages figés.">
       <div className="flex flex-wrap items-center gap-2">
         <span className={`badge text-[10px] ${b.ton === "ok" ? "badge-accent" : b.ton === "non" ? "badge-amber" : ""}`}>{b.texte}</span>
-        <span className="badge text-[10px]">{detail.declencheur === "auto" ? "Reentrainement automatique" : "Lancement manuel"}</span>
+        <span className="badge text-[10px]">{detail.declencheur === "auto" ? "Réentraînement automatique" : "Lancement manuel"}</span>
       </div>
       <p className="mt-2 text-sm text-ink" data-testid="decision-raison">{d.raison}</p>
       {detail.declencheur === "manuel" && d.action === "remplace" && !d.appliquee && (
@@ -260,10 +260,10 @@ export function ResultatIa({ detail }: { detail: EntrainementDetail }) {
           <div className="grid gap-6 lg:grid-cols-2">
             {[{ titre: "Par équipe", lignes: r.parEquipe! }, { titre: "Par catégorie", lignes: r.parCategorie ?? [] }].map((g) => (
               <section key={g.titre} aria-label={g.titre}>
-                <h3 className="h-section mb-2">{g.titre}</h3>
-                <ul className="space-y-1.5">
+                <h3 className="mb-2 text-sm font-semibold text-ink">{g.titre}</h3>
+                <ul className="divide-y divide-line">
                   {g.lignes.slice(0, 8).map((l) => (
-                    <li key={l.nom} className="panel-inset flex items-baseline justify-between gap-3 p-2.5 text-sm" data-testid="groupe-ia">
+                    <li key={l.nom} className="flex items-baseline justify-between gap-3 py-2 text-sm first:pt-0" data-testid="groupe-ia">
                       <span className="min-w-0 truncate font-semibold text-ink">{l.nom}</span>
                       <span className="shrink-0 text-right text-xs text-muted">
                         {pct(l.modele, 0)} <span className="text-faint">· {l.n} compos</span>

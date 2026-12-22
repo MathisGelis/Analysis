@@ -130,7 +130,7 @@ html[data-design="unslop"], html[data-design="unslop"] body {
   font-family: "Roboto Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   letter-spacing: 0;
 }
-html[data-design="unslop"] .font-display, html[data-design="unslop"] .stat-value {
+html[data-design="unslop"] .font-display, html[data-design="unslop"] .titre-bloc, html[data-design="unslop"] .page-legale h2, html[data-design="unslop"] .stat-value {
   font-family: "Roboto Condensed Variable", "Roboto Variable", "Arial Narrow", ui-sans-serif, sans-serif;
   letter-spacing: 0;
 }
@@ -221,3 +221,9 @@ html[data-design="unslop"] .avatar-initiales { background: rgb(var(--surface-3))
 html[data-design="unslop"] .fade-up-stagger > * { animation-delay: 0ms !important; }
 html[data-design="unslop"] .skeleton { background-image: none; animation: none; }
 html[data-design="unslop"] .pulse-live { animation: none; }
+
+/* ----- Lisibilite et filets ---------------------------------------------------------------------------------------- */
+/* Un plancher de taille pour les precisions, et pas de barre de couleur sur le cote des encarts : le texte dit deja le ton. */
+html[data-design="unslop"] .text-\[9px\]:not([class*=":text-"]), html[data-design="unslop"] .text-\[10px\]:not([class*=":text-"]) { font-size: 12px; }
+html[data-design="unslop"] .text-\[11px\]:not([class*=":text-"]) { font-size: 12.5px; }
+html[data-design="unslop"] .panel-inset[class*="border-l-"], html[data-design="unslop"] .panel[class*="border-l-"] { border-left-width: 1px; }

@@ -48,8 +48,8 @@ export default function ImportPage() {
     <div className="space-y-6 fade-up">
       <header className="flex items-end justify-between flex-wrap gap-3">
         <div>
-          <div className="h-section">Feuilles de match FFF</div>
           <h1 className="font-display text-2xl font-bold text-ink">Import FMI</h1>
+          <p className="mt-1 text-sm text-muted">Feuilles de match FFF</p>
         </div>
         <div className="flex items-center gap-2">
           {estAdmin && <button className="btn text-xs" onClick={rebuildNow} disabled={busy}>
@@ -66,9 +66,9 @@ export default function ImportPage() {
           onDrop={onDrop}
           className="panel p-8 border-dashed border-2 border-line hover:border-accent/60 transition text-center"
         >
-          <CloudUpload size={32} className="text-accent mx-auto mb-2" strokeWidth={1.4} />
-          <div className="font-display font-bold text-ink">Fichiers PDF</div>
-          <p className="text-xs text-muted mt-1 mb-3">
+          <CloudUpload size={26} className="mx-auto mb-2 text-muted" strokeWidth={1.5} aria-hidden />
+          <div className="titre-bloc">Fichiers PDF</div>
+          <p className="mb-4 mt-1 text-sm text-muted">
             Glissez-déposez, ou sélectionnez une ou plusieurs feuilles
           </p>
           <label className="btn btn-primary cursor-pointer">
@@ -78,10 +78,10 @@ export default function ImportPage() {
         </div>
 
         {/* Dossier */}
-        <div className="panel p-8 border-dashed border-2 border-line hover:border-sky/60 transition text-center">
-          <FolderUp size={32} className="text-sky mx-auto mb-2" strokeWidth={1.4} />
-          <div className="font-display font-bold text-ink">Dossier complet</div>
-          <p className="text-xs text-muted mt-1 mb-3">
+        <div className="panel p-8 border-dashed border-2 border-line hover:border-accent/60 transition text-center">
+          <FolderUp size={26} className="mx-auto mb-2 text-muted" strokeWidth={1.5} aria-hidden />
+          <div className="titre-bloc">Dossier complet</div>
+          <p className="mb-4 mt-1 text-sm text-muted">
             Sélectionnez le dossier de la saison : tous les .pdf seront importés
           </p>
           <label className="btn cursor-pointer">
@@ -116,7 +116,7 @@ export default function ImportPage() {
       {/* Liste fichiers */}
       <section className="panel p-5">
         <div className="flex items-center justify-between mb-3">
-          <div className="h-section">Fichiers traités</div>
+          <h2 className="titre-bloc">Fichiers traités</h2>
           <span className="text-xs text-muted">
             {items.filter((i) => i.status === "ok").length}/{items.length} importés
           </span>
@@ -127,16 +127,16 @@ export default function ImportPage() {
             Aucun import pour l'instant. Choisissez des fichiers ou un dossier ci-dessus.
           </p>
         ) : (
-          <ul className="space-y-2 max-h-[480px] overflow-auto">
+          <ul className="divide-y divide-line max-h-[480px] overflow-auto">
             {items.map((it) => (
-              <li key={it.id} className="panel-inset p-3 flex items-center gap-3">
+              <li key={it.id} className="flex items-center gap-3 py-3 first:pt-0">
                 <FileText size={18} className="text-faint shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-ink truncate">{it.name}</div>
                   <div className="text-[11px] text-muted">
                     {(it.size / 1024).toFixed(1)} ko
                     {it.resume && (
-                      <> · score {it.resume.score} · {it.resume.titulaires} titulaires · {it.resume.evenements} evts</>
+                      <> · score {it.resume.score} · {it.resume.titulaires} titulaires · {it.resume.evenements} événements</>
                     )}
                     {it.error && (
                       <span className="text-danger">

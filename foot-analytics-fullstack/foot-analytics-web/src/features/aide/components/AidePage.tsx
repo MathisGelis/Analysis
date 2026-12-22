@@ -16,7 +16,6 @@ export default function AidePage() {
   return (
     <div className="space-y-6 fade-up max-w-3xl">
       <header className="space-y-2">
-        <div className="h-section">Aide</div>
         <h1 className="font-display text-2xl font-bold text-ink">Questions fréquentes</h1>
         <label className="relative block">
           <span className="sr-only">Rechercher dans l&apos;aide</span>
@@ -40,11 +39,12 @@ export default function AidePage() {
         const entrees = trouvees.filter((e) => e.theme === theme);
         if (!entrees.length) return null;
         return (
-          <div key={theme} className="space-y-2">
-            <h2 className="h-section">{theme}</h2>
+          <section key={theme}>
+            <h2 className="titre-bloc mb-1">{theme}</h2>
+            <div className="divide-y divide-line border-y border-line">
             {entrees.map((e) => (
-              <details key={e.id} className="card p-3 group" data-testid={`aide-${e.id}`} open={requete.trim() !== "" && trouvees.length <= 3}>
-                <summary className="cursor-pointer font-medium text-ink">{e.question}</summary>
+              <details key={e.id} className="group py-3" data-testid={`aide-${e.id}`} open={requete.trim() !== "" && trouvees.length <= 3}>
+                <summary className="cursor-pointer text-[15px] font-medium text-ink">{e.question}</summary>
                 <div className="mt-2 space-y-2 text-sm text-muted">
                   <p>{e.reponse}</p>
                   {e.image && (
@@ -60,7 +60,8 @@ export default function AidePage() {
                 </div>
               </details>
             ))}
-          </div>
+            </div>
+          </section>
         );
       })}
 

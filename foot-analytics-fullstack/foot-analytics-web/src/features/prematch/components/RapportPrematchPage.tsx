@@ -164,9 +164,9 @@ export default async function RapportPrematch({
               </div>
               <div className="mt-1 text-xs text-muted">Buts : {face.bilan.bp} marqués, {face.bilan.bc} encaissés</div>
             </div>
-            <ul className="space-y-1.5 md:col-span-8">
+            <ul className="divide-y divide-line md:col-span-8">
               {face.rencontres.slice(0, 5).map((x) => (
-                <li key={x.matchId} className="panel-inset no-coupure flex items-center gap-3 px-3 py-2 text-sm">
+                <li key={x.matchId} className="no-coupure flex items-center gap-3 py-2 text-sm first:pt-0">
                   <span className={`pill-${x.issue.toLowerCase() as "v" | "n" | "d"}`}>{x.issue}</span>
                   <span className="tabular-nums font-semibold text-ink">{x.bp}-{x.bc}</span>
                   <span className="text-xs text-muted">{x.domicile ? "À domicile" : "À l'extérieur"}</span>
@@ -218,7 +218,7 @@ export default async function RapportPrematch({
             <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
               <Chiffre label="Danger" valeur={decimal(a.scoreDanger, 0)} suffixe="/ 100" note="menace offensive" />
               <Chiffre label="Stabilité du onze" valeur={decimal(100 - a.scoreChaos, 0)} suffixe="/ 100" note={a.scoreChaos >= 50 ? "onze très changé" : "onze stable"} />
-              <Chiffre label="Fatigue" valeur={a.fatigueMoy === null ? "—" : decimal(a.fatigueMoy, 0)} suffixe={a.fatigueMoy === null ? "" : "/ 100"}
+              <Chiffre label="Fatigue" valeur={a.fatigueMoy === null ? "–" : decimal(a.fatigueMoy, 0)} suffixe={a.fatigueMoy === null ? "" : "/ 100"}
                 note={fatigue ? `${LIBELLE_NIVEAU[fatigue]} (titulaires)` : "non mesurable"} couleur={fatigue ? COULEUR_NIVEAU[fatigue] : undefined} />
               <Chiffre label="Changements" valeur={decimal(a.changementsMoyenne, 1)} suffixe="/ match" note="moyenne" />
             </div>
@@ -284,11 +284,11 @@ export default async function RapportPrematch({
 
           {faiblesses.length > 0 && (
             <Section titre="Points faibles identifiés" aide="à cibler pendant le match">
-              <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <ul className="divide-y divide-line">
                 {faiblesses.map((f) => (
-                  <li key={f.titre} className="panel-inset no-coupure border-l-[3px] border-l-amber p-3.5">
-                    <div className="text-sm font-semibold text-ink">{f.titre}</div>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted">{f.detail}</p>
+                  <li key={f.titre} className="no-coupure py-3 first:pt-0 last:pb-0">
+                    <div className="font-display text-lg font-semibold leading-6 text-ink">{f.titre}</div>
+                    <p className="mt-0.5 text-sm leading-relaxed text-muted">{f.detail}</p>
                   </li>
                 ))}
               </ul>
@@ -359,13 +359,13 @@ function Chiffre({
   label, valeur, suffixe, note, couleur, petit,
 }: { label: string; valeur: string; suffixe?: string; note: React.ReactNode; couleur?: string; petit?: boolean }) {
   return (
-    <div className="stat-tile no-coupure">
-      <div className="stat-label">{label}</div>
+    <div className="no-coupure min-w-0 border-t border-line pt-2.5">
+      <div className="text-sm text-muted">{label}</div>
       <div className="mt-1.5 flex items-baseline gap-1">
-        <span className={`font-display font-bold tabular-nums ${petit ? "text-base leading-snug" : "text-3xl"} text-ink`} style={couleur ? { color: couleur } : undefined}>{valeur}</span>
+        <span className={`font-display font-bold tabular-nums ${petit ? "text-xl leading-snug" : "text-3xl"} text-ink`} style={couleur ? { color: couleur } : undefined}>{valeur}</span>
         {suffixe && <span className="stat-suffix">{suffixe}</span>}
       </div>
-      <div className="mt-1 text-[11px] text-muted">{note}</div>
+      <div className="mt-0.5 text-[13px] text-muted">{note}</div>
     </div>
   );
 }

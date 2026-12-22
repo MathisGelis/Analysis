@@ -109,10 +109,10 @@ export default function ApresMatchPage({ matchId }: { matchId: string }) {
       <div className="flex items-center gap-3">
         <Link href={`/matchs/${matchId}`} className="btn !h-11 !w-11 shrink-0 !p-0" aria-label="Retour au match"><ArrowLeft size={18} aria-hidden /></Link>
         <div className="min-w-0 flex-1">
-          <h1 className="font-display text-lg font-bold text-ink">Après-match</h1>
-          <p className="truncate text-xs text-muted">{score ? `Score ${score} · ` : ""}{etat.clotureLe ? "clôturé" : etat.statutDirect === "termine" ? "terminé" : "en cours"}</p>
+          <h1 className="font-display text-2xl font-bold text-ink">Après-match</h1>
+          <p className="truncate text-sm text-muted">{score ? `Score ${score} · ` : ""}{etat.clotureLe ? "clôturé" : etat.statutDirect === "termine" ? "terminé" : "en cours"}</p>
         </div>
-        <span className="rounded-full border border-line bg-surface px-2.5 py-1 text-xs font-semibold text-accent">{nbFaits} sur {total} faits</span>
+        <span className="text-sm tabular-nums text-muted">{nbFaits} sur {total} faits</span>
       </div>
 
       <nav aria-label="Les trois temps du match" className="flex gap-1 rounded-2xl border border-line bg-surface p-1">
@@ -171,19 +171,19 @@ function Notes({ etat, onNoter }: { etat: EtatApresMatch; onNoter: (j: JoueurApr
   return (
     <>
       <div className="flex items-baseline justify-between gap-2 px-1">
-        <h2 className="text-sm font-semibold text-ink">Note de chaque joueur, sur 10</h2>
+        <h2 className="titre-bloc">Note de chaque joueur, sur 10</h2>
         <span className="text-xs text-muted">Visible du staff seulement</span>
       </div>
-      <ul className="space-y-1.5">
+      <ul className="panel divide-y divide-line px-4">
         {etat.joueurs.map((j) => {
           const nom = j.nom;
           return (
-            <li key={j.id} className="rounded-xl border border-line bg-surface px-2.5 py-2">
+            <li key={j.id} className="py-2.5">
               <div className="flex items-center gap-2.5">
-                <span className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-lg bg-surface-2 font-display text-sm font-bold text-ink">{j.numero ?? "–"}</span>
+                <span className="grid h-[30px] w-[30px] shrink-0 place-items-center font-display text-lg font-bold tabular-nums text-muted">{j.numero ?? "–"}</span>
                 <button type="button" onClick={() => setCommentaire(commentaire === j.id ? null : j.id)} aria-expanded={commentaire === j.id} aria-label={`Commentaire sur ${nom}`} className="min-w-0 flex-1 text-left">
                   <span className="block truncate text-sm font-semibold text-ink">{[j.prenom, nom].filter(Boolean).join(" ")}</span>
-                  <span className="block truncate text-[11px] text-muted">{j.aJoue ? `${j.minutes}'` : "n'a pas joué"} · {libelleFaits(j.faits)}{j.commentaire ? " · 💬" : ""}</span>
+                  <span className="block truncate text-[13px] text-muted">{j.aJoue ? `${j.minutes}'` : "n'a pas joué"} · {libelleFaits(j.faits)}{j.commentaire ? " · commentaire" : ""}</span>
                 </button>
                 <button type="button" aria-label={`Retirer un demi-point à ${nom}`} className="btn !h-9 !w-9 !p-0" onClick={() => onNoter(j, { note: noterPlus(j.note, -0.5) })}><Minus size={16} aria-hidden /></button>
                 <span className={`w-11 text-center font-display text-xl font-bold tabular-nums ${TON[tonNote(j.note)]}`} aria-label={`Note de ${nom} : ${j.note === null ? "aucune" : noteTexte(j.note)}`}>{noteTexte(j.note)}</span>
@@ -212,13 +212,13 @@ function Arbitres({ etat, onNoter }: { etat: EtatApresMatch; onNoter: (lienId: s
   return (
     <>
       <div className="flex items-baseline justify-between gap-2 px-1">
-        <h2 className="text-sm font-semibold text-ink">Note de l&apos;arbitrage, sur 10</h2>
+        <h2 className="titre-bloc">Note de l&apos;arbitrage, sur 10</h2>
         <span className="text-xs text-muted">Visible du staff seulement</span>
       </div>
-      <ul className="space-y-1.5">
+      <ul className="panel divide-y divide-line px-4">
         {etat.arbitres.map((a) => (
-          <li key={a.lienId} className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-2.5 py-2">
-            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-ink">{a.nom}</span><span className="block text-[11px] text-muted">{a.libelleRole}</span></span>
+          <li key={a.lienId} className="flex items-center gap-2.5 py-2.5">
+            <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-ink">{a.nom}</span><span className="block text-[13px] text-muted">{a.libelleRole}</span></span>
             <button type="button" aria-label={`Retirer un demi-point à ${a.nom}`} className="btn !h-9 !w-9 !p-0" onClick={() => onNoter(a.lienId, noterPlus(a.note, -0.5))}><Minus size={16} aria-hidden /></button>
             <span className={`w-11 text-center font-display text-xl font-bold tabular-nums ${TON[tonNote(a.note)]}`}>{noteTexte(a.note)}</span>
             <button type="button" aria-label={`Ajouter un demi-point à ${a.nom}`} className="btn !h-9 !w-9 !p-0" onClick={() => onNoter(a.lienId, noterPlus(a.note, 0.5))}><Plus size={16} aria-hidden /></button>
@@ -232,13 +232,13 @@ function Arbitres({ etat, onNoter }: { etat: EtatApresMatch; onNoter: (lienId: s
 function Blessures({ etat }: { etat: EtatApresMatch }) {
   return (
     <>
-      <h2 className="px-1 text-sm font-semibold text-ink">Blessures signalées pendant le match</h2>
+      <h2 className="titre-bloc px-1">Blessures signalées pendant le match</h2>
       {etat.blessures.length === 0
         ? <p className="panel-inset p-4 text-sm text-muted">Aucune blessure signalée dans le direct.</p>
         : (
-          <ul className="space-y-1.5">
+          <ul className="panel divide-y divide-line px-4">
             {etat.blessures.map((b) => (
-              <li key={b.id} className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5">
+              <li key={b.id} className="flex items-center gap-2.5 py-2.5">
                 <span className="w-9 font-display text-sm font-bold text-muted">{b.minute}&apos;</span>
                 <span className="min-w-0 flex-1 truncate text-sm text-ink">{[b.joueurNumero === null ? null : `n°${b.joueurNumero}`, b.joueurNom].filter(Boolean).join(" ") || "Joueur inconnu"}</span>
                 {b.joueurId && <Link href={`/medical?joueur=${b.joueurId}`} className="btn !h-9 text-xs">Fiche médicale</Link>}

@@ -7,20 +7,6 @@ import Link from "next/link";
 
 import type { LigneJoueur, LigneRepartition, ResumeBlessures } from "../lib/resume-blessures";
 
-export function Kpi({ label, valeur, suffixe, note, ton = "neutre", testid }: {
-  label: string; valeur: string | number; suffixe?: string; note?: string; ton?: "neutre" | "danger" | "amber"; testid?: string;
-}) {
-  return (
-    <div className="stat-tile no-coupure" data-testid={testid}>
-      <div className="stat-label">{label}</div>
-      <div className={`stat-value mt-2 text-[28px]! ${ton === "danger" ? "!text-danger" : ton === "amber" ? "!text-amber" : ""}`}>
-        {valeur}{suffixe && <span className="ml-1 text-xs font-medium text-muted">{suffixe}</span>}
-      </div>
-      {note && <div className="mt-1.5 text-xs text-muted">{note}</div>}
-    </div>
-  );
-}
-
 /** Barres horizontales : une ligne par valeur, longueur proportionnelle au nombre de blessures. */
 export function RepartitionBarres({ lignes, vide }: { lignes: LigneRepartition[]; vide: string }) {
   if (lignes.length === 0) return <p className="text-sm text-muted">{vide}</p>;
@@ -87,9 +73,9 @@ export function JoueursTouches({ joueurs }: { joueurs: LigneJoueur[] }) {
 export function Rechutes({ rechutes }: { rechutes: ResumeBlessures["rechutes"] }) {
   if (rechutes.length === 0) return <p className="text-sm text-muted">Aucune rechute : personne n&apos;a été blessé deux fois au même endroit.</p>;
   return (
-    <ul className="space-y-1.5">
+    <ul className="divide-y divide-line">
       {rechutes.map((r) => (
-        <li key={`${r.joueurId}-${r.localisation}`} className="panel-inset no-coupure flex items-center gap-2 border-l-[3px] border-l-amber px-3 py-2 text-sm">
+        <li key={`${r.joueurId}-${r.localisation}`} className="no-coupure flex items-center gap-2 py-2 text-sm">
           <Link href={`/joueur/${r.joueurId}`} className="min-w-0 flex-1 truncate font-semibold text-ink hover:text-accent">{r.nom}</Link>
           <span className="text-xs text-muted">{r.localisation}</span>
           <span className="badge badge-amber text-[10px]!">{r.n} fois</span>

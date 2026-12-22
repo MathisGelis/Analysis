@@ -37,8 +37,8 @@ export default function Analytics() {
   return (
     <div className="space-y-6 fade-up">
       <header>
-        <div className="h-section">Indicateurs avances</div>
         <h1 className="font-display text-2xl font-bold text-ink">Analytics avancées</h1>
+        <p className="mt-1 text-sm text-muted">Indicateurs avances</p>
       </header>
 
       <BandeauDemo>

@@ -33,6 +33,8 @@ interface PitchProps {
   encre?: string;
   titre?: string;
   oriente?: "haut" | "bas";
+  /** Terrain principal de la page : plus grand. */
+  large?: boolean;
 }
 
 /** Dispositif utilise quand la formation est absente ou illisible. */
@@ -47,7 +49,7 @@ function parseFormation(f: string | null | undefined): number[] {
 }
 
 export function Pitch({
-  formation, joueurs, libellesPostes, onSelectionne, indexSelectionne, couleur = "rgb(var(--accent))", encre = "rgb(var(--bg))", titre, oriente = "haut",
+  formation, joueurs, libellesPostes, onSelectionne, indexSelectionne, couleur = "rgb(var(--accent))", encre = "rgb(var(--bg))", titre, oriente = "haut", large = false,
 }: PitchProps) {
   const lignes = parseFormation(formation);
   const formationConnue = !!formation && formation.trim().length > 0;
@@ -65,14 +67,14 @@ export function Pitch({
   });
 
   return (
-    <div className="panel mx-auto w-full max-w-[400px] p-3">
+    <div className={`panel mx-auto w-full p-3 ${large ? "sm:p-4" : "max-w-[400px]"}`}>
       {titre && (
-        <div className="flex items-center justify-between mb-2">
-          <div className="h-section">{titre}</div>
-          <span className="badge badge-accent">{libelleFormation(formationAffichee)}</span>
+        <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
+          <h2 className="titre-bloc">{titre}</h2>
+          <span className="font-display text-xl font-bold tabular-nums text-ink">{libelleFormation(formationAffichee)}</span>
         </div>
       )}
-      <svg viewBox={`0 0 ${W} ${H}`} className="terrain h-auto w-full rounded-lg">
+      <svg viewBox={`0 0 ${W} ${H}`} className={`terrain mx-auto h-auto w-full rounded-lg ${large ? "max-w-[520px]" : ""}`}>
         {/* Pelouse tondue en bandes : le vert du theme (--terrain), le meme que sur le direct. */}
         <rect width={W} height={H} fill="rgb(var(--terrain))" />
         {Array.from({ length: 5 }, (_, i) => <rect key={i} y={(i * 2 * H) / 10} width={W} height={H / 10} fill="#fff" opacity="0.035" />)}

@@ -10,7 +10,6 @@ import { useEffect, useState } from "react";
 
 import { Cartons } from "@/shared/ui/FaitsMatch";
 import { api, messageApi } from "@/shared/lib/api";
-import { Spinner } from "@/shared/ui/Spinner";
 
 import type { ReponseStatsJoueur, StatsJoueurDirect } from "../lib/data-hub-types";
 import { nb, pc, signe } from "../lib/format-hub";
@@ -24,10 +23,10 @@ const estZero = (v: string | number) => v === 0 || v === "0" || v === "0/0" || v
 /** Un chiffre cle : etiquette, valeur, precision. Un zero s'efface pour laisser lire ce qui compte. */
 function Tuile({ libelle, valeur, detail }: { libelle: string; valeur: string | number; detail?: string }) {
   return (
-    <div className="panel-inset px-3 py-2.5 text-center">
-      <div className="text-[11px] text-muted">{libelle}</div>
-      <div className={`font-display text-[22px] font-bold leading-tight tabular-nums ${estZero(valeur) ? "text-faint" : "text-ink"}`}>{valeur}</div>
-      {detail && <div className="text-[11px] leading-snug text-faint">{detail}</div>}
+    <div className="min-w-0 border-t border-line pt-2.5">
+      <div className="text-sm text-muted">{libelle}</div>
+      <div className={`font-display text-[26px] font-bold leading-tight tabular-nums ${estZero(valeur) ? "text-faint" : "text-ink"}`}>{valeur}</div>
+      {detail && <div className="text-[13px] leading-snug text-muted">{detail}</div>}
     </div>
   );
 }
@@ -80,7 +79,7 @@ export function StatsDirectJoueur({ joueurId, saisonId, nomSaison, poste, numero
 
   return (
     <section aria-labelledby="titre-stats-direct" className="panel space-y-5 p-5" data-testid="stats-direct-joueur" data-famille={famille}>
-      <h2 id="titre-stats-direct" className="h-section">Stats du direct · {nomSaison ?? "saison"} · {LIBELLE_FAMILLE[famille]}</h2>
+      <h2 id="titre-stats-direct" className="titre-bloc">Stats du direct · {nomSaison ?? "saison"} · {LIBELLE_FAMILLE[famille]}</h2>
       <Contenu r={r} s={s} famille={famille} />
     </section>
   );

@@ -6,12 +6,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ClipboardCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
 import { useClub } from "@/features/clubs/lib/clubs-context";
 import type { PlanContreRealise } from "@/features/tactique/lib/plan-realise-types";
 import { DonutStat } from "@/shared/ui/Charts";
+import { dateCourteFr } from "@/features/matchs/lib/matchs-equipe";
 
 const TON = { atout: "text-win", vigilance: "text-loss", info: "text-muted" } as const;
 const couleur = (n: number) => (n >= 80 ? "rgb(var(--win))" : n >= 60 ? "rgb(var(--amber))" : "rgb(var(--danger))");
@@ -32,18 +33,18 @@ export function DernierPlanRealise({ equipeId }: { equipeId: string }) {
   return (
     <section className="panel p-5" aria-labelledby="dernier-plan-realise">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 id="dernier-plan-realise" className="h-section flex items-center gap-2"><ClipboardCheck size={11} className="text-accent" />Dernier plan, contre réalisé</h2>
-        <span className="text-[11px] text-faint">{m.date ?? ""}</span>
+        <h2 id="dernier-plan-realise" className="titre-bloc flex items-center gap-2">Dernier plan, contre réalisé</h2>
+        <span className="text-[13px] text-muted">{dateCourteFr(m.date)}</span>
       </div>
       <div className="flex items-center gap-4">
         {c.adequation !== null && <DonutStat value={c.adequation} size={64} stroke={7} color={couleur(c.adequation)} label="%" />}
         <div className="min-w-0 text-xs text-muted">
-          <div className="truncate text-sm font-semibold text-ink">{m.domicile ? "vs" : "@"} {adversaire?.nom ?? "adversaire"} · {m.buts}-{m.butsAdversaire}</div>
+          <div className="truncate text-sm font-semibold text-ink">{m.domicile ? "contre" : "chez"} {adversaire?.nom ?? "adversaire"} · {m.buts}-{m.butsAdversaire}</div>
           {c.adequation !== null && <div>{c.titulairesConformes} / {c.titulairesPrevus} titulaires comme prévu</div>}
         </div>
       </div>
       {c.observations.length > 0 && (
-        <ul className="mt-3 space-y-1 text-xs">
+        <ul className="mt-3 space-y-1.5 text-sm">
           {c.observations.slice(0, 2).map((o) => (
             <li key={o.titre} className={TON[o.ton]}><b className="font-semibold">{o.titre}.</b> <span className="text-muted">{o.detail}</span></li>
           ))}

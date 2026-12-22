@@ -7,7 +7,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Database } from "lucide-react";
 
 import { TabBar } from "@/shared/ui/TabBar";
 
@@ -30,7 +29,7 @@ const TRANCHES = ["0-15", "16-30", "31-45", "46-60", "61-75", "76-90+"];
 const LIEUX: [Lieu, string][] = [["tous", "Saison complète"], ["domicile", "Domicile"], ["exterieur", "Extérieur"]];
 
 function Bloc({ titre, children, testid }: { titre: string; children: React.ReactNode; testid?: string }) {
-  return <section aria-label={titre} className="panel space-y-3 p-5" data-testid={testid}><h3 className="h-section">{titre}</h3>{children}</section>;
+  return <section aria-label={titre} className="panel space-y-3 p-5" data-testid={testid}><h3 className="titre-bloc">{titre}</h3>{children}</section>;
 }
 
 /** Un tableau « pour / contre » : le libelle, ce que fait mon equipe, ce que fait l'adversaire contre elle. */
@@ -50,10 +49,10 @@ const paire = (p: PourContre) => ({ pour: String(p.pour), contre: String(p.contr
 
 function Tuile({ libelle, valeur, detail }: { libelle: string; valeur: string | number; detail?: string }) {
   return (
-    <div className="panel-inset px-3 py-2.5 text-center">
-      <div className="text-[11px] text-muted">{libelle}</div>
-      <div className="font-display text-[22px] font-bold leading-tight tabular-nums text-ink">{valeur}</div>
-      {detail && <div className="text-[11px] text-faint">{detail}</div>}
+    <div className="min-w-0 border-t border-line pt-2.5">
+      <div className="text-sm text-muted">{libelle}</div>
+      <div className="font-display text-[26px] font-bold leading-tight tabular-nums text-ink">{valeur}</div>
+      {detail && <div className="text-[13px] leading-snug text-muted">{detail}</div>}
     </div>
   );
 }
@@ -76,7 +75,7 @@ export function DataHubPanel({ clubId, equipeId, saisonId }: { clubId: string; e
   return (
     <div className="space-y-4" data-testid="data-hub">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="h-section flex items-center gap-2"><Database size={11} className="text-accent" aria-hidden />Data Hub</h2>
+        <h2 className="titre-bloc flex items-center gap-2">Data Hub</h2>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtres du Data Hub">
           {LIEUX.map(([id, libelle]) => (
             <button key={id} type="button" aria-pressed={lieu === id} onClick={() => setLieu(id)}

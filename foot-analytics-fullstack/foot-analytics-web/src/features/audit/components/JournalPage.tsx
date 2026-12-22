@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ChevronLeft, ChevronRight, ScrollText } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { api, messageApi } from "@/shared/lib/api";
 import { AdminOnglets } from "@/shared/ui/AdminOnglets";
@@ -58,7 +58,6 @@ export default function JournalPage() {
   return (
     <div className="space-y-6 fade-up">
       <header>
-        <div className="h-section flex items-center gap-2"><ScrollText size={11} className="text-accent"/>Administration</div>
         <h1 className="font-display text-2xl font-bold text-ink">Journal d'audit</h1>
         <p className="mt-1 max-w-2xl text-xs text-muted">
           Connexions, gestion des comptes, données médicales, exports et fiches de joueurs d'autres clubs. Les traces ne
@@ -87,7 +86,7 @@ export default function JournalPage() {
       <section className="panel p-5 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <label className="block w-full max-w-xs">
-            <span className="text-[11px] uppercase tracking-wider text-faint">Afficher</span>
+            <span className="text-sm text-muted">Afficher</span>
             <Select
               ariaLabel="Catégorie d'événements"
               valeur={categorie}

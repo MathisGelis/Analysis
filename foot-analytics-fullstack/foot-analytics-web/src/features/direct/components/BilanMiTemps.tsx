@@ -14,7 +14,7 @@ import type { BilanMiTemps as Bilan, PisteMiTemps } from "../lib/bilan-types";
 import { joueurLibelle } from "../lib/actions";
 
 const nb = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(2));
-const TON: Record<PisteMiTemps["ton"], string> = { bon: "border-win", alerte: "border-danger", neutre: "border-sky" };
+const TON: Record<PisteMiTemps["ton"], string> = { bon: "text-win", alerte: "text-loss", neutre: "text-ink" };
 
 export function BilanMiTemps({ matchId, nomNous, nomEux }: { matchId: string; nomNous: string; nomEux: string }) {
   const [bilan, setBilan] = useState<Bilan | null>(null);
@@ -58,12 +58,12 @@ export function BilanMiTemps({ matchId, nomNous, nomEux }: { matchId: string; no
           </ul>
         </div>
       )}
-      <div className="space-y-2">
-        <h3 className="h-section">Pour la seconde période</h3>
+      <div>
+        <h3 className="mb-1 text-sm font-semibold text-ink">Pour la seconde période</h3>
         {bilan.pistes.length === 0 && <p className="text-sm text-muted">Rien de marquant ne ressort de la première période.</p>}
         {bilan.pistes.map((p) => (
-          <div key={p.titre} className={`panel-inset border-l-2 p-3 ${TON[p.ton]}`}>
-            <div className="text-sm font-semibold text-ink">{p.titre}</div>
+          <div key={p.titre} className="border-t border-line py-2.5">
+            <div className={`text-sm font-semibold ${TON[p.ton]}`}>{p.titre}</div>
             <div className="text-[13px] text-muted">{p.detail}</div>
             {p.piste && <div className="mt-1 text-[13px] text-ink">→ {p.piste}</div>}
           </div>

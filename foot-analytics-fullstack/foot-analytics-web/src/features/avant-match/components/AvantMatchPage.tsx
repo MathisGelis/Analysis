@@ -15,7 +15,7 @@ import { useOwnEquipe } from "@/features/equipes/lib/own-equipe-context";
 import { Modal } from "@/shared/ui/Modal";
 import { Spinner } from "@/shared/ui/Spinner";
 import type { EtatDirect, JoueurDirect } from "@/features/direct/lib/direct-types";
-import { FORMATION_DEFAUT, formationsProposees, MAX_REMPLACANTS, NB_TITULAIRES } from "@/features/tactique/lib/composition";
+import { FORMATION_DEFAUT, formationsProposees, MAX_REMPLACANTS } from "@/features/tactique/lib/composition";
 
 import { lireSaisie, numeroEffectif, numerosAEnvoyer, numerosOk, verifierNumeros, type Choisis } from "../lib/numeros";
 import { affecter, basculerBanc, nbTitulaires, onzeComplet, postesDeFormation } from "../lib/terrain-avant";
@@ -216,7 +216,7 @@ export default function AvantMatchPage({ matchId, force = false }: { matchId: st
           </div>
 
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 pt-1">
-            <h2 className="h-section">Groupe : {joueurs.length} joueur{joueurs.length > 1 ? "s" : ""}</h2>
+            <h2 className="titre-bloc">Groupe : {joueurs.length} joueur{joueurs.length > 1 ? "s" : ""}</h2>
             <span className="text-xs text-muted">Banc {plan.remplacants.length}/{MAX_REMPLACANTS} · touche pour changer</span>
           </div>
           {joueurs.length === 0 ? (

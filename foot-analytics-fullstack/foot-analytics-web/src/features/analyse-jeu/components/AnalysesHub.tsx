@@ -25,10 +25,10 @@ function Bloc({ titre, aide, children, testid, titreVisible = true }: { titre: s
 
 function Tuile({ libelle, valeur, detail }: { libelle: string; valeur: string | number; detail?: string }) {
   return (
-    <div className="panel-inset p-3 text-center">
-      <div className="text-[11px] uppercase tracking-wide text-muted">{libelle}</div>
-      <div className="font-display text-2xl font-bold tabular-nums text-ink">{valeur}</div>
-      {detail && <div className="text-[11px] text-faint">{detail}</div>}
+    <div className="min-w-0 border-t border-line pt-2.5">
+      <div className="text-sm text-muted">{libelle}</div>
+      <div className="font-display text-[26px] leading-tight font-bold tabular-nums text-ink">{valeur}</div>
+      {detail && <div className="text-[13px] leading-snug text-muted">{detail}</div>}
     </div>
   );
 }

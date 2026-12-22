@@ -24,8 +24,8 @@ export default async function Medical() {
     return (
       <div className="space-y-6 fade-up">
         <header>
-          <div className="h-section">Médical</div>
           <h1 className="font-display text-2xl font-bold text-ink">Suivi de l&apos;effectif</h1>
+          <p className="mt-1 text-sm text-muted">Médical</p>
         </header>
         <section className="panel p-8 text-center">
           <div className="mb-2 text-sm text-muted">Aucune équipe sélectionnée.</div>
@@ -48,8 +48,8 @@ export default async function Medical() {
   return (
     <div className="space-y-6 fade-up">
       <header>
-        <div className="h-section">{passee ? "Médical · résumé de la saison" : "Médical & fatigue"}</div>
-        <h1 className="font-display text-2xl font-bold text-ink">{libelleEquipe}</h1>
+        <h1 className="font-display text-2xl font-bold text-ink">{passee ? "Médical, résumé de la saison" : "Médical et fatigue"}</h1>
+        <p className="mt-1 text-sm text-muted">{libelleEquipe}</p>
         {saison && (
           <div className="mt-1 flex items-center gap-1.5 text-xs text-muted" data-testid="medical-saison">
             <HeartPulse size={11} className="text-accent" aria-hidden />

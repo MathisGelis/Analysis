@@ -62,8 +62,8 @@ export function Bibliotheque({ exercices, referentiel, categorieInitiale = null 
     <div className="space-y-5 fade-up">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="h-section">Exemples fournis et exercices du club</div>
           <h1 className="font-display text-2xl font-bold text-ink">Entraînements</h1>
+          <p className="mt-1 text-sm text-muted">Exemples fournis et exercices du club</p>
         </div>
         <Link href="/entrainements/bibliotheque/nouveau" className="btn btn-primary"><Plus size={14} /> Nouvel exercice</Link>
       </header>
