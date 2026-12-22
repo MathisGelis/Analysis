@@ -92,7 +92,7 @@ export function CourbeApprentissage({ courbe, mesure, hauteur = 260 }: { courbe:
       <div ref={conteneur} className="relative">
         <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-labelledby={`${id}-t`} aria-describedby={`${id}-d`}
           onMouseMove={survolDe} onMouseLeave={() => setSurvol(null)}>
-          <title id={`${id}-t`}>{mesure === "onze" ? "Titulaires bien prédits" : "Postes exacts"} par semaine, IA et méthodes de référence</title>
+          <title id={`${id}-t`}>{`${mesure === "onze" ? "Titulaires bien prédits" : "Postes exacts"} par semaine, IA et méthodes de référence`}</title>
           <desc id={`${id}-d`}>
             {`${n} semaines. Moyenne de l'IA : ${pct(moyenneModele)}.`}
           </desc>

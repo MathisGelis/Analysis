@@ -344,7 +344,7 @@ export function TeamStats({ matchs, clubs, joueurs, ownClubId }:
 
   return (
     <>
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <section className="panel grid grid-cols-2 gap-px overflow-hidden bg-line! lg:grid-cols-4">
         <KpiCard label="Meilleure attaque" club={meilleureAttaque} val={`${meilleureAttaque.bp} buts`}/>
         <KpiCard label="Meilleure défense" club={meilleureDefense} val={`${meilleureDefense.bc} encaissés`}/>
         <KpiCard label="Meilleur à domicile" club={meilleureDom} val={`${meilleureDom.domV}V`}/>
@@ -404,13 +404,13 @@ export function TeamStats({ matchs, clubs, joueurs, ownClubId }:
 
 function KpiCard({ label, club, val }: { label: string; club: TeamRow; val: string }) {
   return (
-    <div className="stat-tile">
-      <div className="stat-label">{label}</div>
+    <div className="min-w-0 bg-panel px-4 py-4">
+      <div className="text-sm text-muted">{label}</div>
       <Link href={`/club/${club.clubId}`} className="flex items-center gap-2 mt-2 hover:text-accent">
         <ClubBadge clubId={club.clubId} size={28}/>
         <div className="min-w-0 flex-1">
-          <div className="font-display font-bold text-ink truncate text-sm">{club.clubNom}</div>
-          <div className="text-[11px] text-accent">{val}</div>
+          <div className="font-display font-bold text-ink truncate text-base">{club.clubNom}</div>
+          <div className="text-[13px] text-muted">{val}</div>
         </div>
       </Link>
     </div>

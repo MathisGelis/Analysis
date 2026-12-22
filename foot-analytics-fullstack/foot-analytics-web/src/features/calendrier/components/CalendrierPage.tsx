@@ -42,6 +42,8 @@ import { CalendrierFffPanneau } from "./CalendrierFffPanneau";
 import { AvertissementSante } from "@/shared/ui/AvertissementSante";
 import { libelleJournee } from "@/features/matchs/lib/matchs-equipe";
 
+/** "Janv.", "Déc.", mais "Mars" et "Août" en entier. */
+const abrege = (mois: string) => (mois.length <= 5 ? mois : `${mois.slice(0, /^(Déc|Oct|Nov)/.test(mois) ? 3 : 4)}.`);
 const JOURS_FR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const MOIS_FR = [
   "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
@@ -198,6 +200,8 @@ function CalendrierContent() {
     }
     return { mois: jours, debutColonne: dowFR(startOfMonth(cursor)) + 1 };
   }, [cursor]);
+  /** Premiere colonne libre apres le dernier jour (8 : la derniere semaine est complete). */
+  const finColonne = ((debutColonne - 1 + mois.length - 1) % 7) + 2;
 
   const todayIso = isoDate(new Date());
 
@@ -279,13 +283,13 @@ function CalendrierContent() {
         </div>
         <div className="flex gap-2 flex-wrap">
           <button className="btn" onClick={() => setCursor((d) => addMonths(d, -1))}>
-            <ChevronLeft size={14}/> {MOIS_FR[addMonths(cursor, -1).getMonth()].slice(0, 4)}.
+            <ChevronLeft size={14}/> {abrege(MOIS_FR[addMonths(cursor, -1).getMonth()])}
           </button>
           <button className="btn" onClick={() => setCursor(startOfMonth(new Date()))}>
             Aujourd'hui
           </button>
           <button className="btn" onClick={() => setCursor((d) => addMonths(d, 1))}>
-            {MOIS_FR[addMonths(cursor, 1).getMonth()].slice(0, 4)}. <ChevronRight size={14}/>
+            {abrege(MOIS_FR[addMonths(cursor, 1).getMonth()])} <ChevronRight size={14}/>
           </button>
           <button className="btn" onClick={() => setFffOpen(true)} disabled={lectureSeule || !monEquipe} data-testid="cal-fff-ouvrir"
             title={lectureSeule ? "Saison archivée : consultation seule" : "Importer les matchs depuis le calendrier FFF (myFFF)"}>
@@ -335,6 +339,8 @@ function CalendrierContent() {
           ))}
         </div>
         <div className="grid grid-cols-1 gap-px bg-line md:grid-cols-7">
+          {/* Hors du mois : une seule plage au fond de la page, avant le 1er puis apres le dernier jour. */}
+          {debutColonne > 1 && <div aria-hidden className="hidden bg-bg md:block" style={{ gridColumn: `1 / ${debutColonne}` }} />}
           {mois.map((slot, i) => {
             const iso = slot.iso;
             const isToday = iso === todayIso;
@@ -460,6 +466,7 @@ function CalendrierContent() {
               </div>
             );
           })}
+          {finColonne <= 7 && <div aria-hidden className="hidden bg-bg md:block" style={{ gridColumn: `${finColonne} / 8` }} />}
         </div>
       </section>
 

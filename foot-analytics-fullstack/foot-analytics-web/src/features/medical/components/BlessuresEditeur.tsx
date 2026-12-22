@@ -11,7 +11,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { AlertTriangle, Clock, Dumbbell, Pencil, Plus, Trash2 } from "lucide-react";
+import { Clock, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
 import { joursManques, blessureEnCours } from "@/features/medical/lib/blessures";

@@ -6,6 +6,7 @@
 
 import { pct, texteFauxPositifs, texteManques } from "@/features/ia/lib/ia-format";
 import type { ErreurFeuille, JoueurDifficile } from "@/features/ia/lib/ia-types";
+import { dateCourteFr, libelleJournee } from "@/features/matchs/lib/matchs-equipe";
 
 export function ErreursIa({ pires, difficiles }: { pires: ErreurFeuille[]; difficiles: JoueurDifficile[] }) {
   return (
@@ -13,12 +14,12 @@ export function ErreursIa({ pires, difficiles }: { pires: ErreurFeuille[]; diffi
       <section aria-label="Compositions les plus ratées">
         <h3 className="titre-bloc mb-2">Compositions les plus ratées</h3>
         {pires.length === 0 ? <p className="text-sm text-muted">Aucune erreur à signaler.</p> : (
-          <ol className="space-y-2">
+          <ol className="divide-y divide-line">
             {pires.slice(0, 8).map((e) => (
-              <li key={`${e.matchId}-${e.equipe}`} className="panel-inset p-3 text-sm" data-testid="pire-composition">
+              <li key={`${e.matchId}-${e.equipe}`} className="py-3 text-sm first:pt-0" data-testid="pire-composition">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <span className="font-semibold text-ink">{e.equipe} <span className="font-normal text-muted">{e.domicile ? "reçoit" : "se déplace chez"} {e.adversaire}</span></span>
-                  <span className="font-mono text-xs text-faint">{e.date}{e.journee ? ` · J${e.journee}` : ""}</span>
+                  <span className="font-mono text-xs text-faint">{dateCourteFr(e.date)}{e.journee ? ` · ${libelleJournee(e.journee)}` : ""}</span>
                 </div>
                 <p className="mt-1 text-xs text-muted">
                   <span className="font-semibold text-ink">{Math.round(e.onze * 11)} titulaires sur 11</span> bien prédits ({pct(e.onze, 0)}).
@@ -37,15 +38,15 @@ export function ErreursIa({ pires, difficiles }: { pires: ErreurFeuille[]; diffi
         <h3 className="titre-bloc mb-2">Joueurs difficiles à lire</h3>
         {difficiles.length === 0 ? <p className="text-sm text-muted">Pas assez de matchs pour isoler des joueurs difficiles à lire.</p> : (
           <>
-            <ul className="space-y-2">
+            <ul className="divide-y divide-line">
               {difficiles.map((j) => (
-                <li key={`${j.equipe}-${j.nom}`} className="panel-inset flex items-baseline justify-between gap-3 p-3 text-sm" data-testid="joueur-difficile">
+                <li key={`${j.equipe}-${j.nom}`} className="flex items-baseline justify-between gap-3 py-2.5 text-sm first:pt-0" data-testid="joueur-difficile">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-ink">{j.nom}</span>
                     <span className="block truncate text-xs text-faint">{j.equipe}</span>
                   </span>
                   <span className="shrink-0 text-right text-xs text-muted">
-                    <span className="block">annonce à {pct(j.probaMoyenne, 0)} en moyenne</span>
+                    <span className="block">annoncé à {pct(j.probaMoyenne, 0)} en moyenne</span>
                     <span className="block">titulaire {j.titularisations} fois sur {j.matchs}</span>
                   </span>
                 </li>

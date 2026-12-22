@@ -172,9 +172,7 @@ export function CorpsHumain({ blessures, height = 360 }: { blessures: Blessure[]
                 fill={enCours ? "rgb(var(--danger))" : "rgb(var(--muted))"}
                 stroke="rgb(var(--bg))" strokeWidth="0.4">
                 <title>
-                  {b.localisation ?? "?"}
-                  {b.dateDebut ? `, ${dateCourteFr(b.dateDebut)}` : ""}
-                  {b.statut ? ` (${b.statut})` : ""}
+                  {`${b.localisation ?? "?"}${b.dateDebut ? `, ${dateCourteFr(b.dateDebut)}` : ""}${b.statut ? ` (${b.statut})` : ""}`}
                 </title>
               </circle>
             </g>

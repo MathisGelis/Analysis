@@ -15,7 +15,7 @@ import { useOwnEquipe } from "@/features/equipes/lib/own-equipe-context";
 import { Modal } from "@/shared/ui/Modal";
 import { Spinner } from "@/shared/ui/Spinner";
 import type { EtatDirect, JoueurDirect } from "@/features/direct/lib/direct-types";
-import { FORMATION_DEFAUT, formationsProposees, MAX_REMPLACANTS, NB_TITULAIRES } from "@/features/tactique/lib/composition";
+import { FORMATION_DEFAUT, formationsProposees, MAX_REMPLACANTS } from "@/features/tactique/lib/composition";
 
 import { lireSaisie, numeroEffectif, numerosAEnvoyer, numerosOk, verifierNumeros, type Choisis } from "../lib/numeros";
 import { affecter, basculerBanc, nbTitulaires, onzeComplet, postesDeFormation } from "../lib/terrain-avant";

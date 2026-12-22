@@ -7,7 +7,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Database } from "lucide-react";
 
 import { TabBar } from "@/shared/ui/TabBar";
 
@@ -50,10 +49,10 @@ const paire = (p: PourContre) => ({ pour: String(p.pour), contre: String(p.contr
 
 function Tuile({ libelle, valeur, detail }: { libelle: string; valeur: string | number; detail?: string }) {
   return (
-    <div className="panel-inset px-3 py-2.5 text-center">
-      <div className="text-[11px] text-muted">{libelle}</div>
-      <div className="font-display text-[22px] font-bold leading-tight tabular-nums text-ink">{valeur}</div>
-      {detail && <div className="text-[11px] text-faint">{detail}</div>}
+    <div className="min-w-0 border-t border-line pt-2.5">
+      <div className="text-sm text-muted">{libelle}</div>
+      <div className="font-display text-[26px] font-bold leading-tight tabular-nums text-ink">{valeur}</div>
+      {detail && <div className="text-[13px] leading-snug text-muted">{detail}</div>}
     </div>
   );
 }

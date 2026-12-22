@@ -7,20 +7,6 @@ import Link from "next/link";
 
 import type { LigneJoueur, LigneRepartition, ResumeBlessures } from "../lib/resume-blessures";
 
-export function Kpi({ label, valeur, suffixe, note, ton = "neutre", testid }: {
-  label: string; valeur: string | number; suffixe?: string; note?: string; ton?: "neutre" | "danger" | "amber"; testid?: string;
-}) {
-  return (
-    <div className="stat-tile no-coupure" data-testid={testid}>
-      <div className="stat-label">{label}</div>
-      <div className={`stat-value mt-2 text-[28px]! ${ton === "danger" ? "!text-danger" : ton === "amber" ? "!text-amber" : ""}`}>
-        {valeur}{suffixe && <span className="ml-1 text-xs font-medium text-muted">{suffixe}</span>}
-      </div>
-      {note && <div className="mt-1.5 text-xs text-muted">{note}</div>}
-    </div>
-  );
-}
-
 /** Barres horizontales : une ligne par valeur, longueur proportionnelle au nombre de blessures. */
 export function RepartitionBarres({ lignes, vide }: { lignes: LigneRepartition[]; vide: string }) {
   if (lignes.length === 0) return <p className="text-sm text-muted">{vide}</p>;

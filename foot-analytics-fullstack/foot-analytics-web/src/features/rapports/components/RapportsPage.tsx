@@ -8,14 +8,14 @@
 // scouting dates dans la saison. Sur une saison passee, le pre-match n'est plus propose (il n'y a pas de match a preparer).
 
 import Link from "next/link";
-import { CalendarClock, FileText, Info, Target, TrendingUp } from "lucide-react";
+import { Info } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
 import { getOwnClubIdServer } from "@/features/equipes/lib/own-club";
 import { getOwnSaisonIdServer } from "@/features/equipes/lib/own-equipe";
 import { resolveEquipePropre } from "@/features/equipes/lib/resolve-equipe-propre";
 import { clubsDeLaSaison, clubsDuChampionnat } from "@/features/clubs/lib/clubs-saison";
-import { prochainMatch, resultatsDeLEquipe } from "@/features/matchs/lib/matchs-equipe";
+import { prochainMatch, resultatsDeLEquipe, dateCourteFr, dateLongueFr, libelleJournee } from "@/features/matchs/lib/matchs-equipe";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { DynamiquePoule } from "@/features/analyse/components/DynamiquePoule";
 import { MiniDynamique } from "@/features/analyse/components/MiniDynamique";
@@ -83,38 +83,31 @@ export default async function Rapports() {
 
       {/* Prochain match : le pre-match, en un clic */}
       {prematchOuvert && (
-        <section className="panel relative overflow-hidden p-5" data-testid="prochain-match">
-          <div className="deco-wash pointer-events-none absolute inset-0 bg-linear-to-br from-accentstrong/[0.12] via-transparent to-accent2/[0.06]" />
-          <div className="relative flex flex-wrap items-center gap-4">
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent/10 text-accent"><Target size={20} aria-hidden /></div>
-            <div className="min-w-0 flex-1">
-              <div className="h-section flex items-center gap-1.5"><CalendarClock size={11} aria-hidden /> Prochain match</div>
-              {prochain && prochainAdvId ? (
-                <div className="mt-1 flex items-center gap-2.5">
-                  <ClubBadge clubId={prochainAdvId} size={28} />
-                  <div className="min-w-0">
-                    <div className="truncate font-display text-lg font-bold text-ink">{clubs.find((c) => c.id === prochainAdvId)?.nom ?? "Adversaire"}</div>
-                    <div className="text-xs text-muted">
-                      {prochain.journee ? `Journée ${String(prochain.journee).replace(/\D/g, "") || prochain.journee}` : "Prochain match"}
-                      {prochain.date ? ` · ${prochain.date}` : ""}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <p className="mt-1 text-sm text-muted">Aucun match programmé : ouvrez le pré-match d'un adversaire dans la liste ci-dessous pour préparer la rencontre.</p>
-              )}
-            </div>
-            {prochain && prochainAdvId && (
+        <section className="panel flex flex-wrap items-center gap-x-5 gap-y-4 p-5" data-testid="prochain-match" aria-label="Prochain match">
+          {prochain && prochainAdvId ? (
+            <>
+              <ClubBadge clubId={prochainAdvId} size={48} />
+              <div className="min-w-0 flex-1">
+                <h2 className="truncate font-display text-xl font-bold text-ink">{clubs.find((c) => c.id === prochainAdvId)?.nom ?? "Adversaire"}</h2>
+                <p className="mt-0.5 text-sm text-muted">
+                  Prochain match{prochain.journee ? `, ${libelleJournee(prochain.journee)}` : ""}{prochain.date ? `, ${dateLongueFr(prochain.date)}` : ""}
+                </p>
+              </div>
               <Link href={`/rapports/prematch/${prochainAdvId}?matchId=${prochain.id}`} className="btn btn-primary text-sm">Rapport pré-match</Link>
-            )}
-          </div>
+            </>
+          ) : (
+            <div>
+              <h2 className="titre-bloc">Prochain match</h2>
+              <p className="mt-1 text-sm text-muted">Aucun match programmé : ouvrez le pré-match d'un adversaire dans la liste ci-dessous pour préparer la rencontre.</p>
+            </div>
+          )}
         </section>
       )}
 
       {/* Les dossiers : un par club */}
       <section className="panel p-5" aria-label="Dossiers des clubs" data-testid="dossiers-clubs">
         {monClub && (
-          <ul className="mb-5">
+          <ul className="mb-5 border-b border-line pb-2">
             <LigneClub club={monClub} moi onglets={ongletsDuDossier(monClub.id, { monClub: true, prematchOuvert })} dynamique={dynamiqueDe.get(monClub.id)} scouting={null} />
           </ul>
         )}
@@ -129,8 +122,8 @@ export default async function Rapports() {
       {poule && poule.equipes.length > 0 && (
         <section className="panel p-5">
           <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="titre-bloc flex items-center gap-2">Dynamique de la poule</h2>
-            <span className="text-[11px] text-faint">
+            <h2 className="titre-bloc">Dynamique de la poule</h2>
+            <span className="text-sm text-muted">
               {[poule.competition, poule.poule ? `poule ${poule.poule}` : null, saison ? saison.nom : null].filter(Boolean).join(" · ")}
             </span>
           </div>
@@ -145,8 +138,8 @@ function Groupe({ titre, n, children }: { titre: string; n: number; children: Re
   if (n === 0) return null;
   return (
     <div className="mb-5 last:mb-0">
-      <h2 className="titre-bloc mb-2">{titre} ({n})</h2>
-      <ul className="space-y-2">{children}</ul>
+      <h2 className="titre-bloc mb-1">{titre} <span className="font-normal text-muted">({n})</span></h2>
+      <ul className="divide-y divide-line">{children}</ul>
     </div>
   );
 }
@@ -158,16 +151,16 @@ function LigneClub({
   dynamique?: Parameters<typeof MiniDynamique>[0]["equipe"]; scouting: { date: string | null; dispositif: string | null } | null;
 }) {
   return (
-    <li className={`panel-inset flex flex-wrap items-center gap-x-4 gap-y-2 p-3 ${moi ? "border-l-2 border-accent" : ""}`} data-testid={`dossier-${club.id}`}>
-      <ClubBadge clubId={club.id} size={34} />
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2.5 py-3.5" data-testid={`dossier-${club.id}`}>
+      <ClubBadge clubId={club.id} size={36} />
       <div className="min-w-0 flex-1 basis-48">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="truncate font-display text-sm font-bold text-ink">{club.nom}</span>
+          <span className="truncate font-display text-lg font-bold leading-6 text-ink">{club.nom}</span>
           {moi && <span className="badge badge-accent text-[10px]!">Mon équipe</span>}
           {prochain && <span className="badge badge-accent text-[10px]!">Prochain match</span>}
-          {scouting && <span className="badge badge-amber text-[10px]!" title={scouting.date ? `Rapport de scouting du ${scouting.date}` : "Rapport de scouting"}><FileText size={9} aria-hidden /> Scouting</span>}
+          {scouting && <span className="badge badge-amber text-[10px]!" title={scouting.date ? `Rapport de scouting du ${dateCourteFr(scouting.date)}` : "Rapport de scouting"}>Scouting</span>}
         </div>
-        {scouting?.dispositif && <div className="mt-0.5 text-[11px] text-muted">Dispositif attendu : <span className="font-semibold text-accent">{scouting.dispositif}</span></div>}
+        {scouting?.dispositif && <div className="mt-0.5 text-[13px] text-muted">Dispositif attendu : <span className="font-semibold text-ink">{scouting.dispositif}</span></div>}
         {dynamique && <MiniDynamique equipe={dynamique} />}
       </div>
       <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={`Documents de ${club.nom}`}>

@@ -8,7 +8,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Crosshair } from "lucide-react";
 
 import { api, messageApi } from "@/shared/lib/api";
 import { BarsChart } from "@/shared/ui/Charts";
@@ -103,9 +102,9 @@ const pctTexte = (n: number | null) => (n === null ? "–" : `${n} %`);
 
 function Kpi({ libelle, pour, contre }: { libelle: string; pour: string; contre: string }) {
   return (
-    <div className="panel-inset p-3 text-center">
-      <div className="text-[11px] uppercase tracking-wide text-muted">{libelle}</div>
-      <div className="mt-1 flex items-baseline justify-center gap-2 font-display">
+    <div className="min-w-0 border-t border-line pt-2.5">
+      <div className="text-sm text-muted">{libelle}</div>
+      <div className="mt-1 flex items-baseline gap-2 font-display">
         <span className="text-2xl font-bold text-accent" aria-label={`Pour nous : ${pour}`}>{pour}</span>
         <span className="text-muted" aria-hidden>·</span>
         <span className="text-2xl font-bold text-sky" aria-label={`Pour l'adversaire : ${contre}`}>{contre}</span>

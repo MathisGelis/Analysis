@@ -8,7 +8,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, Scale, Search, Trash2 } from "lucide-react";
+import { Download, Search, Trash2 } from "lucide-react";
 
 import { api, messageApi } from "@/shared/lib/api";
 import { useFeedback } from "@/shared/lib/feedback-context";
@@ -131,7 +131,7 @@ export default function DroitsPage() {
 
         <form onSubmit={chercher} className="flex flex-wrap items-end gap-2">
           <label className="relative min-w-[220px] flex-1">
-            <span className="mb-1 block text-[11px] uppercase tracking-wider text-faint">{type === "joueurs" ? "Nom, prénom ou licence" : "Nom ou identifiant"}</span>
+            <span className="mb-1 block text-sm text-muted">{type === "joueurs" ? "Nom, prénom ou licence" : "Nom ou identifiant"}</span>
             <Search size={14} className="pointer-events-none absolute bottom-3 left-3 text-faint" aria-hidden />
             <input value={q} onChange={(e) => setQ(e.target.value)} className="inp w-full !pl-8" minLength={2} required />
           </label>
@@ -159,7 +159,7 @@ export default function DroitsPage() {
         <section className="panel space-y-4 p-5" aria-label="Actions" data-testid="droits-actions">
           <h2 className="font-display text-base font-bold text-ink">{nomPersonne(choisie)}</h2>
           <div>
-            <div className="text-[11px] uppercase tracking-wider text-faint">Ce qu&apos;un effacement toucherait</div>
+            <div className="text-sm text-muted">Ce qu&apos;un effacement toucherait</div>
             {!apercu ? <p className="mt-1 text-sm text-muted">Chargement…</p> : lignes.length === 0 ? (
               <p className="mt-1 text-sm text-muted" data-testid="droits-rien">Rien à effacer : cette personne n&apos;a plus de donnée.</p>
             ) : (

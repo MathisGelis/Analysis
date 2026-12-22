@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Brain, CalendarClock, CircleCheck, Play, Power, Square, Trash2 } from "lucide-react";
+import { Brain, CircleCheck, Play, Power, Square, Trash2 } from "lucide-react";
 
 import { useUtilisateur } from "@/features/auth/lib/session-context";
 import { api, messageApi } from "@/shared/lib/api";
@@ -133,7 +133,7 @@ export default function IaPage() {
     try {
       const planning = await api.iaDefinirPlanning(actif);
       setEtat((e) => (e ? { ...e, planning } : e));
-      notifier.succes(actif ? "Reentrainement automatique activé." : "Reentrainement automatique suspendu.");
+      notifier.succes(actif ? "Réentraînement automatique activé." : "Réentraînement automatique suspendu.");
     } catch (e) { notifier.erreur(`Changement impossible : ${messageApi(e)}`); }
   }
 
@@ -201,14 +201,14 @@ export default function IaPage() {
             </div>
           </section>
 
-          <section className="panel p-5" aria-label="Reentrainement automatique" data-testid="planning-ia">
+          <section className="panel p-5" aria-label="Réentraînement automatique" data-testid="planning-ia">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <h2 className="titre-bloc flex items-center gap-2">Reentrainement automatique</h2>
+                <h2 className="titre-bloc">Réentraînement automatique</h2>
                 <p className="mt-2 text-sm text-ink">
                   {etat.planning.actif
-                    ? <>Actif : l'IA se reentraine {texteFrequence(etat.planning)}. Prochain passage : <strong>{datePassage(etat.planning.prochain)}</strong>.</>
-                    : "Suspendu : l'IA ne se reentraine que quand vous lancez un entraînement."}
+                    ? <>Actif : l'IA se réentraîne {texteFrequence(etat.planning)}. Prochain passage : <strong>{datePassage(etat.planning.prochain)}</strong>.</>
+                    : "Suspendu : l'IA ne se réentraîne que quand vous lancez un entraînement."}
                 </p>
                 <p className="mt-1 max-w-3xl text-xs text-muted">
                   Le nouveau modèle ne remplace le modèle actif que s'il fait au moins aussi bien, sur les semaines que l'actif n'avait pas encore vues.
@@ -298,7 +298,7 @@ export default function IaPage() {
                   <tbody>
                     {liste.map((e) => (
                       <tr key={e.id} className={detail?.id === e.id ? "is-mine" : ""}>
-                        <td className="whitespace-nowrap text-sm">{dateHeure(e.creeLe)}{e.declencheur === "auto" && <span className="badge ml-2 text-[10px]" title="Reentrainement automatique">Auto</span>}</td>
+                        <td className="whitespace-nowrap text-sm">{dateHeure(e.creeLe)}{e.declencheur === "auto" && <span className="badge ml-2 text-[10px]" title="Réentraînement automatique">Auto</span>}</td>
                         <td><span className={`badge text-[10px] ${BADGE[e.statut]}`}>{LIBELLE_STATUT[e.statut]}</span></td>
                         <td className="text-sm max-sm:hidden">{e.modele ? <>{e.modele.nom}{e.modele.actif && <span className="badge badge-accent ml-2 text-[10px]">Actif</span>}</> : <span className="text-faint">—</span>}</td>
                         <td className="text-sm">

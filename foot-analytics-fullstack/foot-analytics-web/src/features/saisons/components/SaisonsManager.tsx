@@ -7,7 +7,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Calendar, Check, Plus, Star } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
 import { useUtilisateur } from "@/features/auth/lib/session-context";
@@ -166,7 +166,6 @@ export function SaisonsManager({ saisons, equipes, clubs, fusionsEnAttente = [] 
               {saisons.map((s) => (
                 <tr key={s.id} className={s.actif ? "is-mine" : ""}>
                   <td className="font-display font-bold whitespace-nowrap">
-                    {s.actif && <Star size={11} className="inline text-accent mr-1.5"/>}
                     {s.nom}
                   </td>
                   <td>
@@ -205,33 +204,33 @@ export function SaisonsManager({ saisons, equipes, clubs, fusionsEnAttente = [] 
       {saisons.length > 0 && (
         <div className="panel p-5">
           <h2 className="titre-bloc mb-3">Équipes par saison</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="divide-y divide-line">
             {saisons.map((s) => {
               const equ = equipesParSaison(s.id);
               return (
-                <div key={s.id} className="panel-inset p-3">
-                  <div className="font-display font-bold mb-2">
-                    {s.nom} {s.actif && <Star size={10} className="inline text-accent"/>}
+                <div key={s.id} className="py-4 first:pt-0 last:pb-0">
+                  <div className="mb-2 font-display text-lg font-bold text-ink">
+                    {s.nom}{s.actif && <span className="ml-2 font-sans text-sm font-normal text-muted">saison active</span>}
                   </div>
                   {equ.length === 0 ? (
                     <p className="text-xs text-faint">Aucune équipe rattachée.</p>
                   ) : (
-                    <div className="space-y-3 max-h-[28rem] overflow-y-auto pr-1">
+                    <div className="space-y-4 max-h-[28rem] overflow-y-auto pr-1">
                       {/* Par championnat : "Seniors D2 · Poule C (12 equipes)" puis les clubs. */}
                       {grouperParChampionnat(equ, nomClub).map((g) => (
                         <div key={g.cle}>
-                          <div className="text-[11px] font-semibold text-ink flex items-baseline gap-2">
+                          <div className="flex items-baseline gap-2 text-sm font-semibold text-ink">
                             {g.libelle}{g.poule ? ` · Poule ${g.poule}` : ""}
                             <span className="text-faint font-normal">
                               {g.equipes.length} équipe{g.equipes.length > 1 ? "s" : ""}
                             </span>
                           </div>
-                          <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                          <ul className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1.5">
                             {g.equipes.map((e) => (
                               <li key={e.id}
-                                className="badge flex items-center gap-1.5"
+                                className="flex items-center gap-1.5 text-[13px] text-muted"
                                 title={`${e.clubNom} · ${e.nom}`}>
-                                <ClubBadge clubId={e.clubId} size={14}/>
+                                <ClubBadge clubId={e.clubId} size={18}/>
                                 {e.clubNom}
                               </li>
                             ))}

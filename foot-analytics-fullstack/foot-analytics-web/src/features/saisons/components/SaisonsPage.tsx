@@ -19,7 +19,7 @@ export default async function SaisonsPage() {
         <p className="mt-1 text-sm text-muted">Gestion multi-saisons</p>
         <p className="text-sm text-muted mt-1">
           La saison "active" est celle utilisée par défaut à l'import et
-          dans les vues. Une seule peut être active a un instant donne.
+          dans les vues. Une seule peut être active à un instant donné.
         </p>
       </header>
 

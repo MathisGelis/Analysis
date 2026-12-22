@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ChevronLeft, ChevronRight, ScrollText } from "lucide-react";
+import { AlertTriangle, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { api, messageApi } from "@/shared/lib/api";
 import { AdminOnglets } from "@/shared/ui/AdminOnglets";
@@ -86,7 +86,7 @@ export default function JournalPage() {
       <section className="panel p-5 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <label className="block w-full max-w-xs">
-            <span className="text-[11px] uppercase tracking-wider text-faint">Afficher</span>
+            <span className="text-sm text-muted">Afficher</span>
             <Select
               ariaLabel="Catégorie d'événements"
               valeur={categorie}

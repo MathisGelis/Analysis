@@ -17,6 +17,8 @@ import { decimal } from "@/features/analyse/lib/tendances-format";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { ClubNom } from "@/features/clubs/components/ClubNom";
 import { LienRetour } from "@/features/shell/components/LienRetour";
+import { dateCourteFr } from "@/features/matchs/lib/matchs-equipe";
+import { BandeChiffres } from "@/shared/ui/BandeChiffres";
 
 export default async function CoachDetail({
   params, searchParams,
@@ -48,14 +50,13 @@ export default async function CoachDetail({
         </nav>
       </div>
 
-      <header className="panel grid grid-cols-12 gap-5 p-6">
-        <div className="col-span-12 flex items-center gap-4 lg:col-span-5">
+      <header className="flex items-center gap-4">
           {fiche.clubActuelId
             ? <ClubBadge clubId={fiche.clubActuelId} size={64} />
             : <div className="grid h-16 w-16 place-items-center rounded-2xl border border-line bg-panel2"><Users size={24} className="text-accent" aria-hidden /></div>}
           <div className="min-w-0">
-            <div className="text-xs uppercase tracking-[0.18em] text-faint">{fiche.fonctionPrincipale ?? "Staff"}</div>
             <h1 className="font-display text-3xl font-bold leading-tight text-ink">{nomComplet}</h1>
+            <p className="mt-1 text-sm text-muted">{fiche.fonctionPrincipale ?? "Staff"}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
               {fiche.clubActuelId && (
                 <Link href={`/club/${fiche.clubActuelId}`} className="badge hover:border-accent/40 hover:text-accent">
@@ -66,14 +67,14 @@ export default async function CoachDetail({
               {fiche.fonctions.map((f) => <span key={f.code} className="badge" title={`${f.matchs} match${f.matchs > 1 ? "s" : ""}`}>{f.libelle}</span>)}
             </div>
           </div>
-        </div>
-        <div className="col-span-12 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:col-span-7">
-          <Tuile label="Matchs" valeur={String(bilan.matchs)} note={portee === "saison" ? `${carriere} en carrière` : "en carrière"} />
-          <Tuile label="V - N - D" valeur={<><span className="text-win">{bilan.v}</span><span className="text-faint"> - </span><span className="text-draw">{bilan.n}</span><span className="text-faint"> - </span><span className="text-loss">{bilan.d}</span></>} note={`${bilan.pctV} % de victoires`} />
-          <Tuile label="Points / match" valeur={bilan.matchs ? decimal(bilan.ppm, 2) : "—"} note={`${bilan.pts} points`} />
-          <Tuile label="Buts" valeur={`${bilan.bp} - ${bilan.bc}`} note="marqués - encaissés" />
-        </div>
       </header>
+
+      <BandeChiffres aria-label="Bilan" chiffres={[
+        { label: "Matchs", valeur: bilan.matchs, note: portee === "saison" ? `${carriere} en carrière` : "en carrière" },
+        { label: "Victoires, nuls, défaites", valeur: `${bilan.v}-${bilan.n}-${bilan.d}`, note: `${bilan.pctV} % de victoires` },
+        { label: "Points par match", valeur: bilan.matchs ? decimal(bilan.ppm, 2) : "–", note: `${bilan.pts} points` },
+        { label: "Buts", valeur: `${bilan.bp}-${bilan.bc}`, note: "marqués, encaissés" },
+      ]} />
 
       {bilan.matchs === 0 && (
         <section className="panel p-5 text-sm text-muted">
@@ -117,15 +118,15 @@ export default async function CoachDetail({
         {fiche.parcours.length > 0 && (
           <section className="panel p-5 lg:col-span-5" aria-labelledby="parcours">
             <h2 id="parcours" className="titre-bloc mb-3">Parcours</h2>
-            <ol className="space-y-2">
+            <ol className="divide-y divide-line">
               {fiche.parcours.map((p, i) => (
-                <li key={p.clubId} className="panel-inset flex items-center gap-3 px-3 py-2.5">
+                <li key={p.clubId} className="flex items-center gap-3 py-2.5 first:pt-0">
                   <ClubBadge clubId={p.clubId} size={28} />
                   <div className="min-w-0 flex-1">
                     <Link href={`/club/${p.clubId}`} className="block truncate text-sm font-semibold text-ink hover:text-accent"><ClubNom clubId={p.clubId} /></Link>
                     <div className="text-[11px] text-muted">
                       {p.matchs} match{p.matchs > 1 ? "s" : ""}
-                      {p.premierMatch && p.dernierMatch && (p.premierMatch === p.dernierMatch ? ` · ${p.premierMatch}` : ` · ${p.premierMatch} → ${p.dernierMatch}`)}
+                      {p.premierMatch && p.dernierMatch && (p.premierMatch === p.dernierMatch ? ` · ${dateCourteFr(p.premierMatch)}` : ` · ${dateCourteFr(p.premierMatch)} → ${dateCourteFr(p.dernierMatch)}`)}
                     </div>
                   </div>
                   {i === 0 && <span className="badge badge-accent text-[10px]">Actuel</span>}
@@ -150,8 +151,8 @@ export default async function CoachDetail({
                 <li key={m.matchId}>
                   <Link href={`/matchs/${m.matchId}`} className="flex items-center gap-3 py-2 text-sm hover:bg-line/30">
                     <span className={`pill-${m.issue.toLowerCase() as "v" | "n" | "d"}`}>{m.issue}</span>
-                    <span className="w-16 shrink-0 text-xs tabular-nums text-faint">{m.date ?? "—"}</span>
-                    <span className="min-w-0 flex-1 truncate text-ink">{m.domicile ? "vs" : "@"} <ClubNom clubId={m.adversaireId} /></span>
+                    <span className="w-24 shrink-0 text-[13px] tabular-nums text-muted">{dateCourteFr(m.date)}</span>
+                    <span className="min-w-0 flex-1 truncate text-ink">{m.domicile ? "contre" : "chez"} <ClubNom clubId={m.adversaireId} /></span>
                     <span className="font-semibold tabular-nums text-ink">{m.bp}-{m.bc}</span>
                     <ArrowRight size={12} className="text-faint" aria-hidden />
                   </Link>
@@ -161,16 +162,6 @@ export default async function CoachDetail({
           </section>
         )}
       </div>
-    </div>
-  );
-}
-
-function Tuile({ label, valeur, note }: { label: string; valeur: React.ReactNode; note: string }) {
-  return (
-    <div className="stat-tile">
-      <div className="stat-label">{label}</div>
-      <div className="mt-1.5 whitespace-nowrap font-display text-xl font-bold tabular-nums text-ink">{valeur}</div>
-      <div className="mt-1 text-[11px] text-muted">{note}</div>
     </div>
   );
 }

@@ -6,10 +6,7 @@
 // Foster) qui prend en compte duree, intensite, type, ET espace de jeu.
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  Calendar, ChevronLeft, ChevronRight, Clock, Dumbbell, MapPin, Maximize2,
-  Pencil, Plus, Trash2, Users,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock, MapPin, Maximize2, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { api, messageApi } from "@/shared/lib/api";
 import { useOwnEquipe } from "@/features/equipes/lib/own-equipe-context";

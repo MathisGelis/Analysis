@@ -6,7 +6,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Filter, X } from "lucide-react";
+import { X } from "lucide-react";
 
 import { useOwnEquipe } from "@/features/equipes/lib/own-equipe-context";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";

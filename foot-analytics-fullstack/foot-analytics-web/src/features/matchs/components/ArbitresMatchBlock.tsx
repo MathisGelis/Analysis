@@ -7,7 +7,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Award, Save, Star } from "lucide-react";
+import { Save, Star } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
 import { useFeedback } from "@/shared/lib/feedback-context";

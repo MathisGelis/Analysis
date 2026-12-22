@@ -4,7 +4,6 @@
 // reelles. Affiche une frise verticale "2025-2026 -> 2024-2025 -> ..."
 // avec, pour chaque saison, le ou les clubs/equipes ou il a evolue.
 
-import { Calendar } from "lucide-react";
 
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
 import { NbCartons } from "@/shared/ui/FaitsMatch";
@@ -29,19 +28,19 @@ export function HistoriqueClub({ historique, clubs }: Props) {
           Aucune participation en feuille de match pour ce joueur.
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="divide-y divide-line">
           {historique.map((s) => (
-            <li key={s.saisonId ?? "_"} className="panel-inset p-3">
+            <li key={s.saisonId ?? "_"} className="py-3.5 first:pt-0 last:pb-0">
               <div className="flex items-center justify-between mb-2">
                 <div className="font-display font-bold text-ink">{s.saisonNom}</div>
-                <div className="text-[10px] uppercase tracking-wider text-faint tabular-nums">
+                <div className="text-[13px] tabular-nums text-muted">
                   {s.lignes.reduce((sum, l) => sum + l.matchs, 0)} match
                   {s.lignes.reduce((sum, l) => sum + l.matchs, 0) > 1 ? "s" : ""}
                 </div>
               </div>
               <ul className="space-y-1.5">
                 {s.lignes.map((l, i) => (
-                  <li key={i} className="flex items-center gap-2 text-xs">
+                  <li key={i} className="flex items-center gap-2 text-sm">
                     <ClubBadge clubId={l.clubId} size={18}/>
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-ink truncate">

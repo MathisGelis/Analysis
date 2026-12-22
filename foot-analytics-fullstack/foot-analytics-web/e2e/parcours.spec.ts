@@ -386,7 +386,7 @@ test("tactique : composition sur l'effectif reel, règle des mutés imposee, pla
 test("médical : blessures puis fatigue sur la saison en cours, résumé des blessures sur une saison précédente", async () => {
   // Saison choisie : 2026-2027, a venir. Aucune blessure : l'editeur le dit ; la fatigue n'existe pas encore, la section l'explique.
   await page.goto("/medical");
-  await expect(page.getByRole("heading", { level: 1, name: /Seniors D2 Poule C/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Médical et fatigue" })).toBeVisible();
   await expect(page.getByTestId("medical-saison")).toContainText("saison à venir");
   await expect(page.getByTestId("suivi-chiffres")).toBeVisible();
   await expect(page.getByTestId("fatigue-effectif")).toContainText("elle apparaît des que la saison est en cours");
@@ -414,7 +414,7 @@ test("médical : blessures puis fatigue sur la saison en cours, résumé des ble
 
   await page.goto("/medical");
   await expect(page.getByTestId("suivi-chiffres")).toContainText("Blessés");
-  await expect(page.getByTestId("suivi-chiffres").locator(".panel", { hasText: "Blessés" })).toContainText("1");   // la seule sans retour
+  await expect(page.getByTestId("suivi-blesses")).toContainText("1");   // la seule sans retour
   await expect(page.getByText("Blessures (2)")).toBeVisible();                        // les deux de la saison, pas celle de 2025
 
   // Saisie par la modale, sur telephone puis tablette : le formulaire tient dans l'ecran (boutons atteignables) et l'enregistrement aboutit.
@@ -1021,7 +1021,7 @@ test("tactique : sans composition enregistrée, le dispositif de départ est cel
   await expect(page.getByRole("heading", { name: "11 de départ" })).toBeVisible();
   // Pas de composition enregistree : le dispositif de depart est celui que le logiciel a identifie.
   await expect(page.getByRole("combobox", { name: "Dispositif" })).toContainText("4-3-3");
-  await expect(page.getByText(/Composition · 4-3-3/).first()).toBeVisible();
+  await expect(page.getByText("4-3-3", { exact: true }).first()).toBeVisible();
 
   // Une composition enregistree prime : elle garde son dispositif, meme si le logiciel en identifie un autre.
   await choisir(page.getByRole("combobox", { name: "Dispositif" }), "4-4-2");

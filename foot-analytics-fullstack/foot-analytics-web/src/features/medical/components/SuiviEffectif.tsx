@@ -42,7 +42,7 @@ export function SuiviEffectif({ effectif, blessures, saisonEnCours }: Props) {
     <>
       <BandeChiffres aria-label="Chiffres clés" data-testid="suivi-chiffres" chiffres={[
         { label: "Effectif", valeur: effectif.length, note: "joueurs" },
-        { label: "Blessés", valeur: blesses.length, note: "en ce moment", ton: blesses.length > 0 ? "danger" : undefined },
+        { testid: "suivi-blesses", label: "Blessés", valeur: blesses.length, note: "en ce moment", ton: blesses.length > 0 ? "danger" : undefined },
         { label: "Fatigue élevée", valeur: saisonEnCours ? fatigueElevee : "–", note: "score de 55 et plus", ton: fatigueElevee > 0 ? "amber" : undefined },
         { label: "Charge cumulée 7j", valeur: saisonEnCours ? Math.round(chargeAcute) : "–", note: saisonEnCours ? "UA" : undefined },
       ]} />
@@ -73,8 +73,8 @@ export function SuiviEffectif({ effectif, blessures, saisonEnCours }: Props) {
           </p>
         ) : suivis.length === 0 ? (
           <p className="py-4 text-sm text-muted">
-            Aucune charge récente connue : ni match ni séance avec presences sur les 4 dernières semaines.
-            Saisis les presences aux entraînements pour suivre la fatigue de l&apos;effectif.
+            Aucune charge récente connue : ni match ni séance avec présences sur les 4 dernières semaines.
+            Saisis les présences aux entraînements pour suivre la fatigue de l&apos;effectif.
           </p>
         ) : (
           <table className="table-fm table-dense">
