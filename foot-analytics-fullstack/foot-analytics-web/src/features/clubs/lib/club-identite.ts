@@ -56,6 +56,15 @@ export function hashTexte(s: string): number {
   return h;
 }
 
+/** Encre lisible (contraste d'au moins 4,5:1) sur un aplat `#rrggbb` : quasi noir ou blanc, selon la luminance WCAG. */
+export function encreSur(hexa: string): string {
+  const [r, v, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hexa.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * v + 0.0722 * b > 0.179 ? "#000000" : "#FFFFFF";
+}
+
 export interface IdentiteClub {
   initiales: string;
   teinte: Teinte;

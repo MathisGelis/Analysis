@@ -18,6 +18,7 @@ import { DonutStat, Sparkline } from "@/shared/ui/Charts";
 import { COULEUR_NIVEAU, LIBELLE_NIVEAU, lireDetailFatigue, niveauFatigue } from "@/features/joueurs/lib/fatigue";
 import { classeBadgeMutation } from "@/features/tactique/lib/mutations";
 import { ClubBadge } from "@/features/clubs/components/ClubBadge";
+import { Maillot } from "@/features/clubs/components/Maillot";
 import { BlessuresEditeur } from "@/features/medical/components/BlessuresEditeur";
 
 import { JoueurEditButton } from "./JoueurEditButton";
@@ -108,13 +109,12 @@ export default async function JoueurPage({
 
       {/* IDENTITE */}
       <header className="panel relative grid grid-cols-12 gap-4 overflow-hidden p-4 sm:gap-5 sm:p-6">
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-accentstrong/[0.16] via-transparent to-accent2/[0.06]" />
+        <div className="deco-wash pointer-events-none absolute inset-0 bg-linear-to-br from-accentstrong/[0.16] via-transparent to-accent2/[0.06]" />
         <div className="pitch-lines hidden sm:block" />
         <div className="relative col-span-12 flex items-center gap-4 sm:gap-5 md:col-span-6">
-          <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-accentstrong to-accentdeep font-display text-3xl font-bold sm:h-24 sm:w-24 sm:rounded-3xl sm:text-5xl text-white shadow-glow"
-            title="Numéro le plus porté sur la saison">
-            {numero ?? "?"}
-          </div>
+          <span className="shrink-0" title="Numéro le plus porté sur la saison">
+            <Maillot clubId={club?.id ?? j.clubId} numero={numero} nom={j.nom} gardien={j.poste === "GB"} taille={104} className="max-sm:h-[76px] max-sm:w-[72px]" />
+          </span>
           <div className="flex-1 min-w-0">
             <div className="text-xs uppercase tracking-[0.18em] text-faint">{j.poste ?? "—"}</div>
             <h1 className="font-display text-2xl font-bold leading-tight text-ink break-words sm:text-4xl">

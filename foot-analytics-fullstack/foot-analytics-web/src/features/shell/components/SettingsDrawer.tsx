@@ -71,8 +71,8 @@ export function SettingsDrawer({
       {/* Drawer */}
       <aside
         className={`fixed top-0 right-0 z-50 h-full w-[380px] max-w-[90vw]
-          panel shadow-pop transition-transform duration-300 ease-smooth
-          ${open ? "translate-x-0" : "translate-x-full"}`}
+          panel transition-transform duration-300 ease-smooth
+          ${open ? "translate-x-0 shadow-pop" : "translate-x-full"}`}
         style={{ borderRadius: 0, borderLeftWidth: 1, borderRightWidth: 0, borderTopWidth: 0, borderBottomWidth: 0 }}
         role="dialog"
         aria-label="Paramètres"
@@ -103,16 +103,16 @@ export function SettingsDrawer({
             <div className="h-section mb-3">Design</div>
             <div className="grid grid-cols-2 gap-2" role="group" aria-label="Design de l'application">
               <DesignChoice
+                active={design === "unslop"}
+                onClick={() => setDesign("unslop")}
+                label="Sobre"
+                apercu={["#1A1B1A", "#4CC38A", "#2F4F3B"]}
+              />
+              <DesignChoice
                 active={design === "soiree"}
                 onClick={() => setDesign("soiree")}
                 label="Soirée de match"
                 apercu={["#0E1320", "#A497FF", "#141B2C"]}
-              />
-              <DesignChoice
-                active={design === "unslop"}
-                onClick={() => setDesign("unslop")}
-                label="Sobre"
-                apercu={["#18181B", "#F0824C", "#1F1F23"]}
               />
             </div>
           </section>

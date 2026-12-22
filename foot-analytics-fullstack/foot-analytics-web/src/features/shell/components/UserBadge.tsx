@@ -41,7 +41,7 @@ export function UserBadge({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className="flex items-center gap-3 px-4 pb-3 pt-1">
-      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-accentstrong to-accent2 font-display text-sm font-bold text-white">
+      <div className="avatar-initiales grid h-10 w-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-accentstrong to-accent2 font-display text-sm font-bold text-white">
         {initiales}
       </div>
       <div className="min-w-0 flex-1 leading-tight">

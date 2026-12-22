@@ -91,39 +91,31 @@ export function TerrainPostes({ numerosFreq, height = 360 }: Props) {
           Aucun numéro porté par ce joueur sur les matchs en base.
         </p>
       ) : (
-        <svg viewBox="0 0 100 140" style={{ height, width: "100%" }} role="img"
+        <svg viewBox="0 0 100 140" style={{ height }} className="terrain mx-auto max-w-full rounded-lg" role="img"
              aria-label="Postes occupés par le joueur">
-          {/* Terrain : fond degrade vert + bandes pour effet rayures */}
-          <defs>
-            <linearGradient id="pitch" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%"  stopColor="rgb(var(--surface-2))"/>
-              <stop offset="100%" stopColor="rgb(var(--bg))"/>
-            </linearGradient>
-          </defs>
-          <rect x="0" y="0" width="100" height="140" fill="url(#pitch)" />
-          {/* Rayures horizontales */}
+          {/* Terrain : le vert du theme et ses bandes de tonte */}
+          <rect x="0" y="0" width="100" height="140" fill="rgb(var(--terrain))" />
           {Array.from({ length: 7 }).map((_, i) => (
-            <rect key={i} x="0" y={i * 20} width="100" height="10"
-                  fill="rgb(var(--accent))" opacity="0.05" />
+            <rect key={i} x="0" y={i * 20} width="100" height="10" fill="#fff" opacity="0.035" />
           ))}
           {/* Bordures + ligne mediane + rond central */}
           <rect x="2" y="2" width="96" height="136" fill="none"
-                stroke="rgb(var(--line-strong))" strokeWidth="0.5" opacity="0.5"/>
-          <line x1="2" y1="70" x2="98" y2="70" stroke="rgb(var(--line-strong))"
+                stroke="rgb(var(--terrain-trace))" strokeWidth="0.5" opacity="0.5"/>
+          <line x1="2" y1="70" x2="98" y2="70" stroke="rgb(var(--terrain-trace))"
                 strokeWidth="0.4" opacity="0.5"/>
-          <circle cx="50" cy="70" r="9" fill="none" stroke="rgb(var(--line-strong))"
+          <circle cx="50" cy="70" r="9" fill="none" stroke="rgb(var(--terrain-trace))"
                   strokeWidth="0.4" opacity="0.5"/>
-          <circle cx="50" cy="70" r="0.6" fill="rgb(var(--line-strong))" opacity="0.5"/>
+          <circle cx="50" cy="70" r="0.6" fill="rgb(var(--terrain-trace))" opacity="0.5"/>
           {/* Surface de reparation BAS (recevant) */}
           <rect x="22" y="120" width="56" height="18" fill="none"
-                stroke="rgb(var(--line-strong))" strokeWidth="0.4" opacity="0.5"/>
+                stroke="rgb(var(--terrain-trace))" strokeWidth="0.4" opacity="0.5"/>
           <rect x="34" y="130" width="32" height="8" fill="none"
-                stroke="rgb(var(--line-strong))" strokeWidth="0.4" opacity="0.5"/>
+                stroke="rgb(var(--terrain-trace))" strokeWidth="0.4" opacity="0.5"/>
           {/* Surface HAUT (visiteur) */}
           <rect x="22" y="2"  width="56" height="18" fill="none"
-                stroke="rgb(var(--line-strong))" strokeWidth="0.4" opacity="0.5"/>
+                stroke="rgb(var(--terrain-trace))" strokeWidth="0.4" opacity="0.5"/>
           <rect x="34" y="2"  width="32" height="8"  fill="none"
-                stroke="rgb(var(--line-strong))" strokeWidth="0.4" opacity="0.5"/>
+                stroke="rgb(var(--terrain-trace))" strokeWidth="0.4" opacity="0.5"/>
 
           {/* Pastilles aux 11 postes : grise par defaut, accent si occupe. */}
           {Object.entries(POSTES).map(([k, poste]) => {
@@ -145,7 +137,7 @@ export function TerrainPostes({ numerosFreq, height = 360 }: Props) {
                   cx={poste.x} cy={poste.y} r={r}
                   fill={occupe ? "rgb(var(--accent))" : "rgb(var(--faint))"}
                   opacity={occupe ? opacite(count) : 0.22}
-                  stroke="rgb(var(--bg))" strokeWidth="0.4"
+                  stroke="rgb(var(--terrain-trace))" strokeOpacity="0.5" strokeWidth="0.4"
                 />
                 {occupe && (
                   <text
@@ -154,7 +146,7 @@ export function TerrainPostes({ numerosFreq, height = 360 }: Props) {
                     fontSize="3.6"
                     fontWeight="700"
                     fill="rgb(var(--bg))"
-                    style={{ fontFamily: "var(--font-mono, monospace)" }}
+                    className="font-display"
                   >{count}</text>
                 )}
               </g>

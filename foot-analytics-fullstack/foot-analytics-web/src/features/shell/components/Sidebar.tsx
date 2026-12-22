@@ -53,7 +53,7 @@ function Contenu({
       {/* Marque */}
       <div className={`flex items-center ${compact ? "justify-center px-2" : "justify-between px-4"} pt-4 pb-3`}>
         <LienNav href="/" className="flex items-center gap-3 group min-w-0" title="Dashboard">
-          <Logo size={compact ? 38 : 40} className="shrink-0 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105" />
+          <Logo size={compact ? 38 : 40} className="shrink-0 transition-transform duration-300 group-hover:scale-105" />
           {!compact && (
             <div className="leading-tight min-w-0">
               <div className="font-display text-[17px] font-bold text-ink truncate">Foot Analytics</div>
@@ -107,7 +107,7 @@ function Contenu({
                         <span className="absolute -left-3 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-accent" aria-hidden="true" />
                       )}
                       <span
-                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-all duration-200
+                        className={`nav-tuile grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-all duration-200
                           ${actif
                             ? "bg-accentstrong text-white shadow-glow"
                             : "bg-panel2 text-muted group-hover:text-accent group-hover:scale-105"}`}

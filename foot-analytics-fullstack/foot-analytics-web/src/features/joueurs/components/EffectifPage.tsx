@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Pencil, Plus, Save, Search, Trash2, Users, X } from "lucide-react";
 
 import { api } from "@/shared/lib/api";
+import { Maillot } from "@/features/clubs/components/Maillot";
 import { useOwnClubId } from "@/features/equipes/lib/own-club-context";
 import { useOwnEquipe } from "@/features/equipes/lib/own-equipe-context";
 import { Modal } from "@/shared/ui/Modal";
@@ -208,8 +209,9 @@ export default function EffectifPage() {
               <tr key={j.id}>
                 <td>
                   <div className="flex items-center gap-2 sm:gap-3">
-                    <span className="grid h-7 w-7 shrink-0 max-sm:hidden sm:h-8 sm:w-8 place-items-center rounded-lg bg-panel3 font-display text-sm font-bold text-muted"
-                      title="Numéro le plus porté cette saison">{j.numeroFavori ?? "—"}</span>
+                    <span className="shrink-0 max-sm:hidden" title="Numéro le plus porté cette saison">
+                      <Maillot clubId={j.clubId} numero={j.numeroFavori ?? null} gardien={j.poste === "GB"} />
+                    </span>
                     <div className="min-w-0 max-w-[9rem] sm:max-w-[13rem]">
                       <Link href={`/joueur/${j.id}`} className="font-semibold leading-snug text-ink transition-colors hover:text-accent">
                         {j.prenom} {j.nom}

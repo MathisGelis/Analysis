@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { hashTexte, identiteClub, initialesClub, NB_MOTIFS, TEINTES } from "@/features/clubs/lib/club-identite";
+import { encreSur, hashTexte, identiteClub, initialesClub, NB_MOTIFS, TEINTES } from "@/features/clubs/lib/club-identite";
 
 describe("initialesClub", () => {
   // Noms reels (tronques par la FFF) du jeu de donnees.
@@ -59,5 +59,23 @@ describe("identiteClub", () => {
     expect(identiteClub({ id: "a", nom: "A", couleur: "#B6F24A" }).couleurPerso).toBeNull();
     expect(identiteClub({ id: "a", nom: "A", couleur: "#5ab8ff" }).couleurPerso).toBe("#5ab8ff");
     expect(identiteClub({ id: "a", nom: "A", couleur: "rouge" }).couleurPerso).toBeNull();
+  });
+});
+
+describe("encreSur (le numero sur le maillot)", () => {
+  const lum = (h: string) => {
+    const [r, v, b] = [1, 3, 5].map((i) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * v + 0.0722 * b;
+  };
+  it("noir sur clair, blanc sur fonce", () => {
+    expect(encreSur("#FFFFFF")).toBe("#000000");
+    expect(encreSur("#10204A")).toBe("#FFFFFF");
+  });
+  it("reste lisible (4,5:1) sur toutes les couleurs", () => {
+    for (let r = 0; r < 256; r += 51) for (let v = 0; v < 256; v += 51) for (let b = 0; b < 256; b += 51) {
+      const fond = "#" + [r, v, b].map((x) => x.toString(16).padStart(2, "0")).join("");
+      const [a, c] = [lum(fond), lum(encreSur(fond))].sort((x, y) => y - x);
+      expect((a + 0.05) / (c + 0.05), fond).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

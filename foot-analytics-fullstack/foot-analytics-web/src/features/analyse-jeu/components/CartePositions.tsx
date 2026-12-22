@@ -18,7 +18,7 @@ export function CartePositions({ tirs, nom }: { tirs: readonly TirCarte[]; nom: 
   if (places.length === 0) return null;
   return (
     <div data-testid="carte-positions">
-      <div className="overflow-hidden rounded-xl border-2" style={{ borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}>
+      <div className="terrain overflow-hidden rounded-xl border-2" style={{ borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${nom} : ${places.length} tir${places.length > 1 ? "s" : ""} placé${places.length > 1 ? "s" : ""} à l'échelle`} className="block w-full">
           <g fill="none" stroke="rgb(var(--terrain-trace) / 0.8)" strokeWidth={2}>
             <rect x={m(13.84)} y={0} width={m(40.32)} height={m(16.5)} />

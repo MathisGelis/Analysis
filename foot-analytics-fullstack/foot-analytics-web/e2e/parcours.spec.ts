@@ -87,7 +87,7 @@ async function capturer(cible: Page | Locator, nom: string) {
     const fichier = path.join(dossier, `${tag}-${nom}-${design}-${theme}.png`);
     if ("goto" in cible) await cible.screenshot({ path: fichier, fullPage: true }); else await cible.screenshot({ path: fichier });
   }
-  await page.evaluate(() => { document.documentElement.setAttribute("data-design", "soiree"); document.documentElement.setAttribute("data-theme", "dark"); });
+  await page.evaluate(() => { document.documentElement.setAttribute("data-design", "unslop"); document.documentElement.setAttribute("data-theme", "dark"); });
 }
 
 /** Le bouton du selecteur de saison / equipe, en bas a gauche de la barre laterale. */
@@ -1078,24 +1078,15 @@ test("accessibilite : aucune violation axe sur les pages principales, en thème 
       });
       violations.push(...trouves.map((t) => `${chemin} (${design}, ${theme}) ${t}`));
     }
-    await page.evaluate(() => document.documentElement.setAttribute("data-design", "soiree"));
+    await page.evaluate(() => document.documentElement.setAttribute("data-design", "unslop"));
   }
   expect(violations, "violations d'accessibilite (axe-core)").toEqual([]);
 });
 
-test("apparence : le design Sobre se choisit dans les préférences, persiste au rechargement, et l'actuel reste disponible", async () => {
+test("apparence : Sobre par défaut ; l'ancien design se choisit dans les préférences et persiste au rechargement", async () => {
   await page.goto("/");
   const html = page.locator("html");
-  await expect(html).toHaveAttribute("data-design", "soiree");               // sans choix : le design d'origine
-  await page.getByRole("button", { name: "Réglages" }).click();
-  const groupe = page.getByRole("group", { name: "Design de l'application" });
-  await expect(groupe.getByRole("button", { name: /Soirée de match/ })).toHaveAttribute("aria-pressed", "true");
-  await groupe.getByRole("button", { name: /Sobre/ }).click();
-  await expect(html).toHaveAttribute("data-design", "unslop");
-  await expect(groupe.getByRole("button", { name: /Sobre/ })).toHaveAttribute("aria-pressed", "true");
-  // Le choix est un cookie : le serveur pose le bon design des le premier rendu, sans flash.
-  await page.reload();
-  await expect(html).toHaveAttribute("data-design", "unslop");
+  await expect(html).toHaveAttribute("data-design", "unslop");               // sans choix : l'identite de l'app
   // Plus d'aurore de lumiere derriere le contenu.
   await page.goto("/matchs");
   expect(await page.evaluate(() => getComputedStyle(document.body, "::before").display)).toBe("none");
@@ -1116,12 +1107,18 @@ test("apparence : le design Sobre se choisit dans les préférences, persiste au
     await page.keyboard.press("Escape");
     await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
   }
-  // On revient a l'habillage d'origine.
+  // L'ancien habillage reste a qui le choisit : un cookie, que le serveur lit des le premier rendu, sans flash.
   await page.getByRole("button", { name: "Réglages" }).click();
-  await page.getByRole("group", { name: "Design de l'application" }).getByRole("button", { name: /Soirée de match/ }).click();
+  const groupe = page.getByRole("group", { name: "Design de l'application" });
+  await expect(groupe.getByRole("button", { name: /Sobre/ })).toHaveAttribute("aria-pressed", "true");
+  await groupe.getByRole("button", { name: /Soirée de match/ }).click();
+  await expect(groupe.getByRole("button", { name: /Soirée de match/ })).toHaveAttribute("aria-pressed", "true");
   await expect(html).toHaveAttribute("data-design", "soiree");
   await page.reload();
   await expect(html).toHaveAttribute("data-design", "soiree");
+  await page.getByRole("button", { name: "Réglages" }).click();
+  await groupe.getByRole("button", { name: /Sobre/ }).click();
+  await expect(html).toHaveAttribute("data-design", "unslop");
   // Les parcours suivants partagent ce navigateur : ils attendent un stockage local vide (voir le parcours du calendrier).
   await page.evaluate(() => { localStorage.removeItem("fa.design"); document.cookie = "fa_design=; path=/; max-age=0"; });
 });

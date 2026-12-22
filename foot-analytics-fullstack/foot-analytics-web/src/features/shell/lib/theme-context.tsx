@@ -30,7 +30,7 @@ const COOKIE_DESIGN = "fa_design";
 
 export function ThemeProvider({
   initialTheme = "dark",
-  initialDesign = "soiree",
+  initialDesign = "unslop",
   children,
 }: {
   initialTheme?: Theme;

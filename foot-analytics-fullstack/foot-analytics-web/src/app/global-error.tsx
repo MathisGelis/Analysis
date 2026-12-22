@@ -18,7 +18,7 @@ export default function ErreurGlobale({
 
   return (
     <html lang="fr">
-      <body style={{ margin: 0, fontFamily: "system-ui, sans-serif", background: "#0f1117", color: "#e7e9ee" }}>
+      <body style={{ margin: 0, fontFamily: "system-ui, sans-serif", background: "#131413", color: "#eef0ee" }}>
         <main role="alert" style={{ maxWidth: 480, margin: "15vh auto", padding: 24, textAlign: "center" }}>
           <h1 style={{ fontSize: 22, margin: "0 0 12px" }}>Foot Analytics n'a pas pu s'afficher</h1>
           <p style={{ fontSize: 14, lineHeight: 1.5, opacity: 0.8, margin: "0 0 20px" }}>
@@ -29,7 +29,7 @@ export default function ErreurGlobale({
           )}
           <button
             onClick={() => reset()}
-            style={{ padding: "8px 16px", fontSize: 14, borderRadius: 8, border: "1px solid #4b5563", background: "#1f2430", color: "inherit", cursor: "pointer" }}
+            style={{ padding: "8px 16px", fontSize: 14, borderRadius: 8, border: "1px solid #4c514e", background: "#232523", color: "inherit", cursor: "pointer" }}
           >
             Réessayer
           </button>

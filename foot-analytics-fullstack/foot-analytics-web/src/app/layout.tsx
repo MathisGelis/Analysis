@@ -8,6 +8,8 @@
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/instrument-sans";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/roboto";
+import "@fontsource-variable/roboto-condensed";
 
 import "./globals.css";
 import "./design-unslop.css";
@@ -59,8 +61,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#070A12" },
-    { media: "(prefers-color-scheme: light)", color: "#F4F6FB" },
+    { media: "(prefers-color-scheme: dark)", color: "#131413" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F6F5" },
   ],
 };
 

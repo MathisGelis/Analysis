@@ -199,7 +199,7 @@ export default function AvantMatchPage({ matchId, force = false }: { matchId: st
             <button type="button" onClick={() => setChoixDispositif(true)} aria-label={`Dispositif : ${libelleFormation(plan.formation)}. Changer`} className="btn !h-9 font-display font-bold">{libelleFormation(plan.formation)}</button>
           </div>
 
-          <div className="relative h-[340px] overflow-hidden rounded-2xl border-2" style={{ borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}>
+          <div className="terrain relative h-[340px] overflow-hidden rounded-2xl border-2" style={{ borderColor: "rgb(var(--terrain-ligne))", backgroundColor: "rgb(var(--terrain))" }}>
             <div className="absolute inset-x-0 top-1/2 h-0.5" style={{ backgroundColor: "rgb(var(--terrain-trace) / 0.35)" }} aria-hidden />
             <div className="absolute left-1/2 top-1/2 h-[70px] w-[70px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2" style={{ borderColor: "rgb(var(--terrain-trace) / 0.35)" }} aria-hidden />
             {postes.map((p) => {

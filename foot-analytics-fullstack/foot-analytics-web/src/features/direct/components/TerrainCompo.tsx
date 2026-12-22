@@ -8,7 +8,7 @@
 
 import { lignesDeFormation, type EtatCompo, type SlotCompo } from "../lib/compo-direct";
 
-const COULEURS = { accent: "164 151 255", amber: "251 191 36", danger: "248 113 113", sky: "96 165 250" } as const;
+const COULEURS = { accent: "var(--choix)", amber: "251 191 36", danger: "248 113 113", sky: "96 165 250" } as const;
 
 export interface PosteTerrain { x: number; y: number }
 
@@ -44,7 +44,7 @@ export function TerrainCompo({ formation, slots, choisiId, choisiIndex, etiquett
   const postes = postesDuDispositif(formation);
   return (
     <div role="group" aria-label={titre} data-testid="terrain-compo"
-      className="relative mx-auto h-[440px] w-full max-w-[358px] overflow-hidden rounded-2xl border-2"
+      className="terrain relative mx-auto h-[440px] w-full max-w-[358px] overflow-hidden rounded-2xl border-2"
       style={{ background: "rgb(var(--terrain))", borderColor: "rgb(var(--terrain-ligne))", backgroundImage: "repeating-linear-gradient(180deg, rgb(255 255 255 / .035) 0, rgb(255 255 255 / .035) 44px, transparent 44px, transparent 88px)" }}>
       <div aria-hidden className="absolute left-1/2 top-0 h-12 w-24 -translate-x-1/2 rounded-b-full border-2 border-t-0" style={{ borderColor: "rgb(var(--terrain-ligne))" }} />
       <div aria-hidden className="absolute bottom-0 left-[19%] h-[17%] w-[62%] border-2 border-b-0" style={{ borderColor: "rgb(var(--terrain-ligne))" }} />
