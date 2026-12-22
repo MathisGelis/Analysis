@@ -24,7 +24,7 @@ describe("decider : le nouveau modele remplace-t-il l'actif ?", () => {
     expect(d.raison).toMatch(/Moins bon.*historique/);
   });
 
-  it("aussi bon (meme part de titulaires) : il remplace si ses probabilites ne sont pas moins bien calibrées", () => {
+  it("aussi bon (meme part de titulaires) : il remplace si ses probabilites ne sont pas moins bien calibrees", () => {
     expect(decider(true, comparaison(mesure(0.7, 0.4), mesure(0.7, 0.45))).action).toBe("remplace");
     expect(decider(true, comparaison(mesure(0.7, 0.4), mesure(0.7, 0.4))).action).toBe("remplace");
     const pire = decider(true, comparaison(mesure(0.7, 0.5), mesure(0.7, 0.4)));
