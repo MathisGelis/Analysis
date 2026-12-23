@@ -10,7 +10,19 @@ import { ContexteAcces } from "@/features/acces/contexte-acces";
 import { AdminGuard } from "@/features/auth/auth.guards";
 
 import { DerivationService } from "./derivation.service";
-import { ReconstructionTacheService } from "./reconstruction-tache.service";
+import { EtatTache, ReconstructionTacheService } from "./reconstruction-tache.service";
+
+/** Hors administrateur : les deux totaux affiches, et jamais le message technique d'une erreur (il est dans le journal du serveur). */
+function etatPublic({ id, statut, debut, fin, resultat, erreur }: EtatTache) {
+  return {
+    id,
+    statut,
+    debut,
+    fin,
+    resultat: resultat && { ok: resultat.ok, joueurs: resultat.joueurs, classement: resultat.classement },
+    erreur: erreur && "le recalcul a échoué, préviens l'administrateur",
+  };
+}
 
 @Controller("derivation")
 export class DerivationController {
@@ -34,7 +46,7 @@ export class DerivationController {
   @Post("rebuild/tache")
   @HttpCode(202)
   lancerReconstruction(@Acces() ctx: ContexteAcces) {
-    return ctx.admin ? this.taches.lancer() : this.taches.lancerApresImport(ctx.compte.id);
+    return ctx.admin ? this.taches.lancer() : etatPublic(this.taches.lancerApresImport(ctx.compte.id));
   }
 
   @ApiOkResponse({ type: ResultatLibreDto })
@@ -42,8 +54,7 @@ export class DerivationController {
   etatReconstruction(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     const etat = this.taches.etat(id);
     if (!etat) throw new NotFoundException("Reconstruction inconnue (l'API a peut-être redémarré) : relance-la.");
-    // Le message technique de l'erreur reste a l'administrateur (et dans le journal du serveur).
-    return etat.erreur && !ctx.admin ? { ...etat, erreur: "le recalcul a échoué, préviens l'administrateur" } : etat;
+    return ctx.admin ? etat : etatPublic(etat);
   }
 
   @ApiCreatedResponse({ type: ResultatLibreDto })

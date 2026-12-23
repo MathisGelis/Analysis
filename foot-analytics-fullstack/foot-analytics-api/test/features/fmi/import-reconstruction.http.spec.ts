@@ -2,7 +2,9 @@
 
 import { AppTest, creerAppTest } from "@test/support/app-test";
 import neuville from "@test/support/fixtures/fmi-reference.parsed.json";
+import { ClassementService } from "@/features/classement/classement.service";
 import { LigneClassement } from "@/features/classement/ligne-classement.entity";
+import { DerivationService } from "@/features/derivation/derivation.service";
 import { FmiService } from "@/features/fmi/fmi.service";
 import { Joueur } from "@/features/joueurs/joueur.entity";
 
@@ -44,8 +46,43 @@ describe("reconstruction apres l'import d'un referent", () => {
       etat = (await appeler("GET", `/derivation/rebuild/tache/${lance.corps.id}`)).corps;
     }
     expect(etat.statut).toBe("terminee");
+    expect(Object.keys(etat.resultat).sort()).toEqual(["classement", "joueurs", "ok"]);
     expect(await t.ds.getRepository(LigneClassement).count()).toBeGreaterThan(0);
     expect(await t.ds.getRepository(Joueur).count()).toBeGreaterThan(0);
     expect((await appeler("POST", "/derivation/rebuild/tache")).statut).toBe(403);
+  });
+
+  it("un import refuse ne donne aucun droit ; l'erreur technique d'une reconstruction ne sort pas", async () => {
+    const club = await t.f.club("Club Erreur");
+    const educ = await t.compte({ login: "EERREUR", role: "user", clubId: club.id });
+    const service = t.app.get(FmiService) as any;
+    jest.spyOn(service, "importPdf").mockRejectedValueOnce(new Error("illisible"));
+    expect(await importer(educ.jeton)).toBe(500);
+    expect((await t.appel(educ)("POST", "/derivation/rebuild/tache")).statut).toBe(403);
+
+    expect(await importer(educ.jeton)).toBe(201);
+    jest.spyOn(t.app.get(DerivationService), "rebuildAll").mockRejectedValueOnce(new Error("SQL secret"));
+    const { corps } = await t.appel(educ)("POST", "/derivation/rebuild/tache");
+    await new Promise((r) => setTimeout(r, 50));
+    const etat = (await t.appel(educ)("GET", `/derivation/rebuild/tache/${corps.id}`)).corps;
+    expect(etat.statut).toBe("echec");
+    expect(JSON.stringify(etat)).not.toContain("SQL secret");
+  });
+
+  it("deux calculs simultanes ne doublent ni les joueurs ni le classement", async () => {
+    const derivation = t.app.get(DerivationService);
+    const [joueurs, classement] = [t.ds.getRepository(Joueur), t.ds.getRepository(LigneClassement)];
+    await derivation.rebuildAll();
+    const attendu = [await joueurs.count(), await classement.count()];
+    await joueurs.clear();
+    await classement.clear();
+    await Promise.all([
+      derivation.recomputeJoueurs(),
+      derivation.recomputeJoueurs(),
+      derivation.rebuildClassement(),
+      derivation.rebuildClassement(),
+      t.app.get(ClassementService).recalculer(),
+    ]);
+    expect([await joueurs.count(), await classement.count()]).toEqual(attendu);
   });
 });

@@ -96,6 +96,17 @@ describe("reconstruction apres un import", () => {
     expect(appels).toHaveLength(2);
   });
 
+  it("si la derniere reconstruction a echoue, la demande de l'importateur en relance une", async () => {
+    const { derivation, appels } = fausseDerivation();
+    const taches = new ReconstructionTacheService(derivation as any);
+    taches.noterImport("a");
+    jest.advanceTimersByTime(DELAI_SANS_DEMANDE_MS);
+    appels[0].echouer(new Error("base injoignable"));
+    await attendre();
+    expect(taches.lancerApresImport("a").statut).toBe("en_cours");
+    expect(appels).toHaveLength(2);
+  });
+
   it("l'arret de l'API annule le depart automatique", () => {
     const { derivation, appels } = fausseDerivation();
     const taches = new ReconstructionTacheService(derivation as any);

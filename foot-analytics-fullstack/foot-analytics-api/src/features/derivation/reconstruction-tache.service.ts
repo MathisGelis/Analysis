@@ -64,7 +64,7 @@ export class ReconstructionTacheService implements OnModuleDestroy {
     if (!this.importateurs.delete(compteId)) throw new ForbiddenException("Opération réservée aux administrateurs.");
     // Plus rien n'attend : une autre demande, ou la minuterie, a deja pris ces feuilles en compte. On suit sa tache.
     const derniere = [...this.taches.values()].at(-1);
-    return this.minuterie || !derniere ? this.lancer() : derniere;
+    return this.minuterie || !derniere || derniere.statut === "echec" ? this.lancer() : derniere;
   }
 
   private desarmer() {
