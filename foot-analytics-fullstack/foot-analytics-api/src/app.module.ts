@@ -42,6 +42,8 @@ import { IaModule } from "@/features/ia/ia.module";
 import { SanteModule } from "@/features/sante/sante.module";
 import { LimiteurGuard, LimitesModule } from "@/features/limites/limites.module";
 import { AuditModule } from "@/features/audit/audit.module";
+import { DemoModule } from "@/features/demo/demo.module";
+import { modeDemo } from "@/features/demo/mode-demo";
 
 @Module({
   imports: [
@@ -82,6 +84,8 @@ import { AuditModule } from "@/features/audit/audit.module";
     SanteModule,
     LimitesModule,
     AuditModule,
+    // Apres ConfigModule, qui charge les variables : le club fictif, absent du vrai site.
+    ...(modeDemo() ? [DemoModule] : []),
   ],
   providers: [
     // Guard global : toute requete sous /api requiert un JWT valide.

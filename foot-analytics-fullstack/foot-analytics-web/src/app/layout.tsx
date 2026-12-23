@@ -17,6 +17,7 @@ import "./design-unslop.css";
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 
+import { modeDemo } from "@/features/club-demo/lib/mode";
 import { AppShell } from "@/features/shell/components/AppShell";
 import { EnregistrementPwa } from "@/features/shell/components/EnregistrementPwa";
 import { NavProgress } from "@/features/shell/components/NavProgress";
@@ -118,7 +119,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {connecte && <SuiviNavigation />}
               <EnregistrementPwa />
               {connecte ? (
-                <AppShell sidebarRepliee={sidebarRepliee}>
+                <AppShell sidebarRepliee={sidebarRepliee} demo={modeDemo()}>
                   {children}
                 </AppShell>
               ) : (
