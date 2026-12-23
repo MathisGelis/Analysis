@@ -47,6 +47,6 @@ import { ReconstructionTacheService } from "./reconstruction-tache.service";
   ],
   controllers: [DerivationController],
   providers: [DerivationService, ReconstructionTacheService],
-  exports: [DerivationService],
+  exports: [DerivationService, ReconstructionTacheService],
 })
 export class DerivationModule {}

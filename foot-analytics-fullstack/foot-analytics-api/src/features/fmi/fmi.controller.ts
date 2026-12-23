@@ -8,6 +8,7 @@ import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 import { Acces } from "@/features/acces/acces.decorator";
 import { AdministrateurGuard } from "@/features/acces/administrateur.guard";
 import { ContexteAcces } from "@/features/acces/contexte-acces";
+import { ReconstructionTacheService } from "@/features/derivation/reconstruction-tache.service";
 
 import { estPdf, FmiService } from "./fmi.service";
 
@@ -20,7 +21,10 @@ function exigerPdf(files: { buffer: Buffer }[]): void {
 
 @Controller("fmi")
 export class FmiController {
-  constructor(private svc: FmiService) {}
+  constructor(
+    private svc: FmiService,
+    private taches: ReconstructionTacheService,
+  ) {}
 
   // POST /fmi/parse  (multipart, champ "file") -> dry-run, ne cree rien en base.
   // Utile pour diagnostiquer une FMI qui ne s'importe pas correctement :
@@ -75,7 +79,10 @@ export class FmiController {
   async import(@Acces() ctx: ContexteAcces, @UploadedFile() file: Express.Multer.File, @Query("recompute") recompute?: string) {
     if (!file) throw new BadRequestException("Aucun fichier reçu (champ 'file').");
     exigerPdf([file]);
-    return this.svc.importPdf(file.buffer, file.originalname, recompute !== "false", ctx.compte);
+    const recalculer = recompute !== "false";
+    const rapport = await this.svc.importPdf(file.buffer, file.originalname, recalculer, ctx.compte);
+    if (!recalculer) this.taches.noterImport(ctx.compte.id);
+    return rapport;
   }
 
   // POST /fmi/import-batch  (multipart, champ "files" repete) -> dossier complet
