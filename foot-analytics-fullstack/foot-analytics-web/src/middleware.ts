@@ -67,6 +67,7 @@ function csp(req: NextRequest) {
   return { entetes, poser };
 }
 
+const sansClub = (p: { role?: string; clubId?: string | null } | null) => p?.role === "referent" && !p.clubId;
 const estPublique = (chemin: string) => PAGES_PUBLIQUES.some((p) => chemin === p || chemin.startsWith(`${p}/`));
 
 async function getJson<T>(chemin: string, headers: HeadersInit): Promise<T> {
@@ -139,7 +140,12 @@ export async function middleware(req: NextRequest) {
     return securite.poser(NextResponse.next({ request: { headers: securite.entetes() } }));
   }
 
-  const { jeton, payload, nouveaux, perdue } = await jetonDeRequete(req);
+  let session = await jetonDeRequete(req);
+  // Invite sans club : l'administrateur vient peut-etre de le valider. On relit son compte a chaque page ouverte, sans attendre
+  // l'expiration du jeton. (Reconnue a son Accept : le service worker, qui relaie les pages, efface Sec-Fetch-Dest.)
+  const pageOuverte = req.headers.get("accept")?.includes("text/html");
+  if (sansClub(session.payload) && !session.nouveaux && pageOuverte) session = await jetonDeRequete(req, true);
+  const { jeton, payload, nouveaux, perdue } = session;
 
   // GARDE D'ACCES : sans session, on renvoie vers /login (avec la page demandee en "from").
   if (!jeton || !payload) {
@@ -165,7 +171,7 @@ export async function middleware(req: NextRequest) {
   }
 
   // Referent invite qui n'a pas encore designe son club : l'accueil, et rien d'autre (l'API refuse tout le reste).
-  if (payload.role === "referent" && !payload.clubId) {
+  if (sansClub(payload)) {
     if (nouveaux) req.cookies.set(COOKIE_ACCES, nouveaux.token);
     const url = req.nextUrl.clone();
     url.pathname = "/accueil";

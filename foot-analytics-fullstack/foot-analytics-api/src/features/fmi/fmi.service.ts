@@ -705,8 +705,11 @@ export class FmiService {
     const match = await this.enFile(async () => {
       const connue = invite && parsed?.numero_match ? await this.matchs.findByNumeroFmi(parsed.numero_match) : null;
       if (connue) {
-        if (connue.fmiImporteePar !== acteur?.id)
+        if (connue.fmiImporteePar !== acteur?.id) {
           rapport.avertissements.push("feuille déjà importée par quelqu'un d'autre : l'administrateur doit valider ton club");
+          // Cette feuille ne comptera pas pour lui : l'administrateur doit savoir qu'un invite attend, avec le match pour situer le club.
+          await this.journal?.noter("compte.club_a_valider", { acteur, cible: `match:${connue.id}` });
+        }
         return Object.assign(await this.matchs.findOne(connue.id), { __reimport: true });
       }
       const m = await this.importParsed(parsed, undefined, rapport, !invite);

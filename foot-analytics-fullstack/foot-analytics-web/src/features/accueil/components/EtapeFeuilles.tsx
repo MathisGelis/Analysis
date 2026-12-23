@@ -68,6 +68,13 @@ export function EtapeFeuilles({ etat, suivante }: PropsEtape) {
         </section>
       )}
 
+      {!busy && etat.feuilles === 0 && items.some((i) => i.status === "ok") && (
+        <p role="status" className="panel mt-4 p-5 text-ink">
+          Ces feuilles sont déjà dans l'application, importées par quelqu'un d'autre. Contactez l'administrateur pour qu'il valide votre club,
+          puis rechargez cette page
+        </p>
+      )}
+
       <Pied suite={suivante} bloque={busy || etat.feuilles === 0} />
     </>
   );

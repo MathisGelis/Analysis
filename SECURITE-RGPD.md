@@ -70,7 +70,7 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
 ### Accueil d'un nouveau club et liens d'activation
 
 - Un référent invité « nouveau club » n'a accès qu'à l'import et à l'accueil tant qu'il n'a pas de club (`CLUB_A_CHOISIR`, 403 partout
-  ailleurs). Ses imports ne changent rien à ce qui existe (feuilles connues, matchs programmés) et il ne lit aucun match.
+  ailleurs). Ses imports ne modifient ni une feuille connue ni un match programmé, et il ne lit aucun match.
 - Il choisit seul son club uniquement si tout ce que l'application en sait vient de ses propres feuilles : aucun match importé, programmé
   ou suivi par quelqu'un d'autre, aucun joueur connu d'ailleurs, aucun calendrier relié, aucune saisie d'un staff, aucun compte. Sinon
   l'administrateur valide, en choisissant le club dans la page des comptes. Une fausse feuille n'ouvre donc que ce qu'elle contient.

@@ -259,6 +259,8 @@ describe("accueil d'un nouveau club", () => {
     expect(enBase.scoreDom).toBe(1);
     expect(enBase.fmiImporteePar).not.toBe(r.user.id); // elle garde son auteur, et ne compte pas pour l'invite
     expect((await r.appeler("GET", "/accueil")).corps).toMatchObject({ feuilles: 0, clubs: [] });
+    // L'administrateur sait qu'un invite attend.
+    expect(await t.ds.getRepository(JournalAudit).countBy({ action: "alerte.club_choisi", utilisateurId: r.user.id })).toBe(1);
   });
 
   it("un club connu par les feuilles de quelqu'un d'autre attend la validation de l'administrateur", async () => {
