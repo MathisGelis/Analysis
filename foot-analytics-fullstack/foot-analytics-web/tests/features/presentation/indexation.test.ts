@@ -12,8 +12,9 @@ describe("moteurs de recherche", () => {
     expect(robots).toEqual([["/:path*", "noindex, nofollow, noarchive"], ["/presentation", "index, follow"]]);
   });
 
-  it("un aperçu de branche Vercel n'est jamais ouvert", () => {
+  it("ni un aperçu de branche Vercel, ni le site de démonstration ne sont ouverts", () => {
     expect(indexationPublique("preview")).toEqual([]);
+    expect(indexationPublique("production", "true")).toEqual([]);
     expect(indexationPublique("production")).toHaveLength(1);
   });
 

@@ -15,9 +15,9 @@ export function entetesSecurite(production) {
   ];
 }
 
-/** La seule page ouverte aux moteurs de recherche, et seulement sur le site en ligne : jamais un apercu de branche Vercel. */
-export function indexationPublique(vercelEnv = process.env.VERCEL_ENV) {
-  return vercelEnv === "preview" ? [] : [{ source: "/presentation", headers: [{ key: "X-Robots-Tag", value: "index, follow" }] }];
+/** La seule page ouverte aux moteurs de recherche, et seulement sur le site en ligne : jamais un apercu de branche Vercel, ni le club de demonstration. */
+export function indexationPublique(vercelEnv = process.env.VERCEL_ENV, demo = process.env.MODE_DEMO) {
+  return vercelEnv === "preview" || demo === "true" ? [] : [{ source: "/presentation", headers: [{ key: "X-Robots-Tag", value: "index, follow" }] }];
 }
 
 /** @type {import('next').NextConfig} */
