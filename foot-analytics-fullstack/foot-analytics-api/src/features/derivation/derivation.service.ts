@@ -14,6 +14,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { estCartonDuStaff } from "@/features/fmi/carton-staff";
 import { In, IsNull, Not, Repository } from "typeorm";
 
+import { unALaFois } from "@/common/un-a-la-fois";
 import { chargerDetailsMatchs } from "@/features/matchs/details-matchs";
 import { FORMATION_INVENTEE } from "@/features/matchs/systeme";
 import {
@@ -36,6 +37,7 @@ import { Equipe } from "@/features/equipes/equipe.entity";
 import { EvenementMatch } from "@/features/matchs/evenement-match.entity";
 import { Joueur } from "@/features/joueurs/joueur.entity";
 import { calculerClassement } from "@/features/classement/calcul-classement";
+import { fileClassement } from "@/features/classement/file-classement";
 import { LigneClassement } from "@/features/classement/ligne-classement.entity";
 import { Match } from "@/features/matchs/match.entity";
 import { Saison } from "@/features/saisons/saison.entity";
@@ -182,8 +184,15 @@ export class DerivationService implements OnApplicationBootstrap {
     }
   }
 
+  /** Deux calculs simultanes (import d'un club, seance ou blessure enregistree dans un autre) creeraient deux fois le meme joueur. */
+  private readonly fileJoueurs = unALaFois();
+
   /** Reconstruit l'effectif de tous les clubs depuis les compositions. */
-  async recomputeJoueurs() {
+  recomputeJoueurs() {
+    return this.fileJoueurs(() => this.calculerJoueurs());
+  }
+
+  private async calculerJoueurs() {
     // Deux requetes a plat et non un JOIN : voir features/matchs/details-matchs.ts.
     const matchs = await chargerDetailsMatchs(await this.matchs.find(), this.matchs.manager);
 
@@ -657,12 +666,14 @@ export class DerivationService implements OnApplicationBootstrap {
   }
 
   /** Recalcule le classement a partir de tous les matchs joues (regles : features/classement/calcul-classement.ts). */
-  async rebuildClassement() {
-    const [matchs, equipes] = await Promise.all([this.matchs.find(), this.equipesRepo.find()]);
-    const rows = calculerClassement(matchs, equipes);
-    await this.classement.clear();
-    if (rows.length) await this.classement.save(rows as any);
-    return rows;
+  rebuildClassement() {
+    return fileClassement(async () => {
+      const [matchs, equipes] = await Promise.all([this.matchs.find(), this.equipesRepo.find()]);
+      const rows = calculerClassement(matchs, equipes);
+      await this.classement.clear();
+      if (rows.length) await this.classement.save(rows as any);
+      return rows;
+    });
   }
 
   /** Recalcule classement + cumuls arbitres a partir des matchs. */

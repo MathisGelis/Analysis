@@ -15,6 +15,7 @@ import { estMatchJoue } from "@/features/matchs/match-joue";
 import { calculerClassement } from "./calcul-classement";
 import { ClassementPredit, MatchJoue, predireClassement } from "./classement-predit";
 import { representantes } from "./doublons-equipes";
+import { fileClassement } from "./file-classement";
 import { LigneClassement } from "./ligne-classement.entity";
 
 /** Le club ; suivi du nom de l'equipe seulement si le club en aligne plusieurs dans ce championnat. */
@@ -161,11 +162,13 @@ export class ClassementService implements OnApplicationBootstrap {
    * Recalcule tout le classement : a appeler apres toute ecriture d'un match (score saisi, match cree, modifie ou supprime),
    * sans quoi la table reste celle du dernier import.
    */
-  async recalculer() {
-    const [matchs, equipes] = await Promise.all([this.matchs.find(), this.equipes.find()]);
-    const rows = calculerClassement(matchs, equipes);
-    await this.repo.clear();
-    if (rows.length) await this.repo.save(rows as any);
-    return rows.length;
+  recalculer() {
+    return fileClassement(async () => {
+      const [matchs, equipes] = await Promise.all([this.matchs.find(), this.equipes.find()]);
+      const rows = calculerClassement(matchs, equipes);
+      await this.repo.clear();
+      if (rows.length) await this.repo.save(rows as any);
+      return rows.length;
+    });
   }
 }

@@ -8,7 +8,7 @@ import { createContext, useContext, useEffect, useRef, useSyncExternalStore } fr
 
 import { api } from "@/shared/lib/api";
 import { useUtilisateur } from "@/features/auth/lib/session-context";
-import { reconstruireSiAdmin } from "./reconstruire-si-admin";
+import { reconstruireApresImport } from "./reconstruire-si-admin";
 import { createImportStore, type ImportState, type ImportStore } from "./import-store";
 
 const Ctx = createContext<ImportStore | null>(null);
@@ -23,7 +23,7 @@ export function ImportProvider({ children }: { children: React.ReactNode }) {
   if (storeRef.current === null) {
     storeRef.current = createImportStore({
       importer: (file) => api.importFmi(file, false),
-      rebuild: () => reconstruireSiAdmin(utilisateurRef.current),
+      rebuild: (feuillesImportees) => reconstruireApresImport(utilisateurRef.current, feuillesImportees),
       ownerId: utilisateur?.id ?? null,
     });
   }

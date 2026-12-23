@@ -52,8 +52,8 @@ export interface StorageLike {
 export interface ImportStoreDeps {
   /** Envoie un PDF (POST /fmi/import?recompute=false). Peut rejeter avec `{ message, code? }`. */
   importer: (file: File) => Promise<ImportResult>;
-  /** Reconstruction effectifs + classement ; renvoie null si l'utilisateur n'est pas administrateur. */
-  rebuild: () => Promise<{ joueurs?: number; classement?: number } | null>;
+  /** Reconstruction effectifs + classement ; renvoie null si le compte n'y a pas droit (rien importe et pas administrateur). */
+  rebuild: (feuillesImportees: number) => Promise<{ joueurs?: number; classement?: number } | null>;
   /** Defaut : sessionStorage du navigateur, absent cote serveur. */
   storage?: StorageLike | null;
   /** Defaut : Date.now. */
@@ -199,7 +199,7 @@ export function createImportStore(deps: ImportStoreDeps): ImportStore {
       set({ progression: "Reconstruction des effectifs et du classement…" });
       let derive: string | null = state.derive;
       try {
-        const d = await deps.rebuild();
+        const d = await deps.rebuild(0);
         if (d) derive = `Reconstruit : ${d.joueurs} joueurs, ${d.classement} équipes.`;
       } catch (e) {
         derive = "Reconstruction impossible : " + (e as Error).message;
@@ -240,12 +240,12 @@ export function createImportStore(deps: ImportStoreDeps): ImportStore {
       set({ progression: "Reconstruction des effectifs et du classement…" });
       let derive: string;
       try {
-        const d = await deps.rebuild();
+        const d = await deps.rebuild(nouveaux + misAJour);
         derive = d
           ? `${bilan} Effectifs et classement reconstruits (${d.joueurs} joueurs, ${d.classement} équipes).`
           : bilan;
       } catch (e) {
-        derive = `${bilan} Reconstruction effectifs/classement : ${(e as Error).message}. Relance "Recalculer effectifs + classement".`;
+        derive = `${bilan} Les feuilles sont enregistrées, mais les effectifs et le classement ne sont pas à jour : ${(e as Error).message}.`;
       }
       if (gen !== generation) return;
       set({ derive, progression: null });
