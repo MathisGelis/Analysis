@@ -123,6 +123,11 @@ export class DirectService {
     };
   }
 
+  /** L'evenement est-il toujours celui du club de son cote ? Non si les clubs du match ont change depuis la saisie. */
+  static duBonClub(m: Pick<Match, "clubDom" | "clubExt">, e: Pick<EvenementDirect, "cote" | "clubConcerne">): boolean {
+    return e.clubConcerne === (e.cote === "dom" ? m.clubDom : m.clubExt);
+  }
+
   /**
    * Une blessure se lit du cote que l'on gere. De l'autre cote, seulement celles que le compte a notees lui-meme, ou un saisisseur qu'il
    * a invite. Un saisisseur invite n'a que les siennes : il n'est pas du staff.
@@ -134,7 +139,7 @@ export class DirectService {
     const cotes = await this.acces.cotesMedicaux(ctx, m);
     const invites = await this.invitations.find({ where: { matchId: m.id, creePar: ctx.compte.id }, select: { id: true } });
     const auteurs = new Set<string | null>([ctx.compte.id, ...invites.map((i) => `invite:${i.id}`)]);
-    return evs.filter((e) => e.type !== "blessure" || cotes.has(e.cote) || auteurs.has(e.auteurId));
+    return evs.filter((e) => e.type !== "blessure" || (cotes.has(e.cote) && DirectService.duBonClub(m, e)) || auteurs.has(e.auteurId));
   }
 
   /**
@@ -271,6 +276,7 @@ export class DirectService {
     if (existant && existant.matchId !== matchId) throw new ConflictException("Cet identifiant d'événement appartient à un autre match.");
     const champs = {
       cote: dto.cote,
+      clubConcerne: dto.cote === "dom" ? m.clubDom : m.clubExt,
       type: dto.type,
       resultat: dto.resultat || null,
       periode: dto.periode,
@@ -346,6 +352,7 @@ export class DirectService {
             id: `${second.id}-2j`,
             matchId,
             cote: second.cote,
+            clubConcerne: second.clubConcerne,
             type: "carton_rouge",
             resultat: null,
             periode: second.periode,

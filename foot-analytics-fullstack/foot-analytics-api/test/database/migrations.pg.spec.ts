@@ -57,8 +57,33 @@ sur("migrations Postgres", () => {
     expect(upQueries.map((q) => q.query)).toEqual([]);
   });
 
+  it("ClubConcerneDirect : chaque evenement deja saisi recoit le club de son cote", async () => {
+    await ds.runMigrations();
+    await ds.undoLastMigration();
+    await ds.query(`INSERT INTO "clubs" ("id", "nom") VALUES ('cc1', 'Club Un'), ('cc2', 'Club Deux')`);
+    await ds.query(`INSERT INTO "matchs" ("id", "club_dom", "club_ext") VALUES ('mcc', 'cc1', 'cc2')`);
+    for (const [id, match, cote] of [
+      ["ecc1", "mcc", "dom"],
+      ["ecc2", "mcc", "ext"],
+      ["ecc3", "disparu", "dom"],
+    ])
+      await ds.query(
+        `INSERT INTO "evenements_direct" ("id", "match_id", "cote", "type", "periode", "minute", "contextes") VALUES ($1, $2, $3, 'blessure', 1, 3, '[]')`,
+        [id, match, cote],
+      );
+    await ds.runMigrations();
+    const lignes: { id: string; clubConcerne: string | null }[] = await ds.query(
+      `SELECT "id", "clubConcerne" FROM "evenements_direct" ORDER BY "id"`,
+    );
+    expect(Object.fromEntries(lignes.map((l) => [l.id, l.clubConcerne]))).toEqual({ ecc1: "cc1", ecc2: "cc2", ecc3: null });
+    await ds.query(`DELETE FROM "evenements_direct"`);
+    await ds.query(`DELETE FROM "matchs" WHERE "id" = 'mcc'`);
+    await ds.query(`DELETE FROM "clubs" WHERE "id" IN ('cc1', 'cc2')`);
+  });
+
   it("SanteSansTexteLibre : les valeurs libres d'une blessure reviennent aux listes, le commentaire disparait", async () => {
     await ds.runMigrations();
+    await ds.undoLastMigration(); // ClubConcerneDirect (posee apres)
     await ds.undoLastMigration(); // CouleursClubs (posee apres)
     await ds.undoLastMigration(); // BlessuresSansGravite (posee apres) : la colonne `gravite` existe de nouveau
     await ds.undoLastMigration(); // EffacementsJoueurs (posee apres)

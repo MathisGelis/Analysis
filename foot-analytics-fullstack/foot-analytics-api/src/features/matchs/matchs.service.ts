@@ -158,7 +158,9 @@ export class MatchsService {
     if (evenements) {
       const aRemplacer = (m.evenements ?? []).filter((e) => !intouchable(e)).map((e) => e.id);
       if (aRemplacer.length) await this.evts.delete({ id: In(aRemplacer) });
-      await this.evts.save(evenements.map((e) => ({ ...e, matchId: id })) as any);
+      // Un identifiant recu ne vaut que pour une ligne remplacee ici : il ne doit pas ecraser une ligne cachee ou d'un autre match.
+      const connus = new Set(aRemplacer);
+      await this.evts.save(evenements.map((e) => ({ ...e, id: connus.has(e.id) ? e.id : undefined, matchId: id })) as any);
     }
     return this.findOne(id);
   }

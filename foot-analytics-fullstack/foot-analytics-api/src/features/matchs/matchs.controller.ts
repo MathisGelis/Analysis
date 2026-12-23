@@ -69,6 +69,14 @@ export class MatchsController {
   @Patch(":id") async update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: UpdateMatchDto) {
     const actuel = await this.acces.matchGere(ctx, id);
     // Changer un club rendrait ses donnees medicales a un autre : un match mal attribue se corrige avec l'administrateur.
+    // De meme pour l'equipe de l'autre club, qui dit lesquels de ses educateurs lisent ses blessures.
+    const equipeAdverse = (club: string, avant: string | null, apres?: string | null) =>
+      !ctx.gereClub(club) && apres !== undefined && (apres || null) !== (avant || null);
+    if (
+      equipeAdverse(actuel.clubDom, actuel.equipeDomId, dto.equipeDomId) ||
+      equipeAdverse(actuel.clubExt, actuel.equipeExtId, dto.equipeExtId)
+    )
+      throw new ForbiddenException("Seul un administrateur peut changer l'équipe de l'autre club.");
     if (!ctx.admin && ((dto.clubDom ?? actuel.clubDom) !== actuel.clubDom || (dto.clubExt ?? actuel.clubExt) !== actuel.clubExt))
       throw new ForbiddenException("Seul un administrateur peut changer les clubs d'un match.");
     // Le match modifie doit lui aussi rester un match de mon club (pas de transfert a un autre club ou une autre equipe).

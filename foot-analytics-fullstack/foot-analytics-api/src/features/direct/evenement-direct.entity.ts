@@ -16,6 +16,8 @@ export class EvenementDirect {
   @PrimaryColumn({ type: "varchar" }) id: string;
   @Index() @Column({ name: "match_id", type: "varchar" }) matchId: string;
   @Column({ type: "varchar" }) cote: "dom" | "ext";
+  /** Le club de ce cote AU MOMENT de la saisie : si les clubs du match changent ensuite, une blessure ne change pas de lecteurs. */
+  @Column({ type: "varchar", nullable: true }) clubConcerne: string | null;
   @Column({ type: "varchar" }) type: string;
   @Column({ type: "varchar", nullable: true }) resultat: string | null;
   @Column({ type: "int" }) periode: number;

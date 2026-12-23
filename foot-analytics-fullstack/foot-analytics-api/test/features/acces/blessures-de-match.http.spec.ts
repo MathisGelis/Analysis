@@ -1,6 +1,8 @@
 // Une blessure notee sur une feuille de match ou en direct reste au club du joueur (#172).
 
+import { Club } from "@/features/clubs/club.entity";
 import { EvenementMatch } from "@/features/matchs/evenement-match.entity";
+import { Match } from "@/features/matchs/match.entity";
 import { FmiService } from "@/features/fmi/fmi.service";
 import { AppTest, creerAppTest } from "@test/support/app-test";
 import { creerMonde, Monde } from "@test/support/monde";
@@ -58,6 +60,65 @@ describe("blessures d'un match", () => {
     expect(noms((await t.appel(comptes.ol)("GET", `/matchs/${m.m26.id}`)).corps)).toEqual(["DURAND"]);
     const memes = await t.appel(comptes.ol)("PATCH", `/matchs/${m.m26.id}`, { clubDom: m.ol.id, clubExt: m.mions.id });
     expect(memes.statut).toBe(200);
+  });
+
+  it("un club ne peut pas changer l'equipe de l'autre, ni viser une ligne cachee par son identifiant", async () => {
+    const appeler = t.appel(comptes.ol);
+    expect((await appeler("PATCH", `/matchs/${m.m26.id}`, { equipeExtId: null })).statut).toBe(403);
+    expect((await appeler("PATCH", `/matchs/${m.m26.id}`, { equipeExtId: m.mionsSen26.id })).statut).toBe(200);
+    const evenements = [
+      { type: "blessure", equipe: "dom", joueur: "DURAND", minute: 30 },
+      { type: "remplacement", equipe: "ext", joueur: "MARTIN", joueur2: "PETIT", minute: 30 },
+      { id: "b-ext", type: "but", equipe: "dom", joueur: "X", minute: 40 },
+    ];
+    expect((await appeler("PATCH", `/matchs/${m.m26.id}`, { evenements })).statut).toBe(200);
+    expect(await t.ds.getRepository(EvenementMatch).findOneByOrFail({ id: "b-ext" })).toMatchObject({ type: "blessure", joueur: "MARTIN" });
+  });
+
+  it.each(["feuille", "calendrier"])("clubs echanges par une %s trafiquee : la blessure de l'autre club reste cachee", async (chemin) => {
+    const feuille = chemin === "feuille";
+    const mt = await t.f.match({
+      clubDom: m.mions.id,
+      clubExt: m.ol.id,
+      equipeExtId: feuille ? null : m.sen26.id,
+      saisonId: m.s26.id,
+      date: feuille ? "2026-12-06" : "2027-02-07",
+      statut: "prevu",
+    } as any);
+    await t.ds
+      .getRepository(Match)
+      .update(mt.id, feuille ? { numeroFmi: "555" } : { idFff: "999", numeroFmi: null as any, scoreDom: 0, scoreExt: 0 });
+    const base = `/direct/matchs/${mt.id}`;
+    const secret = { cote: "dom", type: "blessure", periode: 1, minute: 3, joueurNom: "SECRET" };
+    expect((await t.appel(comptes.mions)("PUT", `${base}/evenements/secret-${chemin}`, secret)).statut).toBe(200);
+
+    const nom = async (id: string) => (await t.ds.getRepository(Club).findOneByOrFail({ id })).nom;
+    const fd = new FormData();
+    let route = "/fmi/import?recompute=false";
+    if (feuille) {
+      jest.spyOn(t.app.get(FmiService) as any, "parseBuffer").mockResolvedValue({
+        numero_match: "555",
+        date: "06/12/2026",
+        equipe_recevante: await nom(m.ol.id),
+        equipe_visiteuse: await nom(m.mions.id),
+        score_recevant: 1,
+        score_visiteur: 0,
+      });
+      fd.append("file", new Blob(["%PDF-1.4\n"], { type: "application/pdf" }), "f.pdf");
+    } else {
+      const ev = (uid: string, dom: string, date: string) =>
+        ["BEGIN:VEVENT", `UID:${uid}@fff.fr`, `SUMMARY:J1 - ${dom} - ZZ NOUS`, `DTSTART;VALUE=DATE:${date}`, "END:VEVENT"].join("\r\n");
+      const ics = ["BEGIN:VCALENDAR", ev("999", await nom(m.ol.id), "20270207"), ev("1000", "AUTRE CLUB QZ", "20270214"), "END:VCALENDAR"];
+      fd.append("file", new Blob([ics.join("\r\n")], { type: "text/calendar" }), "a.ics");
+      route = `/calendrier-fff/equipes/${m.sen26.id}/importer`;
+    }
+    const url = `${(await t.app.getUrl()).replace("[::1]", "localhost")}/api${route}`;
+    const r = await fetch(url, { method: "POST", headers: { Authorization: `Bearer ${comptes.ol.jeton}` }, body: fd });
+    expect(r.status).toBeLessThan(300);
+    expect((await t.ds.getRepository(Match).findOneByOrFail({ id: mt.id })).clubDom).toBe(m.ol.id); // l'echange a bien eu lieu
+    expect(noms((await t.appel(comptes.ol)("GET", base)).corps)).toEqual([]);
+    await t.ds.getRepository(Match).update(mt.id, { statut: "joue" });
+    expect((await t.appel(comptes.ol)("GET", `/apres-match/matchs/${mt.id}`)).corps.blessures).toEqual([]);
   });
 
   it("remplacer les evenements d'un match garde la blessure que l'on ne voit pas", async () => {

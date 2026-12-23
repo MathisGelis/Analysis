@@ -97,7 +97,7 @@ export class ApresMatchService {
     }));
 
     const blessures = vivants
-      .filter((e) => e.cote === cote && e.type === "blessure")
+      .filter((e) => e.cote === cote && e.type === "blessure" && (ctx.admin || DirectService.duBonClub(m, e)))
       .sort((a, b) => a.minute - b.minute)
       .map((e) => ({
         id: e.id,
