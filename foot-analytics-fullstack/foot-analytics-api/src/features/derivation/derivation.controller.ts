@@ -4,11 +4,25 @@ import { ApiCreatedResponse, ApiOkResponse, ApiResponse } from "@nestjs/swagger"
 import { ResultatLibreDto } from "@/openapi/reponses.dto";
 import { Controller, Get, HttpCode, NotFoundException, Param, Post, Query, UseGuards } from "@nestjs/common";
 
+import { Acces } from "@/features/acces/acces.decorator";
 import { AdministrateurGuard } from "@/features/acces/administrateur.guard";
+import { ContexteAcces } from "@/features/acces/contexte-acces";
 import { AdminGuard } from "@/features/auth/auth.guards";
 
 import { DerivationService } from "./derivation.service";
-import { ReconstructionTacheService } from "./reconstruction-tache.service";
+import { EtatTache, ReconstructionTacheService } from "./reconstruction-tache.service";
+
+/** Hors administrateur : les deux totaux affiches, et jamais le message technique d'une erreur (il est dans le journal du serveur). */
+function etatPublic({ id, statut, debut, fin, resultat, erreur }: EtatTache) {
+  return {
+    id,
+    statut,
+    debut,
+    fin,
+    resultat: resultat && { ok: resultat.ok, joueurs: resultat.joueurs, classement: resultat.classement },
+    erreur: erreur && "le recalcul a échoué, préviens l'administrateur",
+  };
+}
 
 @Controller("derivation")
 export class DerivationController {
@@ -27,20 +41,20 @@ export class DerivationController {
   }
 
   // Lance la reconstruction en tache de fond (ou rejoint celle en cours) : 202 et l'etat de la tache, a suivre ci-dessous.
+  // Administrateurs, et tout compte qui vient d'importer des feuilles (une fois par lot).
   @ApiResponse({ status: 202, type: ResultatLibreDto })
   @Post("rebuild/tache")
-  @UseGuards(AdministrateurGuard)
   @HttpCode(202)
-  lancerReconstruction() {
-    return this.taches.lancer();
+  lancerReconstruction(@Acces() ctx: ContexteAcces) {
+    return ctx.admin ? this.taches.lancer() : etatPublic(this.taches.lancerApresImport(ctx.compte.id));
   }
 
   @ApiOkResponse({ type: ResultatLibreDto })
   @Get("rebuild/tache/:id")
-  etatReconstruction(@Param("id") id: string) {
+  etatReconstruction(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     const etat = this.taches.etat(id);
     if (!etat) throw new NotFoundException("Reconstruction inconnue (l'API a peut-être redémarré) : relance-la.");
-    return etat;
+    return ctx.admin ? etat : etatPublic(etat);
   }
 
   @ApiCreatedResponse({ type: ResultatLibreDto })

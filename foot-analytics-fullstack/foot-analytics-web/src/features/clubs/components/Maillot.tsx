@@ -8,9 +8,7 @@ import { useId } from "react";
 
 import { useClub } from "@/features/clubs/lib/clubs-context";
 import { encreSur, identiteClub } from "@/features/clubs/lib/club-identite";
-
-const CORPS = "M70 14C80 27 120 27 130 14L168 28L196 78L164 95L154 78L156 200C120 208 80 208 44 200L46 78L36 95L4 78L32 28Z";
-const GARDIEN = "#D9B63A";
+import { CORPS_MAILLOT as CORPS, MAILLOT_GARDIEN as GARDIEN } from "@/features/clubs/lib/maillot";
 
 export function Maillot({ clubId, numero, nom, gardien = false, taille = 32, className = "" }: {
   clubId?: string | null; numero: number | string | null; nom?: string; gardien?: boolean; taille?: number; className?: string;
