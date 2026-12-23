@@ -2582,6 +2582,7 @@ export interface components {
         };
         EvenementDirect: {
             auteurId: string | null;
+            clubConcerne: string | null;
             contextes: string[];
             /** @enum {string} */
             cote: "dom" | "ext";
