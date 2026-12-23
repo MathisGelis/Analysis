@@ -352,6 +352,9 @@ export class AnalyseJeuService {
       cotes,
     );
     const presences = fusionnerPresences(duDirect, presencesDuJoueur(joueur, lignes, evtFmi, cotes));
+    // Donnee de sante : meme portee que /blessures, l'equipe geree et pas seulement le club.
+    const suivis = await this.acces.idsJoueursDeMesEquipes(ctx);
+    const voitBlessures = !suivis || suivis.has(joueurId);
     const stats = statsJoueur(matchs, joueurId, presences);
     const rangs = rangsDansEffectif(matchs, joueurId);
     const clubs = await this.nomsDesClubs(stats.parMatch.map((m) => m.adversaireId));
@@ -361,6 +364,7 @@ export class AnalyseJeuService {
       matchsSaisis: matchs.filter((m) => m.evenements.length > 0).length,
       stats: {
         ...stats,
+        blessures: voitBlessures ? stats.blessures : null,
         parMatch: stats.parMatch.map((m) => ({ ...m, adversaire: (m.adversaireId && clubs.get(m.adversaireId)) || "Adversaire" })),
       },
       rangs,

@@ -15,7 +15,7 @@
 //   Numero de licence                              | oui                   | non
 //   Date de naissance, taille, poids, pied fort    | oui                   | jamais
 //   Sante, fatigue, charge, presences, commentaire | oui (comptes du club) | jamais
-//   Blessure notee sur une feuille ou en direct    | oui (equipes gerees)  | seulement celles que ce club a saisies en direct
+//   Blessure notee sur une feuille ou en direct    | oui (equipes gerees)  | en direct, celles que le compte a notees
 //
 // Les blessures (table blessures) et les seances (presences) sont rangees par club (blessures : puis par equipe geree) et ne sortent jamais d'un autre
 // club : voir BlessuresController, EntrainementsController ; feuilles et direct : AccesService.cotesMedicaux. Fonctions pures, sans dependance.

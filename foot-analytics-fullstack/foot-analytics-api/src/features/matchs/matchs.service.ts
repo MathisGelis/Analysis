@@ -2,7 +2,7 @@
 
 import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { IsNull, Repository } from "typeorm";
+import { In, IsNull, Repository } from "typeorm";
 
 import { JournalAuditService } from "@/features/audit/journal-audit.service";
 import { EffacementsService } from "@/features/effacements/effacements.service";
@@ -143,7 +143,8 @@ export class MatchsService {
     return this.findOne(match.id);
   }
 
-  async update(id: string, dto: UpdateMatchDto) {
+  /** `intouchable` : les evenements que l'auteur de la modification ne voit pas ; ils restent quand il en envoie une nouvelle liste. */
+  async update(id: string, dto: UpdateMatchDto, intouchable: (e: EvenementMatch) => boolean = () => false) {
     const m = await this.findOne(id);
     const { compositions, evenements, ...rest } = dto;
     const saisis = dispositifsSaisis(dto);
@@ -155,7 +156,8 @@ export class MatchsService {
       await this.compos.save(compositions.map((c) => ({ ...c, matchId: id })) as any);
     }
     if (evenements) {
-      await this.evts.delete({ matchId: id });
+      const aRemplacer = (m.evenements ?? []).filter((e) => !intouchable(e)).map((e) => e.id);
+      if (aRemplacer.length) await this.evts.delete({ id: In(aRemplacer) });
       await this.evts.save(evenements.map((e) => ({ ...e, matchId: id })) as any);
     }
     return this.findOne(id);

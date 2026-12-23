@@ -6,7 +6,7 @@
 
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, IsNull, Repository } from "typeorm";
+import { IsNull, Repository } from "typeorm";
 
 import { ContexteAcces } from "@/features/acces/contexte-acces";
 import { AccesService } from "@/features/acces/acces.service";
@@ -17,7 +17,6 @@ import { Joueur } from "@/features/joueurs/joueur.entity";
 import { JoueursService } from "@/features/joueurs/joueurs.service";
 import { Match } from "@/features/matchs/match.entity";
 import { Tactique } from "@/features/tactiques/tactique.entity";
-import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
 
 import { ActionChrono, appliquerChrono, EtatChrono, etatInitial, libelleMinute, minuteDe, TransitionChronoInvalide } from "./chrono";
 import { ActionChronoDto, EvenementDirectDto } from "./direct.dto";
@@ -66,7 +65,6 @@ export class DirectService {
     @InjectRepository(Joueur) private joueurs: Repository<Joueur>,
     @InjectRepository(Equipe) private equipes: Repository<Equipe>,
     @InjectRepository(InvitationDirect) private invitations: Repository<InvitationDirect>,
-    @InjectRepository(Utilisateur) private comptes: Repository<Utilisateur>,
     private effectifs: JoueursService,
     private acces: AccesService,
     private journal: JournalAuditService,
@@ -77,13 +75,14 @@ export class DirectService {
   }
 
   /** Tout ce qu'il faut a l'ecran du direct, en une lecture. */
-  async etat(ctx: ContexteAcces, matchId: string, maintenant = Date.now()) {
+  async etat(ctx: ContexteAcces, matchId: string, maintenant = Date.now(), origine?: Origine) {
     const m = await this.acces.matchGere(ctx, matchId);
     const d = await this.direct(matchId);
     const evs = await this.sansBlessuresCachees(
       ctx,
       m,
       await this.evenements.find({ where: { matchId, supprimeLe: IsNull() }, order: { creeLe: "ASC" } }),
+      origine,
     );
     const { cote: nousCote, equipeId } = await this.nous(ctx, m);
     const [dom, ext] = await Promise.all([
@@ -124,33 +123,18 @@ export class DirectService {
     };
   }
 
-  /** Une blessure se lit du cote que l'on gere, ou quand elle a ete saisie par mon club : jamais celles que l'autre club note pour lui. */
-  private async sansBlessuresCachees(ctx: ContexteAcces, m: Match, evs: EvenementDirect[]): Promise<EvenementDirect[]> {
-    if (ctx.admin || !evs.some((e) => e.type === "blessure")) return evs;
+  /**
+   * Une blessure se lit du cote que l'on gere. De l'autre cote, seulement celles que le compte a notees lui-meme, ou un saisisseur qu'il
+   * a invite. Un saisisseur invite n'a que les siennes : il n'est pas du staff.
+   */
+  private async sansBlessuresCachees(ctx: ContexteAcces, m: Match, evs: EvenementDirect[], origine?: Origine): Promise<EvenementDirect[]> {
+    if (!evs.some((e) => e.type === "blessure")) return evs;
+    if (origine) return evs.filter((e) => e.type !== "blessure" || e.auteurId === origine.auteurId);
+    if (ctx.admin) return evs;
     const cotes = await this.acces.cotesMedicaux(ctx, m);
-    const cachee = (e: EvenementDirect) => e.type === "blessure" && !cotes.has(e.cote);
-    const miens = await this.auteursDeMonClub(
-      ctx,
-      evs.filter(cachee).map((e) => e.auteurId),
-    );
-    return evs.filter((e) => !cachee(e) || (!!e.auteurId && miens.has(e.auteurId)));
-  }
-
-  /** Parmi ces auteurs, ceux de mon club : ses comptes, et les saisisseurs invites par l'un d'eux (« invite:<id> »). */
-  private async auteursDeMonClub(ctx: ContexteAcces, auteurs: (string | null)[]): Promise<Set<string>> {
-    const ids = [...new Set(auteurs.filter((a): a is string => !!a))];
-    if (!ids.length || !ctx.clubId) return new Set();
-    const prefixe = "invite:";
-    const invites = ids.filter((a) => a.startsWith(prefixe)).map((a) => a.slice(prefixe.length));
-    const compteDe = new Map(ids.filter((a) => !a.startsWith(prefixe)).map((a) => [a, a]));
-    if (invites.length)
-      for (const i of await this.invitations.find({ where: { id: In(invites) } })) compteDe.set(`${prefixe}${i.id}`, i.creePar);
-    const comptes = await this.comptes.find({
-      where: { id: In([...new Set(compteDe.values())]), clubId: ctx.clubId },
-      select: { id: true },
-    });
-    const miens = new Set(comptes.map((c) => c.id));
-    return new Set([...compteDe].filter(([, compte]) => miens.has(compte)).map(([auteur]) => auteur));
+    const invites = await this.invitations.find({ where: { matchId: m.id, creePar: ctx.compte.id }, select: { id: true } });
+    const auteurs = new Set<string | null>([ctx.compte.id, ...invites.map((i) => `invite:${i.id}`)]);
+    return evs.filter((e) => e.type !== "blessure" || cotes.has(e.cote) || auteurs.has(e.auteurId));
   }
 
   /**
@@ -272,7 +256,7 @@ export class DirectService {
       maintenant,
       origine,
     );
-    return this.etat(ctx, matchId, maintenant);
+    return this.etat(ctx, matchId, maintenant, origine);
   }
 
   /**

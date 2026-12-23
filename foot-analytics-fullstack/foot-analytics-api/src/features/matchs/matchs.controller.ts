@@ -68,9 +68,13 @@ export class MatchsController {
   }
   @Patch(":id") async update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: UpdateMatchDto) {
     const actuel = await this.acces.matchGere(ctx, id);
+    // Changer un club rendrait ses donnees medicales a un autre : un match mal attribue se corrige avec l'administrateur.
+    if (!ctx.admin && ((dto.clubDom ?? actuel.clubDom) !== actuel.clubDom || (dto.clubExt ?? actuel.clubExt) !== actuel.clubExt))
+      throw new ForbiddenException("Seul un administrateur peut changer les clubs d'un match.");
     // Le match modifie doit lui aussi rester un match de mon club (pas de transfert a un autre club ou une autre equipe).
     await this.exigerMatchDeMonClub(ctx, { ...actuel, ...dto });
-    const modifie = await this.svc.update(id, dto);
+    const cotes = await this.acces.cotesMedicaux(ctx, actuel);
+    const modifie = await this.svc.update(id, dto, (e) => e.type === "blessure" && !cotes.has(e.equipe));
     await this.classement.recalculer();
     return this.acces.sansBlessuresCachees(ctx, modifie);
   }

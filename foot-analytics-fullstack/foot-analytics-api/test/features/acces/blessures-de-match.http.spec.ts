@@ -52,6 +52,28 @@ describe("blessures d'un match", () => {
     expect(await t.ds.getRepository(EvenementMatch).count({ where: { matchId: m.m26.id, type: "blessure" } })).toBe(2);
   });
 
+  it("un club ne peut pas prendre la place de l'autre pour lire ses blessures", async () => {
+    for (const corps of [{ clubExt: m.ol.id }, { clubExt: m.ol.id, equipeExtId: null }, { clubDom: m.mions.id, clubExt: m.ol.id }])
+      expect((await t.appel(comptes.ol)("PATCH", `/matchs/${m.m26.id}`, corps)).statut).toBe(403);
+    expect(noms((await t.appel(comptes.ol)("GET", `/matchs/${m.m26.id}`)).corps)).toEqual(["DURAND"]);
+    const memes = await t.appel(comptes.ol)("PATCH", `/matchs/${m.m26.id}`, { clubDom: m.ol.id, clubExt: m.mions.id });
+    expect(memes.statut).toBe(200);
+  });
+
+  it("remplacer les evenements d'un match garde la blessure que l'on ne voit pas", async () => {
+    const appeler = t.appel(comptes.ol);
+    const { evenements } = (await appeler("GET", `/matchs/${m.m26.id}`)).corps;
+    expect((await appeler("PATCH", `/matchs/${m.m26.id}`, { evenements })).statut).toBe(200);
+    expect(noms((await t.appel(comptes.admin)("GET", `/matchs/${m.m26.id}`)).corps).sort()).toEqual(["DURAND", "MARTIN"]);
+  });
+
+  it("stats du direct : le nombre de blessures suit l'equipe geree", async () => {
+    const stats = async (qui: string) => (await t.appel(comptes[qui])("GET", `/analyse-jeu/joueurs/${m.joueurOl.id}/stats`)).corps.stats;
+    expect((await stats("ol")).blessures).toBe(0);
+    expect((await stats("educSen")).blessures).toBe(0);
+    expect((await stats("educU20")).blessures).toBeNull();
+  });
+
   it("la reponse d'un import suit la meme regle", async () => {
     const match = { id: m.m26.id, clubDom: m.ol.id, clubExt: m.mions.id, equipeDomId: m.sen26.id, equipeExtId: m.mionsSen26.id };
     const evenements = [
@@ -85,12 +107,7 @@ describe("blessures d'un match", () => {
     await saisir("ol", "blessure-0002", "ext", "ADVERSE PAR OL");
     await saisir("mions", "blessure-0003", "ext", "MIONS");
 
-    const invitation = (await t.appel(comptes.ol)("POST", `${base}/invitations`, { libelle: "Parent" })).corps;
-    const jeton =
-      invitation.jeton ??
-      String(invitation.lien ?? invitation.url)
-        .split("/")
-        .at(-1);
+    const { jeton } = (await t.appel(comptes.ol)("POST", `${base}/invitations`, { libelle: "Parent", peutChrono: true })).corps;
     const { session } = (await t.requete("POST", "/saisie/ouvrir", { jeton })).corps;
     const invite = { Authorization: `Invite ${session}` };
     const r = await t.requete("PUT", "/saisie/evenements/blessure-0004", blessure("ext", "ADVERSE PAR INVITE"), invite);
@@ -98,8 +115,13 @@ describe("blessures d'un match", () => {
 
     const duCote = async (qui: string) => noms((await t.appel(comptes[qui])("GET", base)).corps).sort();
     expect(await duCote("ol")).toEqual(["ADVERSE PAR INVITE", "ADVERSE PAR OL", "NOUS"]);
+    expect(await duCote("educSen")).toEqual(["NOUS"]); // meme equipe, mais il n'a pas note l'adversaire
     expect(await duCote("mions")).toEqual(["ADVERSE PAR INVITE", "ADVERSE PAR OL", "MIONS"]);
-    expect(noms((await t.requete("GET", "/saisie/etat", undefined, invite)).corps)).not.toContain("MIONS");
+    // L'invite n'est pas du staff : il ne lit que ce qu'il a note, y compris apres une action sur le chrono.
+    expect(noms((await t.requete("GET", "/saisie/etat", undefined, invite)).corps)).toEqual(["ADVERSE PAR INVITE"]);
+    const chrono = await t.requete("POST", "/saisie/chrono", { action: "demarrer" }, invite);
+    expect(noms(chrono.corps)).toEqual(["ADVERSE PAR INVITE"]);
+    expect(noms((await t.appel(comptes.mions)("POST", `${base}/chrono`, { action: "pause" })).corps)).not.toContain("NOUS");
     expect(await duCote("admin")).toHaveLength(4);
   });
 });
