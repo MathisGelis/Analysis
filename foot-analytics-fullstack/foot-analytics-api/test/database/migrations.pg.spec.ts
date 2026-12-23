@@ -59,6 +59,7 @@ sur("migrations Postgres", () => {
 
   it("ClubConcerneDirect : chaque evenement deja saisi recoit le club de son cote", async () => {
     await ds.runMigrations();
+    await ds.undoLastMigration(); // LienActivationCompte (posee apres)
     await ds.undoLastMigration();
     await ds.query(`INSERT INTO "clubs" ("id", "nom") VALUES ('cc1', 'Club Un'), ('cc2', 'Club Deux')`);
     await ds.query(`INSERT INTO "matchs" ("id", "club_dom", "club_ext") VALUES ('mcc', 'cc1', 'cc2')`);
@@ -83,6 +84,7 @@ sur("migrations Postgres", () => {
 
   it("SanteSansTexteLibre : les valeurs libres d'une blessure reviennent aux listes, le commentaire disparait", async () => {
     await ds.runMigrations();
+    await ds.undoLastMigration(); // LienActivationCompte (posee apres)
     await ds.undoLastMigration(); // ClubConcerneDirect (posee apres)
     await ds.undoLastMigration(); // CouleursClubs (posee apres)
     await ds.undoLastMigration(); // BlessuresSansGravite (posee apres) : la colonne `gravite` existe de nouveau

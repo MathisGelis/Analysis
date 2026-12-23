@@ -36,7 +36,7 @@ import type { Club, Equipe, Saison } from "@/shared/lib/types";
 
 const PREFIXE_RELAIS = "/api/backend";
 /** Pages ouvertes sans session (la CSP s'y applique quand meme). */
-const PAGES_PUBLIQUES = ["/login", "/presentation", "/change-password", "/confidentialite", "/mentions-legales", "/cgu", "/transparence-scores", "/joueurs-et-parents", "/saisie"];
+const PAGES_PUBLIQUES = ["/login", "/presentation", "/activation", "/change-password", "/confidentialite", "/mentions-legales", "/cgu", "/transparence-scores", "/joueurs-et-parents", "/saisie"];
 
 // Toutes les pages et le relais vers l'API. Pas les autres routes internes ni les fichiers statiques, dont ceux de
 // l'application installable (manifeste, service worker, page hors ligne, icones) : le navigateur les lit sans session.
@@ -154,6 +154,19 @@ export async function middleware(req: NextRequest) {
     url.search = "";
     url.searchParams.set("from", req.nextUrl.pathname + req.nextUrl.search);
     const res = NextResponse.redirect(url);
+    if (nouveaux) poserJetons(res.cookies, nouveaux);
+    return res;
+  }
+
+  // Referent invite qui n'a pas encore designe son club : l'accueil, et rien d'autre (l'API refuse tout le reste).
+  if (payload.role === "referent" && !payload.clubId) {
+    if (nouveaux) req.cookies.set(COOKIE_ACCES, nouveaux.token);
+    const url = req.nextUrl.clone();
+    url.pathname = "/accueil";
+    url.search = "";
+    const res = req.nextUrl.pathname === "/accueil"
+      ? securite.poser(NextResponse.next({ request: { headers: securite.entetes() } }))
+      : NextResponse.redirect(url);
     if (nouveaux) poserJetons(res.cookies, nouveaux);
     return res;
   }

@@ -26,6 +26,23 @@
         ],
         "type": "object"
       },
+      "ActivationDto": {
+        "properties": {
+          "jeton": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 256,
+            "type": "string"
+          }
+        },
+        "required": [
+          "jeton",
+          "password"
+        ],
+        "type": "object"
+      },
       "AdresseCalendrierDto": {
         "properties": {
           "url": {
@@ -295,6 +312,18 @@
         ],
         "type": "object"
       },
+      "ChoisirClubDto": {
+        "properties": {
+          "clubId": {
+            "maxLength": 100,
+            "type": "string"
+          }
+        },
+        "required": [
+          "clubId"
+        ],
+        "type": "object"
+      },
       "CloneSaisonDto": {
         "properties": {
           "clubId": {
@@ -379,6 +408,35 @@
           "creeLe",
           "equipes",
           "joueurs"
+        ],
+        "type": "object"
+      },
+      "ClubAccueilDto": {
+        "properties": {
+          "couleur": {
+            "type": "string"
+          },
+          "couleur2": {
+            "nullable": true,
+            "type": "string"
+          },
+          "feuilles": {
+            "description": "Feuilles importees par ce compte ou figure le club.",
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "nom": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "couleur",
+          "couleur2",
+          "feuilles"
         ],
         "type": "object"
       },
@@ -513,6 +571,21 @@
           "capitaine",
           "minutes",
           "note"
+        ],
+        "type": "object"
+      },
+      "CompteAActiverDto": {
+        "properties": {
+          "login": {
+            "type": "string"
+          },
+          "prenom": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "prenom",
+          "login"
         ],
         "type": "object"
       },
@@ -1094,6 +1167,9 @@
             "maxLength": 100,
             "type": "string"
           },
+          "nouveauClub": {
+            "type": "boolean"
+          },
           "prenom": {
             "maxLength": 100,
             "type": "string"
@@ -1654,6 +1730,77 @@
           "calendrierUrl",
           "calendrierSynchroLe",
           "createdAt"
+        ],
+        "type": "object"
+      },
+      "EquipeAccueilDto": {
+        "properties": {
+          "feuilles": {
+            "type": "number"
+          },
+          "id": {
+            "type": "string"
+          },
+          "joueurs": {
+            "type": "number"
+          },
+          "nom": {
+            "type": "string"
+          },
+          "saison": {
+            "nullable": true,
+            "type": "string"
+          },
+          "suivie": {
+            "description": "Des joueurs y sont deja rattaches.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "nom",
+          "saison",
+          "feuilles",
+          "joueurs",
+          "suivie"
+        ],
+        "type": "object"
+      },
+      "EtatAccueilDto": {
+        "properties": {
+          "club": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClubAccueilDto"
+              }
+            ],
+            "description": "Null : le club reste a choisir.",
+            "nullable": true,
+            "type": "object"
+          },
+          "clubs": {
+            "description": "Clubs proposables, le plus present d'abord. Vide une fois le club choisi.",
+            "items": {
+              "$ref": "#/components/schemas/ClubAccueilDto"
+            },
+            "type": "array"
+          },
+          "equipes": {
+            "items": {
+              "$ref": "#/components/schemas/EquipeAccueilDto"
+            },
+            "type": "array"
+          },
+          "feuilles": {
+            "description": "Feuilles importees par ce compte.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "club",
+          "feuilles",
+          "clubs",
+          "equipes"
         ],
         "type": "object"
       },
@@ -2374,6 +2521,34 @@
             "type": "array"
           }
         },
+        "type": "object"
+      },
+      "LienActivationDto": {
+        "properties": {
+          "jeton": {
+            "maxLength": 64,
+            "type": "string"
+          }
+        },
+        "required": [
+          "jeton"
+        ],
+        "type": "object"
+      },
+      "LienActivationReponseDto": {
+        "properties": {
+          "expireLe": {
+            "type": "string"
+          },
+          "jeton": {
+            "description": "Jeton du lien, renvoye une seule fois.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jeton",
+          "expireLe"
+        ],
         "type": "object"
       },
       "LigneClassement": {
@@ -3556,6 +3731,22 @@
         ],
         "type": "object"
       },
+      "SuivreEquipesDto": {
+        "properties": {
+          "equipeIds": {
+            "items": {
+              "maxLength": 100,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          }
+        },
+        "required": [
+          "equipeIds"
+        ],
+        "type": "object"
+      },
       "SuppressionDto": {
         "properties": {
           "id": {
@@ -4261,6 +4452,104 @@
   },
   "openapi": "3.0.0",
   "paths": {
+    "/accueil": {
+      "get": {
+        "operationId": "Accueil_etat",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtatAccueilDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Accueil"
+        ]
+      }
+    },
+    "/accueil/club": {
+      "post": {
+        "operationId": "Accueil_club",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChoisirClubDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtatAccueilDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Accueil"
+        ]
+      }
+    },
+    "/accueil/equipes": {
+      "post": {
+        "operationId": "Accueil_equipes",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuivreEquipesDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtatAccueilDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Accueil"
+        ]
+      }
+    },
     "/analyse-jeu/adversaire": {
       "get": {
         "operationId": "AnalyseJeu_adversaire",
@@ -5590,6 +5879,70 @@
         ],
         "tags": [
           "Audit"
+        ]
+      }
+    },
+    "/auth/activation": {
+      "post": {
+        "operationId": "Auth_activer",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActivationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOuverteDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [],
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/auth/activation/lire": {
+      "post": {
+        "operationId": "Auth_lireActivation",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LienActivationDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompteAActiverDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [],
+        "tags": [
+          "Auth"
         ]
       }
     },
@@ -11252,6 +11605,41 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CompteCreeDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Utilisateurs"
+        ]
+      }
+    },
+    "/utilisateurs/{id}/lien": {
+      "post": {
+        "operationId": "Utilisateurs_lien",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LienActivationReponseDto"
                 }
               }
             },

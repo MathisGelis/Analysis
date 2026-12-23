@@ -37,6 +37,7 @@ import type { EtatApresMatch, BilanMatch, NoteJoueur } from "@/features/apres-ma
 import type { EtatObservations, ValeursSection } from "@/features/apres-match/lib/observations";
 import type { Lieu, ReponseAdversaire, ReponseCroisements, ReponseJeu, ResumeMatch } from "@/features/analyse-jeu/lib/jeu-types";
 import type { ReponseDataHub, ReponseStatsJoueur } from "@/features/analyse-jeu/lib/data-hub-types";
+import type { EtatAccueil } from "@/features/accueil/lib/accueil";
 import type { BilanMiTemps } from "@/features/direct/lib/bilan-types";
 import type { ActionChrono, EtatDirect, EvenementDirect, InvitationCreee, InvitationVue, SaisieEvenement } from "@/features/direct/lib/direct-types";
 import type { CriteresApi, OptionsRecherche, ReponseRecherche } from "@/features/recherche-joueurs/lib/recherche-joueurs";
@@ -748,6 +749,14 @@ export const api = {
     req<any>(route("patch", "/utilisateurs/{id}", { path: { id } }), { body }),
   deleteUtilisateur: (id: string) =>
     req<any>(route("delete", "/utilisateurs/{id}", { path: { id } })),
+  /** Lien a usage unique ou la personne choisit son mot de passe ; en creer un coupe le precedent. */
+  lienActivation: (id: string) =>
+    req<{ jeton: string; expireLe: string }>(route("post", "/utilisateurs/{id}/lien", { path: { id } })),
+
+  /* ---- Accueil d'un nouveau club (choisir le club : /api/session/club, qui renouvelle aussi la session) ---- */
+  accueil: () => req<EtatAccueil>(route("get", "/accueil")),
+  suivreEquipes: (equipeIds: string[]) => req<EtatAccueil>(route("post", "/accueil/equipes"), { body: { equipeIds } }),
+  updateClub: (id: string, body: Json) => req<Club>(route("patch", "/clubs/{id}", { path: { id } }), { body }),
 
   /* ---- Joueurs : recherche + attache + creation dans equipe ---- */
   /** Recherche un joueur par nom dans toute la base (au moins 2 lettres). */

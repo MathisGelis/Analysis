@@ -24,6 +24,7 @@ import { ClassementModule } from "@/features/classement/classement.module";
 import { StatsModule } from "@/features/stats/stats.module";
 import { FmiModule } from "@/features/fmi/fmi.module";
 import { DerivationModule } from "@/features/derivation/derivation.module";
+import { AccueilModule } from "@/features/accueil/accueil.module";
 import { ArbitresModule } from "@/features/arbitres/arbitres.module";
 import { AnalyseModule } from "@/features/analyse/analyse.module";
 import { CoachsModule } from "@/features/coachs/coachs.module";
@@ -82,6 +83,7 @@ import { AuditModule } from "@/features/audit/audit.module";
     SanteModule,
     LimitesModule,
     AuditModule,
+    AccueilModule,
   ],
   providers: [
     // Guard global : toute requete sous /api requiert un JWT valide.

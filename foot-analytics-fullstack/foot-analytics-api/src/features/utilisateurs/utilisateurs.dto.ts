@@ -10,6 +10,8 @@ export class CreateUserDto {
   /** Defaut : educateur ("user"). Un referent ne peut creer que des educateurs. */
   @IsOptional() @IsIn([...ROLES]) role?: string;
   @IsOptional() @IsString() @MaxLength(100) clubId?: string;
+  /** Referent d'un club pas encore dans l'application : il le choisira dans ses propres feuilles (administrateur seulement). */
+  @IsOptional() @IsBoolean() nouveauClub?: boolean;
   @IsOptional() @IsArray() @IsString({ each: true }) equipeIds?: string[];
   /** Educateur : false = saison actuelle + `saisonIds` seulement. Absent = toutes les saisons. */
   @IsOptional() @IsBoolean() toutesSaisons?: boolean;

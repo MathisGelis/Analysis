@@ -51,6 +51,16 @@ export class SessionOuverteDto extends JetonsDto {
   @ApiProperty({ type: () => ProfilUtilisateurDto }) user: ProfilUtilisateurDto;
 }
 
+export class CompteAActiverDto {
+  @ApiProperty() prenom: string;
+  @ApiProperty() login: string;
+}
+
+export class LienActivationReponseDto {
+  @ApiProperty({ description: "Jeton du lien, renvoye une seule fois." }) jeton: string;
+  @ApiProperty() expireLe: string;
+}
+
 export class ChangementMotDePasseDto extends SessionOuverteDto {
   @ApiProperty() ok: boolean;
 }

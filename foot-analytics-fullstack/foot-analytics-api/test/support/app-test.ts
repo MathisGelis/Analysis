@@ -55,6 +55,7 @@ import { IaModule } from "@/features/ia/ia.module";
 import { SanteModule } from "@/features/sante/sante.module";
 import { SeedModule } from "@/features/seed/seed.module";
 import { LimiteurGuard, LimitesModule } from "@/features/limites/limites.module";
+import { AccueilModule } from "@/features/accueil/accueil.module";
 import { AuditModule } from "@/features/audit/audit.module";
 
 import { fabriques, optionsBaseTest } from "./test-db";
@@ -123,6 +124,7 @@ export async function creerAppTest(): Promise<AppTest> {
       SanteModule,
       LimitesModule,
       AuditModule,
+      AccueilModule,
     ],
     providers: [
       { provide: APP_GUARD, useClass: JwtAuthGuard },

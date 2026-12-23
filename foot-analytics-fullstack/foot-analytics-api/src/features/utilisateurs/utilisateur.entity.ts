@@ -47,6 +47,9 @@ export class Utilisateur {
   @Column({ type: "int", default: 0 }) echecsConnexion: number;
   @Column({ type: "varchar", nullable: true }) verrouilleJusqua: string | null;
   // Conditions d'utilisation acceptees : version et date (null : jamais acceptees).
+  /** Lien d'activation en circulation (voir auth/lien-activation.ts) : empreinte du jeton, jamais le jeton. */
+  @Column({ type: "varchar", nullable: true }) activationEmpreinte: string | null;
+  @Column({ type: "varchar", nullable: true }) activationExpireLe: string | null;
   @Column({ type: "varchar", nullable: true }) cguVersion: string | null;
   @Column({ type: "varchar", nullable: true }) cguAccepteesLe: string | null;
 }

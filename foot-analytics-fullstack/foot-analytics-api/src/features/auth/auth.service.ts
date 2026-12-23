@@ -19,6 +19,7 @@ import {
   HttpStatus,
   Injectable,
   Logger,
+  NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -30,6 +31,7 @@ import * as jwt from "jsonwebtoken";
 import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
 import { JournalAuditService } from "@/features/audit/journal-audit.service";
 
+import { empreinteDuLien, SANS_LIEN } from "./lien-activation";
 import { defautsMotDePasse, messageRefus, motDePasseTemporaire } from "./mots-de-passe";
 import { Session } from "./session.entity";
 
@@ -319,12 +321,53 @@ export class AuthService {
     if (nouveau === ancien) defauts.push("différent de l'ancien");
     if (defauts.length) throw new BadRequestException({ statusCode: 400, code: "MOT_DE_PASSE_FAIBLE", message: messageRefus(defauts) });
     u.passwordHash = await AuthService.hash(nouveau);
+    Object.assign(u, SANS_LIEN);
     u.mustChangePassword = false;
     u.versionJeton = (u.versionJeton ?? 0) + 1;
     await this.repo.save(u);
     await revoquerSessions(this.sessions, u.id);
     await this.journal.noter("compte.mot_de_passe_change", { acteur: u, cible: `utilisateur:${u.id}`, cibleClubId: u.clubId });
     return { u, jetons: await this.ouvrirSession(u) };
+  }
+
+  /** Le compte d'un lien d'activation encore valable. Lien faux, utilise, expire ou compte coupe : la meme reponse. */
+  private async compteDuLien(jeton: string): Promise<Utilisateur> {
+    const activationEmpreinte = empreinteDuLien(jeton);
+    const u = activationEmpreinte ? await this.repo.findOne({ where: { activationEmpreinte } }) : null;
+    if (!u || u.desactiveLe || !u.activationExpireLe || Date.parse(u.activationExpireLe) <= Date.now())
+      throw new NotFoundException("Ce lien n'est plus valable. Demande-en un nouveau à la personne qui te l'a envoyé.");
+    return u;
+  }
+
+  /** A qui est ce lien : de quoi accueillir la personne. Ouvrir la page (ou son apercu dans une messagerie) ne consomme rien. */
+  async lireActivation(jeton: string): Promise<{ prenom: string; login: string }> {
+    const { prenom, login } = await this.compteDuLien(jeton);
+    return { prenom, login };
+  }
+
+  /** Consomme le lien : la personne pose son mot de passe (politique appliquee), les anciennes sessions du compte sont fermees. */
+  async activer(jeton: string, nouveau: string, ip: string | null = null): Promise<Utilisateur> {
+    const u = await this.compteDuLien(jeton);
+    const defauts = defautsMotDePasse(nouveau, u);
+    if (defauts.length) throw new BadRequestException({ statusCode: 400, code: "MOT_DE_PASSE_FAIBLE", message: messageRefus(defauts) });
+    const passwordHash = await AuthService.hash(nouveau);
+    // Conditionnel : de deux ouvertures simultanees, une seule gagne.
+    const r = await this.repo.update(
+      { id: u.id, activationEmpreinte: u.activationEmpreinte as string },
+      {
+        ...SANS_LIEN,
+        passwordHash,
+        mustChangePassword: false,
+        versionJeton: (u.versionJeton ?? 0) + 1,
+        echecsConnexion: 0,
+        verrouilleJusqua: null,
+        derniereActivite: maintenantIso(),
+      },
+    );
+    if (!r.affected) throw new NotFoundException("Ce lien vient d'être utilisé.");
+    await revoquerSessions(this.sessions, u.id);
+    await this.journal.noter("compte.active_par_lien", { acteur: u, cible: `utilisateur:${u.id}`, cibleClubId: u.clubId, ip });
+    return (await this.repo.findOne({ where: { id: u.id } }))!;
   }
 
   /** Enregistre l'acceptation des conditions d'utilisation (version courante). */

@@ -67,6 +67,14 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
   de connexion en rafale ; trace
   dans le journal, message dans les journaux du serveur, et webhook optionnel (`ALERTE_WEBHOOK_URL`).
 
+### Accueil d'un nouveau club et liens d'activation
+
+- Un référent invité « nouveau club » n'a accès qu'à l'import et à l'accueil tant qu'il n'a pas choisi son club (`CLUB_A_CHOISIR`, 403 partout
+  ailleurs). Il ne peut choisir qu'un club présent sur au moins la moitié des feuilles qu'il a lui-même importées, et que personne n'utilise :
+  aucun compte, aucune blessure, aucune séance, aucun joueur rattaché. Le choix est unique et tracé (`compte.club_choisi`).
+- Un compte s'active par un lien à usage unique, valable 7 jours. La base ne garde que l'empreinte du jeton. La personne choisit son mot de
+  passe : son gestionnaire ne le connaît jamais. Un nouveau lien, une réinitialisation ou une désactivation coupe le précédent.
+
 ## 5–6. Données médicales et visibilité entre clubs
 
 - Une blessure appartient au **club qui l'a saisie** : jamais lue par un autre club (`404`), ne suit pas le joueur qui

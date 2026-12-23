@@ -51,6 +51,9 @@ export function AppShell({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // L'accueil d'un nouveau club occupe tout l'ecran : ni menu ni recherche tant que le club n'est pas pret.
+  if (pathname === "/accueil") return <main id="contenu" className="relative z-10">{children}<AccordCgu /></main>;
+
   return (
     <div className="flex min-h-screen">
       {/* Lien d'evitement : le clavier saute la navigation et va droit au contenu. */}

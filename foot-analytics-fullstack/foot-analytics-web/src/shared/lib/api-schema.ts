@@ -4,6 +4,54 @@
  */
 
 export interface paths {
+    "/accueil": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["Accueil_etat"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accueil/club": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Accueil_club"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/accueil/equipes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Accueil_equipes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analyse-jeu/adversaire": {
         parameters: {
             query?: never;
@@ -414,6 +462,38 @@ export interface paths {
         get: operations["Audit_lister"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/activation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Auth_activer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/activation/lire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Auth_lireActivation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2180,6 +2260,22 @@ export interface paths {
         patch: operations["Utilisateurs_update"];
         trace?: never;
     };
+    "/utilisateurs/{id}/lien": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["Utilisateurs_lien"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2188,6 +2284,10 @@ export interface components {
             /** @enum {string} */
             action: "demarrer" | "pause" | "reprendre" | "mi_temps" | "deuxieme_periode" | "fin" | "corriger";
             minute?: number;
+        };
+        ActivationDto: {
+            jeton: string;
+            password: string;
         };
         AdresseCalendrierDto: {
             url?: string | null;
@@ -2259,6 +2359,9 @@ export interface components {
             token: string;
             user: components["schemas"]["ProfilUtilisateurDto"];
         };
+        ChoisirClubDto: {
+            clubId: string;
+        };
         CloneSaisonDto: {
             clubId: string;
             fromSaisonId: string;
@@ -2279,6 +2382,14 @@ export interface components {
             nom: string;
             numeroFff: string;
             ville: string;
+        };
+        ClubAccueilDto: {
+            couleur: string;
+            couleur2: string | null;
+            /** @description Feuilles importees par ce compte ou figure le club. */
+            feuilles: number;
+            id: string;
+            nom: string;
         };
         Coach: {
             cartonsJaunes: number;
@@ -2313,6 +2424,10 @@ export interface components {
             numero: number;
             prenom: string;
             titulaire: boolean;
+        };
+        CompteAActiverDto: {
+            login: string;
+            prenom: string;
         };
         CompteCreeDto: {
             actif: boolean;
@@ -2457,6 +2572,7 @@ export interface components {
             clubId?: string;
             equipeIds?: string[];
             nom: string;
+            nouveauClub?: boolean;
             prenom: string;
             /** @enum {string} */
             role?: "admin" | "referent" | "user";
@@ -2579,6 +2695,24 @@ export interface components {
             poule: string;
             saison: components["schemas"]["Saison"];
             saisonId: string;
+        };
+        EquipeAccueilDto: {
+            feuilles: number;
+            id: string;
+            joueurs: number;
+            nom: string;
+            saison: string | null;
+            /** @description Des joueurs y sont deja rattaches. */
+            suivie: boolean;
+        };
+        EtatAccueilDto: {
+            /** @description Null : le club reste a choisir. */
+            club: components["schemas"]["ClubAccueilDto"] | null;
+            /** @description Clubs proposables, le plus present d'abord. Vide une fois le club choisi. */
+            clubs: components["schemas"]["ClubAccueilDto"][];
+            equipes: components["schemas"]["EquipeAccueilDto"][];
+            /** @description Feuilles importees par ce compte. */
+            feuilles: number;
         };
         EvenementDirect: {
             auteurId: string | null;
@@ -2744,6 +2878,14 @@ export interface components {
         LancerEntrainementDto: {
             optimiser?: boolean;
             saisonIds?: string[];
+        };
+        LienActivationDto: {
+            jeton: string;
+        };
+        LienActivationReponseDto: {
+            expireLe: string;
+            /** @description Jeton du lien, renvoye une seule fois. */
+            jeton: string;
         };
         LigneClassement: {
             bc: number;
@@ -3025,6 +3167,9 @@ export interface components {
             joueurId: string;
             passesDecisives: number | null;
         };
+        SuivreEquipesDto: {
+            equipeIds: string[];
+        };
         SuppressionDto: {
             id: string;
             ok: boolean;
@@ -3216,6 +3361,71 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    Accueil_etat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EtatAccueilDto"];
+                };
+            };
+        };
+    };
+    Accueil_club: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChoisirClubDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EtatAccueilDto"];
+                };
+            };
+        };
+    };
+    Accueil_equipes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuivreEquipesDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EtatAccueilDto"];
+                };
+            };
+        };
+    };
     AnalyseJeu_adversaire: {
         parameters: {
             query: {
@@ -3903,6 +4113,52 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultatLibreDto"];
+                };
+            };
+        };
+    };
+    Auth_activer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOuverteDto"];
+                };
+            };
+        };
+    };
+    Auth_lireActivation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LienActivationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompteAActiverDto"];
                 };
             };
         };
@@ -7337,6 +7593,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompteCreeDto"];
+                };
+            };
+        };
+    };
+    Utilisateurs_lien: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LienActivationReponseDto"];
                 };
             };
         };

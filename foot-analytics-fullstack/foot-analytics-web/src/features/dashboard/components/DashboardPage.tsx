@@ -13,6 +13,7 @@ import Link from "next/link";
 import { api } from "@/shared/lib/api";
 import { getOwnClubIdServer } from "@/features/equipes/lib/own-club";
 import { resolveEquipePropre } from "@/features/equipes/lib/resolve-equipe-propre";
+import { RepriseAccueil } from "@/features/accueil/components/RepriseAccueil";
 import { bilanDesResultats, dateCourteFr, dateLongueFr, parseDateMatch, prochainMatch, resultatsDeLEquipe } from "@/features/matchs/lib/matchs-equipe";
 import {
   diffButs, fenetreClassement, ligneDeLEquipe, lignesDuChampionnat, matchsDuChampionnat,
@@ -131,6 +132,7 @@ export default async function Dashboard() {
 
   return (
     <div className="space-y-5 fade-up-stagger">
+      <RepriseAccueil />
       {/* Mon club, ma saison */}
       <header className="flex items-center gap-4">
         <ClubBadge clubId={clubPropreId} size={52} />

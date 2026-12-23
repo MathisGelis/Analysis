@@ -58,7 +58,8 @@ export class LimiteurGuard extends ThrottlerGuard {}
               .toUpperCase()
               .slice(0, 64),
           generateKey: cleGlobale,
-          skipIf: (ctx) => !estConnexion(ctx),
+          // Un lien d'activation n'a pas de login : sans cela, tous les liens partageraient le meme compteur.
+          skipIf: (ctx) => !estConnexion(ctx) || ctx.switchToHttp().getRequest().body?.login === undefined,
         },
       ],
     }),
