@@ -115,7 +115,9 @@ describe("blessures d'un match", () => {
     const url = `${(await t.app.getUrl()).replace("[::1]", "localhost")}/api${route}`;
     const r = await fetch(url, { method: "POST", headers: { Authorization: `Bearer ${comptes.ol.jeton}` }, body: fd });
     expect(r.status).toBeLessThan(300);
-    expect((await t.ds.getRepository(Match).findOneByOrFail({ id: mt.id })).clubDom).toBe(m.ol.id); // l'echange a bien eu lieu
+    // La feuille officielle echange bien les clubs ; un calendrier ne peut pas mettre mon club en face de lui-meme.
+    const { clubDom } = await t.ds.getRepository(Match).findOneByOrFail({ id: mt.id });
+    expect(clubDom).toBe(feuille ? m.ol.id : m.mions.id);
     expect(noms((await t.appel(comptes.ol)("GET", base)).corps)).toEqual([]);
     // Mions renvoie la meme saisie apres l'echange : elle garde son club.
     await t.appel(comptes.mions)("PUT", `${base}/evenements/secret-${chemin}`, secret);
