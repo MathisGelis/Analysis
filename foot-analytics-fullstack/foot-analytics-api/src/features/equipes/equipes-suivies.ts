@@ -26,15 +26,18 @@ export function equipesSuivies(equipes: readonly EquipeMin[], fiches: readonly F
   return new Map(equipes.filter((e) => cles.has(cle(e))).map((e) => [e.id, e]));
 }
 
-/** Les rattachements d'une fiche : ceux du staff tels quels ; a un joueur sans aucun, les equipes suivies de son club ou il a joue. */
+/**
+ * Les rattachements d'une fiche : ceux du staff tels quels, y compris « aucun » (liste vide : le staff l'a detache, on n'y revient pas).
+ * A un joueur jamais rattache (null), les equipes suivies de son club ou il a joue.
+ */
 export function rattachements(
   fiche: FicheMin | null | undefined | "",
   clubId: string,
   equipesJouees: readonly string[],
   suivies: ReadonlyMap<string, EquipeMin>,
 ): string[] | null {
-  const actuels = (fiche && fiche.equipesAttachees) || null;
-  if (actuels?.length) return actuels;
+  const actuels = (fiche || null)?.equipesAttachees ?? null;
+  if (actuels) return actuels;
   const siennes = equipesJouees.filter((id) => suivies.get(id)?.clubId === clubId);
-  return siennes.length ? siennes : actuels;
+  return siennes.length ? siennes : null;
 }

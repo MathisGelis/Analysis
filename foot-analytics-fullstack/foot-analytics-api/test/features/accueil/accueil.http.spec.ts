@@ -4,9 +4,12 @@ import "@test/support/limites-larges";
 
 import { AppTest, creerAppTest } from "@test/support/app-test";
 import { creerMonde, Monde } from "@test/support/monde";
+import { TABLES_D_EQUIPE, TABLES_DU_CLUB } from "@/features/accueil/accueil.service";
+import { JournalAudit } from "@/features/audit/journal-audit.entity";
 import { Blessure } from "@/features/blessures/blessure.entity";
 import { FmiService } from "@/features/fmi/fmi.service";
 import { Joueur } from "@/features/joueurs/joueur.entity";
+import { Match } from "@/features/matchs/match.entity";
 import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
 import { DerivationService } from "@/features/derivation/derivation.service";
 
@@ -123,6 +126,19 @@ describe("accueil d'un nouveau club", () => {
       for (const faux of ["", "x", "a".repeat(43)]) expect((await lire(faux)).statut).toBe(404);
     });
 
+    it("un compte promu ou change de club perd le lien cree pour l'ancien perimetre", async () => {
+      const ref = await t.compte({ login: "RPROMO", role: "referent", clubId: m.ol.id });
+      const educ = await t.compte({ login: "EPROMO", role: "user", clubId: m.ol.id });
+      const lien = async () => (await t.appel(ref)("POST", `/utilisateurs/${educ.user.id}/lien`)).corps.jeton as string;
+      const premier = await lien();
+      await t.appel(admin)("PATCH", `/utilisateurs/${educ.user.id}`, { role: "referent" });
+      expect((await activer(premier)).statut).toBe(404);
+      await t.appel(admin)("PATCH", `/utilisateurs/${educ.user.id}`, { role: "user" });
+      const second = await lien();
+      await t.appel(admin)("PATCH", `/utilisateurs/${educ.user.id}`, { clubId: m.mions.id });
+      expect((await activer(second)).statut).toBe(404);
+    });
+
     it("un referent ne cree de lien que pour ses educateurs, jamais pour lui ; l'empreinte ne sort pas", async () => {
       const ref = await t.compte({ login: "RLIEN", role: "referent", clubId: m.ol.id });
       const educ = await t.compte({ login: "ELIEN", role: "user", clubId: m.ol.id });
@@ -161,6 +177,9 @@ describe("accueil d'un nouveau club", () => {
     expect(choisi.statut).toBe(201);
     expect(choisi.corps).toMatchObject({ club: { nom: "Alpha" }, clubs: [], equipes: [{ feuilles: 3, joueurs: 11, suivie: false }] });
     expect((await r.appeler("POST", "/accueil/club", { clubId: beta.id })).statut).toBe(409);
+    // Une feuille peut etre fausse : le choix leve une alerte dans le journal de l'administrateur.
+    const levees = await t.ds.getRepository(JournalAudit).countBy({ action: "alerte.club_choisi", utilisateurId: r.user.id });
+    expect(levees).toBe(1);
     expect((await r.appeler("GET", "/matchs")).statut).toBe(200); // l'application s'ouvre
 
     const equipeId = choisi.corps.equipes[0].id;
@@ -197,6 +216,46 @@ describe("accueil d'un nouveau club", () => {
     expect((await a.appeler("POST", "/accueil/club", { clubId: eta })).statut).toBe(409);
     await depot.delete(b.id);
     expect((await a.appeler("POST", "/accueil/club", { clubId: eta })).statut).toBe(201);
+  });
+
+  it("chaque table ou un staff ecrit empeche de prendre le club", () => {
+    const connues = new Set([...TABLES_DU_CLUB, ...TABLES_D_EQUIPE]);
+    // Rangees par club ou par equipe, mais remplies par les feuilles, le calendrier ou l'application : elles ne disent rien d'un staff.
+    const ignorees = new Set(["equipes", "joueurs", "classement", "coachs", "journal_audit", "rapports_scouting", "demandes_droits"]);
+    const oubliees = t.ds.entityMetadatas
+      .filter((e) => e.columns.some((c) => ["clubId", "equipeId"].includes(c.propertyName)))
+      .filter((e) => !connues.has(e.target as never) && !ignorees.has(e.tableName))
+      .map((e) => e.tableName);
+    expect(oubliees).toEqual([]);
+  });
+
+  it("un joueur detache par le staff n'est pas rattache de nouveau", async () => {
+    const depot = t.ds.getRepository(Joueur);
+    const j = await depot.findOneByOrFail({ nom: "ALPHANOM5" });
+    const equipeId = j.equipesAttachees[0];
+    const ref = await t.compte({ login: "RALPHA", role: "referent", clubId: j.clubId });
+    expect((await t.appel(ref)("DELETE", `/joueurs/equipe/${equipeId}/attach/${j.id}`)).statut).toBe(200);
+    await t.app.get(DerivationService).rebuildAll();
+    expect((await depot.findOneByOrFail({ id: j.id })).equipesAttachees ?? []).toEqual([]);
+  });
+
+  it("un invite sans club n'ecrase pas une feuille deja importee, et ne lit pas le match", async () => {
+    const connue = feuille("Lambda", "Mu");
+    await importer(admin.jeton, connue);
+    const r = await referentSansClub("RECRASE");
+    jest
+      .spyOn(t.app.get(FmiService) as any, "parseBuffer")
+      .mockResolvedValue({ ...connue, equipe_recevante: "Pirate 1", score_recevant: 9 });
+    const fd = new FormData();
+    fd.append("file", new Blob(["%PDF-1.4\n"], { type: "application/pdf" }), "f.pdf");
+    const url = `${(await t.app.getUrl()).replace("[::1]", "localhost")}/api/fmi/import?recompute=false`;
+    const reponse = await fetch(url, { method: "POST", headers: { Authorization: `Bearer ${r.jeton}` }, body: fd });
+    expect(reponse.status).toBe(201);
+    expect(((await reponse.json()) as any).match).toBeNull();
+    const enBase = await t.ds.getRepository(Match).findOneByOrFail({ numeroFmi: connue.numero_match });
+    expect(enBase.scoreDom).toBe(1);
+    const noms = (await r.appeler("GET", "/accueil")).corps.clubs.map((c: any) => c.nom);
+    expect(noms.sort()).toEqual(["Lambda", "Mu"]);
   });
 
   it("deux referents sur le meme club au meme instant : un seul l'obtient", async () => {

@@ -26,7 +26,7 @@ test("nouveau club : lien d'activation, feuilles, club, équipe et staff, jusqu'
   const { id } = await api("/utilisateurs", { prenom: "Nora", nom: "Nouveau", role: "referent", nouveauClub: true }, token);
   const { jeton } = await api(`/utilisateurs/${id}/lien`, {}, token);
 
-  await page.goto(`${BASE}/activation/${jeton}`);
+  await page.goto(`${BASE}/activation#${jeton}`);
   await expect(page.getByRole("heading", { name: "Bienvenue Nora" })).toBeVisible();
   await page.getByLabel(/^Mot de passe/).fill("Quatre-Mots-Bien-Choisis");
   await page.getByLabel("Le même, encore une fois").fill("Quatre-Mots-Bien-Choisis");
@@ -75,6 +75,7 @@ test("nouveau club : lien d'activation, feuilles, club, équipe et staff, jusqu'
   await e.getByRole("button", { name: "Entrer dans l'application" }).click();
   await e.waitForURL(`${BASE}/`);
   await e.goto(lien);
+  await expect(e).not.toHaveURL(/activation\/./); // le jeton reste dans le fragment
   await expect(e.getByRole("heading", { name: "Lien non valable" })).toBeVisible();
   await autre.close();
 });

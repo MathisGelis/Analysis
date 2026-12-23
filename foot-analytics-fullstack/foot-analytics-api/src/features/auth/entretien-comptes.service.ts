@@ -10,12 +10,13 @@
 
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, IsNull, Repository } from "typeorm";
+import { In, IsNull, LessThan, Repository } from "typeorm";
 
 import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
 import { JournalAuditService } from "@/features/audit/journal-audit.service";
 
 import { AuthService, revoquerSessions } from "./auth.service";
+import { SANS_LIEN } from "./lien-activation";
 import { Session } from "./session.entity";
 
 export const INACTIVITE_MOIS = Math.max(1, Number(process.env.INACTIVITE_MOIS) || 12);
@@ -66,6 +67,7 @@ export class EntretienComptesService implements OnApplicationBootstrap, OnModule
 
   async entretenir(maintenant = new Date()): Promise<{ desactives: number; sessionsPurgees: number; tracesPurgees: number }> {
     const desactives = await this.desactiverInactifs(maintenant);
+    await this.users.update({ activationExpireLe: LessThan(maintenant.toISOString()) }, SANS_LIEN); // liens expires : plus rien a garder
     const sessionsPurgees = await this.auth.purgerSessions(maintenant);
     const tracesPurgees = await this.journal.purger(maintenant);
     if (desactives || sessionsPurgees || tracesPurgees) {
@@ -83,7 +85,11 @@ export class EntretienComptesService implements OnApplicationBootstrap, OnModule
     const actifs = await this.users.find({ where: { desactiveLe: IsNull(), role: In(["user", "referent"]) } });
     const inactifs = actifs.filter((u) => derniereActiviteDe(u) < limite);
     for (const u of inactifs) {
-      await this.users.update(u.id, { desactiveLe: maintenant.toISOString(), versionJeton: (u.versionJeton ?? 0) + 1 });
+      await this.users.update(u.id, {
+        ...SANS_LIEN,
+        desactiveLe: maintenant.toISOString(),
+        versionJeton: (u.versionJeton ?? 0) + 1,
+      });
       await revoquerSessions(this.sessions, u.id);
       await this.journal.noter(
         "compte.desactivation_inactivite",

@@ -209,8 +209,10 @@ export class UtilisateursService {
     }
     u.prenom = prenomNew;
     u.nom = nomNew;
+    // Le lien en circulation a ete cree pour l'ancien perimetre : son auteur ne doit pas entrer dans un compte promu ou deplace.
+    if (roleNew !== u.role || (clubNew || null) !== (u.clubId || null)) Object.assign(u, SANS_LIEN);
     u.role = roleNew;
-    u.clubId = clubNew as any;
+    u.clubId = (clubNew || null) as any;
     if (roleNew === "admin") u.equipeIds = [];
     else if (dto.equipeIds !== undefined) u.equipeIds = dto.equipeIds;
     u.toutesSaisons = acces.toutesSaisons;

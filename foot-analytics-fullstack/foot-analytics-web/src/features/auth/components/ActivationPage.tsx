@@ -21,7 +21,8 @@ async function envoyer(corps: object): Promise<any> {
   return json;
 }
 
-export function ActivationPage({ jeton }: { jeton: string }) {
+export function ActivationPage() {
+  const [jeton, setJeton] = useState("");
   const [compte, setCompte] = useState<{ prenom: string; login: string } | null>(null);
   const [invalide, setInvalide] = useState<string | null>(null);
   const [mdp, setMdp] = useState("");
@@ -30,8 +31,15 @@ export function ActivationPage({ jeton }: { jeton: string }) {
   const [envoi, setEnvoi] = useState(false);
 
   useEffect(() => {
-    envoyer({ jeton }).then(setCompte).catch((e: Error) => setInvalide(e.message));
-  }, [jeton]);
+    const lire = () => {
+      const lu = window.location.hash.slice(1);
+      setJeton(lu); setCompte(null); setInvalide(null);
+      envoyer({ jeton: lu }).then(setCompte).catch((e: Error) => setInvalide(e.message));
+    };
+    lire();
+    window.addEventListener("hashchange", lire);
+    return () => window.removeEventListener("hashchange", lire);
+  }, []);
 
   async function activer(e: React.FormEvent) {
     e.preventDefault();

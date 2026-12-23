@@ -5,6 +5,7 @@
 //   - consultations massives de fiches de joueurs d'autres clubs par un meme compte (extraction) ;
 //   - recherches avancees de joueurs en serie par un meme compte (chacune rend jusqu'a 100 joueurs de tous les clubs) ;
 //   - exports PowerPoint en serie par un meme compte ;
+//   - un referent invite vient de choisir son club : l'administrateur verifie que c'est le bon ;
 //   - echecs de connexion en rafale, tous comptes confondus (force brute, attaque par dictionnaire).
 
 export interface RegleAlerte {
@@ -50,6 +51,14 @@ export const REGLES_ALERTE: RegleAlerte[] = [
     fenetreMin: 60,
     seuil: 10,
     libelle: "Exports de donnees de personnes en serie (droits des personnes)",
+  },
+  {
+    alerte: "alerte.club_choisi",
+    surveille: ["compte.club_choisi"],
+    parCompte: true,
+    fenetreMin: 1,
+    seuil: 1,
+    libelle: "Un referent invite a choisi son club : verifier que c'est le bon",
   },
   {
     alerte: "alerte.echecs_connexion",

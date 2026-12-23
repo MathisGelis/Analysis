@@ -51,6 +51,7 @@ const LIBELLES: Record<string, string> = {
   "alerte.consultations_massives": "ALERTE : consultations massives",
   "alerte.export_massif": "ALERTE : exports en série",
   "alerte.recherches_massives": "ALERTE : recherches avancées en série",
+  "alerte.club_choisi": "À VÉRIFIER : un référent invité a choisi son club",
   "alerte.echecs_connexion": "ALERTE : échecs de connexion répétés",
 };
 

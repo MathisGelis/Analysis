@@ -25,7 +25,8 @@ describe("equipes suivies", () => {
       { clubId: "b", equipesAttachees: ["b26"] },
     ]);
     expect(rattachements({ equipesAttachees: ["aU"] }, "a", ["a26"], suivies)).toEqual(["aU"]);
-    expect(rattachements({ equipesAttachees: [] }, "a", ["a26", "aU"], suivies)).toEqual(["a26"]);
+    expect(rattachements({ equipesAttachees: null }, "a", ["a26", "aU"], suivies)).toEqual(["a26"]);
+    expect(rattachements({ equipesAttachees: [] }, "a", ["a26"], suivies)).toEqual([]); // detache par le staff
     expect(rattachements(null, "b", ["a26", "b26"], suivies)).toEqual(["b26"]);
     expect(rattachements(null, "a", ["aU"], suivies)).toBeNull();
   });

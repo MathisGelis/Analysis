@@ -685,11 +685,15 @@ export class FmiService {
   }
 
   /** Import d'une seule feuille. recompute=true -> derive effectifs+classement. */
-  async importPdf(buffer: Buffer, filename: string, recompute = true, acteur?: ActeurAudit | null) {
+  /** `sansEcraser` : une feuille deja importee reste telle quelle (compte invite, pas encore rattache a un club). */
+  async importPdf(buffer: Buffer, filename: string, recompute = true, acteur?: ActeurAudit | null, sansEcraser = false) {
     const parsed = await this.parseBuffer(buffer, filename);
     const rapport = { avertissements: [] as string[] };
     const match = await this.enFile(async () => {
-      const m = await this.importParsed(parsed, undefined, rapport);
+      const connue = sansEcraser && parsed?.numero_match ? await this.matchs.findByNumeroFmi(parsed.numero_match) : null;
+      const m = connue
+        ? Object.assign(await this.matchs.findOne(connue.id), { __reimport: true })
+        : await this.importParsed(parsed, undefined, rapport);
       await this.noterProvenance(m, (m as any).__reimport === true, acteur);
       if (recompute) await this.derivation.rebuildAll();
       return m;

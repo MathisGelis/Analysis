@@ -3,28 +3,59 @@
 // L'accueil d'un nouveau club : un referent invite sans club importe ses feuilles, y designe SON club, puis les equipes a suivre.
 //
 // Designer un club ouvre toutes ses donnees privees. D'ou trois conditions : le compte n'a pas encore de club, le club figure sur au moins
-// la moitie des feuilles que CE compte a importees, et personne ne l'utilise deja (compte, blessure, seance ou effectif rattache).
+// la moitie des feuilles que CE compte a importees, et personne ne l'utilise deja (voir dejaUtilise). Une feuille
+// peut etre fausse : le choix ne donne donc jamais acces a une donnee deja saisie, et l'administrateur est prevenu (audit/alertes.ts).
 
 import { ConflictException, ForbiddenException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, IsNull, Repository } from "typeorm";
+import { EntityTarget, In, IsNull, Repository } from "typeorm";
 
 import { estCompetitionHorsChampionnat } from "@/common/competition";
 import { unALaFois } from "@/common/un-a-la-fois";
 import { ContexteAcces } from "@/features/acces/contexte-acces";
+import { BilanMatch } from "@/features/apres-match/bilan-match.entity";
+import { NoteJoueurMatch } from "@/features/apres-match/note-joueur-match.entity";
+import { ObservationAdversaire } from "@/features/apres-match/observation-adversaire.entity";
 import { JournalAuditService } from "@/features/audit/journal-audit.service";
 import { Blessure } from "@/features/blessures/blessure.entity";
 import { Club } from "@/features/clubs/club.entity";
 import { Entrainement } from "@/features/entrainements/entrainement.entity";
 import { Equipe } from "@/features/equipes/equipe.entity";
 import { equipesSuivies } from "@/features/equipes/equipes-suivies";
+import { Exercice } from "@/features/exercices/exercice.entity";
+import { PointsFairPlay } from "@/features/fair-play/points-fair-play.entity";
 import { Joueur } from "@/features/joueurs/joueur.entity";
 import { JoueursService } from "@/features/joueurs/joueurs.service";
+import { StatJoueurEquipe } from "@/features/joueurs/stat-joueur-equipe.entity";
 import { Match } from "@/features/matchs/match.entity";
+import { EvenementEquipe, PlanningEquipe } from "@/features/planning-equipe/planning-equipe.entity";
+import { SeancePlanifiee } from "@/features/planning-seances/seance-planifiee.entity";
 import { Saison } from "@/features/saisons/saison.entity";
+import { Tactique } from "@/features/tactiques/tactique.entity";
 import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
 
 import { ClubAccueilDto, EquipeAccueilDto, EtatAccueilDto } from "./accueil.dto";
+
+/** Les tables rangees par club (`clubId`) et par equipe (`equipeId`) ou un staff ecrit : une seule ligne suffit a dire que le club sert deja. */
+export const TABLES_DU_CLUB: EntityTarget<{ clubId: string | null }>[] = [
+  Utilisateur as EntityTarget<{ clubId: string | null }>,
+  Blessure,
+  Exercice,
+  NoteJoueurMatch,
+  BilanMatch,
+  ObservationAdversaire,
+  PointsFairPlay,
+];
+export const TABLES_D_EQUIPE: EntityTarget<{ equipeId: string }>[] = [
+  Entrainement,
+  Tactique,
+  SeancePlanifiee,
+  PlanningEquipe,
+  EvenementEquipe,
+  StatJoueurEquipe,
+];
+/** Ce que seul un staff ecrit sur la fiche d'un joueur : les feuilles de match ne le donnent jamais. */
+const CHAMPS_SAISIS = ["commentaire", "dateNaissance", "tailleCm", "poidsKg", "piedFort"] as const;
 
 type FeuilleMin = Pick<Match, "clubDom" | "clubExt">;
 
@@ -50,8 +81,6 @@ export class AccueilService {
     @InjectRepository(Equipe) private equipes: Repository<Equipe>,
     @InjectRepository(Saison) private saisons: Repository<Saison>,
     @InjectRepository(Joueur) private joueurs: Repository<Joueur>,
-    @InjectRepository(Blessure) private blessures: Repository<Blessure>,
-    @InjectRepository(Entrainement) private seances: Repository<Entrainement>,
     private effectifs: JoueursService,
     private journal: JournalAuditService,
   ) {}
@@ -136,14 +165,19 @@ export class AccueilService {
     });
   }
 
-  /** Un compte y est rattache, ou l'administrateur le gere deja : effectif rattache, blessures ou seances saisies. */
+  /**
+   * Un compte y est rattache, ou quelqu'un (l'administrateur, un ancien compte) y a deja saisi quelque chose de prive. Une table de donnees
+   * de club ou d'equipe ajoutee plus tard doit figurer ici : un test le verifie.
+   */
   private async dejaUtilise(clubId: string): Promise<boolean> {
-    if (await this.comptes.existsBy({ clubId })) return true;
-    if (await this.blessures.existsBy({ clubId })) return true;
+    const em = this.comptes.manager;
+    for (const e of TABLES_DU_CLUB) if (await em.getRepository(e).existsBy({ clubId })) return true;
     const equipeIds = (await this.equipes.find({ where: { clubId }, select: { id: true } })).map((e) => e.id);
-    if (equipeIds.length && (await this.seances.existsBy({ equipeId: In(equipeIds) }))) return true;
-    const fiches = await this.joueurs.find({ where: { clubId }, select: { id: true, equipesAttachees: true } });
-    return fiches.some((j) => (j.equipesAttachees ?? []).length > 0);
+    if (equipeIds.length) for (const e of TABLES_D_EQUIPE) if (await em.getRepository(e).existsBy({ equipeId: In(equipeIds) })) return true;
+    const fiches = await this.joueurs.find({ where: { clubId } });
+    return fiches.some(
+      (j) => !!j.equipesAttachees?.length || CHAMPS_SAISIS.some((c) => j[c] !== null && j[c] !== undefined && j[c] !== ""),
+    );
   }
 
   /** Suivre des equipes : les joueurs de leurs feuilles y sont rattaches. Rien n'est jamais detache ici. */

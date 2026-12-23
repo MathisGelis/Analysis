@@ -84,8 +84,11 @@ export class FmiController {
     if (!file) throw new BadRequestException("Aucun fichier reçu (champ 'file').");
     exigerPdf([file]);
     const recalculer = recompute !== "false";
-    const rapport = await this.svc.importPdf(file.buffer, file.originalname, recalculer, ctx.compte);
+    const sansClub = !ctx.admin && !ctx.clubId;
+    const rapport = await this.svc.importPdf(file.buffer, file.originalname, recalculer, ctx.compte, sansClub);
     if (!recalculer) this.taches.noterImport(ctx.compte.id);
+    // Un invite sans club n'a encore le droit de lire aucun match, meme celui d'une feuille qu'il vient de deposer.
+    if (sansClub) return { ...rapport, match: null };
     return { ...rapport, match: await this.acces.sansBlessuresCachees(ctx, rapport.match) };
   }
 

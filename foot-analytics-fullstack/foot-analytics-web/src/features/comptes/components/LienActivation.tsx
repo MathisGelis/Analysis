@@ -11,7 +11,7 @@ import { api, messageApi } from "@/shared/lib/api";
 
 export async function creerLien(compteId: string): Promise<string> {
   const { jeton } = await api.lienActivation(compteId);
-  return `${window.location.origin}/activation/${jeton}`;
+  return `${window.location.origin}/activation#${jeton}`;
 }
 
 /** Le lien, avec son bouton de copie. */
