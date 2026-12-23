@@ -71,6 +71,11 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
 
 - Une blessure appartient au **club qui l'a saisie** : jamais lue par un autre club (`404`), ne suit pas le joueur qui
   change de club, n'entre dans aucune statistique, analyse, recherche, export ni modèle d'IA d'un autre club.
+- Une blessure notée sur une **feuille de match** ou en **direct** suit la même portée (club, puis équipe gérée) : un autre club ne la
+  reçoit pas. En direct, un compte relit aussi celles qu'il a notées lui-même ; un saisisseur invité ne lit que les siennes.
+- Seul un administrateur change les clubs d'un match : sinon un club se mettrait à la place de l'autre pour lire ses blessures.
+  Chaque événement du direct garde aussi le club concerné au moment de la saisie (`clubConcerne`) : une feuille ou un calendrier
+  qui échange les clubs n'ouvre rien.
 - Matrice de visibilité définie à un seul endroit (`features/acces/visibilite.ts`), appliquée par les contrôleurs et par
   un **intercepteur global** sur toutes les réponses : licence, date de naissance, morphologie, santé, fatigue, présences
   et commentaires ne sortent jamais pour un autre club.

@@ -62,7 +62,7 @@ export interface StatsJoueurDirect {
   gardien: null | { matchs: number; tirsCadres: number; arrets: number; butsEncaisses: number; xgCadres: number; butsEvites: number; penaltysSubis: number; penaltysArretes: number; cleanSheets: number };
   joueurId: string; matchs: number; buts: number; passes: number; passesCles: number; tirs: number; cadres: number; xg: number;
   penaltys: { tires: number; marques: number }; coupsFrancs: { tires: number; buts: number };
-  corners: number; arrets: number; fautes: number; horsJeux: number; jaunes: number; rouges: number; entrees: number; sorties: number; blessures: number;
+  corners: number; arrets: number; fautes: number; horsJeux: number; jaunes: number; rouges: number; entrees: number; sorties: number; /** null : joueur hors des equipes du compte. */ blessures: number | null;
   tirsDetail: (TirCarte & { matchId: string })[];
   parMatch: { matchId: string; date: string | null; adversaireId: string | null; adversaire: string; domicile: boolean; bp: number; bc: number;
     minutes: number | null; titulaire: boolean | null; buts: number; passes: number; passesCles: number; tirs: number; cadres: number; xg: number;

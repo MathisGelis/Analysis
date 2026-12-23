@@ -6,6 +6,7 @@ import { BadRequestException, Controller, Post, Query, UploadedFile, UploadedFil
 import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 
 import { Acces } from "@/features/acces/acces.decorator";
+import { AccesService } from "@/features/acces/acces.service";
 import { AdministrateurGuard } from "@/features/acces/administrateur.guard";
 import { ContexteAcces } from "@/features/acces/contexte-acces";
 import { ReconstructionTacheService } from "@/features/derivation/reconstruction-tache.service";
@@ -23,6 +24,7 @@ function exigerPdf(files: { buffer: Buffer }[]): void {
 export class FmiController {
   constructor(
     private svc: FmiService,
+    private acces: AccesService,
     private taches: ReconstructionTacheService,
   ) {}
 
@@ -82,7 +84,7 @@ export class FmiController {
     const recalculer = recompute !== "false";
     const rapport = await this.svc.importPdf(file.buffer, file.originalname, recalculer, ctx.compte);
     if (!recalculer) this.taches.noterImport(ctx.compte.id);
-    return rapport;
+    return { ...rapport, match: await this.acces.sansBlessuresCachees(ctx, rapport.match) };
   }
 
   // POST /fmi/import-batch  (multipart, champ "files" repete) -> dossier complet

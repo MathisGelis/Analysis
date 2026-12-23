@@ -1663,6 +1663,10 @@
             "nullable": true,
             "type": "string"
           },
+          "clubConcerne": {
+            "nullable": true,
+            "type": "string"
+          },
           "contextes": {
             "items": {
               "type": "string"
@@ -1756,6 +1760,7 @@
           "id",
           "matchId",
           "cote",
+          "clubConcerne",
           "type",
           "resultat",
           "periode",
