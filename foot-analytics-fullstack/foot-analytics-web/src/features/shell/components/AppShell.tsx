@@ -11,14 +11,15 @@ import { useCallback, useEffect, useState } from "react";
 
 import { EVENEMENT_RECHERCHE } from "@/features/recherche/components/RechercheGlobale";
 import { AccordCgu } from "@/features/legal/components/AccordCgu";
+import { CadreDemo } from "@/features/club-demo/components/CadreDemo";
 import { LiensLegaux } from "@/features/legal/components/LiensLegaux";
 
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
 export function AppShell({
-  children, sidebarRepliee,
-}: { children: React.ReactNode; sidebarRepliee: boolean }) {
+  children, sidebarRepliee, demo = false,
+}: { children: React.ReactNode; sidebarRepliee: boolean; /** Site du club fictif (MODE_DEMO). */ demo?: boolean }) {
   const pathname = usePathname();
   const [replie, setReplie] = useState(sidebarRepliee);
   const [mobileOuvert, setMobileOuvert] = useState(false);
@@ -51,6 +52,16 @@ export function AppShell({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const contenu = (
+    <main className="relative z-10 min-w-0 flex-1">
+      <TopBar onOuvrirMenu={() => setMobileOuvert(true)} />
+      <div id="contenu" tabIndex={-1} className="mx-auto max-w-[1500px] px-4 py-6 outline-none sm:px-6 lg:px-8">{children}</div>
+      <footer className="mx-auto max-w-[1500px] px-4 pb-6 print:hidden sm:px-6 lg:px-8">
+        <LiensLegaux />
+      </footer>
+    </main>
+  );
+
   return (
     <div className="flex min-h-screen">
       {/* Lien d'evitement : le clavier saute la navigation et va droit au contenu. */}
@@ -62,14 +73,7 @@ export function AppShell({
         replie={replie} onBasculerReplie={basculerReplie}
         mobileOuvert={mobileOuvert} onFermerMobile={() => setMobileOuvert(false)}
       />
-      <main className="relative z-10 min-w-0 flex-1">
-        <TopBar onOuvrirMenu={() => setMobileOuvert(true)} />
-        <div id="contenu" tabIndex={-1} className="mx-auto max-w-[1500px] px-4 py-6 outline-none sm:px-6 lg:px-8">{children}</div>
-        <footer className="mx-auto max-w-[1500px] px-4 pb-6 print:hidden sm:px-6 lg:px-8">
-          <LiensLegaux />
-        </footer>
-      </main>
-      <AccordCgu />
+      {demo ? <CadreDemo>{contenu}</CadreDemo> : <>{contenu}<AccordCgu /></>}
     </div>
   );
 }

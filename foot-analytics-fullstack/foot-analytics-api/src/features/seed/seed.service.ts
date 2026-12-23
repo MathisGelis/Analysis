@@ -37,7 +37,14 @@ export class SeedService implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap() {
-    if (!seedAutomatique({ DB_TYPE: this.cfg.get<string>("DB_TYPE"), AUTO_SEED: this.cfg.get<string>("AUTO_SEED") })) return;
+    if (
+      !seedAutomatique({
+        DB_TYPE: this.cfg.get<string>("DB_TYPE"),
+        AUTO_SEED: this.cfg.get<string>("AUTO_SEED"),
+        MODE_DEMO: process.env.MODE_DEMO,
+      })
+    )
+      return;
     const count = await this.clubs.count();
     if (count > 0) {
       this.log.log(`Base deja peuplee (${count} clubs) — seed ignore.`);
