@@ -9,10 +9,15 @@ export function entetesSecurite(production) {
     { key: "X-Frame-Options", value: "DENY" },
     { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
     { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-    // Application privee : jamais indexee par les moteurs de recherche (voir aussi robots.txt).
+    // Application privee : jamais indexee par les moteurs de recherche (voir aussi robots.txt), sauf la page commerciale ci-dessous.
     { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
     ...(production ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }] : []),
   ];
+}
+
+/** La seule page ouverte aux moteurs de recherche, et seulement sur le site en ligne : jamais un apercu de branche Vercel. */
+export function indexationPublique(vercelEnv = process.env.VERCEL_ENV) {
+  return vercelEnv === "preview" ? [] : [{ source: "/presentation", headers: [{ key: "X-Robots-Tag", value: "index, follow" }] }];
 }
 
 /** @type {import('next').NextConfig} */
@@ -36,6 +41,8 @@ const nextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: entetesSecurite(process.env.NODE_ENV === "production") },
+      // Apres la regle generale : a cle egale, la derniere l'emporte.
+      ...indexationPublique(),
       // Service worker : toujours revalide, pour qu'une nouvelle version soit prise des la visite suivante.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];

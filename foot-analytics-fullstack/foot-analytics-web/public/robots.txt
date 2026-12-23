@@ -1,3 +1,6 @@
-# Application privee (donnees de joueurs) : aucune indexation.
+# Application privee (donnees de joueurs) : aucune indexation, sauf la page commerciale et ce qu'il faut pour l'afficher.
 User-agent: *
+Allow: /presentation$
+Allow: /assets/
+Allow: /_next/static/
 Disallow: /
