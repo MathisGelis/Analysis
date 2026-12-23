@@ -6,6 +6,7 @@ import { BadRequestException, Controller, Post, Query, UploadedFile, UploadedFil
 import { FileInterceptor, FilesInterceptor } from "@nestjs/platform-express";
 
 import { Acces } from "@/features/acces/acces.decorator";
+import { AccesService } from "@/features/acces/acces.service";
 import { AdministrateurGuard } from "@/features/acces/administrateur.guard";
 import { ContexteAcces } from "@/features/acces/contexte-acces";
 
@@ -20,7 +21,10 @@ function exigerPdf(files: { buffer: Buffer }[]): void {
 
 @Controller("fmi")
 export class FmiController {
-  constructor(private svc: FmiService) {}
+  constructor(
+    private svc: FmiService,
+    private acces: AccesService,
+  ) {}
 
   // POST /fmi/parse  (multipart, champ "file") -> dry-run, ne cree rien en base.
   // Utile pour diagnostiquer une FMI qui ne s'importe pas correctement :
@@ -75,7 +79,8 @@ export class FmiController {
   async import(@Acces() ctx: ContexteAcces, @UploadedFile() file: Express.Multer.File, @Query("recompute") recompute?: string) {
     if (!file) throw new BadRequestException("Aucun fichier reçu (champ 'file').");
     exigerPdf([file]);
-    return this.svc.importPdf(file.buffer, file.originalname, recompute !== "false", ctx.compte);
+    const rapport = await this.svc.importPdf(file.buffer, file.originalname, recompute !== "false", ctx.compte);
+    return { ...rapport, match: await this.acces.sansBlessuresCachees(ctx, rapport.match) };
   }
 
   // POST /fmi/import-batch  (multipart, champ "files" repete) -> dossier complet

@@ -71,6 +71,8 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
 
 - Une blessure appartient au **club qui l'a saisie** : jamais lue par un autre club (`404`), ne suit pas le joueur qui
   change de club, n'entre dans aucune statistique, analyse, recherche, export ni modèle d'IA d'un autre club.
+- Une blessure notée sur une **feuille de match** ou en **direct** suit la même portée (club, puis équipe gérée) : un autre club ne la
+  reçoit pas. Exception : en direct, un club relit celles qu'il a saisies lui-même.
 - Matrice de visibilité définie à un seul endroit (`features/acces/visibilite.ts`), appliquée par les contrôleurs et par
   un **intercepteur global** sur toutes les réponses : licence, date de naissance, morphologie, santé, fatigue, présences
   et commentaires ne sortent jamais pour un autre club.

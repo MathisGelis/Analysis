@@ -57,14 +57,14 @@ export class MatchsController {
   @ApiOkResponse({ type: MatchDetailDto }) @Get(":id") async get(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     const m = await this.acces.match(ctx, id);
     const modifier = await this.acces.peutModifierMatch(ctx, m);
-    const trouve = await this.svc.findOne(id);
+    const trouve = await this.acces.sansBlessuresCachees(ctx, await this.svc.findOne(id));
     return Object.assign(trouve, { droits: { modifier, dispositifs: modifier ? "libre" : "renseigner" } });
   }
   @Post() async create(@Acces() ctx: ContexteAcces, @Body() dto: UpsertMatchDto) {
     await this.exigerMatchDeMonClub(ctx, dto);
     const cree = await this.svc.create(dto);
     await this.classement.recalculer(); // un score saisi change le classement
-    return cree;
+    return this.acces.sansBlessuresCachees(ctx, cree);
   }
   @Patch(":id") async update(@Acces() ctx: ContexteAcces, @Param("id") id: string, @Body() dto: UpdateMatchDto) {
     const actuel = await this.acces.matchGere(ctx, id);
@@ -72,7 +72,7 @@ export class MatchsController {
     await this.exigerMatchDeMonClub(ctx, { ...actuel, ...dto });
     const modifie = await this.svc.update(id, dto);
     await this.classement.recalculer();
-    return modifie;
+    return this.acces.sansBlessuresCachees(ctx, modifie);
   }
   /**
    * Saisir le systeme de jeu d'un match. Plus large que la modification : un dispositif vide peut etre renseigne sur le
@@ -87,7 +87,7 @@ export class MatchsController {
     const saisie: DispositifsMatchDto = {};
     if (dto.formationDom !== undefined) saisie.formationDom = dto.formationDom;
     if (dto.formationExt !== undefined) saisie.formationExt = dto.formationExt;
-    return this.svc.update(id, saisie);
+    return this.acces.sansBlessuresCachees(ctx, await this.svc.update(id, saisie));
   }
   @ApiOkResponse({ type: SuppressionDto }) @Delete(":id") async remove(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     await this.acces.matchGere(ctx, id);
