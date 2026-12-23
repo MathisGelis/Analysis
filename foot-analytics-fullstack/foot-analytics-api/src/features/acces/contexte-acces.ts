@@ -1,6 +1,21 @@
-// Politique d'acces appliquee par l'API (jamais laissee au front) ; fonctions et classe PURES. admin : tout ; referent : son club, toutes ses equipes et saisons ; user : son club, ses equipes attribuees (aucune = toutes), ses saisons ouvertes.
-// Donnees de CHAMPIONNAT (matchs, classements, clubs, joueurs et arbitres adverses...) : lisibles par tous les comptes (scouting), jamais au-dela des saisons ouvertes. Donnees PRIVEES d'un club (seances, blessures, plans de jeu, effectif saisi) et ecritures : club du compte et, pour un educateur, ses equipes attribuees.
-// Totaux cumules d'un joueur, arbitre ou entraineur (denormalises sur sa carriere) : non ventiles par saison, donc visibles ; tout ce qui est ventile par saison (matchs, classements, parcours) est filtre.
+// src/features/acces/contexte-acces.ts
+//
+// Politique d'acces, appliquee par l'API (jamais laissee au front). Fonctions et classe PURES : le service
+// d'acces (features/acces) charge le compte, ses equipes attribuees et les saisons, puis construit un `ContexteAcces`
+// sur lequel les controleurs posent leurs questions.
+//
+// Trois roles :
+//   - admin    : tout ;
+//   - referent : son club, toutes ses equipes, toutes les saisons ;
+//   - user     : son club, les equipes qui lui sont attribuees (aucune = toutes), les saisons qui lui sont ouvertes.
+//
+// Deux familles de donnees :
+//   - les donnees de CHAMPIONNAT (matchs, classements, clubs, joueurs et arbitres adverses...) : lisibles par tous les
+//     comptes connectes, pour le scouting, mais jamais au-dela des saisons ouvertes au compte ;
+//   - les donnees PRIVEES d'un club (seances, blessures, plans de jeu, effectif saisi...) et les ecritures : limitees
+//     au club du compte et, pour un educateur, aux equipes qui lui sont attribuees.
+// Les totaux cumules d'un joueur, d'un arbitre ou d'un entraineur (denormalises sur toute sa carriere) ne se decoupent pas
+// par saison : ils restent visibles ; tout ce qui est ventile par saison (matchs, classements, parcours) est filtre.
 
 import { anneeDebutPourDate } from "@/common/saison-date";
 
@@ -44,11 +59,11 @@ export interface SaisonAcces {
 }
 
 /** Empreinte stable d'une equipe, independante de la saison : club + categorie + competition + poule. */
-const empreinteEquipe = (e: Pick<EquipeAcces, "clubId" | "categorie" | "competitionLibelle" | "poule">): string =>
+export const empreinteEquipe = (e: Pick<EquipeAcces, "clubId" | "categorie" | "competitionLibelle" | "poule">): string =>
   `${e.clubId}|${e.categorie ?? ""}|${e.competitionLibelle ?? ""}|${e.poule ?? ""}`;
 
 /** Niveau d'une equipe : club + categorie + division, sans la poule (qui change d'une saison a l'autre). Null si incomplet. */
-const niveauEquipe = (e: Pick<EquipeAcces, "clubId" | "categorie" | "division">): string | null =>
+export const niveauEquipe = (e: Pick<EquipeAcces, "clubId" | "categorie" | "division">): string | null =>
   e.categorie && e.division ? `${e.clubId}|${e.categorie}|${e.division}` : null;
 
 /** La saison "actuelle" : la plus recente des saisons actives, a defaut la plus recente tout court. */

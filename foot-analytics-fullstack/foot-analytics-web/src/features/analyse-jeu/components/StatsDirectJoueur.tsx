@@ -208,7 +208,7 @@ function Discipline({ s, p90 }: { s: StatsJoueurDirect; p90: P90 }) {
         <Ligne libelle="Cartons rouges" valeur={s.rouges} />
         <Ligne libelle="Hors-jeux" valeur={s.horsJeux} />
         <Ligne libelle="Remplacements" valeur={`${s.entrees} ↑ ${s.sorties} ↓`} detail="entrées · sorties" />
-        <Ligne libelle="Blessures" valeur={s.blessures} detail="notées en direct" />
+        {s.blessures !== null && <Ligne libelle="Blessures" valeur={s.blessures} detail="notées en direct" />}
       </Lignes>
     </Bloc>
   );

@@ -1,15 +1,23 @@
+// src/features/direct/evenement-direct.entity.ts
+
 import { Column, CreateDateColumn, Entity, Index, PrimaryColumn, UpdateDateColumn } from "typeorm";
 
 /**
- * Evenement saisi pendant le match. L'identifiant est fabrique par l'appareil : rejouer la meme requete (reseau coupe, saisie hors ligne) ne cree jamais de doublon.
- * Un evenement supprime n'est pas efface (annuler puis restaurer reste possible, le journal reste complet). `cote` : « dom » ou « ext », comme la feuille de match ;
- * zones de l'equipe qui joue ; joueurs reperes par numero de maillot, avec nom et fiche si connus (un adversaire n'a que son numero).
+ * Un evenement saisi pendant le match. L'identifiant est fabrique par l'appareil qui saisit : rejouer la meme requete (reseau
+ * coupe, saisie hors ligne renvoyee plus tard) ne cree jamais de doublon. Un evenement supprime n'est pas efface : il garde
+ * sa trace (annuler, puis restaurer, reste possible et le journal reste complet).
+ *
+ * `cote` : « dom » ou « ext » (l'equipe qui recoit ou qui se deplace), comme les evenements de la feuille de match.
+ * Les zones sont celles de l'equipe qui joue (voir types.ts) ; les joueurs sont reperes par leur numero de maillot, avec
+ * leur nom et leur fiche quand on les connait (un adversaire n'a que son numero).
  */
 @Entity("evenements_direct")
 export class EvenementDirect {
   @PrimaryColumn({ type: "varchar" }) id: string;
   @Index() @Column({ name: "match_id", type: "varchar" }) matchId: string;
   @Column({ type: "varchar" }) cote: "dom" | "ext";
+  /** Le club de ce cote AU MOMENT de la saisie : si les clubs du match changent ensuite, une blessure ne change pas de lecteurs. */
+  @Column({ type: "varchar", nullable: true }) clubConcerne: string | null;
   @Column({ type: "varchar" }) type: string;
   @Column({ type: "varchar", nullable: true }) resultat: string | null;
   @Column({ type: "int" }) periode: number;

@@ -1,12 +1,14 @@
 "use client";
-// Fournit le store des imports FMI a toute l'application : la liste et les envois survivent a la navigation. Monte dans
-// le layout, sous SessionProvider.
+// src/features/fmi/lib/import-context.tsx
+//
+// Fournit le store des imports FMI (voir import-store.ts) a toute l'application : la liste et les envois survivent
+// a la navigation. Monte dans le layout, sous SessionProvider.
 
 import { createContext, useContext, useEffect, useRef, useSyncExternalStore } from "react";
 
 import { api } from "@/shared/lib/api";
 import { useUtilisateur } from "@/features/auth/lib/session-context";
-import { reconstruireSiAdmin } from "./reconstruire-si-admin";
+import { reconstruireApresImport } from "./reconstruire-si-admin";
 import { createImportStore, type ImportState, type ImportStore } from "./import-store";
 
 const Ctx = createContext<ImportStore | null>(null);
@@ -21,7 +23,7 @@ export function ImportProvider({ children }: { children: React.ReactNode }) {
   if (storeRef.current === null) {
     storeRef.current = createImportStore({
       importer: (file) => api.importFmi(file, false),
-      rebuild: () => reconstruireSiAdmin(utilisateurRef.current),
+      rebuild: (feuillesImportees) => reconstruireApresImport(utilisateurRef.current, feuillesImportees),
       ownerId: utilisateur?.id ?? null,
     });
   }

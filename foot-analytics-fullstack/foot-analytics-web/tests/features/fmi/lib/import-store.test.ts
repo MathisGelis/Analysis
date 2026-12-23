@@ -111,8 +111,10 @@ describe("envois non interrompus par le demontage de la page (critere 2)", () =>
   });
 
   it("une reconstruction qui echoue n'empeche pas la fin du lot", async () => {
-    const { store } = fabrique({ rebuild: async () => { throw new Error("base injoignable"); } });
+    const rebuild = vi.fn(async (_feuilles: number) => { throw new Error("base injoignable"); });
+    const { store } = fabrique({ rebuild });
     await store.enqueue([pdf("a.pdf")]);
+    expect(rebuild).toHaveBeenCalledWith(1);
     expect(store.getState().busy).toBe(false);
     expect(store.getState().derive).toContain("base injoignable");
   });

@@ -1,15 +1,22 @@
-// Entretien (1 min apres le demarrage, puis toutes les 24 h) : desactive les comptes educateur et referent inactifs depuis INACTIVITE_MOIS mois
-// (12 par defaut), reactivables par un gestionnaire ; jamais les administrateurs, qui reactivent. Supprime les sessions expirees ou revoquees
-// et les traces d'audit de plus de AUDIT_RETENTION_MOIS mois. ENTRETIEN_AUTO=false coupe la planification ; le journal ne contient aucune donnee personnelle.
+// src/features/auth/entretien-comptes.service.ts
+//
+// Entretien quotidien des comptes (une minute apres le demarrage, puis toutes les 24 h) :
+//   - desactive les comptes educateur et referent sans connexion depuis INACTIVITE_MOIS mois (12 par defaut) ; un
+//     gestionnaire (admin, ou referent pour ses educateurs) peut les reactiver. Les administrateurs ne sont jamais
+//     desactives automatiquement : ce sont eux qui reactivent ;
+//   - supprime les sessions expirees ou revoquees, et les traces d'audit de plus de 12 mois (AUDIT_RETENTION_MOIS).
+// ENTRETIEN_AUTO=false coupe la planification (tests) ; `entretenir()` reste appelable a la main.
+// Le journal ne contient que des nombres, aucune donnee personnelle.
 
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, IsNull, Repository } from "typeorm";
+import { In, IsNull, LessThan, Repository } from "typeorm";
 
 import { Utilisateur } from "@/features/utilisateurs/utilisateur.entity";
 import { JournalAuditService } from "@/features/audit/journal-audit.service";
 
 import { AuthService, revoquerSessions } from "./auth.service";
+import { SANS_LIEN } from "./lien-activation";
 import { Session } from "./session.entity";
 
 export const INACTIVITE_MOIS = Math.max(1, Number(process.env.INACTIVITE_MOIS) || 12);
@@ -60,6 +67,7 @@ export class EntretienComptesService implements OnApplicationBootstrap, OnModule
 
   async entretenir(maintenant = new Date()): Promise<{ desactives: number; sessionsPurgees: number; tracesPurgees: number }> {
     const desactives = await this.desactiverInactifs(maintenant);
+    await this.users.update({ activationExpireLe: LessThan(maintenant.toISOString()) }, SANS_LIEN); // liens expires : plus rien a garder
     const sessionsPurgees = await this.auth.purgerSessions(maintenant);
     const tracesPurgees = await this.journal.purger(maintenant);
     if (desactives || sessionsPurgees || tracesPurgees) {
@@ -77,7 +85,11 @@ export class EntretienComptesService implements OnApplicationBootstrap, OnModule
     const actifs = await this.users.find({ where: { desactiveLe: IsNull(), role: In(["user", "referent"]) } });
     const inactifs = actifs.filter((u) => derniereActiviteDe(u) < limite);
     for (const u of inactifs) {
-      await this.users.update(u.id, { desactiveLe: maintenant.toISOString(), versionJeton: (u.versionJeton ?? 0) + 1 });
+      await this.users.update(u.id, {
+        ...SANS_LIEN,
+        desactiveLe: maintenant.toISOString(),
+        versionJeton: (u.versionJeton ?? 0) + 1,
+      });
       await revoquerSessions(this.sessions, u.id);
       await this.journal.noter(
         "compte.desactivation_inactivite",

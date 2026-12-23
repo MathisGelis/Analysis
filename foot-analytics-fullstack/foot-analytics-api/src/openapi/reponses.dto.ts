@@ -1,3 +1,5 @@
+// src/openapi/reponses.dto.ts
+//
 // Formes des reponses que les controleurs construisent a la main (objets litteraux) : sans classe, le plugin Swagger
 // ne peut pas les decrire. Ces classes ne servent qu'a la documentation OpenAPI : aucune n'est instanciee ni validee.
 
@@ -47,6 +49,16 @@ export class ProfilUtilisateurDto {
 
 export class SessionOuverteDto extends JetonsDto {
   @ApiProperty({ type: () => ProfilUtilisateurDto }) user: ProfilUtilisateurDto;
+}
+
+export class CompteAActiverDto {
+  @ApiProperty() prenom: string;
+  @ApiProperty() login: string;
+}
+
+export class LienActivationReponseDto {
+  @ApiProperty({ description: "Jeton du lien, renvoye une seule fois." }) jeton: string;
+  @ApiProperty() expireLe: string;
 }
 
 export class ChangementMotDePasseDto extends SessionOuverteDto {

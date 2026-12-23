@@ -1,3 +1,5 @@
+// src/features/fmi/fmi.module.ts
+
 import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { MulterModule } from "@nestjs/platform-express";
@@ -36,5 +38,6 @@ import { FmiController } from "./fmi.controller";
   ],
   controllers: [FmiController],
   providers: [FmiService],
+  exports: [FmiService],
 })
 export class FmiModule {}

@@ -1,4 +1,6 @@
-// Ce que renvoient le Data Hub de mon equipe et les stats d'un joueur.
+// src/features/analyse-jeu/lib/data-hub-types.ts
+//
+// Ce que renvoient le Data Hub de mon equipe et les stats d'un joueur (voir foot-analytics-api/src/features/analyse-jeu/data-hub.ts).
 
 import type { Lieu, PourContre, TirCarte } from "./jeu-types";
 
@@ -60,7 +62,7 @@ export interface StatsJoueurDirect {
   gardien: null | { matchs: number; tirsCadres: number; arrets: number; butsEncaisses: number; xgCadres: number; butsEvites: number; penaltysSubis: number; penaltysArretes: number; cleanSheets: number };
   joueurId: string; matchs: number; buts: number; passes: number; passesCles: number; tirs: number; cadres: number; xg: number;
   penaltys: { tires: number; marques: number }; coupsFrancs: { tires: number; buts: number };
-  corners: number; arrets: number; fautes: number; horsJeux: number; jaunes: number; rouges: number; entrees: number; sorties: number; blessures: number;
+  corners: number; arrets: number; fautes: number; horsJeux: number; jaunes: number; rouges: number; entrees: number; sorties: number; /** null : joueur hors des equipes du compte. */ blessures: number | null;
   tirsDetail: (TirCarte & { matchId: string })[];
   parMatch: { matchId: string; date: string | null; adversaireId: string | null; adversaire: string; domicile: boolean; bp: number; bc: number;
     minutes: number | null; titulaire: boolean | null; buts: number; passes: number; passesCles: number; tirs: number; cadres: number; xg: number;
@@ -71,7 +73,7 @@ export interface RangEffectif { cle: "buts" | "passes" | "passesCles" | "tirs" |
 
 export interface ReponseStatsJoueur { saisonId: string | null; matchsDeLaSaison: number; matchsSaisis: number; stats: StatsJoueurDirect; rangs?: RangEffectif[] }
 
-/* ---- Les analyses du Data Hub ---- */
+/* ---- Les analyses du Data Hub (analyse-jeu/analyses-hub.ts) ---- */
 export type Fiabilite = "faible" | "moyenne" | "bonne";
 
 export interface ConstatHub {

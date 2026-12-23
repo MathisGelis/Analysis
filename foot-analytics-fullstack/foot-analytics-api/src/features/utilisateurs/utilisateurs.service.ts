@@ -16,6 +16,7 @@ import { In, IsNull, Repository } from "typeorm";
 import { Equipe } from "@/features/equipes/equipe.entity";
 import { Saison } from "@/features/saisons/saison.entity";
 import { AuthService, buildLogin, JwtPayload, revoquerSessions } from "@/features/auth/auth.service";
+import { nouveauLien, SANS_LIEN } from "@/features/auth/lien-activation";
 import { motDePasseTemporaire } from "@/features/auth/mots-de-passe";
 import { Session } from "@/features/auth/session.entity";
 import { JournalAuditService } from "@/features/audit/journal-audit.service";
@@ -38,7 +39,7 @@ export interface CreateurCompte {
  * `createurSupprime` : compte disparu).
  */
 function sortie(u: Utilisateur, createurs: Map<string, CreateurCompte>) {
-  const { passwordHash, versionJeton, echecsConnexion, ...rest } = u;
+  const { passwordHash, versionJeton, echecsConnexion, activationEmpreinte, activationExpireLe, ...rest } = u;
   const createur = u.createdById ? (createurs.get(u.createdById) ?? null) : null;
   return {
     ...rest,
@@ -136,8 +137,9 @@ export class UtilisateursService {
     if (acteur.role === "referent" && dto.clubId && dto.clubId !== acteur.clubId) {
       throw new ForbiddenException("Tu ne peux créer des comptes que pour ton club.");
     }
-    const clubId = roleAvecClub(role) ? (acteur.role === "referent" ? acteur.clubId : (dto.clubId ?? null)) : null;
-    if (roleAvecClub(role) && !clubId) throw new BadRequestException("Ce compte doit être associé à un club.");
+    const clubId = roleAvecClub(role) ? (acteur.role === "referent" ? acteur.clubId : dto.clubId || null) : null;
+    const sansClub = acteur.role === "admin" && role === "referent" && dto.nouveauClub === true && !clubId;
+    if (roleAvecClub(role) && !clubId && !sansClub) throw new BadRequestException("Ce compte doit être associé à un club.");
     await this.verifierEquipes(acteur, dto.equipeIds ?? []);
     // Seul un educateur a des saisons a restreindre : admin et referent voient toujours tout.
     const acces = role === "user" ? accesSaisonsResultant(dto) : { toutesSaisons: true, saisonIds: [] as string[] };
@@ -187,7 +189,9 @@ export class UtilisateursService {
       throw new BadRequestException("Impossible de retirer le rôle administrateur au dernier compte administrateur actif.");
     }
     const clubNew = roleAvecClub(roleNew) ? (dto.clubId !== undefined ? dto.clubId : u.clubId) : null;
-    if (roleAvecClub(roleNew) && !clubNew) throw new BadRequestException("Ce compte doit être associé à un club.");
+    // Un referent invite pour un nouveau club n'en a pas tant qu'il ne l'a pas choisi.
+    const enAccueil = roleNew === "referent" && u.role === "referent" && !u.clubId && !clubNew;
+    if (roleAvecClub(roleNew) && !clubNew && !enAccueil) throw new BadRequestException("Ce compte doit être associé à un club.");
     if (dto.equipeIds !== undefined) await this.verifierEquipes(acteur, dto.equipeIds);
     const acces =
       roleNew === "user"
@@ -205,8 +209,10 @@ export class UtilisateursService {
     }
     u.prenom = prenomNew;
     u.nom = nomNew;
+    // Le lien en circulation a ete cree pour l'ancien perimetre : son auteur ne doit pas entrer dans un compte promu ou deplace.
+    if (roleNew !== u.role || (clubNew || null) !== (u.clubId || null)) Object.assign(u, SANS_LIEN);
     u.role = roleNew;
-    u.clubId = clubNew as any;
+    u.clubId = (clubNew || null) as any;
     if (roleNew === "admin") u.equipeIds = [];
     else if (dto.equipeIds !== undefined) u.equipeIds = dto.equipeIds;
     u.toutesSaisons = acces.toutesSaisons;
@@ -217,6 +223,7 @@ export class UtilisateursService {
       initialPassword = motDePasseTemporaire();
       u.passwordHash = await AuthService.hash(initialPassword);
       u.mustChangePassword = true;
+      Object.assign(u, SANS_LIEN);
       u.echecsConnexion = 0;
       u.verrouilleJusqua = null;
       revoquer = true;
@@ -227,6 +234,7 @@ export class UtilisateursService {
         throw new BadRequestException("Impossible de désactiver le dernier compte administrateur actif.");
       }
       u.desactiveLe = new Date().toISOString();
+      Object.assign(u, SANS_LIEN);
       revoquer = true;
     } else if (dto.actif === true && u.desactiveLe) {
       // Reactive : l'inactivite repart de zero, sinon l'entretien quotidien le desactiverait aussitot.
@@ -247,6 +255,20 @@ export class UtilisateursService {
     if (etaitActif === false && !saved.desactiveLe) await this.journal.noter("compte.reactivation", trace);
     const out = await this.avecCreateur(saved);
     return initialPassword ? { ...out, initialPassword } : out;
+  }
+
+  /**
+   * Un lien a usage unique pour que la personne choisisse son mot de passe. Le jeton n'est rendu qu'ici. Le mot de passe actuel reste
+   * valable jusqu'a l'ouverture du lien. Jamais pour soi-meme : on change son mot de passe avec l'ancien.
+   */
+  async lienActivation(acteur: Acteur, id: string): Promise<{ jeton: string; expireLe: string }> {
+    const u = await this.cible(acteur, id);
+    if (u.id === acteur.id) throw new BadRequestException("Pour ton propre compte, change ton mot de passe depuis les réglages.");
+    if (u.desactiveLe) throw new BadRequestException("Ce compte est désactivé : réactive-le d'abord.");
+    const { jeton, ...champs } = nouveauLien();
+    await this.repo.update(u.id, champs);
+    await this.journal.noter("compte.lien_activation", { acteur, cible: `utilisateur:${u.id}`, cibleClubId: u.clubId });
+    return { jeton, expireLe: champs.activationExpireLe };
   }
 
   private async adminsActifs(): Promise<number> {

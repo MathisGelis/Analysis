@@ -1,13 +1,23 @@
 "use client";
-// Gestion des comptes (le backend verifie les droits) : l'administrateur voit tous les comptes de tous les clubs et choisit le
-// role ; le referent d'un club ne gere que ses educateurs, sur les equipes de son club. Un educateur recoit des equipes de la
-// SAISON ACTUELLE (par niveau : la poule change d'une saison a l'autre, l'equipe non) et des saisons de l'historique.
+// src/features/comptes/components/ComptesPage.tsx
+//
+// Gestion des comptes, pour deux profils (le backend verifie les droits) :
+//  - l'administrateur : tous les comptes, de tous les clubs, avec le choix du role
+//    (administrateur, referent de club, educateur) ;
+//  - le referent d'un club : seulement les comptes de ses educateurs, dans son club et
+//    sur les equipes de son club.
+// Le login est calcule auto a partir du prenom + nom. Chaque compte affiche son createur.
+//
+// Un educateur recoit : des equipes de la SAISON ACTUELLE (par niveau, "Seniors D2" : la poule change d'une saison a
+// l'autre, l'equipe non) et les saisons de l'historique qu'il peut consulter (voir features/comptes/lib/acces-saisons.ts).
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/shared/lib/api";
 import type { User } from "@/features/auth/lib/auth";
 import { useUtilisateur } from "@/features/auth/lib/session-context";
+import { BoutonLien } from "@/features/comptes/components/LienActivation";
 import { AdminOnglets } from "@/shared/ui/AdminOnglets";
 import { Modal } from "@/shared/ui/Modal";
 import { Select } from "@/shared/ui/Select";
@@ -21,6 +31,9 @@ import {
 
 const LIBELLE_ROLE: Record<string, string> = { admin: "Admin", referent: "Référent", user: "Éducateur" };
 import { useFeedback } from "@/shared/lib/feedback-context";
+
+/** Choix de la liste des clubs : le referent designera le sien. */
+const NOUVEAU_CLUB = "nouveau-club";
 
 const dateFr = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString("fr-FR") : "");
 
@@ -84,9 +97,12 @@ export default function AdminUtilisateurs() {
             </p>
           )}
         </div>
-        <button className="btn btn-accent" onClick={() => setAdding(true)}>
-          <Plus size={14}/> {estReferent ? "Nouvel éducateur" : "Nouveau compte"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {estReferent && <Link href="/accueil" className="btn">Accueil du club</Link>}
+          <button className="btn btn-accent" onClick={() => setAdding(true)}>
+            <Plus size={14}/> {estReferent ? "Nouvel éducateur" : "Nouveau compte"}
+          </button>
+        </div>
       </header>
 
       {!estReferent && <AdminOnglets />}
@@ -132,7 +148,7 @@ export default function AdminUtilisateurs() {
                     )}
                     {!estReferent && (
                       <td className="text-xs text-muted max-sm:hidden">
-                        {u.role === "admin" ? "—" : (club?.nom ?? "—")}
+                        {u.role === "admin" ? "—" : (club?.nom ?? (u.role === "referent" && !u.clubId ? "À choisir par le référent" : "—"))}
                       </td>
                     )}
                     <td className="text-xs text-muted max-sm:hidden">
@@ -230,6 +246,9 @@ function UserForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [createdPassword, setCreatedPassword] = useState<string | null>(null);
+  const [creeId, setCreeId] = useState<string | null>(null);
+  // Referent d'un club pas encore dans l'application : il le choisira dans ses propres feuilles (page /accueil).
+  const [nouveauClub, setNouveauClub] = useState(user?.role === "referent" && !user?.clubId);
 
   const login = buildLogin(prenom, nom);
   const avecClub = role !== "admin";
@@ -254,12 +273,13 @@ function UserForm({
   async function submit() {
     setError(null);
     if (!prenom.trim() || !nom.trim()) { setError("Prénom et nom requis."); return; }
-    if (avecClub && !clubId) { setError("Sélectionne un club pour ce compte."); return; }
+    const sansClub = role === "referent" && nouveauClub;
+    if (avecClub && !clubId && !sansClub) { setError("Sélectionne un club pour ce compte."); return; }
     setSaving(true);
     try {
       if (isEdit) {
         const payload: any = { prenom, nom, role };
-        payload.clubId = role === "admin" ? null : clubId;
+        payload.clubId = role === "admin" ? null : clubId || undefined;
         payload.equipeIds = role === "admin" || role === "referent" ? [] : idsDesNiveaux(niveaux, cochees);
         if (role === "user") Object.assign(payload, accesSaisons);
         if (estReferent) delete payload.role;     // un referent ne change pas le role d'un compte
@@ -272,12 +292,14 @@ function UserForm({
       } else {
         const res = await api.createUtilisateur({
           prenom, nom, role,
-          clubId: role === "admin" ? undefined : clubId,
+          clubId: role === "admin" ? undefined : clubId || undefined,
+          ...(sansClub ? { nouveauClub: true } : {}),
           // Un referent a deja acces a toutes les equipes de son club : aucune liste a enregistrer.
           equipeIds: role === "admin" || role === "referent" ? [] : idsDesNiveaux(niveaux, cochees),
           ...(role === "user" ? accesSaisons : {}),
         });
         // Afficher le mdp initial dans la modale puis recharger.
+        setCreeId(res.id);
         setCreatedPassword(res.initialPassword);
       }
     } catch (e: any) {
@@ -307,6 +329,12 @@ function UserForm({
               <div className="font-mono font-bold text-lg text-amber" data-testid="mot-de-passe-temporaire">{createdPassword}</div>
             </div>
           </div>
+          {(creeId ?? user?.id) && (
+            <div className="border-t border-line pt-4">
+              <p className="mb-2 text-sm text-muted">Plus simple : envoie un lien, la personne y choisit elle-même son mot de passe.</p>
+              <BoutonLien compteId={creeId ?? user.id} pour={`${prenom} ${nom}`} />
+            </div>
+          )}
           <button className="btn btn-accent w-full" onClick={onSaved}>OK</button>
         </div>
       </Modal>
@@ -364,9 +392,10 @@ function UserForm({
           <>
             {!estReferent && (
               <Field label="Club autorisé">
-                <Select className="select-fm" valeur={clubId} ariaLabel="Club autorisé"
-                  onChange={(v) => { setClubId(v); setCochees(new Set()); }}
-                  options={[{ valeur: "", libelle: "— Sélectionne un club —" }, ...clubs.map((c) => ({ valeur: c.id, libelle: c.nom }))]}/>
+                <Select className="select-fm" valeur={role === "referent" && nouveauClub ? NOUVEAU_CLUB : clubId} ariaLabel="Club autorisé"
+                  onChange={(v) => { setNouveauClub(v === NOUVEAU_CLUB); setClubId(v === NOUVEAU_CLUB ? "" : v); setCochees(new Set()); }}
+                  options={[{ valeur: "", libelle: "— Sélectionne un club —" },
+                    ...(role === "referent" && !user?.clubId ? [{ valeur: NOUVEAU_CLUB, libelle: "Nouveau club : il le choisira dans ses feuilles" }] : []), ...clubs.map((c) => ({ valeur: c.id, libelle: c.nom }))]}/>
               </Field>
             )}
             {estReferent && (
@@ -446,7 +475,7 @@ function UserForm({
         )}
 
         {isEdit && (
-          <Field label="Sécurité du compte">
+          <Groupe label="Sécurité du compte">
             <label className="flex items-start gap-2 text-sm text-ink">
               <input type="checkbox" className="mt-1" checked={reinitialiser} onChange={(e) => setReinitialiser(e.target.checked)}/>
               <span>
@@ -456,6 +485,9 @@ function UserForm({
                 </span>
               </span>
             </label>
+            {user?.id !== acteur?.id && user?.actif !== false && (
+              <div className="mt-3"><BoutonLien compteId={user.id} pour={`${user.prenom} ${user.nom}`} /></div>
+            )}
             {user?.id !== acteur?.id && (
               <label className="mt-2 flex items-start gap-2 text-sm text-ink">
                 <input type="checkbox" className="mt-1" checked={actif} onChange={(e) => setActif(e.target.checked)}/>
@@ -467,7 +499,7 @@ function UserForm({
                 </span>
               </label>
             )}
-          </Field>
+          </Groupe>
         )}
 
         {error && (

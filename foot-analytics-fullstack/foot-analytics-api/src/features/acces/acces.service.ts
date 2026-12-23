@@ -157,6 +157,34 @@ export class AccesService {
     return new Set(matchs.filter((m) => ctx.peutModifierMatch(m, equipes)).map((m) => m.id));
   }
 
+  /**
+   * Les cotes d'un match dont le compte peut lire les blessures : meme portee que /blessures, le club puis l'equipe geree. Un cote
+   * sans equipe connue suit le club.
+   */
+  async cotesMedicaux(
+    ctx: ContexteAcces,
+    m: Pick<Match, "equipeDomId" | "equipeExtId" | "clubDom" | "clubExt">,
+  ): Promise<Set<"dom" | "ext">> {
+    if (ctx.admin) return new Set(["dom", "ext"]);
+    const equipes = await this.equipesDesMatchs([m]);
+    const visible = (clubId: string, equipeId: string | null) => {
+      const equipe = equipeId ? equipes.get(equipeId) : undefined;
+      return ctx.gereClub(clubId) && (!equipe || ctx.gereEquipe(equipe));
+    };
+    const cotes = new Set<"dom" | "ext">();
+    if (visible(m.clubDom, m.equipeDomId)) cotes.add("dom");
+    if (visible(m.clubExt, m.equipeExtId)) cotes.add("ext");
+    return cotes;
+  }
+
+  /** Retire d'une feuille de match les blessures que le compte ne peut pas lire (rien n'est efface en base). */
+  async sansBlessuresCachees<T extends Match>(ctx: ContexteAcces, m: T): Promise<T> {
+    if (ctx.admin || !m.evenements?.some((e) => e.type === "blessure")) return m;
+    const cotes = await this.cotesMedicaux(ctx, m);
+    m.evenements = m.evenements.filter((e) => e.type !== "blessure" || cotes.has(e.equipe));
+    return m;
+  }
+
   /** Les equipes de MON cote d'un match doivent etre de mon perimetre : 403 sinon. */
   async exigerEquipesDuMatch(ctx: ContexteAcces, m: Pick<Match, "equipeDomId" | "equipeExtId" | "clubDom" | "clubExt">): Promise<void> {
     if (!ctx.equipesDuMatchGerees(m, await this.equipesDesMatchs([m]))) {

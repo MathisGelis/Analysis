@@ -67,10 +67,31 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
   de connexion en rafale ; trace
   dans le journal, message dans les journaux du serveur, et webhook optionnel (`ALERTE_WEBHOOK_URL`).
 
+### Accueil d'un nouveau club et liens d'activation
+
+- Un référent invité « nouveau club » n'a accès qu'à l'import et à l'accueil tant qu'il n'a pas de club (`CLUB_A_CHOISIR`, 403 partout
+  ailleurs). Ses imports ne modifient ni une feuille connue ni un match programmé, et il ne lit aucun match.
+- Il choisit seul son club uniquement si tout ce que l'application en sait vient de ses propres feuilles : aucun match importé, programmé
+  ou suivi par quelqu'un d'autre, aucun joueur connu d'ailleurs, aucun calendrier relié, aucune saisie d'un staff, aucun compte. Sinon
+  l'administrateur valide, en choisissant le club dans la page des comptes. Une fausse feuille n'ouvre donc que ce qu'elle contient.
+- Le choix ou la demande est tracé et signalé (`alerte.club_choisi`). En cas d'erreur, l'administrateur change le club du référent ou
+  désactive son compte, et vérifie les comptes d'éducateurs qu'il a créés.
+- Suivre une équipe y rattache ses joueurs, et ceux qui apparaîtront ensuite sur ses feuilles : ils entrent dans le suivi médical et les
+  présences du staff de cette équipe, mineurs compris. Un joueur détaché par le staff n'est jamais rattaché de nouveau automatiquement.
+- Un compte peut s'activer par un lien à usage unique, valable 7 jours. La base ne garde que l'empreinte du jeton, effacée à l'expiration.
+  Le jeton est dans le fragment de l'adresse (`#`) : il n'atteint ni les journaux du serveur ni ceux de l'hébergeur. Un nouveau lien, une
+  réinitialisation, une désactivation, un changement de rôle ou de club coupe le précédent. Le gestionnaire qui crée un lien peut
+  techniquement l'ouvrir lui-même : la création et l'ouverture sont tracées.
+
 ## 5–6. Données médicales et visibilité entre clubs
 
 - Une blessure appartient au **club qui l'a saisie** : jamais lue par un autre club (`404`), ne suit pas le joueur qui
   change de club, n'entre dans aucune statistique, analyse, recherche, export ni modèle d'IA d'un autre club.
+- Une blessure notée sur une **feuille de match** ou en **direct** suit la même portée (club, puis équipe gérée) : un autre club ne la
+  reçoit pas. En direct, un compte relit aussi celles qu'il a notées lui-même ; un saisisseur invité ne lit que les siennes.
+- Seul un administrateur change les clubs d'un match : sinon un club se mettrait à la place de l'autre pour lire ses blessures.
+  Chaque événement du direct garde aussi le club concerné au moment de la saisie (`clubConcerne`) : une feuille ou un calendrier
+  qui échange les clubs n'ouvre rien.
 - Matrice de visibilité définie à un seul endroit (`features/acces/visibilite.ts`), appliquée par les contrôleurs et par
   un **intercepteur global** sur toutes les réponses : licence, date de naissance, morphologie, santé, fatigue, présences
   et commentaires ne sortent jamais pour un autre club.

@@ -14,6 +14,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { estCartonDuStaff } from "@/features/fmi/carton-staff";
 import { In, IsNull, Not, Repository } from "typeorm";
 
+import { unALaFois } from "@/common/un-a-la-fois";
 import { chargerDetailsMatchs } from "@/features/matchs/details-matchs";
 import { FORMATION_INVENTEE } from "@/features/matchs/systeme";
 import {
@@ -33,9 +34,11 @@ import { Coach } from "@/features/coachs/coach.entity";
 import { Composition } from "@/features/matchs/composition.entity";
 import { Entrainement } from "@/features/entrainements/entrainement.entity";
 import { Equipe } from "@/features/equipes/equipe.entity";
+import { equipesSuivies, rattachements } from "@/features/equipes/equipes-suivies";
 import { EvenementMatch } from "@/features/matchs/evenement-match.entity";
 import { Joueur } from "@/features/joueurs/joueur.entity";
 import { calculerClassement } from "@/features/classement/calcul-classement";
+import { fileClassement } from "@/features/classement/file-classement";
 import { LigneClassement } from "@/features/classement/ligne-classement.entity";
 import { Match } from "@/features/matchs/match.entity";
 import { Saison } from "@/features/saisons/saison.entity";
@@ -182,8 +185,15 @@ export class DerivationService implements OnApplicationBootstrap {
     }
   }
 
+  /** Deux calculs simultanes (import d'un club, seance ou blessure enregistree dans un autre) creeraient deux fois le meme joueur. */
+  private readonly fileJoueurs = unALaFois();
+
   /** Reconstruit l'effectif de tous les clubs depuis les compositions. */
-  async recomputeJoueurs() {
+  recomputeJoueurs() {
+    return this.fileJoueurs(() => this.calculerJoueurs());
+  }
+
+  private async calculerJoueurs() {
     // Deux requetes a plat et non un JOIN : voir features/matchs/details-matchs.ts.
     const matchs = await chargerDetailsMatchs(await this.matchs.find(), this.matchs.manager);
 
@@ -206,6 +216,8 @@ export class DerivationService implements OnApplicationBootstrap {
       efforts: { date: Date; minutes: number }[];
       // Ou et quand il a joue : donne son club le plus recent et ses changements de club.
       apps: Apparition[];
+      /** Les equipes dont il a porte le maillot, d'apres les feuilles. */
+      equipes: Set<string>;
     };
     const agg = new Map<string, Agg>();
     const nameKey = (nom: string, prenom: string, clubId: string) => `n:${norm(nom)}|${norm(prenom)}|${clubId}`;
@@ -270,10 +282,13 @@ export class DerivationService implements OnApplicationBootstrap {
             subIns: 0,
             efforts: [],
             apps: [],
+            equipes: new Set(),
           };
           agg.set(k, a);
         }
         a.apps.push({ clubId, saisonId: m.saisonId ?? null, date: m.date ?? null });
+        const equipeId = (c as any).cote === "dom" ? m.equipeDomId : m.equipeExtId;
+        if (equipeId) a.equipes.add(equipeId);
         a.matchs++;
         if (c.titulaire) a.titularisations++;
         const minutesMatch = estimateMinutes(c, evts);
@@ -584,6 +599,7 @@ export class DerivationService implements OnApplicationBootstrap {
       return eligibles[0]?.label ?? null;
     };
 
+    const suivies = equipesSuivies(equipesAll, existing);
     const toSave: any[] = [];
     for (const a of agg.values()) {
       const numeros = Object.entries(a.numeroCounts).sort((x, y) => y[1] - x[1]);
@@ -638,6 +654,7 @@ export class DerivationService implements OnApplicationBootstrap {
         // buts / passes : on conserve les valeurs saisies manuellement.
         buts: (found as any)?.buts ?? 0,
         passesDecisives: (found as any)?.passesDecisives ?? 0,
+        equipesAttachees: rattachements(found, a.clubId, [...a.equipes], suivies),
         blessuresAnt: found?.id ? (blessuresParJoueur.get(`${a.clubId}|${found.id}`) ?? 0) : 0,
         noteMoyenne,
         ...fatigue,
@@ -657,12 +674,14 @@ export class DerivationService implements OnApplicationBootstrap {
   }
 
   /** Recalcule le classement a partir de tous les matchs joues (regles : features/classement/calcul-classement.ts). */
-  async rebuildClassement() {
-    const [matchs, equipes] = await Promise.all([this.matchs.find(), this.equipesRepo.find()]);
-    const rows = calculerClassement(matchs, equipes);
-    await this.classement.clear();
-    if (rows.length) await this.classement.save(rows as any);
-    return rows;
+  rebuildClassement() {
+    return fileClassement(async () => {
+      const [matchs, equipes] = await Promise.all([this.matchs.find(), this.equipesRepo.find()]);
+      const rows = calculerClassement(matchs, equipes);
+      await this.classement.clear();
+      if (rows.length) await this.classement.save(rows as any);
+      return rows;
+    });
   }
 
   /** Recalcule classement + cumuls arbitres a partir des matchs. */
