@@ -54,11 +54,11 @@ export const REGLES_ALERTE: RegleAlerte[] = [
   },
   {
     alerte: "alerte.club_choisi",
-    surveille: ["compte.club_choisi"],
+    surveille: ["compte.club_choisi", "compte.club_a_valider"],
     parCompte: true,
     fenetreMin: 1,
     seuil: 1,
-    libelle: "Un referent invite a choisi son club : verifier que c'est le bon",
+    libelle: "Un referent invite a choisi son club, ou attend sa validation : verifier que c'est le bon",
   },
   {
     alerte: "alerte.echecs_connexion",

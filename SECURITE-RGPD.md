@@ -69,13 +69,15 @@ Restrictions*) aux adresses de Render si l'offre le permet, vérifier le chiffre
 
 ### Accueil d'un nouveau club et liens d'activation
 
-- Un référent invité « nouveau club » n'a accès qu'à l'import et à l'accueil tant qu'il n'a pas choisi son club (`CLUB_A_CHOISIR`, 403 partout
-  ailleurs) ; il n'écrase aucune feuille déjà importée et ne lit aucun match. Il ne peut choisir qu'un club présent sur au moins la moitié
-  des feuilles qu'il a déposées, et où rien n'est encore saisi : aucun compte, blessure, séance, plan de jeu, note, bilan, joueur rattaché
-  ou fiche complétée. Une feuille pouvant être fausse, ce choix ne donne donc accès à aucune donnée privée existante. Il est unique, tracé
-  (`compte.club_choisi`) et signalé à l'administrateur (`alerte.club_choisi`), qui peut le corriger depuis la page des comptes.
+- Un référent invité « nouveau club » n'a accès qu'à l'import et à l'accueil tant qu'il n'a pas de club (`CLUB_A_CHOISIR`, 403 partout
+  ailleurs). Ses imports ne changent rien à ce qui existe (feuilles connues, matchs programmés) et il ne lit aucun match.
+- Il choisit seul son club uniquement si tout ce que l'application en sait vient de ses propres feuilles : aucun match importé, programmé
+  ou suivi par quelqu'un d'autre, aucun joueur connu d'ailleurs, aucun calendrier relié, aucune saisie d'un staff, aucun compte. Sinon
+  l'administrateur valide, en choisissant le club dans la page des comptes. Une fausse feuille n'ouvre donc que ce qu'elle contient.
+- Le choix ou la demande est tracé et signalé (`alerte.club_choisi`). En cas d'erreur, l'administrateur change le club du référent ou
+  désactive son compte, et vérifie les comptes d'éducateurs qu'il a créés.
 - Suivre une équipe y rattache ses joueurs, et ceux qui apparaîtront ensuite sur ses feuilles : ils entrent dans le suivi médical et les
-  présences du staff de cette équipe, mineurs compris. Un joueur détaché par le staff ne l'est jamais de nouveau tout seul.
+  présences du staff de cette équipe, mineurs compris. Un joueur détaché par le staff n'est jamais rattaché de nouveau automatiquement.
 - Un compte peut s'activer par un lien à usage unique, valable 7 jours. La base ne garde que l'empreinte du jeton, effacée à l'expiration.
   Le jeton est dans le fragment de l'adresse (`#`) : il n'atteint ni les journaux du serveur ni ceux de l'hébergeur. Un nouveau lien, une
   réinitialisation, une désactivation, un changement de rôle ou de club coupe le précédent. Le gestionnaire qui crée un lien peut

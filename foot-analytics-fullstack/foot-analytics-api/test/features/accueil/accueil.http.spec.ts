@@ -7,6 +7,7 @@ import { creerMonde, Monde } from "@test/support/monde";
 import { TABLES_D_EQUIPE, TABLES_DU_CLUB } from "@/features/accueil/accueil.service";
 import { JournalAudit } from "@/features/audit/journal-audit.entity";
 import { Blessure } from "@/features/blessures/blessure.entity";
+import { Equipe } from "@/features/equipes/equipe.entity";
 import { FmiService } from "@/features/fmi/fmi.service";
 import { Joueur } from "@/features/joueurs/joueur.entity";
 import { Match } from "@/features/matchs/match.entity";
@@ -236,6 +237,8 @@ describe("accueil d'un nouveau club", () => {
     const ref = await t.compte({ login: "RALPHA", role: "referent", clubId: j.clubId });
     expect((await t.appel(ref)("DELETE", `/joueurs/equipe/${equipeId}/attach/${j.id}`)).statut).toBe(200);
     await t.app.get(DerivationService).rebuildAll();
+    // Repasser par l'accueil et valider les equipes deja suivies n'y change rien non plus.
+    expect((await t.appel(ref)("POST", "/accueil/equipes", { equipeIds: [equipeId] })).statut).toBe(201);
     expect((await depot.findOneByOrFail({ id: j.id })).equipesAttachees ?? []).toEqual([]);
   });
 
@@ -254,17 +257,46 @@ describe("accueil d'un nouveau club", () => {
     expect(((await reponse.json()) as any).match).toBeNull();
     const enBase = await t.ds.getRepository(Match).findOneByOrFail({ numeroFmi: connue.numero_match });
     expect(enBase.scoreDom).toBe(1);
-    const noms = (await r.appeler("GET", "/accueil")).corps.clubs.map((c: any) => c.nom);
-    expect(noms.sort()).toEqual(["Lambda", "Mu"]);
+    expect(enBase.fmiImporteePar).not.toBe(r.user.id); // elle garde son auteur, et ne compte pas pour l'invite
+    expect((await r.appeler("GET", "/accueil")).corps).toMatchObject({ feuilles: 0, clubs: [] });
   });
 
-  it("deux referents sur le meme club au meme instant : un seul l'obtient", async () => {
+  it("un club connu par les feuilles de quelqu'un d'autre attend la validation de l'administrateur", async () => {
+    await importer(admin.jeton, feuille("Nu", "Xi"));
+    const r = await referentSansClub("RVALIDE");
+    await importer(r.jeton, feuille("Nu", "Omicron"));
+    const nu = (await r.appeler("GET", "/accueil")).corps.clubs.find((c: any) => c.nom === "Nu").id;
+    const refus = await r.appeler("POST", "/accueil/club", { clubId: nu });
+    expect(refus.statut).toBe(409);
+    expect(refus.corps.message).toContain("administrateur");
+    expect(await t.ds.getRepository(JournalAudit).countBy({ action: "alerte.club_choisi", utilisateurId: r.user.id })).toBe(1);
+    expect((await t.appel(admin)("PATCH", `/utilisateurs/${r.user.id}`, { clubId: nu })).statut).toBe(200);
+    expect((await r.appeler("GET", "/accueil")).corps).toMatchObject({ club: { nom: "Nu" }, equipes: [{ feuilles: 2 }] });
+  });
+
+  it("un joueur connu d'ailleurs, ou un calendrier relie, demande aussi la validation", async () => {
+    const r = await referentSansClub("RMUTE");
+    await importer(admin.jeton, feuille("Pi", "Rho"));
+    const f = feuille("Sigma", "Tau");
+    f.compo_recevante[10] = joueur("Pi", 4); // meme licence qu'un joueur deja connu
+    await importer(r.jeton, f);
+    const clubs = (await r.appeler("GET", "/accueil")).corps.clubs;
+    const id = (n: string) => clubs.find((c: any) => c.nom === n).id;
+    expect((await r.appeler("POST", "/accueil/club", { clubId: id("Sigma") })).statut).toBe(409);
+    const equipes = t.ds.getRepository(Equipe);
+    await equipes.update({ clubId: id("Tau") }, { calendrierUrl: "https://exemple.test/calendrier" });
+    expect((await r.appeler("POST", "/accueil/club", { clubId: id("Tau") })).statut).toBe(409);
+    await equipes.update({ clubId: id("Tau") }, { calendrierUrl: null });
+    expect((await r.appeler("POST", "/accueil/club", { clubId: id("Tau") })).statut).toBe(201);
+  });
+
+  it("deux referents ont des feuilles du meme club : aucun ne l'obtient sans l'administrateur", async () => {
     const [a, b] = [await referentSansClub("RDUEL1"), await referentSansClub("RDUEL2")];
     await importer(a.jeton, feuille("Theta", "Iota"));
     await importer(b.jeton, feuille("Theta", "Kappa"));
     const theta = (await a.appeler("GET", "/accueil")).corps.clubs.find((c: any) => c.nom === "Theta").id;
     const statuts = (await Promise.all([a, b].map((x) => x.appeler("POST", "/accueil/club", { clubId: theta })))).map((r) => r.statut);
-    expect(statuts.sort()).toEqual([201, 409]);
+    expect(statuts.sort()).toEqual([409, 409]);
   });
 
   it("un educateur ou un administrateur n'a pas d'accueil", async () => {

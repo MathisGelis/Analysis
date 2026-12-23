@@ -8,7 +8,7 @@
 
 import { ConflictException, ForbiddenException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { EntityTarget, In, IsNull, Repository } from "typeorm";
+import { EntityTarget, In, IsNull, Not, Repository } from "typeorm";
 
 import { estCompetitionHorsChampionnat } from "@/common/competition";
 import { unALaFois } from "@/common/un-a-la-fois";
@@ -27,6 +27,7 @@ import { PointsFairPlay } from "@/features/fair-play/points-fair-play.entity";
 import { Joueur } from "@/features/joueurs/joueur.entity";
 import { JoueursService } from "@/features/joueurs/joueurs.service";
 import { StatJoueurEquipe } from "@/features/joueurs/stat-joueur-equipe.entity";
+import { Composition } from "@/features/matchs/composition.entity";
 import { Match } from "@/features/matchs/match.entity";
 import { EvenementEquipe, PlanningEquipe } from "@/features/planning-equipe/planning-equipe.entity";
 import { SeancePlanifiee } from "@/features/planning-seances/seance-planifiee.entity";
@@ -154,6 +155,12 @@ export class AccueilService {
         throw new ForbiddenException("Ce club n'est pas sur assez de tes feuilles : importe celles de ton club.");
       if (await this.dejaUtilise(clubId))
         throw new ConflictException("Ce club a déjà un espace. Demande un accès à son référent, ou écris à l'administrateur.");
+      if (await this.connuParDAutres(ctx, clubId)) {
+        await this.journal.noter("compte.club_a_valider", { acteur: ctx.compte, cible: `utilisateur:${compte.id}`, cibleClubId: clubId });
+        throw new ConflictException(
+          "D'autres personnes ont déjà importé des feuilles de ce club. Par sécurité, l'administrateur doit valider ton choix : contacte-le, puis reviens sur cette page.",
+        );
+      }
       const r = await this.comptes.update({ id: compte.id, role: "referent", clubId: IsNull() }, { clubId });
       if (!r.affected) throw new ConflictException("Ton club est déjà choisi.");
       await this.journal.noter("compte.club_choisi", {
@@ -180,17 +187,46 @@ export class AccueilService {
     );
   }
 
-  /** Suivre des equipes : les joueurs de leurs feuilles y sont rattaches. Rien n'est jamais detache ici. */
+  /**
+   * L'application sait du club autre chose que ce que l'invite a lui-meme depose : un match, un calendrier ou un joueur venu d'ailleurs.
+   * Le choix lui ouvrirait des noms, des licences ou des blessures qu'il n'a pas : l'administrateur tranche.
+   */
+  private async connuParDAutres(ctx: ContexteAcces, clubId: string): Promise<boolean> {
+    const matchs = await this.matchs.find({
+      where: [{ clubDom: clubId }, { clubExt: clubId }],
+      select: { id: true, clubDom: true, fmiImporteePar: true },
+    });
+    if (matchs.some((m) => m.fmiImporteePar !== ctx.compte.id)) return true;
+    if (await this.equipes.existsBy({ clubId, calendrierUrl: Not(IsNull()) })) return true;
+    const fiches = await this.joueurs.find({ where: { clubId }, select: { id: true, licence: true, nom: true, prenom: true } });
+    // Une ligne de composition designe le joueur par sa licence ; sans licence, par son nom.
+    const cle = (x: { licence?: string | null; nom: string; prenom?: string | null }) =>
+      x.licence || `${x.nom} ${x.prenom ?? ""}`.toUpperCase();
+    const lignes = this.comptes.manager.getRepository(Composition);
+    const duClub = (await lignes.find({ where: { matchId: In(matchs.map((m) => m.id)) } })).filter(
+      (l) => (l.cote === "dom") === (matchs.find((m) => m.id === l.matchId)?.clubDom === clubId),
+    );
+    const vus = new Set(duClub.map(cle));
+    if (fiches.some((j) => !vus.has(cle(j)))) return true;
+    // Les fiches naissent au recalcul, qui peut venir apres : les licences se lisent sur les feuilles.
+    const licences = [...new Set(duClub.map((l) => l.licence).filter(Boolean))];
+    return lignes.existsBy({ licence: In(licences), matchId: Not(In(matchs.map((m) => m.id))) });
+  }
+
+  /** Suivre des equipes : les joueurs de leurs feuilles y sont rattaches. Une equipe deja suivie ne change pas : son staff la gere. */
   async suivre(ctx: ContexteAcces, equipeIds: string[]): Promise<EtatAccueilDto> {
     this.exigerReferent(ctx);
     const demandees = [...new Set(equipeIds)];
     const equipes = await this.equipes.find({ where: { id: In(demandees) } });
     if (equipes.length !== demandees.length || equipes.some((e) => !ctx.gereEquipe(e)))
       throw new ForbiddenException("Une de ces équipes n'est pas de ton club.");
-    for (const e of equipes) {
+    const duClub = await this.joueurs.find({ where: { clubId: ctx.clubId! }, select: { id: true, clubId: true, equipesAttachees: true } });
+    const suivies = equipesSuivies(equipes, duClub);
+    for (const e of equipes.filter((x) => !suivies.has(x.id))) {
       const ids = (await this.effectifs.effectif(e.id)).map((j) => j.id as string | undefined).filter((id): id is string => !!id);
       const fiches = await this.joueurs.find({ where: { id: In(ids), clubId: e.clubId } });
-      const aRattacher = fiches.filter((j) => !(j.equipesAttachees ?? []).includes(e.id));
+      // Liste vide : le staff a detache ce joueur, on n'y revient pas.
+      const aRattacher = fiches.filter((j) => !j.equipesAttachees || j.equipesAttachees.length > 0);
       for (const j of aRattacher) await this.joueurs.update(j.id, { equipesAttachees: [...(j.equipesAttachees ?? []), e.id] });
     }
     return this.etat(ctx);

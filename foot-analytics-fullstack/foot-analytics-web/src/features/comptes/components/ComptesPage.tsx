@@ -395,7 +395,7 @@ function UserForm({
                 <Select className="select-fm" valeur={role === "referent" && nouveauClub ? NOUVEAU_CLUB : clubId} ariaLabel="Club autorisé"
                   onChange={(v) => { setNouveauClub(v === NOUVEAU_CLUB); setClubId(v === NOUVEAU_CLUB ? "" : v); setCochees(new Set()); }}
                   options={[{ valeur: "", libelle: "— Sélectionne un club —" },
-                    ...(role === "referent" ? [{ valeur: NOUVEAU_CLUB, libelle: "Nouveau club : il le choisira dans ses feuilles" }] : []), ...clubs.map((c) => ({ valeur: c.id, libelle: c.nom }))]}/>
+                    ...(role === "referent" && !user?.clubId ? [{ valeur: NOUVEAU_CLUB, libelle: "Nouveau club : il le choisira dans ses feuilles" }] : []), ...clubs.map((c) => ({ valeur: c.id, libelle: c.nom }))]}/>
               </Field>
             )}
             {estReferent && (

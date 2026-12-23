@@ -137,7 +137,7 @@ export class UtilisateursService {
     if (acteur.role === "referent" && dto.clubId && dto.clubId !== acteur.clubId) {
       throw new ForbiddenException("Tu ne peux créer des comptes que pour ton club.");
     }
-    const clubId = roleAvecClub(role) ? (acteur.role === "referent" ? acteur.clubId : (dto.clubId ?? null)) : null;
+    const clubId = roleAvecClub(role) ? (acteur.role === "referent" ? acteur.clubId : dto.clubId || null) : null;
     const sansClub = acteur.role === "admin" && role === "referent" && dto.nouveauClub === true && !clubId;
     if (roleAvecClub(role) && !clubId && !sansClub) throw new BadRequestException("Ce compte doit être associé à un club.");
     await this.verifierEquipes(acteur, dto.equipeIds ?? []);
