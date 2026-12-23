@@ -382,8 +382,8 @@ export class DroitsService {
     const u = await this.users.findOne({ where: { id } });
     if (!u) throw new NotFoundException("Compte introuvable.");
     // Ni l'empreinte du mot de passe, ni les compteurs techniques de securite : rien d'utile a la personne, tout utile a un attaquant.
-    const { passwordHash: _a, versionJeton: _b, echecsConnexion: _c, verrouilleJusqua: _d, ...compte } = u;
-    void [_a, _b, _c, _d];
+    const { passwordHash: _a, versionJeton: _b, echecsConnexion: _c, verrouilleJusqua: _d, activationEmpreinte: _e, ...compte } = u;
+    void [_a, _b, _c, _d, _e];
     const [sessions, exercices, traces, contenu] = await Promise.all([
       this.sessions.count({ where: { utilisateurId: id } }),
       this.exercices.find({ where: { auteurId: id }, select: { id: true, nom: true } }),

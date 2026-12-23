@@ -1,8 +1,15 @@
+// src/features/utilisateurs/utilisateur.entity.ts
+
 import { Column, CreateDateColumn, Entity, Index, PrimaryColumn } from "typeorm";
 
 /**
- * Compte utilisateur. Roles : "admin" (gere tout), "referent" (gere les educateurs de son club), "user" (limite a son clubId et ses equipeIds).
- * Login : 1ere lettre du prenom + nom, en MAJUSCULES (ex : prenom "Admin", nom "Admin" -> "AADMIN").
+ * Compte utilisateur de l'application. Trois roles (voir droits-comptes.ts) :
+ *   - "admin"    : peut creer/editer/supprimer des utilisateurs, voit tout
+ *   - "referent" : gere les educateurs de son club
+ *   - "user"     : limite a son clubId + ses equipeIds
+ *
+ * Login : format "PrenomNom" en MAJUSCULES (1ere lettre prenom + nom).
+ * Ex: prenom "Admin", nom "Admin" -> login "AADMIN".
  */
 @Entity("utilisateurs")
 export class Utilisateur {
@@ -42,4 +49,8 @@ export class Utilisateur {
   // Conditions d'utilisation acceptees : version et date (null : jamais acceptees).
   @Column({ type: "varchar", nullable: true }) cguVersion: string | null;
   @Column({ type: "varchar", nullable: true }) cguAccepteesLe: string | null;
+
+  /** Lien d'activation en circulation (voir auth/lien-activation.ts) : empreinte du jeton, jamais le jeton. */
+  @Column({ type: "varchar", nullable: true }) activationEmpreinte: string | null;
+  @Column({ type: "varchar", nullable: true }) activationExpireLe: string | null;
 }

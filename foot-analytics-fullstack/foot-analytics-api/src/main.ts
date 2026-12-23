@@ -1,9 +1,11 @@
+// src/main.ts
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { ValidationPipe, Logger } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 
 import { AuthService } from "@/features/auth/auth.service";
+import { modeDemo } from "@/features/demo/mode-demo";
 import { BootstrapService } from "@/features/saisons/bootstrap.service";
 import { niveauxDeLog } from "@/common/log-level";
 import { EquipesService } from "@/features/equipes/equipes.service";
@@ -46,7 +48,7 @@ async function bootstrap() {
     exposedHeaders: ["Content-Disposition"],
   });
 
-  // Swagger UI (/api/docs) : hors production uniquement.
+  // Swagger UI (/api/docs) : hors production uniquement, voir openapi/openapi.ts.
   monterDocs(app);
 
   // Validation automatique des DTO (class-validator)
@@ -59,8 +61,9 @@ async function bootstrap() {
   );
 
   // Base vide : cree le compte administrateur initial (mot de passe a usage unique, voir AuthService.bootstrapAdmin).
+  // Le club de demonstration a ses propres comptes.
   try {
-    await app.get(AuthService).bootstrapAdmin();
+    if (!modeDemo()) await app.get(AuthService).bootstrapAdmin();
   } catch (e) {
     new Logger("Bootstrap").error(`bootstrap admin: ${(e as Error).message}`);
   }

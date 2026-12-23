@@ -1,6 +1,10 @@
-// Liste des imports FMI, hors de tout composant React : les envois continuent quand la page d'import est demontee. Les entrees
-// terminees restent visibles RETENTION_MS apres LEUR PROPRE fin (purge une a une) et sont gardees dans sessionStorage
-// (metadonnees d'affichage seulement : jamais le contenu ni le File) ; les envois en cours ne sont pas restaures.
+// src/features/fmi/lib/import-store.ts
+//
+// Liste des imports FMI, hors de tout composant React : les envois continuent quand la page d'import est demontee,
+// et les entrees terminees restent visibles RETENTION_MS apres LEUR PROPRE fin (purge entree par entree).
+// Les entrees terminees sont gardees dans sessionStorage (metadonnees d'affichage uniquement : jamais le contenu du
+// fichier ni l'objet File, qui ne vivent que dans la file en memoire). Les envois en cours ne sont pas restaures.
+// Horloge, stockage, minuteries et appels reseau sont injectables pour les tests.
 
 export const RETENTION_MS = 10 * 60 * 1000;
 export const STORAGE_KEY = "fa:fmi-imports:v1";
@@ -48,8 +52,8 @@ export interface StorageLike {
 export interface ImportStoreDeps {
   /** Envoie un PDF (POST /fmi/import?recompute=false). Peut rejeter avec `{ message, code? }`. */
   importer: (file: File) => Promise<ImportResult>;
-  /** Reconstruction effectifs + classement ; renvoie null si l'utilisateur n'est pas administrateur. */
-  rebuild: () => Promise<{ joueurs?: number; classement?: number } | null>;
+  /** Reconstruction effectifs + classement ; renvoie null si le compte n'y a pas droit (rien importe et pas administrateur). */
+  rebuild: (feuillesImportees: number) => Promise<{ joueurs?: number; classement?: number } | null>;
   /** Defaut : sessionStorage du navigateur, absent cote serveur. */
   storage?: StorageLike | null;
   /** Defaut : Date.now. */
@@ -195,7 +199,7 @@ export function createImportStore(deps: ImportStoreDeps): ImportStore {
       set({ progression: "Reconstruction des effectifs et du classement…" });
       let derive: string | null = state.derive;
       try {
-        const d = await deps.rebuild();
+        const d = await deps.rebuild(0);
         if (d) derive = `Reconstruit : ${d.joueurs} joueurs, ${d.classement} équipes.`;
       } catch (e) {
         derive = "Reconstruction impossible : " + (e as Error).message;
@@ -232,16 +236,16 @@ export function createImportStore(deps: ImportStoreDeps): ImportStore {
       }
 
       // Reconstruction unique des effectifs + classement, pilotee par le store : elle a lieu meme si la page est demontee.
-      const bilan = `${fait} feuille(s) : ${nouveaux} nouvelle(s), ${misAJour} mise(s) à jour, ${echecs} echec(s).`;
+      const bilan = `${fait} feuille(s) : ${nouveaux} nouvelle(s), ${misAJour} mise(s) à jour, ${echecs} échec(s).`;
       set({ progression: "Reconstruction des effectifs et du classement…" });
       let derive: string;
       try {
-        const d = await deps.rebuild();
+        const d = await deps.rebuild(nouveaux + misAJour);
         derive = d
           ? `${bilan} Effectifs et classement reconstruits (${d.joueurs} joueurs, ${d.classement} équipes).`
           : bilan;
       } catch (e) {
-        derive = `${bilan} Reconstruction effectifs/classement : ${(e as Error).message}. Relance "Recalculer effectifs + classement".`;
+        derive = `${bilan} Les feuilles sont enregistrées, mais les effectifs et le classement ne sont pas à jour : ${(e as Error).message}.`;
       }
       if (gen !== generation) return;
       set({ derive, progression: null });

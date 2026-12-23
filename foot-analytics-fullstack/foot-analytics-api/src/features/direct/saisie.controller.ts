@@ -52,8 +52,8 @@ export class SaisieController {
   @ApiOkResponse({ type: ResultatLibreDto })
   @Get("etat")
   @UseGuards(InvitationGuard)
-  async etat(@Acces() ctx: ContexteAcces, @Req() req: { invitation: InvitationDirect }) {
-    const e = await this.direct.etat(ctx, req.invitation.matchId);
+  async etat(@Acces() ctx: ContexteAcces, @Req() req: { invitation: InvitationDirect; origine: { auteurId: string; invite: string } }) {
+    const e = await this.direct.etat(ctx, req.invitation.matchId, Date.now(), req.origine);
     return {
       ...e,
       joueurs: e.joueurs.map(({ fatigue: _f, ...j }) => j),

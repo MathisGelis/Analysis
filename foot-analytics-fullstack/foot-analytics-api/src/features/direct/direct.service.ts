@@ -22,6 +22,7 @@ import { ActionChrono, appliquerChrono, EtatChrono, etatInitial, libelleMinute, 
 import { ActionChronoDto, EvenementDirectDto } from "./direct.dto";
 import { Direct } from "./direct.entity";
 import { EvenementDirect } from "./evenement-direct.entity";
+import { InvitationDirect } from "./invitation-direct.entity";
 import { compteurs, scoreDirect } from "./stats-direct";
 import { formationValide } from "@/features/matchs/systeme";
 import { RESULTATS_PAR_TYPE } from "./types";
@@ -63,6 +64,7 @@ export class DirectService {
     @InjectRepository(Tactique) private plans: Repository<Tactique>,
     @InjectRepository(Joueur) private joueurs: Repository<Joueur>,
     @InjectRepository(Equipe) private equipes: Repository<Equipe>,
+    @InjectRepository(InvitationDirect) private invitations: Repository<InvitationDirect>,
     private effectifs: JoueursService,
     private acces: AccesService,
     private journal: JournalAuditService,
@@ -73,10 +75,15 @@ export class DirectService {
   }
 
   /** Tout ce qu'il faut a l'ecran du direct, en une lecture. */
-  async etat(ctx: ContexteAcces, matchId: string, maintenant = Date.now()) {
+  async etat(ctx: ContexteAcces, matchId: string, maintenant = Date.now(), origine?: Origine) {
     const m = await this.acces.matchGere(ctx, matchId);
     const d = await this.direct(matchId);
-    const evs = await this.evenements.find({ where: { matchId, supprimeLe: IsNull() }, order: { creeLe: "ASC" } });
+    const evs = await this.sansBlessuresCachees(
+      ctx,
+      m,
+      await this.evenements.find({ where: { matchId, supprimeLe: IsNull() }, order: { creeLe: "ASC" } }),
+      origine,
+    );
     const { cote: nousCote, equipeId } = await this.nous(ctx, m);
     const [dom, ext] = await Promise.all([
       this.clubs.findOne({ where: { id: m.clubDom } }),
@@ -114,6 +121,25 @@ export class DirectService {
       /** Le onze du coup d'envoi dans l'ordre des postes (gardien d'abord, "" = poste vide) et son dispositif : la compo visuelle du direct. */
       compo: plan && DirectService.avantMatchPret(plan).pret ? { formation: plan.formation, titulaires: plan.titulaires ?? [] } : null,
     };
+  }
+
+  /** L'evenement est-il toujours celui du club de son cote ? Non si les clubs du match ont change depuis la saisie. */
+  static duBonClub(m: Pick<Match, "clubDom" | "clubExt">, e: Pick<EvenementDirect, "cote" | "clubConcerne">): boolean {
+    return e.clubConcerne === (e.cote === "dom" ? m.clubDom : m.clubExt);
+  }
+
+  /**
+   * Une blessure se lit du cote que l'on gere. De l'autre cote, seulement celles que le compte a notees lui-meme, ou un saisisseur qu'il
+   * a invite. Un saisisseur invite n'a que les siennes : il n'est pas du staff.
+   */
+  private async sansBlessuresCachees(ctx: ContexteAcces, m: Match, evs: EvenementDirect[], origine?: Origine): Promise<EvenementDirect[]> {
+    if (!evs.some((e) => e.type === "blessure")) return evs;
+    if (origine) return evs.filter((e) => e.type !== "blessure" || e.auteurId === origine.auteurId);
+    if (ctx.admin) return evs;
+    const cotes = await this.acces.cotesMedicaux(ctx, m);
+    const invites = await this.invitations.find({ where: { matchId: m.id, creePar: ctx.compte.id }, select: { id: true } });
+    const auteurs = new Set<string | null>([ctx.compte.id, ...invites.map((i) => `invite:${i.id}`)]);
+    return evs.filter((e) => e.type !== "blessure" || (cotes.has(e.cote) && DirectService.duBonClub(m, e)) || auteurs.has(e.auteurId));
   }
 
   /**
@@ -235,7 +261,7 @@ export class DirectService {
       maintenant,
       origine,
     );
-    return this.etat(ctx, matchId, maintenant);
+    return this.etat(ctx, matchId, maintenant, origine);
   }
 
   /**
@@ -250,6 +276,8 @@ export class DirectService {
     if (existant && existant.matchId !== matchId) throw new ConflictException("Cet identifiant d'événement appartient à un autre match.");
     const champs = {
       cote: dto.cote,
+      // Une saisie renvoyee (hors ligne, correction) garde son club, meme si ceux du match ont change entre-temps.
+      clubConcerne: existant?.cote === dto.cote ? existant.clubConcerne : dto.cote === "dom" ? m.clubDom : m.clubExt,
       type: dto.type,
       resultat: dto.resultat || null,
       periode: dto.periode,
@@ -325,6 +353,7 @@ export class DirectService {
             id: `${second.id}-2j`,
             matchId,
             cote: second.cote,
+            clubConcerne: second.clubConcerne,
             type: "carton_rouge",
             resultat: null,
             periode: second.periode,

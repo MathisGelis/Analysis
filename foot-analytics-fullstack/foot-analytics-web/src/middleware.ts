@@ -36,7 +36,7 @@ import type { Club, Equipe, Saison } from "@/shared/lib/types";
 
 const PREFIXE_RELAIS = "/api/backend";
 /** Pages ouvertes sans session (la CSP s'y applique quand meme). */
-const PAGES_PUBLIQUES = ["/login", "/change-password", "/confidentialite", "/mentions-legales", "/cgu", "/transparence-scores", "/joueurs-et-parents", "/saisie"];
+const PAGES_PUBLIQUES = ["/login", "/presentation", "/activation", "/change-password", "/confidentialite", "/mentions-legales", "/cgu", "/transparence-scores", "/joueurs-et-parents", "/saisie"];
 
 // Toutes les pages et le relais vers l'API. Pas les autres routes internes ni les fichiers statiques, dont ceux de
 // l'application installable (manifeste, service worker, page hors ligne, icones) : le navigateur les lit sans session.
@@ -67,6 +67,7 @@ function csp(req: NextRequest) {
   return { entetes, poser };
 }
 
+const sansClub = (p: { role?: string; clubId?: string | null } | null) => p?.role === "referent" && !p.clubId;
 const estPublique = (chemin: string) => PAGES_PUBLIQUES.some((p) => chemin === p || chemin.startsWith(`${p}/`));
 
 async function getJson<T>(chemin: string, headers: HeadersInit): Promise<T> {
@@ -95,9 +96,15 @@ function relayerSaisie(req: NextRequest): NextResponse {
   return NextResponse.rewrite(cible, { request: { headers } });
 }
 
+function decoder(chemin: string): string {
+  try { return decodeURIComponent(chemin); } catch { return chemin; }
+}
+
 /** Relais vers l'API : jeton d'acces en en-tete, sans les cookies du site. */
 async function relayer(req: NextRequest): Promise<NextResponse> {
   if (req.nextUrl.pathname === `${PREFIXE_RELAIS}/saisie` || req.nextUrl.pathname.startsWith(`${PREFIXE_RELAIS}/saisie/`)) return relayerSaisie(req);
+  // Le changement de role de la demonstration rend des jetons : seulement par /api/session/demo, qui les range dans les cookies.
+  if (/\/demo\/+role(\/|$)/i.test(decoder(req.nextUrl.pathname))) return json(404, "Introuvable");
   if (origineEtrangere(req)) return json(403, "Requête d'un autre site refusée.");
   const { jeton, nouveaux, perdue } = await jetonDeRequete(req);
   if (!jeton) {
@@ -133,7 +140,12 @@ export async function middleware(req: NextRequest) {
     return securite.poser(NextResponse.next({ request: { headers: securite.entetes() } }));
   }
 
-  const { jeton, payload, nouveaux, perdue } = await jetonDeRequete(req);
+  let session = await jetonDeRequete(req);
+  // Invite sans club : l'administrateur vient peut-etre de le valider. On relit son compte a chaque page ouverte, sans attendre
+  // l'expiration du jeton. (Reconnue a son Accept : le service worker, qui relaie les pages, efface Sec-Fetch-Dest.)
+  const pageOuverte = req.headers.get("accept")?.includes("text/html");
+  if (sansClub(session.payload) && !session.nouveaux && pageOuverte) session = await jetonDeRequete(req, true);
+  const { jeton, payload, nouveaux, perdue } = session;
 
   // GARDE D'ACCES : sans session, on renvoie vers /login (avec la page demandee en "from").
   if (!jeton || !payload) {
@@ -154,6 +166,19 @@ export async function middleware(req: NextRequest) {
     url.search = "";
     url.searchParams.set("from", req.nextUrl.pathname + req.nextUrl.search);
     const res = NextResponse.redirect(url);
+    if (nouveaux) poserJetons(res.cookies, nouveaux);
+    return res;
+  }
+
+  // Referent invite qui n'a pas encore designe son club : l'accueil, et rien d'autre (l'API refuse tout le reste).
+  if (sansClub(payload)) {
+    if (nouveaux) req.cookies.set(COOKIE_ACCES, nouveaux.token);
+    const url = req.nextUrl.clone();
+    url.pathname = "/accueil";
+    url.search = "";
+    const res = req.nextUrl.pathname === "/accueil"
+      ? securite.poser(NextResponse.next({ request: { headers: securite.entetes() } }))
+      : NextResponse.redirect(url);
     if (nouveaux) poserJetons(res.cookies, nouveaux);
     return res;
   }

@@ -255,7 +255,8 @@ export class CalendrierFffService {
         // il est reporte sur le bon club, et le doublon vide est supprime.
         if (existant.idFff === ev.idFff) {
           const ancien = ev.domicile ? existant.clubExt : existant.clubDom;
-          if (ancien !== adversaireId) {
+          // Jamais par mon propre club : je lirais alors les blessures que l'autre a notees (feuille de match).
+          if (ancien !== adversaireId && adversaireId !== equipe.clubId) {
             if (ev.domicile) existant.clubExt = adversaireId;
             else existant.clubDom = adversaireId;
             const nouveau = listeClubs.find((c) => c.id === adversaireId)?.nom ?? ev.adversaire;
