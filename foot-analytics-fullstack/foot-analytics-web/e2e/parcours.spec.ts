@@ -111,6 +111,15 @@ test("accès : un visiteur anonyme est renvoye vers /login, et une cible externe
       await p.getByRole("navigation", { name: "Informations légales" }).getByRole("link", { name: lien }).click();
       await expect(p.getByRole("heading", { level: 1, name: titre })).toBeVisible();
     }
+    // Page commerciale : ouverte sans session, sans coquille ni cookie pose, et ses liens mènent aux pages publiques.
+    await p.goto(`${base}/presentation`);
+    await expect(p.getByRole("heading", { level: 1 })).toHaveText("La feuille de match du dimanche fait le travail du lundi");
+    await expect(p.getByRole("navigation", { name: "Navigation principale" })).toHaveCount(0);
+    await p.getByRole("button", { name: /^Discipline/ }).click();
+    await expect(p.getByRole("heading", { level: 3, name: "Les cartons s'ajoutent au suivi de chaque joueur" })).toBeVisible();
+    expect(await anonyme.cookies()).toEqual([]);
+    await p.getByRole("link", { name: "Se connecter" }).click();
+    await expect(p).toHaveURL(`${base}/login`);
     const reponse = await p.goto(`${base}/confidentialite`);
     expect(reponse!.headers()["content-security-policy"]).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
     expect(reponse!.headers()["x-robots-tag"]).toContain("noindex");
@@ -1059,7 +1068,7 @@ test("accessibilite : aucune violation axe sur les pages principales, en thème 
     headers: { Authorization: `Bearer ${token}` },
   })).json();
   const adversaire = clubs.find((c) => c.nom !== "OL Sud E2E");
-  const pages = ["/", "/rapports", "/recherche", "/matchs", "/effectif", "/tactique", "/arbitres", "/classement", "/calendrier", "/medical", "/admin/ia", "/admin/utilisateurs", "/transparence-scores", "/joueurs-et-parents", "/aide",
+  const pages = ["/", "/rapports", "/recherche", "/matchs", "/effectif", "/tactique", "/arbitres", "/classement", "/calendrier", "/medical", "/admin/ia", "/admin/utilisateurs", "/transparence-scores", "/joueurs-et-parents", "/presentation", "/aide",
     ...(adversaire ? [`/rapports/prematch/${adversaire.id}`] : [])];
 
   const violations: string[] = [];
