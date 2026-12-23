@@ -95,9 +95,15 @@ function relayerSaisie(req: NextRequest): NextResponse {
   return NextResponse.rewrite(cible, { request: { headers } });
 }
 
+function decoder(chemin: string): string {
+  try { return decodeURIComponent(chemin); } catch { return chemin; }
+}
+
 /** Relais vers l'API : jeton d'acces en en-tete, sans les cookies du site. */
 async function relayer(req: NextRequest): Promise<NextResponse> {
   if (req.nextUrl.pathname === `${PREFIXE_RELAIS}/saisie` || req.nextUrl.pathname.startsWith(`${PREFIXE_RELAIS}/saisie/`)) return relayerSaisie(req);
+  // Le changement de role de la demonstration rend des jetons : seulement par /api/session/demo, qui les range dans les cookies.
+  if (/\/demo\/+role(\/|$)/i.test(decoder(req.nextUrl.pathname))) return json(404, "Introuvable");
   if (origineEtrangere(req)) return json(403, "Requête d'un autre site refusée.");
   const { jeton, nouveaux, perdue } = await jetonDeRequete(req);
   if (!jeton) {

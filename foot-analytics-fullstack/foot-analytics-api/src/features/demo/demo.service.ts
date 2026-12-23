@@ -7,7 +7,6 @@ import { ForbiddenException, Injectable, Logger, OnApplicationBootstrap } from "
 import { randomBytes } from "node:crypto";
 import { DataSource, EntityManager, EntityTarget, In, IsNull, Not, ObjectLiteral } from "typeorm";
 
-import { unALaFois } from "@/common/un-a-la-fois";
 import { ALL_ENTITIES } from "@/database/entities";
 import { BilanMatch } from "@/features/apres-match/bilan-match.entity";
 import { NoteJoueurMatch } from "@/features/apres-match/note-joueur-match.entity";
@@ -48,7 +47,6 @@ const GARDEES: EntityTarget<ObjectLiteral>[] = [Utilisateur, Session, Exercice, 
 @Injectable()
 export class DemoService implements OnApplicationBootstrap {
   private readonly log = new Logger("Demo");
-  private readonly file = unALaFois();
   private saison: SaisonDemo | null = null;
   private readonly motDePasse = process.env.DEMO_MOT_DE_PASSE?.trim() || randomBytes(9).toString("base64url");
 
@@ -68,17 +66,22 @@ export class DemoService implements OnApplicationBootstrap {
       );
   }
 
-  /** Remet le club dans son etat de depart ; les demandes simultanees passent l'une apres l'autre. */
+  private enCours: Promise<{ ok: true; matchs: number }> | null = null;
+
+  /** Remet le club dans son etat de depart ; une demande pendant qu'une autre tourne la rejoint. */
   reinitialiser(maintenant = new Date()): Promise<{ ok: true; matchs: number }> {
-    return this.file(async () => {
-      this.exigerBaseEnMemoire();
-      const debut = Date.now();
-      await this.vider();
-      this.saison = saisonDemo(maintenant);
-      await this.remplir(this.saison, maintenant);
-      this.log.log(`Club de demonstration pret : ${this.saison.feuilles.length} feuilles importees en ${Date.now() - debut} ms.`);
-      return { ok: true as const, matchs: this.saison.feuilles.length };
-    });
+    this.enCours ??= this.refaire(maintenant).finally(() => (this.enCours = null));
+    return this.enCours;
+  }
+
+  private async refaire(maintenant: Date) {
+    this.exigerBaseEnMemoire();
+    const debut = Date.now();
+    await this.vider();
+    this.saison = saisonDemo(maintenant);
+    await this.remplir(this.saison, maintenant);
+    this.log.log(`Club de demonstration pret : ${this.saison.feuilles.length} feuilles importees en ${Date.now() - debut} ms.`);
+    return { ok: true as const, matchs: this.saison.feuilles.length };
   }
 
   private exigerBaseEnMemoire() {

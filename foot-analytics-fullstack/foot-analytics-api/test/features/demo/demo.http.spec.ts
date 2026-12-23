@@ -35,9 +35,8 @@ describe("club de demonstration", () => {
     Object.assign(process.env, {
       MODE_DEMO: "true",
       DEMO_MOT_DE_PASSE: MOT_DE_PASSE,
-      // Une adresse de vraie base, injoignable : elle ne doit meme pas etre essayee.
-      DB_TYPE: "postgres",
-      DATABASE_URL: "postgres://x:y@127.0.0.1:1/production",
+      DB_TYPE: "",
+      DATABASE_URL: "",
       IA_AUTO: "false",
     });
     app = await demarrer();
@@ -55,7 +54,7 @@ describe("club de demonstration", () => {
     return (await appeler("GET", "/classement")).corps.find((l: any) => l.equipeId === equipe.id);
   };
 
-  it("travaille en memoire, sans fichier ni serveur, malgre l'adresse Postgres", () => {
+  it("travaille en memoire, sans fichier ni serveur", () => {
     const o = app.get(DataSource).options as any;
     expect(o).toMatchObject({ type: "sqljs", autoSave: false });
     expect(o.location).toBeUndefined();
@@ -99,6 +98,28 @@ describe("club de demonstration", () => {
     expect((await appeler("GET", "/demo")).corps.feuilleImportee).toBe(true);
   });
 
+  it("refuse une feuille de vrais clubs : ses joueurs seraient visibles de tous", async () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { FmiService } = require("@/features/fmi/fmi.service");
+    const vraie = { equipe_recevante: "Club A 1", equipe_visiteuse: "Club B 1", score_recevant: 1, score_visiteur: 0, numero_match: "5" };
+    for (const numeros of [
+      { club_recevant_id: "500001", club_visiteur_id: "500002" },
+      { club_recevant_id: "999001", club_visiteur_id: "500002" },
+      {},
+    ])
+      await expect(app.get(FmiService).importParsed({ ...vraie, ...numeros })).rejects.toThrow("feuilles fictives");
+    expect((await appeler("GET", "/clubs")).corps).toHaveLength(10);
+  });
+
+  it("les comptes se lisent mais ne se modifient pas", async () => {
+    expect((await appeler("GET", "/utilisateurs")).statut).toBe(200);
+    expect((await appeler("PATCH", "/utilisateurs/demo-educateur", { nom: "Autre" })).statut).toBe(403);
+    expect((await appeler("POST", "/utilisateurs", { prenom: "A", nom: "B", role: "user" })).statut).toBe(403);
+    expect((await appeler("POST", "/auth/change-password", { oldPassword: MOT_DE_PASSE, newPassword: "Autre-Passe-2026" })).statut).toBe(
+      403,
+    );
+  });
+
   it("change de role sans mot de passe : l'educateur ne voit que son equipe", async () => {
     const r = await appeler("POST", "/demo/role", { role: "educateur" });
     expect(r.statut).toBe(200);
@@ -119,7 +140,8 @@ describe("club de demonstration", () => {
 
   it("la remise a zero rend l'etat de depart et garde la session du presentateur", async () => {
     await appeler("POST", "/clubs", { nom: "Club importe" });
-    expect((await appeler("POST", "/demo/reinitialisation", {})).statut).toBe(200);
+    const deux = await Promise.all([1, 2].map(() => appeler("POST", "/demo/reinitialisation", {})));
+    expect(deux.map((r) => r.statut)).toEqual([200, 200]);
     expect(await valdoise()).toMatchObject({ pts: 21, joues: 10 });
     expect((await appeler("GET", "/clubs")).corps).toHaveLength(10);
     expect((await appeler("GET", "/demo")).corps.feuilleImportee).toBe(false);

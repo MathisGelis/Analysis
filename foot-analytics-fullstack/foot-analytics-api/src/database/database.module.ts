@@ -3,7 +3,7 @@ import { Module, Global } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
-import { modeDemo } from "@/features/demo/mode-demo";
+import { modeDemo, verifierModeDemo } from "@/features/demo/mode-demo";
 
 import { OPTIONS_ENTITES } from "./entities";
 import { connexionPostgres } from "./postgres";
@@ -15,7 +15,8 @@ import { connexionPostgres } from "./postgres";
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (cfg: ConfigService) => {
-        // Club de demonstration : une base en memoire, quoi que disent les autres variables. Aucune vraie base n'est ouverte.
+        // Club de demonstration : une base en memoire, jamais une vraie. Une vraie base configuree en plus : l'API refuse de demarrer.
+        verifierModeDemo();
         if (modeDemo()) return { type: "sqljs" as const, autoSave: false, ...OPTIONS_ENTITES, synchronize: true };
 
         const type = cfg.get<string>("DB_TYPE", "sqlite");

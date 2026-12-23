@@ -8,7 +8,7 @@ import { join, resolve } from "node:path";
 import { anneeDebutPourDate } from "@/common/saison-date";
 import { CLUB_DEMO, CLUBS_DEMO, POULES_DEMO } from "@/features/demo/donnees-demo";
 import { calendrier, datesDesJournees, saisonDemo } from "@/features/demo/feuilles-demo";
-import { modeDemo } from "@/features/demo/mode-demo";
+import { feuilleFictive, modeDemo, verifierModeDemo } from "@/features/demo/mode-demo";
 import { pdfFeuilleDemo } from "@/features/demo/pdf-demo";
 import { SEED } from "@/features/seed/seed-data";
 import { seedAutomatique } from "@/features/seed/garde-seed";
@@ -21,6 +21,21 @@ describe("mode demonstration", () => {
     expect([undefined, "", "1", "false", "TRUE"].some((v) => modeDemo({ MODE_DEMO: v }))).toBe(false);
     expect(modeDemo({ MODE_DEMO: "true" })).toBe(true);
     expect(seedAutomatique({ MODE_DEMO: "true", AUTO_SEED: "true" })).toBe(false);
+  });
+});
+
+describe("configuration", () => {
+  it("refuse une vraie base ou un mot de passe trop court ; sans le mode, ne verifie rien", () => {
+    const demo = { MODE_DEMO: "true" };
+    expect(() => verifierModeDemo({ ...demo, DATABASE_URL: "postgres://hote/base" })).toThrow("vraie base");
+    expect(() => verifierModeDemo({ ...demo, DB_TYPE: "postgres" })).toThrow("vraie base");
+    expect(() => verifierModeDemo({ ...demo, DEMO_MOT_DE_PASSE: "court" })).toThrow("12 caracteres");
+    expect(() => verifierModeDemo({ ...demo, DEMO_MOT_DE_PASSE: "assez-long-ici" })).not.toThrow();
+    expect(() => verifierModeDemo({ DATABASE_URL: "postgres://hote/base" })).not.toThrow();
+  });
+  it("tous les clubs inventes ont un numero reserve", () => {
+    for (const c of CLUBS_DEMO) expect(feuilleFictive({ club_recevant_id: c.numeroFff, club_visiteur_id: c.numeroFff })).toBe(true);
+    expect(feuilleFictive(null)).toBe(false);
   });
 });
 

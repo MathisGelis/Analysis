@@ -17,7 +17,7 @@ import "./design-unslop.css";
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
 
-import { modeDemo } from "@/features/club-demo/lib/mode";
+import { demoConfirmee } from "@/features/club-demo/lib/mode";
 import { AppShell } from "@/features/shell/components/AppShell";
 import { EnregistrementPwa } from "@/features/shell/components/EnregistrementPwa";
 import { NavProgress } from "@/features/shell/components/NavProgress";
@@ -85,6 +85,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const [clubs, saisons] = connecte
     ? await Promise.all([tolerer(api.clubs(), []), tolerer(api.saisons(), [])])
     : [[], []];
+  // Le bandeau « tout est invente » ne s'affiche que si l'API sert bien le club fictif, jamais sur de vraies donnees.
+  const demo = connecte && (await demoConfirmee());
   // Profil pour les Client Components (nom, role...), lu avec le jeton du cookie HttpOnly.
   const profil: User | null = utilisateur ? await api.authMe().catch(() => null) : null;
   // Lecture cookies serveur -> injectee dans les providers.
@@ -119,7 +121,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {connecte && <SuiviNavigation />}
               <EnregistrementPwa />
               {connecte ? (
-                <AppShell sidebarRepliee={sidebarRepliee} demo={modeDemo()}>
+                <AppShell sidebarRepliee={sidebarRepliee} demo={demo}>
                   {children}
                 </AppShell>
               ) : (
