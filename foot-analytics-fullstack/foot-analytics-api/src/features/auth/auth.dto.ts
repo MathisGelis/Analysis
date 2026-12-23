@@ -11,6 +11,12 @@ export class ChangePasswordDto {
   @IsString() @MaxLength(256) oldPassword: string;
   @IsString() @MaxLength(256) newPassword: string;
 }
+export class LienActivationDto {
+  @IsString() @MaxLength(64) jeton: string;
+}
+export class ActivationDto extends LienActivationDto {
+  @IsString() @MaxLength(256) password: string;
+}
 export class RefreshDto {
   @IsString() @MaxLength(256) refreshToken: string;
 }

@@ -354,7 +354,12 @@ export class FmiService {
    *  Valide les champs vitaux uniquement : equipes + score + numero FMI.
    *  Les compositions absentes ou incompletes ne bloquent pas l'import
    *  (le match compte pour le classement meme sans compo). */
-  async importParsed(parsed: any, cache?: CacheClubs, rapport: { avertissements: string[] } = { avertissements: [] }) {
+  async importParsed(
+    parsed: any,
+    cache?: CacheClubs,
+    rapport: { avertissements: string[] } = { avertissements: [] },
+    completerProgramme = true,
+  ) {
     const erreurs: string[] = [];
     if (!parsed?.equipe_recevante?.trim()) erreurs.push("équipe recevante manquante");
     if (!parsed?.equipe_visiteuse?.trim()) erreurs.push("équipe visiteuse manquante");
@@ -559,7 +564,7 @@ export class FmiService {
       // Un match deja PROGRAMME entre ces deux clubs (saisi a la main avant la rencontre) est
       // complete par la feuille au lieu d'etre double : son id, donc le plan de jeu qui lui est
       // rattache, est conserve. L'arbitre et le terrain deja saisis servent si la feuille n'en a pas.
-      const programme = await this.matchs.trouverProgramme(clubDom, clubExt, payload.date);
+      const programme = completerProgramme ? await this.matchs.trouverProgramme(clubDom, clubExt, payload.date) : null;
       if (programme) {
         savedMatch = await this.matchs.update(programme.id, {
           ...payload,
@@ -690,12 +695,24 @@ export class FmiService {
     return execution;
   }
 
-  /** Import d'une seule feuille. recompute=true -> derive effectifs+classement. */
-  async importPdf(buffer: Buffer, filename: string, recompute = true, acteur?: ActeurAudit | null) {
+  /**
+   * Import d'une seule feuille. recompute=true -> derive effectifs+classement. `invite` : compte pas encore rattache a un club, qui ne
+   * change rien a ce qui existe. Une feuille deja importee garde son contenu et son auteur, un match programme n'est pas complete.
+   */
+  async importPdf(buffer: Buffer, filename: string, recompute = true, acteur?: ActeurAudit | null, invite = false) {
     const parsed = await this.parseBuffer(buffer, filename);
     const rapport = { avertissements: [] as string[] };
     const match = await this.enFile(async () => {
-      const m = await this.importParsed(parsed, undefined, rapport);
+      const connue = invite && parsed?.numero_match ? await this.matchs.findByNumeroFmi(parsed.numero_match) : null;
+      if (connue) {
+        if (connue.fmiImporteePar !== acteur?.id) {
+          rapport.avertissements.push("feuille déjà importée par quelqu'un d'autre : l'administrateur doit valider ton club");
+          // Cette feuille ne comptera pas pour lui : l'administrateur doit savoir qu'un invite attend, avec le match pour situer le club.
+          await this.journal?.noter("compte.club_a_valider", { acteur, cible: `match:${connue.id}` });
+        }
+        return Object.assign(await this.matchs.findOne(connue.id), { __reimport: true });
+      }
+      const m = await this.importParsed(parsed, undefined, rapport, !invite);
       await this.noterProvenance(m, (m as any).__reimport === true, acteur);
       if (recompute) await this.derivation.rebuildAll();
       return m;

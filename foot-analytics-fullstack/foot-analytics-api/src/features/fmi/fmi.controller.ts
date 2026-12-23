@@ -9,6 +9,7 @@ import { Acces } from "@/features/acces/acces.decorator";
 import { AccesService } from "@/features/acces/acces.service";
 import { AdministrateurGuard } from "@/features/acces/administrateur.guard";
 import { ContexteAcces } from "@/features/acces/contexte-acces";
+import { SansClub } from "@/features/auth/sans-club.decorator";
 import { ReconstructionTacheService } from "@/features/derivation/reconstruction-tache.service";
 
 import { estPdf, FmiService } from "./fmi.service";
@@ -77,13 +78,17 @@ export class FmiController {
   @ApiConsumes("multipart/form-data")
   @ApiBody({ type: FichierUniqueDto })
   @Post("import")
+  @SansClub()
   @UseInterceptors(FileInterceptor("file"))
   async import(@Acces() ctx: ContexteAcces, @UploadedFile() file: Express.Multer.File, @Query("recompute") recompute?: string) {
     if (!file) throw new BadRequestException("Aucun fichier reçu (champ 'file').");
     exigerPdf([file]);
     const recalculer = recompute !== "false";
-    const rapport = await this.svc.importPdf(file.buffer, file.originalname, recalculer, ctx.compte);
+    const sansClub = !ctx.admin && !ctx.clubId;
+    const rapport = await this.svc.importPdf(file.buffer, file.originalname, recalculer, ctx.compte, sansClub);
     if (!recalculer) this.taches.noterImport(ctx.compte.id);
+    // Un invite sans club n'a encore le droit de lire aucun match, meme celui d'une feuille qu'il vient de deposer.
+    if (sansClub) return { ...rapport, match: null };
     return { ...rapport, match: await this.acces.sansBlessuresCachees(ctx, rapport.match) };
   }
 

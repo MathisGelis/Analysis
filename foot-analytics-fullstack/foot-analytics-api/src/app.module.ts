@@ -24,6 +24,7 @@ import { ClassementModule } from "@/features/classement/classement.module";
 import { StatsModule } from "@/features/stats/stats.module";
 import { FmiModule } from "@/features/fmi/fmi.module";
 import { DerivationModule } from "@/features/derivation/derivation.module";
+import { AccueilModule } from "@/features/accueil/accueil.module";
 import { ArbitresModule } from "@/features/arbitres/arbitres.module";
 import { AnalyseModule } from "@/features/analyse/analyse.module";
 import { CoachsModule } from "@/features/coachs/coachs.module";
@@ -84,6 +85,7 @@ import { modeDemo } from "@/features/demo/mode-demo";
     SanteModule,
     LimitesModule,
     AuditModule,
+    AccueilModule,
     // Apres ConfigModule, qui charge les variables : le club fictif, absent du vrai site.
     ...(modeDemo() ? [DemoModule] : []),
   ],

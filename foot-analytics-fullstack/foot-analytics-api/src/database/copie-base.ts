@@ -56,6 +56,9 @@ export interface BilanTable {
   cible: number;
 }
 
+/** Un lien d'activation en circulation ne passe pas d'une base a l'autre. */
+const NON_COPIEES = new Set(["utilisateurs.activationEmpreinte", "utilisateurs.activationExpireLe"]);
+
 export async function copierBase(source: DataSource, cible: DataSource, options: OptionsCopie = {}): Promise<BilanTable[]> {
   const log = options.journal ?? (() => {});
   const tables = ordreDeCopie(cible.entityMetadatas.filter((m) => m.tableType === "regular"));
@@ -91,7 +94,7 @@ export async function copierBase(source: DataSource, cible: DataSource, options:
           (ligne) =>
             `(${colonnes
               .map((c) => {
-                valeurs.push(convertirValeur(c, ligne[c.databaseName]));
+                valeurs.push(NON_COPIEES.has(`${m.tableName}.${c.databaseName}`) ? null : convertirValeur(c, ligne[c.databaseName]));
                 return `$${valeurs.length}`;
               })
               .join(", ")})`,

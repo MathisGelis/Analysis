@@ -26,6 +26,8 @@ const label = (o: Op) => `${o.method.toUpperCase()} ${o.route}`;
 // `ouvrir` (which consumes the single-use link token) is behind InvitationGuard, and the guest only sees one match.
 const PUBLIC = [
   "GET /health",
+  "POST /auth/activation",
+  "POST /auth/activation/lire",
   "POST /auth/login",
   "POST /auth/logout",
   "POST /auth/refresh",

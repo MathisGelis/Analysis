@@ -7,6 +7,7 @@ import { Controller, Get, HttpCode, NotFoundException, Param, Post, Query, UseGu
 import { Acces } from "@/features/acces/acces.decorator";
 import { AdministrateurGuard } from "@/features/acces/administrateur.guard";
 import { ContexteAcces } from "@/features/acces/contexte-acces";
+import { SansClub } from "@/features/auth/sans-club.decorator";
 import { AdminGuard } from "@/features/auth/auth.guards";
 
 import { DerivationService } from "./derivation.service";
@@ -44,6 +45,7 @@ export class DerivationController {
   // Administrateurs, et tout compte qui vient d'importer des feuilles (une fois par lot).
   @ApiResponse({ status: 202, type: ResultatLibreDto })
   @Post("rebuild/tache")
+  @SansClub()
   @HttpCode(202)
   lancerReconstruction(@Acces() ctx: ContexteAcces) {
     return ctx.admin ? this.taches.lancer() : etatPublic(this.taches.lancerApresImport(ctx.compte.id));
@@ -51,6 +53,7 @@ export class DerivationController {
 
   @ApiOkResponse({ type: ResultatLibreDto })
   @Get("rebuild/tache/:id")
+  @SansClub()
   etatReconstruction(@Acces() ctx: ContexteAcces, @Param("id") id: string) {
     const etat = this.taches.etat(id);
     if (!etat) throw new NotFoundException("Reconstruction inconnue (l'API a peut-être redémarré) : relance-la.");

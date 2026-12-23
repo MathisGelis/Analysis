@@ -113,14 +113,15 @@ export function accesARenouveler(payload: JwtPayload | null, maintenant = Date.n
 
 /**
  * Le jeton d'acces de la requete, rafraichi si besoin. `nouveaux` : jetons a reposer dans la reponse ; `perdue` : la
- * session n'est plus valable (cookies a effacer). En cas d'API injoignable, on garde l'etat tel quel.
+ * session n'est plus valable (cookies a effacer). En cas d'API injoignable, on garde l'etat tel quel. `forcer` : rafraichir
+ * meme un jeton encore valable, pour relire le compte.
  */
-export async function jetonDeRequete(req: Pick<NextRequest, "cookies" | "headers">): Promise<{
+export async function jetonDeRequete(req: Pick<NextRequest, "cookies" | "headers">, forcer = false): Promise<{
   jeton: string | null; payload: JwtPayload | null; nouveaux: JetonsSession | null; perdue: boolean;
 }> {
   const acces = req.cookies.get(COOKIE_ACCES)?.value ?? null;
   const payload = acces ? decoderPayloadJwt(acces) : null;
-  if (acces && !accesARenouveler(payload)) return { jeton: acces, payload, nouveaux: null, perdue: false };
+  if (acces && !forcer && !accesARenouveler(payload)) return { jeton: acces, payload, nouveaux: null, perdue: false };
   const refresh = req.cookies.get(COOKIE_RAFRAICHISSEMENT)?.value;
   if (!refresh) return { jeton: null, payload: null, nouveaux: null, perdue: !!acces };
   try {

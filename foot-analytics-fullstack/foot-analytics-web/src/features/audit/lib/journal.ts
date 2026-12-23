@@ -31,6 +31,10 @@ const LIBELLES: Record<string, string> = {
   "compte.desactivation_inactivite": "Compte désactivé (12 mois sans connexion)",
   "compte.mot_de_passe_reinitialise": "Mot de passe réinitialisé",
   "compte.mot_de_passe_change": "Mot de passe changé",
+  "compte.lien_activation": "Lien de connexion créé",
+  "compte.active_par_lien": "Compte activé par son lien",
+  "compte.club_a_valider": "Club demandé à l'accueil, à valider",
+  "compte.club_choisi": "Club choisi à l'accueil",
   "compte.cgu_acceptées": "Conditions d'utilisation acceptées",
   "medical.lecture": "Données médicales consultées",
   "medical.ecriture": "Données médicales modifiées",
@@ -48,6 +52,7 @@ const LIBELLES: Record<string, string> = {
   "alerte.consultations_massives": "ALERTE : consultations massives",
   "alerte.export_massif": "ALERTE : exports en série",
   "alerte.recherches_massives": "ALERTE : recherches avancées en série",
+  "alerte.club_choisi": "À VÉRIFIER : un référent invité a choisi un club, ou attend ta validation",
   "alerte.echecs_connexion": "ALERTE : échecs de connexion répétés",
 };
 

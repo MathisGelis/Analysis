@@ -34,6 +34,7 @@ import { Coach } from "@/features/coachs/coach.entity";
 import { Composition } from "@/features/matchs/composition.entity";
 import { Entrainement } from "@/features/entrainements/entrainement.entity";
 import { Equipe } from "@/features/equipes/equipe.entity";
+import { equipesSuivies, rattachements } from "@/features/equipes/equipes-suivies";
 import { EvenementMatch } from "@/features/matchs/evenement-match.entity";
 import { Joueur } from "@/features/joueurs/joueur.entity";
 import { calculerClassement } from "@/features/classement/calcul-classement";
@@ -215,6 +216,8 @@ export class DerivationService implements OnApplicationBootstrap {
       efforts: { date: Date; minutes: number }[];
       // Ou et quand il a joue : donne son club le plus recent et ses changements de club.
       apps: Apparition[];
+      /** Les equipes dont il a porte le maillot, d'apres les feuilles. */
+      equipes: Set<string>;
     };
     const agg = new Map<string, Agg>();
     const nameKey = (nom: string, prenom: string, clubId: string) => `n:${norm(nom)}|${norm(prenom)}|${clubId}`;
@@ -279,10 +282,13 @@ export class DerivationService implements OnApplicationBootstrap {
             subIns: 0,
             efforts: [],
             apps: [],
+            equipes: new Set(),
           };
           agg.set(k, a);
         }
         a.apps.push({ clubId, saisonId: m.saisonId ?? null, date: m.date ?? null });
+        const equipeId = (c as any).cote === "dom" ? m.equipeDomId : m.equipeExtId;
+        if (equipeId) a.equipes.add(equipeId);
         a.matchs++;
         if (c.titulaire) a.titularisations++;
         const minutesMatch = estimateMinutes(c, evts);
@@ -593,6 +599,7 @@ export class DerivationService implements OnApplicationBootstrap {
       return eligibles[0]?.label ?? null;
     };
 
+    const suivies = equipesSuivies(equipesAll, existing);
     const toSave: any[] = [];
     for (const a of agg.values()) {
       const numeros = Object.entries(a.numeroCounts).sort((x, y) => y[1] - x[1]);
@@ -647,6 +654,7 @@ export class DerivationService implements OnApplicationBootstrap {
         // buts / passes : on conserve les valeurs saisies manuellement.
         buts: (found as any)?.buts ?? 0,
         passesDecisives: (found as any)?.passesDecisives ?? 0,
+        equipesAttachees: rattachements(found, a.clubId, [...a.equipes], suivies),
         blessuresAnt: found?.id ? (blessuresParJoueur.get(`${a.clubId}|${found.id}`) ?? 0) : 0,
         noteMoyenne,
         ...fatigue,

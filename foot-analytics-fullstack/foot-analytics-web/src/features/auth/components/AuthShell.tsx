@@ -11,7 +11,7 @@ import { LiensLegaux } from "@/features/legal/components/LiensLegaux";
 
 const ATOUTS = [
   { icon: FileUp, titre: "Import des feuilles de match", texte: "Glissez la FMI en PDF : compositions, cartons, remplacements et arbitres sont lus pour vous." },
-  { icon: BarChart3, titre: "Des stats par équipe et par saison", texte: "Chaque chiffre est calculé sur la bonne poule et la bonne saison, jamais mélange." },
+  { icon: BarChart3, titre: "Des stats par équipe et par saison", texte: "Chaque chiffre est calculé sur la bonne poule et la bonne saison, jamais mélangé." },
   { icon: ShieldCheck, titre: "Scouting et préparation", texte: "Rapports adverses, joueurs clés, discipline : de quoi préparer le prochain match." },
 ];
 

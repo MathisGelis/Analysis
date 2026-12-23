@@ -59,11 +59,11 @@ export interface SaisonAcces {
 }
 
 /** Empreinte stable d'une equipe, independante de la saison : club + categorie + competition + poule. */
-const empreinteEquipe = (e: Pick<EquipeAcces, "clubId" | "categorie" | "competitionLibelle" | "poule">): string =>
+export const empreinteEquipe = (e: Pick<EquipeAcces, "clubId" | "categorie" | "competitionLibelle" | "poule">): string =>
   `${e.clubId}|${e.categorie ?? ""}|${e.competitionLibelle ?? ""}|${e.poule ?? ""}`;
 
 /** Niveau d'une equipe : club + categorie + division, sans la poule (qui change d'une saison a l'autre). Null si incomplet. */
-const niveauEquipe = (e: Pick<EquipeAcces, "clubId" | "categorie" | "division">): string | null =>
+export const niveauEquipe = (e: Pick<EquipeAcces, "clubId" | "categorie" | "division">): string | null =>
   e.categorie && e.division ? `${e.clubId}|${e.categorie}|${e.division}` : null;
 
 /** La saison "actuelle" : la plus recente des saisons actives, a defaut la plus recente tout court. */

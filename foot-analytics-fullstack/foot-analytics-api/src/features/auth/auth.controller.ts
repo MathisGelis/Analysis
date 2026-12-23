@@ -2,6 +2,8 @@
 //
 // Authentification (voir auth.service.ts pour les jetons) :
 //   POST /auth/login            -> public : jeton d'acces (15 min) + jeton de rafraichissement + profil
+//   POST /auth/activation/lire  -> public : a qui est ce lien d'activation (ne le consomme pas)
+//   POST /auth/activation       -> public : consomme le lien, pose le mot de passe choisi, ouvre la session
 //   POST /auth/refresh          -> public : rotation du jeton de rafraichissement, nouveau jeton d'acces
 //   POST /auth/logout           -> public : revoque la session du jeton de rafraichissement fourni
 //   POST /auth/logout-all       -> deconnexion de tous les appareils (jetons d'acces deja emis compris)
@@ -12,7 +14,14 @@
 // Le navigateur ne voit jamais ces jetons : le serveur Next (BFF) les range dans des cookies HttpOnly.
 
 import { ApiCreatedResponse, ApiOkResponse } from "@nestjs/swagger";
-import { ChangementMotDePasseDto, ConfirmationDto, JetonsDto, ProfilUtilisateurDto, SessionOuverteDto } from "@/openapi/reponses.dto";
+import {
+  ChangementMotDePasseDto,
+  CompteAActiverDto,
+  ConfirmationDto,
+  JetonsDto,
+  ProfilUtilisateurDto,
+  SessionOuverteDto,
+} from "@/openapi/reponses.dto";
 import { Body, Controller, Get, NotFoundException, Post, Req } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
@@ -24,7 +33,7 @@ import { ipClient } from "@/features/limites/ip-client";
 import { Public } from "./public.decorator";
 import { AvantNouveauMotDePasse } from "./avant-changement.decorator";
 import { AuthService, profilUtilisateur } from "./auth.service";
-import { CguDto, ChangePasswordDto, LoginDto, RefreshDto } from "./auth.dto";
+import { ActivationDto, CguDto, ChangePasswordDto, LienActivationDto, LoginDto, RefreshDto } from "./auth.dto";
 
 @Controller("auth")
 export class AuthController {
@@ -39,6 +48,23 @@ export class AuthController {
   @Post("login")
   async login(@Req() req: any, @Body() dto: LoginDto) {
     const u = await this.svc.validate(dto.login, dto.password, ipClient(req));
+    return { ...(await this.svc.ouvrirSession(u)), user: profilUtilisateur(u) };
+  }
+
+  @Public()
+  @LimiteConnexion()
+  @ApiCreatedResponse({ type: CompteAActiverDto })
+  @Post("activation/lire")
+  lireActivation(@Body() dto: LienActivationDto) {
+    return this.svc.lireActivation(dto.jeton);
+  }
+
+  @Public()
+  @LimiteConnexion()
+  @ApiCreatedResponse({ type: SessionOuverteDto })
+  @Post("activation")
+  async activer(@Req() req: any, @Body() dto: ActivationDto) {
+    const u = await this.svc.activer(dto.jeton, dto.password, ipClient(req));
     return { ...(await this.svc.ouvrirSession(u)), user: profilUtilisateur(u) };
   }
 
