@@ -276,7 +276,8 @@ export class DirectService {
     if (existant && existant.matchId !== matchId) throw new ConflictException("Cet identifiant d'événement appartient à un autre match.");
     const champs = {
       cote: dto.cote,
-      clubConcerne: dto.cote === "dom" ? m.clubDom : m.clubExt,
+      // Une saisie renvoyee (hors ligne, correction) garde son club, meme si ceux du match ont change entre-temps.
+      clubConcerne: existant?.cote === dto.cote ? existant.clubConcerne : dto.cote === "dom" ? m.clubDom : m.clubExt,
       type: dto.type,
       resultat: dto.resultat || null,
       periode: dto.periode,

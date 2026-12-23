@@ -117,6 +117,9 @@ describe("blessures d'un match", () => {
     expect(r.status).toBeLessThan(300);
     expect((await t.ds.getRepository(Match).findOneByOrFail({ id: mt.id })).clubDom).toBe(m.ol.id); // l'echange a bien eu lieu
     expect(noms((await t.appel(comptes.ol)("GET", base)).corps)).toEqual([]);
+    // Mions renvoie la meme saisie apres l'echange : elle garde son club.
+    await t.appel(comptes.mions)("PUT", `${base}/evenements/secret-${chemin}`, secret);
+    expect(noms((await t.appel(comptes.ol)("GET", base)).corps)).toEqual([]);
     await t.ds.getRepository(Match).update(mt.id, { statut: "joue" });
     expect((await t.appel(comptes.ol)("GET", `/apres-match/matchs/${mt.id}`)).corps.blessures).toEqual([]);
   });
