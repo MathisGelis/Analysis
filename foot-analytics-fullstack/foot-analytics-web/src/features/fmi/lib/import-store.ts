@@ -236,7 +236,7 @@ export function createImportStore(deps: ImportStoreDeps): ImportStore {
       }
 
       // Reconstruction unique des effectifs + classement, pilotee par le store : elle a lieu meme si la page est demontee.
-      const bilan = `${fait} feuille(s) : ${nouveaux} nouvelle(s), ${misAJour} mise(s) à jour, ${echecs} echec(s).`;
+      const bilan = `${fait} feuille(s) : ${nouveaux} nouvelle(s), ${misAJour} mise(s) à jour, ${echecs} échec(s).`;
       set({ progression: "Reconstruction des effectifs et du classement…" });
       let derive: string;
       try {

@@ -38,5 +38,6 @@ import { FmiController } from "./fmi.controller";
   ],
   controllers: [FmiController],
   providers: [FmiService],
+  exports: [FmiService],
 })
 export class FmiModule {}

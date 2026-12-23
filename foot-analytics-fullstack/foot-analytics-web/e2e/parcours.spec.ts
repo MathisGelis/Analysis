@@ -112,7 +112,12 @@ test("accès : un visiteur anonyme est renvoye vers /login, et une cible externe
       await expect(p.getByRole("heading", { level: 1, name: titre })).toBeVisible();
     }
     // Page commerciale : ouverte sans session, sans coquille ni cookie pose, et ses liens mènent aux pages publiques.
-    await p.goto(`${base}/presentation`);
+    // C'est aussi la seule page ouverte aux moteurs de recherche.
+    const presentation = await p.goto(`${base}/presentation`);
+    expect(presentation!.headers()["x-robots-tag"]).toBe("index, follow");
+    await expect(p.locator('meta[name="robots"]')).toHaveAttribute("content", "index, follow");
+    expect((await p.request.get(`${base}/assets/presentation.jpg`)).headers()["content-type"]).toBe("image/jpeg");
+    expect((await p.request.get(`${base}/login`)).headers()["x-robots-tag"]).toContain("noindex");
     await expect(p.getByRole("heading", { level: 1 })).toHaveText("La feuille de match du dimanche fait le travail du lundi");
     await expect(p.getByRole("navigation", { name: "Navigation principale" })).toHaveCount(0);
     await p.getByRole("button", { name: /^Discipline/ }).click();

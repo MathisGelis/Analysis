@@ -16,6 +16,7 @@ import { join } from "path";
 import { ActeurAudit, JournalAuditService } from "@/features/audit/journal-audit.service";
 import { MatchsService } from "@/features/matchs/matchs.service";
 import { ClubsService } from "@/features/clubs/clubs.service";
+import { feuilleFictive, modeDemo } from "@/features/demo/mode-demo";
 import { DerivationService } from "@/features/derivation/derivation.service";
 import { cleNomClub, clubParAbrege, sansSuffixeEquipe } from "@/features/clubs/nom-club";
 import { ArbitresService } from "@/features/arbitres/arbitres.service";
@@ -362,6 +363,11 @@ export class FmiService {
     }
     if (!parsed?.numero_match) {
       erreurs.push("numéro FMI manquant");
+    }
+    if (modeDemo() && !feuilleFictive(parsed)) {
+      throw new BadRequestException(
+        "La démonstration n'accepte que des feuilles fictives : une vraie feuille s'importe dans l'espace de son club.",
+      );
     }
     if (erreurs.length) {
       throw new BadRequestException(`FMI invalide ou illisible : ${erreurs.join(", ")}. ` + "Aucun match n'a été créé.");
