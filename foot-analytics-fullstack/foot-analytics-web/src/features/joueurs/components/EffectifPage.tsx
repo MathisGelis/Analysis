@@ -28,7 +28,8 @@ import { AvertissementSante } from "@/shared/ui/AvertissementSante";
 
 const POSTES = ["TOUS","GB","DD","DC","DG","MD","MC","MO","AT","AG","AD","MIL"];
 const OPTIONS_POSTES_FILTRE = optionsSimples(POSTES);
-const OPTIONS_POSTES = optionsSimples(POSTES.filter((p) => p !== "TOUS"));
+/** « Automatique » : le poste le plus joue d'apres les feuilles de match. */
+const OPTIONS_POSTES = [{ valeur: "", libelle: "Automatique" }, ...optionsSimples(POSTES.filter((p) => p !== "TOUS"))];
 const OPTIONS_TRI = COLONNES_TRI.map((c) => ({ valeur: c.cle, libelle: `Tri · ${c.libelle}` }));
 
 export default function EffectifPage() {
@@ -316,7 +317,7 @@ function ThTri({
   return (
     <th className={className} aria-sort={actif ? (tri.sens === "asc" ? "ascending" : "descending") : "none"}>
       <button type="button" onClick={() => onTri(cle)}
-        className={`group inline-flex items-center gap-1 whitespace-nowrap uppercase tracking-[inherit] transition-colors hover:text-ink ${actif ? "text-ink" : ""}`}
+        className={`group inline-flex items-center gap-1 whitespace-nowrap sm:uppercase tracking-[inherit] transition-colors hover:text-ink ${actif ? "text-ink" : ""}`}
         title={titre ? `${titre} (cliquer pour trier)` : `Trier par ${libelle.toLowerCase()}`}>
         {children}
         {actif
@@ -335,7 +336,7 @@ function JoueurForm({
   const [form, setForm] = useState({
     nom: joueur?.nom ?? "",
     prenom: joueur?.prenom ?? "",
-    poste: joueur?.poste ?? "MIL",
+    poste: joueur?.poste ?? "",
     numeroFavori: joueur?.numeroFavori ?? undefined,
     statutMutation: joueur?.statutMutation ?? "Non connu",
     commentaire: joueur?.commentaire ?? "",
@@ -351,11 +352,11 @@ function JoueurForm({
     setSaving(true); setError(null);
     try {
       if (isNew) {
-        await api.createJoueur({ ...form, clubId });
+        await api.createJoueur({ ...form, poste: form.poste || undefined, clubId });
       } else {
         // Commentaire inchange : non renvoye (un ancien texte plus long que la limite actuelle ne bloque pas la modification).
         const { commentaire, ...reste } = form;
-        await api.updateJoueur(joueur!.id, commentaire === (joueur!.commentaire ?? "") ? reste : form);
+        await api.updateJoueur(joueur!.id, { ...(commentaire === (joueur!.commentaire ?? "") ? reste : form), poste: form.poste || null });
       }
       onSaved();
     } catch (e) {

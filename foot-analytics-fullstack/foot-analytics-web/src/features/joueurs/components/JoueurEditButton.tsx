@@ -22,7 +22,8 @@ const POSTES = ["GB", "DD", "DC", "DG", "MD", "MC", "MO", "AT", "AG", "AD", "MIL
 const STATUTS_MINE = ["Non connu", "Pas mutation", "Mutation", "Mutation hors delai"];
 const STATUTS_OTHERS = ["Non connu", "Pas mutation", "Mutation", "Mutation hors delai"];
 const PIEDS = ["droit", "gauche", "ambidextre"];
-const OPTIONS_POSTES = optionsSimples(POSTES);
+/** « Automatique » : le poste le plus joue d'apres les feuilles de match. */
+const OPTIONS_POSTES = [{ valeur: "", libelle: "Automatique" }, ...optionsSimples(POSTES)];
 const OPTIONS_PIEDS = [{ valeur: "", libelle: "—" }, ...optionsSimples(PIEDS)];
 
 export function JoueurEditButton({ joueur }: { joueur: Joueur }) {
@@ -34,7 +35,7 @@ export function JoueurEditButton({ joueur }: { joueur: Joueur }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
-    poste: joueur.poste ?? "MIL",
+    poste: joueur.poste ?? "",
     numeroFavori: joueur.numeroFavori ?? undefined,
     statutMutation: joueur.statutMutation ?? "Non connu",
     commentaire: joueur.commentaire ?? "",

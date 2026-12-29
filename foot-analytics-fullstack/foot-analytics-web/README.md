@@ -127,8 +127,7 @@ series de graphiques (`--chart-1..3`, validees pour le daltonisme). Deux modes, 
 `data-theme` ; contrastes texte >= 4,5:1 dans les deux. Tailwind expose ces jetons
 (`text-accent`, `bg-panel2`, `border-line`...).
 
-Deux **habillages**, choisis par `data-design` (preferences, cookie `fa_design`) : « Sobre » (`unslop`, par defaut),
-defini dans `src/app/design-unslop.css`, et l'ancien « Soiree de match » (`soiree`, `globals.css`). Un terrain porte la
+Un seul habillage, « Soiree de match » (`globals.css`), en nuit et en jour. Un terrain porte la
 classe `.terrain` : ce qui y est pose reste lisible sur la pelouse sombre dans les deux modes.
 
 Classes de composants : `.panel`, `.panel-inset`, `.glass`, `.stat-tile`, `.scoreboard`,

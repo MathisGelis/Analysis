@@ -107,6 +107,7 @@ export function anonymisationJoueur(): Record<string, unknown> {
     piedFort: null,
     numeroFavori: null,
     poste: null,
+    posteSaisi: false,
     postes: null,
     statutMutation: null,
     equipesAttachees: null,
