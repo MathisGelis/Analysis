@@ -8,8 +8,11 @@
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/instrument-sans";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/roboto";
+import "@fontsource-variable/roboto-condensed";
 
 import "./globals.css";
+import "./design-unslop.css";
 
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
@@ -59,8 +62,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#070A12" },
-    { media: "(prefers-color-scheme: light)", color: "#F4F6FB" },
+    { media: "(prefers-color-scheme: dark)", color: "#131413" },
+    { media: "(prefers-color-scheme: light)", color: "#F6F6F5" },
   ],
 };
 
@@ -97,7 +100,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang="fr" data-theme={initialTheme} suppressHydrationWarning>
+    <html lang="fr" data-theme={initialTheme} data-design="unslop" suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
       </head>
