@@ -1112,6 +1112,8 @@ test("apparence : un seul design, en nuit ou en jour, garde au rechargement", as
   await reglages.getByRole("button", { name: "Sombre" }).click();
   await expect(html).toHaveAttribute("data-theme", "dark");
   await page.keyboard.press("Escape");
+  // Les parcours suivants partagent ce navigateur : ils attendent un stockage local vide (voir le parcours du calendrier).
+  await page.evaluate(() => { localStorage.removeItem("fa.theme"); document.cookie = "fa_theme=; path=/; max-age=0"; });
 });
 
 test("accessibilité mobile : aucune violation axe, tiroir du menu fermé inerte (jamais atteignable au clavier)", async ({ browser }) => {
