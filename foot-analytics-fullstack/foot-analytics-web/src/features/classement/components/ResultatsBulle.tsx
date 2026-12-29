@@ -57,7 +57,7 @@ export function ResultatsBulle({ clubId, clubNom, type, valeur, matchs, nomClub 
         aria-label={`${libelle} de ${clubNom}, voir les matchs`}
         aria-haspopup="dialog"
         aria-expanded={ouvert}
-        className={`min-w-[30px] cursor-help rounded-md px-2 py-0.5 tabular-nums hover:bg-panel2 focus-visible:bg-panel2 ${COULEUR[type]}`}
+        className={`min-w-6 cursor-help rounded-md px-1 sm:min-w-[30px] sm:px-2 py-0.5 tabular-nums hover:bg-panel2 focus-visible:bg-panel2 ${COULEUR[type]}`}
         onMouseEnter={() => planifier(true)}
         onMouseLeave={() => planifier(false)}
         onFocus={() => { arreter(); setOuvert(true); }}

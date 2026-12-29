@@ -16,11 +16,15 @@ interface ThemeContextValue {
   theme: Theme;
   toggle: () => void;
   set: (t: Theme) => void;
+  /** Realigne `theme` sur le mode affiche. */
+  relire: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 const STORAGE_KEY = "fa.theme";
 const COOKIE_NAME = "fa_theme";
+
+const modeReel = (): Theme => (document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
 
 export function ThemeProvider({
   initialTheme = "dark",
@@ -31,10 +35,15 @@ export function ThemeProvider({
 }) {
   const [theme, setThemeState] = useState<Theme>(initialTheme);
 
-  // Au mount : le mode deja pose sur <html> par le script anti-flash (choix garde, sinon celui de l'appareil).
+  // Au mount : le choix garde, s'il y en a un. Surtout pas de changement d'etat sans raison ici : une mise a jour du contexte avant la fin
+  // de l'hydratation fait redessiner toute la page par le navigateur (contenu un instant en double).
   useEffect(() => {
-    setThemeState(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+    const garde = localStorage.getItem(STORAGE_KEY);
+    if (garde === "dark" || garde === "light") setThemeState(garde);
   }, []);
+
+  // Sans choix garde, le script anti-flash suit l'appareil : le mode reel est sur <html>. Lu seulement quand on ouvre les reglages.
+  const relire = useCallback(() => setThemeState(modeReel()), []);
 
   const apply = useCallback((t: Theme) => {
     document.documentElement.setAttribute("data-theme", t);
@@ -44,13 +53,13 @@ export function ThemeProvider({
   }, []);
 
   const toggle = useCallback(() => {
-    apply(theme === "dark" ? "light" : "dark");
-  }, [apply, theme]);
+    apply(modeReel() === "dark" ? "light" : "dark");
+  }, [apply]);
 
   const set = useCallback((t: Theme) => apply(t), [apply]);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggle, set }}>
+    <ThemeContext.Provider value={{ theme, toggle, set, relire }}>
       {children}
     </ThemeContext.Provider>
   );

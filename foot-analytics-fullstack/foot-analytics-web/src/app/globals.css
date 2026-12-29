@@ -520,9 +520,10 @@ body::before {
    tablette ou un ordinateur de distance. */
 @media (max-width: 639px) {
   .table-fm, .table-fm.table-fm-compact { min-width: 0; width: 100%; }
-  .table-fm thead th { padding: 8px 4px; font-size: 10px; letter-spacing: .04em; }
-  .table-fm tbody td, .table-dense tbody td { padding: 9px 4px; font-size: 12px; }
-  .table-dense thead th { padding-left: 4px; padding-right: 4px; }
+  .table-fm thead th { padding: 8px 3px; font-size: 11px; letter-spacing: 0; text-transform: none; }
+  .table-fm tbody td, .table-dense tbody td { padding: 9px 3px; font-size: 12px; }
+  .table-dense thead th { padding-left: 3px; padding-right: 3px; }
+  .table-fm :is(.pill-v, .pill-n, .pill-d) { width: 18px; height: 18px; border-radius: 5px; font-size: 10px; }
   .table-fm thead th button svg { display: none; }
   .table-fm thead th:first-child, .table-fm tbody td:first-child { padding-left: 2px; }
   .table-fm .col-fixe { position: static; }

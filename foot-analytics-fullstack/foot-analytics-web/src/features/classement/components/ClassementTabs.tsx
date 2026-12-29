@@ -143,7 +143,7 @@ function TableClassement({ classement, clubs, matchs, ownClubId }:
               <td>
                 <Link href={`/club/${l.clubId}`} className="flex items-center gap-2 hover:text-accent">
                   <ClubBadge clubId={l.clubId} size={22}/>
-                  <span className="text-sm">{l.clubNom}</span>
+                  <span className="text-[13px] sm:text-sm">{l.clubNom}</span>
                 </Link>
               </td>
               <td className="text-center tabular-nums">{l.joues}</td>

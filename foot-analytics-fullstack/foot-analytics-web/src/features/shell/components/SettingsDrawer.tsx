@@ -18,8 +18,10 @@ export function SettingsDrawer({
   open: boolean;
   onClose: () => void;
 }) {
-  const { theme, set } = useTheme();
+  const { theme, set, relire } = useTheme();
   const [partout, setPartout] = useState(false);
+
+  useEffect(() => { if (open) relire(); }, [open, relire]);
 
   // Echap pour fermer.
   useEffect(() => {

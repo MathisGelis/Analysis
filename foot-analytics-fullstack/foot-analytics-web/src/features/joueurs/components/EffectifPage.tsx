@@ -317,7 +317,7 @@ function ThTri({
   return (
     <th className={className} aria-sort={actif ? (tri.sens === "asc" ? "ascending" : "descending") : "none"}>
       <button type="button" onClick={() => onTri(cle)}
-        className={`group inline-flex items-center gap-1 whitespace-nowrap uppercase tracking-[inherit] transition-colors hover:text-ink ${actif ? "text-ink" : ""}`}
+        className={`group inline-flex items-center gap-1 whitespace-nowrap sm:uppercase tracking-[inherit] transition-colors hover:text-ink ${actif ? "text-ink" : ""}`}
         title={titre ? `${titre} (cliquer pour trier)` : `Trier par ${libelle.toLowerCase()}`}>
         {children}
         {actif
