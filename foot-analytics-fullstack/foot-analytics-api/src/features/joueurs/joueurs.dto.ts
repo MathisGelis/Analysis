@@ -54,7 +54,7 @@ export class CreateJoueurDto {
   @IsOptional() @IsInt() @Min(0) buts?: number;
   @IsOptional() @IsInt() @Min(0) passesDecisives?: number;
   @IsOptional() @IsNumber() noteMoyenne?: number;
-  @IsOptional() @IsString() postes?: string;
+  @IsOptional() @IsString() @MaxLength(500) postes?: string;
   @IsOptional() @IsString() typeDiscipline?: string;
 }
 
@@ -100,7 +100,7 @@ export class UpdateJoueurDto {
   @IsOptional() @IsInt() @Min(0) buts?: number;
   @IsOptional() @IsInt() @Min(0) passesDecisives?: number;
   @IsOptional() @IsNumber() noteMoyenne?: number;
-  @IsOptional() @IsString() postes?: string;
+  @IsOptional() @IsString() @MaxLength(500) postes?: string;
   @IsOptional() @IsString() typeDiscipline?: string;
 }
 

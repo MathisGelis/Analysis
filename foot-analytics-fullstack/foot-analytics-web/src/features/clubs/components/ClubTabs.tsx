@@ -122,7 +122,7 @@ export function ClubTabs({
     <div className="space-y-6 fade-up">
       {/* ============= EN-TETE COMMUN A TOUS LES ONGLETS ============== */}
       <header className="panel p-4 sm:p-6 relative overflow-hidden">
-        <div className="deco-wash pointer-events-none absolute inset-0 bg-linear-to-br from-accentstrong/[0.16] via-transparent to-accent2/[0.06]" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-accentstrong/[0.16] via-transparent to-accent2/[0.06]" />
         <div className="pitch-lines hidden sm:block" />
         <div className="relative flex items-start gap-3 sm:gap-5 flex-wrap">
           <ClubBadge clubId={club.id} size={86} className="shrink-0 max-sm:!w-16 max-sm:!h-16" />
@@ -295,7 +295,7 @@ function OverviewPanel({
                 </div>
                 <Link href={j.id ? `/joueur/${j.id}` : "#"} className="flex-1 min-w-0 hover:text-accent">
                   <div className="text-sm font-semibold truncate">{j.prenom} {j.nom}</div>
-                  <div className="text-[11px] text-muted">{j.poste} · {j.matchs} mat. · {j.minutes}'</div>
+                  <div className="text-[11px] text-muted">{j.poste && `${j.poste} · `}{j.matchs} mat. · {j.minutes}'</div>
                 </Link>
                 <FatigueBar score={j.scoreFatigue} detail={j.fatigueDetail} />
               </li>

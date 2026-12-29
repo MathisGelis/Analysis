@@ -1,6 +1,10 @@
 "use client";
-// Souris : ouverture apres un court delai (pas en balayant le tableau), fermeture a la sortie sauf si on entre
-// dans la bulle. Clavier : ouverture au focus, Echap ferme. Tactile : un appui ouvre. Un 0 n'ouvre rien.
+// src/features/classement/components/ResultatsBulle.tsx
+//
+// Un nombre du classement (V, N ou D) qui, au survol, ouvre une petite bulle : l'adversaire et le score de chaque match concerne,
+// chaque ligne menant a la feuille du match. Souris : ouverture apres un court delai (on ne l'ouvre pas en balayant le tableau),
+// fermeture a la sortie sauf si on entre dans la bulle. Clavier : ouverture au focus, Echap ferme. Tactile : un appui ouvre.
+// Un 0 n'ouvre rien.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -53,7 +57,7 @@ export function ResultatsBulle({ clubId, clubNom, type, valeur, matchs, nomClub 
         aria-label={`${libelle} de ${clubNom}, voir les matchs`}
         aria-haspopup="dialog"
         aria-expanded={ouvert}
-        className={`min-w-[30px] cursor-help rounded-md px-2 py-0.5 tabular-nums hover:bg-panel2 focus-visible:bg-panel2 ${COULEUR[type]}`}
+        className={`min-w-6 cursor-help rounded-md px-1 sm:min-w-[30px] sm:px-2 py-0.5 tabular-nums hover:bg-panel2 focus-visible:bg-panel2 ${COULEUR[type]}`}
         onMouseEnter={() => planifier(true)}
         onMouseLeave={() => planifier(false)}
         onFocus={() => { arreter(); setOuvert(true); }}

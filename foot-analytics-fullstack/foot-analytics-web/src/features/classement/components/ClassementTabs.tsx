@@ -106,7 +106,6 @@ function TableClassement({ classement, clubs, matchs, ownClubId }:
     },
   );
 
-  const maxPts = Math.max(0, ...classement.map((l) => l.pts));
 
   if (classement.length === 0) {
     return (
@@ -132,7 +131,6 @@ function TableClassement({ classement, clubs, matchs, ownClubId }:
                 />
               </th>
             ))}
-            <th className="w-[18%] max-lg:hidden">Écart avec le premier</th>
             <th className="max-sm:hidden">Forme</th>
           </tr>
         </thead>
@@ -143,7 +141,7 @@ function TableClassement({ classement, clubs, matchs, ownClubId }:
               <td>
                 <Link href={`/club/${l.clubId}`} className="flex items-center gap-2 hover:text-accent">
                   <ClubBadge clubId={l.clubId} size={22}/>
-                  <span className="text-sm">{l.clubNom}</span>
+                  <span className="text-[13px] sm:text-sm">{l.clubNom}</span>
                 </Link>
               </td>
               <td className="text-center tabular-nums">{l.joues}</td>
@@ -156,14 +154,6 @@ function TableClassement({ classement, clubs, matchs, ownClubId }:
               <td className="text-center tabular-nums max-sm:hidden">{l.bc}</td>
               <td className="text-right tabular-nums">{l.diff > 0 ? `+${l.diff}` : l.diff < 0 ? `−${-l.diff}` : 0}</td>
               <td className="text-right font-display text-[22px] font-bold leading-none tabular-nums">{l.pts}</td>
-              <td className="max-lg:hidden">
-                <span className="flex items-center gap-2.5">
-                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-panel3" aria-hidden>
-                    <span className={`block h-full ${l.clubId === ownClubId ? "bg-accent" : "bg-faint"}`} style={{ width: `${maxPts > 0 ? Math.max(0, (l.pts / maxPts) * 100) : 0}%` }} />
-                  </span>
-                  <span className="w-7 text-right text-xs tabular-nums text-muted">{l.pts === maxPts ? "–" : `−${maxPts - l.pts}`}</span>
-                </span>
-              </td>
               <td className="max-sm:hidden"><FormeStrip values={(l.forme ?? []) as Issue[]}/></td>
             </tr>
           ))}

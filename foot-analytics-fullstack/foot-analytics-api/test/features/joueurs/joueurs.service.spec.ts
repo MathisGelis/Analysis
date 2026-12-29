@@ -602,6 +602,24 @@ describe("JoueursService", () => {
       const modifie = await svc.update(j.id, { statutMutation: "Pas mutation" });
       expect(modifie).toMatchObject({ statutMutation: "Pas mutation", statutMutationSaisi: true });
     });
+
+    it("un poste modifie a la main est garde ; le vider le rend aux feuilles de match", async () => {
+      const { mions } = await saisonsEtEquipes();
+      const j = await f.joueur({ nom: "POSTE", prenom: "Lea", licence: "LPOSTE", clubId: mions.id, poste: "GB" });
+      const adverse = await f.club("Club adverse du poste");
+      for (const [date, numero] of [
+        ["06/09/2026", 1],
+        ["13/09/2026", 1],
+        ["20/09/2026", 15],
+      ] as const) {
+        // prettier-ignore
+        const m = await f.match({ clubDom: mions.id, clubExt: adverse.id, date });
+        await f.compo({ matchId: m.id, cote: "dom", nom: "POSTE", prenom: "Lea", licence: "LPOSTE", numero });
+      }
+      expect(await svc.update(j.id, { poste: "GB", tailleCm: 180 })).toMatchObject({ poste: "GB", posteSaisi: false });
+      expect(await svc.update(j.id, { poste: "DC" })).toMatchObject({ poste: "DC", posteSaisi: true });
+      expect(await svc.update(j.id, { poste: null as any })).toMatchObject({ poste: "GB", posteSaisi: false });
+    });
   });
 
   describe("joueur arrive d'un autre club", () => {

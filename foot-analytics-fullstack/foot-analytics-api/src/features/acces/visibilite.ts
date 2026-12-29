@@ -32,7 +32,7 @@ export interface LigneMatrice {
 }
 
 export const MATRICE_VISIBILITE: readonly LigneMatrice[] = [
-  { donnee: "Identite sportive", champs: ["nom", "prenom", "poste", "postes", "numeroFavori"], autreClub: "partage" },
+  { donnee: "Identite sportive", champs: ["nom", "prenom", "poste", "posteSaisi", "postes", "numeroFavori"], autreClub: "partage" },
   {
     donnee: "Stats de match",
     champs: ["matchs", "titularisations", "minutes", "buts", "passesDecisives"],

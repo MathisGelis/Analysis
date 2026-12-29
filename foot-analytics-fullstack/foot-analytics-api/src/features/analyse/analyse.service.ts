@@ -59,7 +59,7 @@ function stdDev(arr: number[]): number {
   return Math.sqrt(avg(arr.map((x) => (x - m) ** 2)));
 }
 // Le rang de ligne d'un poste : 0 = gardien, 1 = defense, 2 = milieu, 3 = attaque
-function ligneOf(poste: string | undefined): "GB" | "DEF" | "MIL" | "ATT" {
+function ligneOf(poste: string | null | undefined): "GB" | "DEF" | "MIL" | "ATT" {
   const p = (poste ?? "").toUpperCase();
   if (p === "GB") return "GB";
   if (/^D/.test(p)) return "DEF";
@@ -209,7 +209,7 @@ export class AnalyseService {
         joueurId: j.id,
         nom: j.nom,
         prenom: j.prenom,
-        poste: j.poste,
+        poste: j.poste ?? undefined,
         matchsAvec: matchsAvec.length,
         matchsSans: matchsSans.length,
         pointsParMatchAvec: +ppmA.toFixed(2),
