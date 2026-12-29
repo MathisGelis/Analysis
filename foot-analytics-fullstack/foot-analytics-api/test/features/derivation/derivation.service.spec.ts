@@ -276,6 +276,11 @@ describe("DerivationService - cartons et arbitres", () => {
       await ds.getRepository(Joueur).update(f1.id, { poste: "DC", posteSaisi: true });
       await svc.recomputeJoueurs();
       expect((await fiche("GARDIEN")).poste).toBe("DC");
+
+      // Une correction d'avant le drapeau, que les feuilles n'ont pas pu donner, est retenue meme s'il porte ensuite ce numero.
+      await ds.getRepository(Joueur).update(f1.id, { poste: "MO", posteSaisi: false });
+      await svc.recomputeJoueurs();
+      expect(await fiche("GARDIEN")).toMatchObject({ poste: "MO", posteSaisi: true });
     });
 
     it("la fiche creee sur l'ancien club est reparee au recalcul suivant", async () => {

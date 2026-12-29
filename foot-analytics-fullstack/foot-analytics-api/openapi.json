@@ -1072,6 +1072,7 @@
             "type": "string"
           },
           "postes": {
+            "maxLength": 500,
             "type": "string"
           },
           "prenom": {
@@ -3958,6 +3959,7 @@
             "type": "string"
           },
           "postes": {
+            "maxLength": 500,
             "type": "string"
           },
           "prenom": {

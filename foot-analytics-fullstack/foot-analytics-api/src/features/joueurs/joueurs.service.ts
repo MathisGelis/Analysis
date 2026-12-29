@@ -1188,11 +1188,12 @@ export class JoueursService {
     // Un statut de mutation MODIFIE a la main n'est plus remplace par le calcul automatique.
     const statutModifie = dto.statutMutation !== undefined && dto.statutMutation !== j.statutMutation;
     // De meme pour le poste. Le vider le rend au calcul.
+    const numerosPortes = lireNumeros(j.postes);
     const posteModifie = dto.poste !== undefined && (dto.poste || null) !== (j.poste ?? null);
     Object.assign(j, dto);
     if (posteModifie) {
       j.posteSaisi = !!dto.poste;
-      if (!dto.poste) j.poste = posteDepuisMatchs(lireNumeros(j.postes));
+      if (!dto.poste) j.poste = posteDepuisMatchs(numerosPortes);
     }
     if (statutModifie) j.statutMutationSaisi = true;
     const modifie = await this.repo.save(j);

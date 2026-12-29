@@ -81,6 +81,9 @@ describe("poste d'apres tous les matchs", () => {
     expect(lireNumeros("1 (8) / 15 (1)")).toEqual([[1, 8], [15, 1]]); // prettier-ignore
     expect(lireNumeros("GB (0)")).toEqual([]);
     expect(lireNumeros(null)).toEqual([]);
+    const debut = Date.now(); // un texte hostile ne bloque pas l'API
+    expect(lireNumeros("1".repeat(200_000))).toEqual([]);
+    expect(Date.now() - debut).toBeLessThan(500);
   });
 
   it("le poste vient du staff : marque a la main, ou impossible a tirer de ses numeros", () => {

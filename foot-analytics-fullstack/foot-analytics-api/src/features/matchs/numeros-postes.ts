@@ -98,7 +98,7 @@ export function posteDepuisMatchs(numeros: Iterable<readonly [number, number]>):
 
 /** Les numeros de la fiche ("1 (8) / 15 (1)") relus en [numero, nombre de matchs]. */
 export function lireNumeros(postes: string | null | undefined): [number, number][] {
-  return [...(postes ?? "").matchAll(/(\d+) \((\d+)\)/g)].map((m) => [+m[1], +m[2]]);
+  return [...(postes ?? "").matchAll(/(\d{1,3}) \((\d{1,4})\)/g)].map((m) => [+m[1], +m[2]]);
 }
 
 /**

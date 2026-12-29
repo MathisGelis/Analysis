@@ -49,7 +49,7 @@ import { champsFatigue, Effort, RPE_MATCH } from "@/features/joueurs/fatigue";
 import { anneeDebutPourDate, nomSaison } from "@/common/saison-date";
 import { estMatchJoue } from "@/features/matchs/match-joue";
 import { doublonsProgrammes } from "@/features/matchs/programme";
-import { posteDepuisMatchs, posteDuStaff } from "@/features/matchs/numeros-postes";
+import { lireNumeros, posteDepuisMatchs, posteDuStaff } from "@/features/matchs/numeros-postes";
 
 import { compterMotifs, resumeMotifs } from "./motifs";
 import { NOM_ANONYME } from "@/features/conservation/conservation";
@@ -612,12 +612,10 @@ export class DerivationService implements OnApplicationBootstrap {
       // Relu a chaque recalcul : fige au premier import, un gardien vu d'abord avec le 15 restait milieu pour toujours.
       const portes = numeros.map(([n, matchs]) => [+n, matchs] as const);
       const fiche = found || null;
-      const duStaff = posteDuStaff(
-        fiche?.poste,
-        fiche?.posteSaisi,
-        portes.map(([n]) => n),
-      );
-      const poste = duStaff ? fiche!.poste : posteDepuisMatchs(portes);
+      // Les numeros d'avant comptent aussi : une feuille supprimee ne transforme pas un poste calcule en saisie.
+      const connus = [...portes, ...lireNumeros(fiche?.postes)].map(([n]) => n);
+      const posteSaisi = posteDuStaff(fiche?.poste, fiche?.posteSaisi, connus);
+      const poste = posteSaisi ? fiche!.poste : posteDepuisMatchs(portes);
 
       // Parcours : ses matchs, plus ses rattachements a une equipe (un joueur ajoute a l'effectif d'une saison y
       // est present meme sans avoir encore joue). Son club est celui de sa presence la plus RECENTE : un joueur
@@ -653,6 +651,7 @@ export class DerivationService implements OnApplicationBootstrap {
         clubId: a.clubId,
         licence: a.licence ?? (found as any)?.licence ?? null,
         poste,
+        posteSaisi, // retenu : un poste du staff d'avant le drapeau ne sera plus rediscute
         numeroFavori,
         statutMutation,
         matchs: a.matchs,
