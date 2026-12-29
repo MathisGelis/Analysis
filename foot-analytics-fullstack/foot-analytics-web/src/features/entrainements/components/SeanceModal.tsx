@@ -233,7 +233,7 @@ export function SeanceModal({
                   <span className="flex-1 truncate">
                     {j.prenom} {j.nom}
                   </span>
-                  <span className="badge text-[9px] !px-1.5 !py-0">{j.poste}</span>
+                  {j.poste && <span className="badge text-[9px] !px-1.5 !py-0">{j.poste}</span>}
                 </label>
               );
             })}

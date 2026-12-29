@@ -14,7 +14,6 @@ import { ordonnerOnze } from "@/features/matchs/lib/onze";
 import { dateLongueFr } from "@/features/matchs/lib/matchs-equipe";
 import { minuteFait, phraseFait } from "@/features/matchs/lib/feuille-terrain";
 import { Carton } from "@/shared/ui/FaitsMatch";
-import { PitchHeatmap } from "@/shared/ui/Charts";
 import { PlanRealise } from "@/features/tactique/components/PlanRealise";
 import type { EvenementMatch } from "@/shared/lib/types";
 
@@ -98,15 +97,6 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
   const dispositif = (f?: string | null) => (f ? `, ${libelleFormation(f)}` : "");
   const libelleCompetition = [m.competition, m.poule ? `Poule ${m.poule}` : null]
     .filter(Boolean).join(", ") || "—";
-
-  // Heatmap ILLUSTRATIVE (matrice fixe, pas calculee depuis les evenements)
-  const heatmap = [
-    [0,1,2,1],
-    [1,2,4,3],
-    [2,5,7,5],
-    [1,3,5,4],
-    [0,1,2,1],
-  ];
 
   return (
     <div className="space-y-6 fade-up">
@@ -220,23 +210,9 @@ export default async function MatchDetailPage({ params }: { params: Promise<{ id
         <BancCard club={ext} compo={m.compoExt!.filter((p: any) => !p.titulaire)} cartons={cartonsParJoueur}/>
       </section>
 
-      {/* Timeline + heatmap */}
-      <section className="grid grid-cols-12 items-start gap-4">
-        <div className="col-span-12 lg:col-span-7 panel p-5">
-          <h2 className="mb-2 font-display text-xl font-bold text-ink">Chronologie du match</h2>
-          <Timeline events={m.evenements ?? []} domNom={dom.abbr} extNom={ext.abbr}/>
-        </div>
-        <div className="col-span-12 lg:col-span-5 panel p-5">
-          <h2 className="mb-3 flex flex-wrap items-center gap-2 font-display text-xl font-bold text-ink">
-            Heatmap pression, zones du terrain
-            <span className="badge badge-amber">Illustratif</span>
-          </h2>
-          <div className="mx-auto max-w-[320px]"><PitchHeatmap matrix={heatmap}/></div>
-          <p className="text-[11px] text-muted mt-2">
-            Données illustratives : cette carte n'est pas calculée à partir du
-            match. Elle sera dérivée des événements quand le module xT sera branche.
-          </p>
-        </div>
+      <section className="panel p-5">
+        <h2 className="mb-2 font-display text-xl font-bold text-ink">Chronologie du match</h2>
+        <Timeline events={m.evenements ?? []} domNom={dom.abbr} extNom={ext.abbr}/>
       </section>
 
       {/* Tableau complet compos */}

@@ -49,7 +49,7 @@ import { champsFatigue, Effort, RPE_MATCH } from "@/features/joueurs/fatigue";
 import { anneeDebutPourDate, nomSaison } from "@/common/saison-date";
 import { estMatchJoue } from "@/features/matchs/match-joue";
 import { doublonsProgrammes } from "@/features/matchs/programme";
-import { posteFiche } from "@/features/matchs/numeros-postes";
+import { posteDepuisMatchs, posteDuStaff } from "@/features/matchs/numeros-postes";
 
 import { compterMotifs, resumeMotifs } from "./motifs";
 import { NOM_ANONYME } from "@/features/conservation/conservation";
@@ -605,10 +605,19 @@ export class DerivationService implements OnApplicationBootstrap {
       const numeros = Object.entries(a.numeroCounts).sort((x, y) => y[1] - x[1]);
       const numeroFavori = numeros.length ? +numeros[0][0] : null;
       const postes = numeros.map(([n, c]) => `${n} (${c})`).join(" / ");
-      const posteInfere = posteFiche(numeroFavori) ?? "MIL";
       const noteMoyenne = noteIndicative(a.matchs, a.cr);
 
       const found = (a.licence && idxLic.get(`lic:${a.licence}`)) || idxName.get(nameKey(a.nom, a.prenom, a.clubId));
+
+      // Relu a chaque recalcul : fige au premier import, un gardien vu d'abord avec le 15 restait milieu pour toujours.
+      const portes = numeros.map(([n, matchs]) => [+n, matchs] as const);
+      const fiche = found || null;
+      const duStaff = posteDuStaff(
+        fiche?.poste,
+        fiche?.posteSaisi,
+        portes.map(([n]) => n),
+      );
+      const poste = duStaff ? fiche!.poste : posteDepuisMatchs(portes);
 
       // Parcours : ses matchs, plus ses rattachements a une equipe (un joueur ajoute a l'effectif d'une saison y
       // est present meme sans avoir encore joue). Son club est celui de sa presence la plus RECENTE : un joueur
@@ -643,7 +652,7 @@ export class DerivationService implements OnApplicationBootstrap {
         prenom: a.prenom,
         clubId: a.clubId,
         licence: a.licence ?? (found as any)?.licence ?? null,
-        poste: (found as any)?.poste ?? posteInfere,
+        poste,
         numeroFavori,
         statutMutation,
         matchs: a.matchs,

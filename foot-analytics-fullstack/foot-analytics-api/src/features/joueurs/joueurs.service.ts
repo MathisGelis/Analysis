@@ -10,6 +10,7 @@ import { Composition } from "@/features/matchs/composition.entity";
 import { Club } from "@/features/clubs/club.entity";
 import { Equipe } from "@/features/equipes/equipe.entity";
 import { EvenementMatch } from "@/features/matchs/evenement-match.entity";
+import { lireNumeros, posteDepuisMatchs } from "@/features/matchs/numeros-postes";
 import { Match } from "@/features/matchs/match.entity";
 import { Saison } from "@/features/saisons/saison.entity";
 import { equipeDuCote, isEquipeSurCote } from "@/features/matchs/matching-cote";
@@ -843,7 +844,8 @@ export class JoueursService {
       prenom: data.prenom?.trim() || undefined,
       clubId,
       equipesAttachees: [equipeId],
-      poste: data.poste ?? undefined,
+      poste: data.poste || undefined,
+      posteSaisi: !!data.poste,
       numeroFavori: data.numeroFavori ?? undefined,
       licence: data.licence ?? undefined,
       statutMutation: data.statutMutation ?? undefined,
@@ -1171,7 +1173,11 @@ export class JoueursService {
   }
 
   async create(dto: CreateJoueurDto) {
-    const j = this.repo.create({ ...dto, statutMutationSaisi: !!dto.statutMutation && dto.statutMutation !== "Non connu" });
+    const j = this.repo.create({
+      ...dto,
+      posteSaisi: !!dto.poste,
+      statutMutationSaisi: !!dto.statutMutation && dto.statutMutation !== "Non connu",
+    });
     const cree = await this.repo.save(j);
     this.indexNoms.invalider();
     return cree;
@@ -1181,7 +1187,13 @@ export class JoueursService {
     const j = await this.findOne(id);
     // Un statut de mutation MODIFIE a la main n'est plus remplace par le calcul automatique.
     const statutModifie = dto.statutMutation !== undefined && dto.statutMutation !== j.statutMutation;
+    // De meme pour le poste. Le vider le rend au calcul.
+    const posteModifie = dto.poste !== undefined && (dto.poste || null) !== (j.poste ?? null);
     Object.assign(j, dto);
+    if (posteModifie) {
+      j.posteSaisi = !!dto.poste;
+      if (!dto.poste) j.poste = posteDepuisMatchs(lireNumeros(j.postes));
+    }
     if (statutModifie) j.statutMutationSaisi = true;
     const modifie = await this.repo.save(j);
     this.indexNoms.invalider();

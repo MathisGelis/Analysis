@@ -20,7 +20,7 @@ import { normaliser } from "@/common/fuzzy";
 import { parseDateFlexible } from "@/common/dates";
 import type { EvenementMatch } from "@/features/matchs/evenement-match.entity";
 import { minutesJouees } from "@/features/matchs/minutes";
-import { posteFiche } from "@/features/matchs/numeros-postes";
+import { posteDepuisMatchs } from "@/features/matchs/numeros-postes";
 import { statsDuMatch } from "@/features/matchs/stats-match";
 
 /** Situation du joueur la saison cible (en general la saison actuelle). */
@@ -150,18 +150,6 @@ export function ligneDuPosteFiche(poste: string | null | undefined): "GB" | "DEF
   }
 }
 
-/** Le poste le plus porte d'apres les numeros de maillot (1 a 11, 16), null sans numero de poste. */
-function posteDesNumeros(numeros: Map<number, number>): string | null {
-  let meilleur: { poste: string; n: number } | null = null;
-  const parPoste = new Map<string, number>();
-  for (const [numero, n] of numeros) {
-    const p = posteFiche(numero);
-    if (p) parPoste.set(p, (parPoste.get(p) ?? 0) + n);
-  }
-  for (const [poste, n] of parPoste) if (!meilleur || n > meilleur.n) meilleur = { poste, n };
-  return meilleur?.poste ?? null;
-}
-
 /** Resout la fiche d'une ligne de feuille : par licence, sinon par nom et club parmi les fiches sans licence. */
 function resolveur(fiches: FicheRef[]) {
   const parLicence = new Map<string, FicheRef>();
@@ -281,7 +269,7 @@ export function rechercherJoueurs(
   for (const c of cumuls.values()) {
     if (c.matchs.size < minMatchs) continue;
     const posteFicheJoueur = c.fiche.poste && c.fiche.poste.trim() ? c.fiche.poste.trim().toUpperCase() : null;
-    const poste = posteFicheJoueur ?? posteDesNumeros(c.numeros);
+    const poste = posteFicheJoueur ?? posteDepuisMatchs(c.numeros);
     if (postes.size > 0 && (!poste || !postes.has(poste))) continue;
 
     let situation: ResultatRecherche["situation"] = null;

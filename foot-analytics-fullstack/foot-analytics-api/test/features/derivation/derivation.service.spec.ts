@@ -252,13 +252,30 @@ describe("DerivationService - cartons et arbitres", () => {
         ["AILD", 11, "AD"],
       ];
       for (const [nom, numero] of attendus) await c.jouer(c.ol, c.s26, "06/09/2026", { nom, prenom: "Jo", licence: `L${numero}`, numero });
-      // Un titulaire en 14 n'a pas de poste lisible : milieu par defaut, comme avant.
+      // Un titulaire en 14 n'a pas de poste lisible : on ne l'invente pas.
       await c.jouer(c.ol, c.s26, "13/09/2026", { nom: "REMPLACANT", prenom: "Jo", licence: "L14", numero: 14 });
 
       await svc.recomputeJoueurs();
 
       for (const [nom, , poste] of attendus) expect((await fiche(nom)).poste).toBe(poste);
-      expect((await fiche("REMPLACANT")).poste).toBe("MIL");
+      expect((await fiche("REMPLACANT")).poste).toBeNull();
+    });
+
+    it("le poste suit le nombre de matchs : un gardien vu d'abord avec le 15 redevient gardien, une correction du staff reste", async () => {
+      const c = await contexte();
+      const gardien = { nom: "GARDIEN", prenom: "Jo", licence: "LG1" };
+      await c.jouer(c.ol, c.s26, "06/09/2026", { ...gardien, numero: 15 });
+      await svc.recomputeJoueurs();
+      const f1 = await fiche("GARDIEN");
+      expect(f1.poste).toBeNull();
+      await ds.getRepository(Joueur).update(f1.id, { poste: "MIL" }); // ce que l'ancien calcul avait fige
+      for (let i = 0; i < 3; i++) await c.jouer(c.ol, c.s26, `${13 + i}/09/2026`, { ...gardien, numero: 1 });
+      await svc.recomputeJoueurs();
+      expect(await fiche("GARDIEN")).toMatchObject({ poste: "GB", posteSaisi: false, postes: "1 (3) / 15 (1)" });
+
+      await ds.getRepository(Joueur).update(f1.id, { poste: "DC", posteSaisi: true });
+      await svc.recomputeJoueurs();
+      expect((await fiche("GARDIEN")).poste).toBe("DC");
     });
 
     it("la fiche creee sur l'ancien club est reparee au recalcul suivant", async () => {

@@ -23,7 +23,10 @@ export class Joueur {
   // et on lui attache son equipe (Seniors D2 2026-2027 par ex.).
   // Format CSV stocke par TypeORM.
   @Column({ type: "simple-array", nullable: true }) equipesAttachees: string[];
-  @Column({ nullable: true }) poste: string;
+  // Le poste le plus joue d'apres les feuilles, relu a chaque recalcul ; null quand aucun numero ne le dit.
+  @Column({ type: "varchar", nullable: true }) poste: string | null;
+  // Vrai quand le staff a MODIFIE le poste a la main : le calcul ne le remplace plus.
+  @Column({ default: false }) posteSaisi: boolean;
   @Column({ type: "int", nullable: true }) numeroFavori: number;
   // "Non connu" (defaut : sans club precedent connu on ne sait pas), "Pas mutation", "Mutation" ou "Mutation hors delai".
   @Column({ nullable: true }) statutMutation: string;

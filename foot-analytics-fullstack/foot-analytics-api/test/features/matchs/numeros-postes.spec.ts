@@ -6,6 +6,9 @@ import {
   posteDuNumero,
   POSTE_PAR_NUMERO,
   posteFiche,
+  lireNumeros,
+  posteDepuisMatchs,
+  posteDuStaff,
 } from "@/features/matchs/numeros-postes";
 
 describe("convention numero -> poste", () => {
@@ -60,5 +63,31 @@ describe("convention numero -> poste", () => {
       "MO",
       "AD",
     ]);
+  });
+});
+
+describe("poste d'apres tous les matchs", () => {
+  it.each<[string, [number, number][], string | null]>([
+    ["le plus joue l'emporte", [[1, 8], [15, 1]], "GB"], // prettier-ignore
+    ["meme si le numero de remplacant est le plus porte", [[14, 9], [8, 2]], "MC"], // prettier-ignore
+    ["les deux axiaux s'additionnent", [[4, 3], [5, 3], [6, 4]], "DC"], // prettier-ignore
+    ["un joueur de champ passe par le 16 n'est pas gardien", [[16, 5], [9, 2]], "AT"], // prettier-ignore
+    ["le 16 seul : gardien remplacant", [[16, 2], [13, 4]], "GB"], // prettier-ignore
+    ["que des numeros de remplacant : on ne sait pas", [[12, 3], [14, 6]], null], // prettier-ignore
+    ["aucun numero", [], null],
+  ])("%s", (_titre, numeros, attendu) => expect(posteDepuisMatchs(numeros)).toBe(attendu));
+
+  it("relit les numeros de la fiche", () => {
+    expect(lireNumeros("1 (8) / 15 (1)")).toEqual([[1, 8], [15, 1]]); // prettier-ignore
+    expect(lireNumeros("GB (0)")).toEqual([]);
+    expect(lireNumeros(null)).toEqual([]);
+  });
+
+  it("le poste vient du staff : marque a la main, ou impossible a tirer de ses numeros", () => {
+    expect(posteDuStaff("MC", true, [8])).toBe(true);
+    expect(posteDuStaff("DC", false, [1, 15])).toBe(true);
+    expect(posteDuStaff("MIL", false, [1, 15])).toBe(false);
+    expect(posteDuStaff("MC", false, [1, 8])).toBe(false);
+    expect(posteDuStaff(null, true, [1])).toBe(false);
   });
 });

@@ -59,6 +59,7 @@ sur("migrations Postgres", () => {
 
   it("ClubConcerneDirect : chaque evenement deja saisi recoit le club de son cote", async () => {
     await ds.runMigrations();
+    await ds.undoLastMigration(); // PosteSaisi (posee apres)
     await ds.undoLastMigration(); // LienActivationCompte (posee apres)
     await ds.undoLastMigration();
     await ds.query(`INSERT INTO "clubs" ("id", "nom") VALUES ('cc1', 'Club Un'), ('cc2', 'Club Deux')`);
@@ -84,6 +85,7 @@ sur("migrations Postgres", () => {
 
   it("SanteSansTexteLibre : les valeurs libres d'une blessure reviennent aux listes, le commentaire disparait", async () => {
     await ds.runMigrations();
+    await ds.undoLastMigration(); // PosteSaisi (posee apres)
     await ds.undoLastMigration(); // LienActivationCompte (posee apres)
     await ds.undoLastMigration(); // ClubConcerneDirect (posee apres)
     await ds.undoLastMigration(); // CouleursClubs (posee apres)

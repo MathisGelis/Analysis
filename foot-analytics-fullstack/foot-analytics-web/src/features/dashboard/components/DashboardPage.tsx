@@ -235,7 +235,7 @@ export default async function Dashboard() {
               </div>
               <Link href="/classement" className="shrink-0 text-sm text-ink underline underline-offset-4 hover:text-accent">Tout voir</Link>
             </div>
-            <table className="table-fm table-compact">
+            <table className="table-fm table-compact sm:[&_td]:px-1.5! sm:[&_th]:px-1.5!">
               <thead>
                 <tr>
                   <th>#</th>
@@ -246,7 +246,7 @@ export default async function Dashboard() {
                   <th className="text-right max-sm:hidden">D</th>
                   <th className="text-right max-sm:hidden">+/-</th>
                   <th className="text-right">Pts</th>
-                  <th className="text-right max-sm:hidden">Forme</th>
+                  <th className="text-right max-sm:hidden lg:max-xl:hidden">Forme</th>
                 </tr>
               </thead>
               <tbody>
@@ -265,7 +265,7 @@ export default async function Dashboard() {
                     <td className="text-right tabular-nums text-muted max-sm:hidden">{l.d}</td>
                     <td className="text-right tabular-nums text-muted max-sm:hidden">{signe(diffButs(l))}</td>
                     <td className="text-right font-display text-xl font-semibold leading-none tabular-nums text-ink">{l.pts}</td>
-                    <td className="text-right max-sm:hidden"><FormeStrip values={(l.forme ?? []).slice(-5)} /></td>
+                    <td className="text-right max-sm:hidden lg:max-xl:hidden"><FormeStrip values={(l.forme ?? []).slice(-5)} /></td>
                   </tr>
                 ))}
               </tbody>

@@ -602,6 +602,14 @@ describe("JoueursService", () => {
       const modifie = await svc.update(j.id, { statutMutation: "Pas mutation" });
       expect(modifie).toMatchObject({ statutMutation: "Pas mutation", statutMutationSaisi: true });
     });
+
+    it("un poste modifie a la main est garde ; le vider le rend aux feuilles de match", async () => {
+      const { mions } = await saisonsEtEquipes();
+      const j = await f.joueur({ nom: "POSTE", prenom: "Lea", clubId: mions.id, poste: "GB", postes: "1 (8) / 15 (1)" });
+      expect(await svc.update(j.id, { poste: "GB", tailleCm: 180 })).toMatchObject({ poste: "GB", posteSaisi: false });
+      expect(await svc.update(j.id, { poste: "DC" })).toMatchObject({ poste: "DC", posteSaisi: true });
+      expect(await svc.update(j.id, { poste: null as any })).toMatchObject({ poste: "GB", posteSaisi: false });
+    });
   });
 
   describe("joueur arrive d'un autre club", () => {

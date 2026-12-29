@@ -2865,7 +2865,8 @@ export interface components {
             passesDecisives: number;
             piedFort: string;
             poidsKg: number;
-            poste: string;
+            poste: string | null;
+            posteSaisi: boolean;
             postes: string;
             prenom: string;
             scoreFatigue?: number | null;

@@ -74,20 +74,21 @@ async function cliquerJusquaNavigation(lien: Locator, url: RegExp, repli?: strin
 }
 
 /**
- * Pour regarder des ecrans (jamais en CI) : E2E_CAPTURES=<dossier> enregistre la cible dans les designs et modes demandes ;
- * E2E_TAG (avant, apres...) prefixe les fichiers. Rend la page a son etat d'origine (Soiree de match, nuit) ensuite.
+ * Pour regarder des ecrans (jamais en CI) : E2E_CAPTURES=<dossier> enregistre la cible de nuit et de jour ;
+ * E2E_TAG (avant, apres...) prefixe les fichiers. Rend la page a son etat d'origine (nuit) ensuite.
  */
 async function capturer(cible: Page | Locator, nom: string) {
   const dossier = process.env.E2E_CAPTURES;
   if (!dossier) return;
   const tag = process.env.E2E_TAG ?? "capture";
-  for (const [design, theme] of [["soiree", "dark"], ["unslop", "dark"], ["unslop", "light"]] as const) {
-    await page.evaluate(([d, t]) => { document.documentElement.setAttribute("data-design", d); document.documentElement.setAttribute("data-theme", t); }, [design, theme]);
+  const mode = (t: string) => page.evaluate((v) => document.documentElement.setAttribute("data-theme", v), t);
+  for (const theme of ["dark", "light"]) {
+    await mode(theme);
     await page.waitForTimeout(500);
-    const fichier = path.join(dossier, `${tag}-${nom}-${design}-${theme}.png`);
+    const fichier = path.join(dossier, `${tag}-${nom}-${theme}.png`);
     if ("goto" in cible) await cible.screenshot({ path: fichier, fullPage: true }); else await cible.screenshot({ path: fichier });
   }
-  await page.evaluate(() => { document.documentElement.setAttribute("data-design", "unslop"); document.documentElement.setAttribute("data-theme", "dark"); });
+  await mode("dark");
 }
 
 /** Le bouton du selecteur de saison / equipe, en bas a gauche de la barre laterale. */
@@ -1081,61 +1082,36 @@ test("accessibilite : aucune violation axe sur les pages principales, en thème 
     await page.goto(chemin);
     await page.waitForLoadState("networkidle");
     await page.evaluate(axe);
-    // Les deux designs (Soiree de match, Sobre), chacun en nuit et en jour.
-    for (const design of ["soiree", "unslop"]) for (const theme of ["dark", "light"]) {
-      // Le theme et le design ne changent que les variables CSS : poser les attributs suffit a auditer les contrastes.
-      await page.evaluate(([d, t]) => { document.documentElement.setAttribute("data-design", d); document.documentElement.setAttribute("data-theme", t); }, [design, theme]);
+    for (const theme of ["dark", "light"]) {
+      // Le theme ne change que les variables CSS : poser l'attribut suffit a auditer les contrastes.
+      await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
       // Les couleurs se fondent en ~250 ms : mesurees en cours de route, elles donneraient de faux contrastes.
       await page.waitForTimeout(600);
       const trouves: string[] = await page.evaluate(async () => {
         const r = await (window as any).axe.run(document, { resultTypes: ["violations"] });
         return r.violations.map((v: any) => `${v.impact} ${v.id} x${v.nodes.length} : ${v.nodes[0].target.join(" ")} — ${v.nodes[0].any?.[0]?.message ?? ""}`);
       });
-      violations.push(...trouves.map((t) => `${chemin} (${design}, ${theme}) ${t}`));
+      violations.push(...trouves.map((t) => `${chemin} (${theme}) ${t}`));
     }
-    await page.evaluate(() => document.documentElement.setAttribute("data-design", "unslop"));
+    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
   }
   expect(violations, "violations d'accessibilite (axe-core)").toEqual([]);
 });
 
-test("apparence : Sobre par défaut ; l'ancien design se choisit dans les préférences et persiste au rechargement", async () => {
+test("apparence : un seul design, en nuit ou en jour, garde au rechargement", async () => {
   await page.goto("/");
   const html = page.locator("html");
-  await expect(html).toHaveAttribute("data-design", "unslop");               // sans choix : l'identite de l'app
-  // Plus d'aurore de lumiere derriere le contenu.
-  await page.goto("/matchs");
-  expect(await page.evaluate(() => getComputedStyle(document.body, "::before").display)).toBe("none");
-  // Pour regarder le resultat : E2E_CAPTURES=<dossier> enregistre quelques ecrans en Unslop, nuit et jour (jamais en CI).
-  if (process.env.E2E_CAPTURES) {
-    for (const theme of ["dark", "light"]) {
-      for (const chemin of ["/", "/classement", "/effectif", "/matchs", "/tactique", "/rapports"]) {
-        await page.goto(chemin);
-        await page.waitForLoadState("networkidle");
-        await page.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
-        await page.waitForTimeout(700);
-        await page.screenshot({ path: path.join(process.env.E2E_CAPTURES, `unslop-${theme}-${chemin === "/" ? "accueil" : chemin.slice(1)}.png`), fullPage: false });
-      }
-    }
-    await page.getByRole("button", { name: "Réglages" }).click();
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: path.join(process.env.E2E_CAPTURES, "unslop-reglages.png") });
-    await page.keyboard.press("Escape");
-    await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
-  }
-  // L'ancien habillage reste a qui le choisit : un cookie, que le serveur lit des le premier rendu, sans flash.
   await page.getByRole("button", { name: "Réglages" }).click();
-  const groupe = page.getByRole("group", { name: "Design de l'application" });
-  await expect(groupe.getByRole("button", { name: /Sobre/ })).toHaveAttribute("aria-pressed", "true");
-  await groupe.getByRole("button", { name: /Soirée de match/ }).click();
-  await expect(groupe.getByRole("button", { name: /Soirée de match/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(html).toHaveAttribute("data-design", "soiree");
+  const reglages = page.getByRole("dialog", { name: "Paramètres" });
+  await expect(reglages.getByText("Design", { exact: true })).toHaveCount(0);
+  await reglages.getByRole("button", { name: "Clair" }).click();
+  await expect(html).toHaveAttribute("data-theme", "light");
   await page.reload();
-  await expect(html).toHaveAttribute("data-design", "soiree");
+  await expect(html).toHaveAttribute("data-theme", "light");
   await page.getByRole("button", { name: "Réglages" }).click();
-  await groupe.getByRole("button", { name: /Sobre/ }).click();
-  await expect(html).toHaveAttribute("data-design", "unslop");
-  // Les parcours suivants partagent ce navigateur : ils attendent un stockage local vide (voir le parcours du calendrier).
-  await page.evaluate(() => { localStorage.removeItem("fa.design"); document.cookie = "fa_design=; path=/; max-age=0"; });
+  await reglages.getByRole("button", { name: "Sombre" }).click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.keyboard.press("Escape");
 });
 
 test("accessibilité mobile : aucune violation axe, tiroir du menu fermé inerte (jamais atteignable au clavier)", async ({ browser }) => {

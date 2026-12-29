@@ -79,3 +79,33 @@ export function posteFiche(numero: number | null | undefined): string | null {
   if (p === "BU") return "AT";
   return p;
 }
+
+/**
+ * Poste d'un joueur d'apres tous ses matchs ([numero, nombre de matchs]) : le poste le plus JOUE. Les numeros de remplacant (12 et plus)
+ * ne disent rien du poste et ne comptent jamais ; le 16 ne vaut gardien que pour qui n'a porte aucun numero de 1 a 11. Null : on ne sait pas.
+ */
+export function posteDepuisMatchs(numeros: Iterable<readonly [number, number]>): string | null {
+  const lus = [...numeros];
+  const parPoste = new Map<string, number>();
+  for (const [numero, matchs] of lus) {
+    const p = numero <= 11 ? posteFiche(numero) : null;
+    if (p) parPoste.set(p, (parPoste.get(p) ?? 0) + matchs);
+  }
+  const meilleur = [...parPoste].sort((a, b) => b[1] - a[1])[0];
+  if (meilleur) return meilleur[0];
+  return lus.some(([numero]) => numero === 16) ? "GB" : null;
+}
+
+/** Les numeros de la fiche ("1 (8) / 15 (1)") relus en [numero, nombre de matchs]. */
+export function lireNumeros(postes: string | null | undefined): [number, number][] {
+  return [...(postes ?? "").matchAll(/(\d+) \((\d+)\)/g)].map((m) => [+m[1], +m[2]]);
+}
+
+/**
+ * Le poste vient-il du staff ? Oui s'il l'a modifie a la main (drapeau). Les fiches d'avant le drapeau : oui si les feuilles n'ont pas pu
+ * donner cette valeur ("MIL" etait l'ancien defaut, les autres viennent d'un numero porte).
+ */
+export function posteDuStaff(poste: string | null | undefined, drapeau: boolean | null | undefined, numeros: readonly number[]): boolean {
+  if (!poste) return false;
+  return !!drapeau || !(poste === "MIL" || numeros.some((n) => posteFiche(n) === poste));
+}

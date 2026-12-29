@@ -2447,7 +2447,11 @@
             "type": "number"
           },
           "poste": {
+            "nullable": true,
             "type": "string"
+          },
+          "posteSaisi": {
+            "type": "boolean"
           },
           "postes": {
             "type": "string"
@@ -2484,6 +2488,7 @@
           "clubId",
           "equipesAttachees",
           "poste",
+          "posteSaisi",
           "numeroFavori",
           "statutMutation",
           "statutMutationSaisi",
