@@ -1179,7 +1179,7 @@ test("saison archivée : calendrier, entraînements, tactique et prédictions so
   // Taper l'adresse ne contourne rien : la page dit pourquoi, et propose de revenir a la saison en cours.
   for (const [chemin, page_] of [["/tactique", "Tactique"], ["/entrainements", "Entraînements"], ["/calendrier", "Calendrier"]] as const) {
     await page.goto(chemin);
-    const indisponible = page.getByTestId("page-indisponible");
+    const indisponible = page.locator("#contenu").getByTestId("page-indisponible");
     await expect(indisponible).toHaveAttribute("data-restriction", "saison-passee");
     await expect(indisponible).toContainText(`${page_} : disponible sur la saison en cours`);
     await expect(indisponible).toContainText("2024-2025");
@@ -1190,19 +1190,19 @@ test("saison archivée : calendrier, entraînements, tactique et prédictions so
   await expect(page.getByTestId("rapports-saison-passee")).toContainText("le pré-match (avec ses prédictions) se prépare sur la saison en cours");
   await expect(page.getByTestId("prochain-match")).toHaveCount(0);
   await page.goto("/rapports/prematch/un-club");
-  await expect(page.getByTestId("page-indisponible")).toContainText("Rapport pré-match : disponible sur la saison en cours");
+  await expect(page.locator("#contenu").getByTestId("page-indisponible")).toContainText("Rapport pré-match : disponible sur la saison en cours");
 
   // Revenir a la saison en cours rouvre ces pages.
   await page.getByRole("button", { name: /Revenir à 2025-2026/ }).click();
-  await expect(page.getByTestId("page-indisponible")).toHaveCount(0);       // la page se recharge sur la saison en cours : on attend ce rechargement avant de naviguer
+  await expect(page.locator("#contenu").getByTestId("page-indisponible")).toHaveCount(0);       // la page se recharge sur la saison en cours : on attend ce rechargement avant de naviguer
   await page.waitForLoadState("load");
   await page.goto("/tactique");
-  await expect(page.getByTestId("page-indisponible")).toHaveCount(0);
+  await expect(page.locator("#contenu").getByTestId("page-indisponible")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Tactique", level: 1 })).toBeVisible();   // (l'effectif de cette saison est vide : pas de "11 de depart")
   await page.goto("/entrainements");
-  await expect(page.getByTestId("page-indisponible")).toHaveCount(0);
+  await expect(page.locator("#contenu").getByTestId("page-indisponible")).toHaveCount(0);
   await page.goto("/calendrier");
-  await expect(page.getByTestId("page-indisponible")).toHaveCount(0);
+  await expect(page.locator("#contenu").getByTestId("page-indisponible")).toHaveCount(0);
 
   // Le parcours suivant part de la saison archivee, comme avant.
   await page.goto("/");
@@ -1529,8 +1529,8 @@ test("référent de club : cree les comptes de ses éducateurs, sans rien voir n
     await expect(navReferent.getByRole("link", { name: "IA", exact: true })).toHaveCount(0);
     for (const chemin of ["/saisons", "/admin/ia"]) {
       await p.goto(chemin);
-      await expect(p.getByTestId("page-indisponible")).toHaveAttribute("data-restriction", "admin");
-      await expect(p.getByTestId("page-indisponible")).toContainText("réservé à l'administrateur");
+      await expect(p.locator("#contenu").getByTestId("page-indisponible")).toHaveAttribute("data-restriction", "admin");
+      await expect(p.locator("#contenu").getByTestId("page-indisponible")).toContainText("réservé à l'administrateur");
     }
     await p.goto("/");
 
