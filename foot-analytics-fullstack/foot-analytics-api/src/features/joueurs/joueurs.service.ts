@@ -10,6 +10,7 @@ import { Composition } from "@/features/matchs/composition.entity";
 import { Club } from "@/features/clubs/club.entity";
 import { Equipe } from "@/features/equipes/equipe.entity";
 import { EvenementMatch } from "@/features/matchs/evenement-match.entity";
+import { NumeroPorte, posteDepuisMatchs } from "@/features/matchs/numeros-postes";
 import { Match } from "@/features/matchs/match.entity";
 import { Saison } from "@/features/saisons/saison.entity";
 import { equipeDuCote, isEquipeSurCote } from "@/features/matchs/matching-cote";
@@ -703,6 +704,8 @@ export class JoueursService {
     saisons: Map<string, SaisonRef>;
     courante: Saison | null;
     apps: Map<string, Apparition[]>;
+    /** Le numero porte a chacun de ses matchs. */
+    numeros: Map<string, NumeroPorte[]>;
   }> {
     const saisonsBase = await this.saisonsRepo.find();
     const saisons = new Map<string, SaisonRef>(saisonsBase.map((s) => [s.id, { id: s.id, nom: s.nom, anneeDebut: s.anneeDebut }]));
@@ -719,6 +722,7 @@ export class JoueursService {
         'c.nom AS "nom"',
         'c.prenom AS "prenom"',
         'c.cote AS "cote"',
+        'c.numero AS "numero"',
         'm.date AS "date"',
         'm.saison_id AS "saisonId"',
         'm.club_dom AS "clubDom"',
@@ -735,6 +739,7 @@ export class JoueursService {
       nom: string;
       prenom: string | null;
       cote: string;
+      numero: number | string | null;
       date: string | null;
       saisonId: string | null;
       clubDom: string;
@@ -748,7 +753,9 @@ export class JoueursService {
     const equipeParId = new Map(equipes.map((e) => [e.id, e]));
 
     const apps = new Map<string, Apparition[]>();
+    const numeros = new Map<string, NumeroPorte[]>();
     for (const j of joueurs) {
+      const portes: NumeroPorte[] = [];
       const cle = `${normaliser(j.nom)}|${normaliser(j.prenom)}`;
       const liste: Apparition[] = [];
       for (const l of lignes) {
@@ -756,19 +763,22 @@ export class JoueursService {
         const estLui = j.licence
           ? l.licence === j.licence
           : !l.licence && club === j.clubId && `${normaliser(l.nom)}|${normaliser(l.prenom)}` === cle;
-        if (estLui)
+        if (estLui) {
           liste.push({
             clubId: club,
             saisonId: l.saisonId,
             date: l.date,
             equipeId: (l.cote === "dom" ? l.equipeDom : l.equipeExt) ?? null,
           });
+          portes.push({ numero: l.numero === null ? null : Number(l.numero), date: parseDateFlexible(l.date) });
+        }
       }
       const rattaches = (j.equipesAttachees ?? []).map((id) => equipeParId.get(id)).filter((e): e is Equipe => !!e);
       liste.push(...apparitionsDesEquipes(rattaches));
       apps.set(j.id, liste);
+      numeros.set(j.id, portes);
     }
-    return { saisons, courante, apps };
+    return { saisons, courante, apps, numeros };
   }
 
   /**
@@ -843,7 +853,8 @@ export class JoueursService {
       prenom: data.prenom?.trim() || undefined,
       clubId,
       equipesAttachees: [equipeId],
-      poste: data.poste ?? undefined,
+      poste: data.poste || undefined,
+      posteSaisi: !!data.poste,
       numeroFavori: data.numeroFavori ?? undefined,
       licence: data.licence ?? undefined,
       statutMutation: data.statutMutation ?? undefined,
@@ -1171,7 +1182,11 @@ export class JoueursService {
   }
 
   async create(dto: CreateJoueurDto) {
-    const j = this.repo.create({ ...dto, statutMutationSaisi: !!dto.statutMutation && dto.statutMutation !== "Non connu" });
+    const j = this.repo.create({
+      ...dto,
+      posteSaisi: !!dto.poste,
+      statutMutationSaisi: !!dto.statutMutation && dto.statutMutation !== "Non connu",
+    });
     const cree = await this.repo.save(j);
     this.indexNoms.invalider();
     return cree;
@@ -1181,7 +1196,13 @@ export class JoueursService {
     const j = await this.findOne(id);
     // Un statut de mutation MODIFIE a la main n'est plus remplace par le calcul automatique.
     const statutModifie = dto.statutMutation !== undefined && dto.statutMutation !== j.statutMutation;
+    // De meme pour le poste. Le vider le rend au calcul.
+    const posteModifie = dto.poste !== undefined && (dto.poste || null) !== (j.poste ?? null);
     Object.assign(j, dto);
+    if (posteModifie) {
+      j.posteSaisi = !!dto.poste;
+      if (!dto.poste) j.poste = posteDepuisMatchs((await this.parcoursDe([j])).numeros.get(j.id) ?? []);
+    }
     if (statutModifie) j.statutMutationSaisi = true;
     const modifie = await this.repo.save(j);
     this.indexNoms.invalider();

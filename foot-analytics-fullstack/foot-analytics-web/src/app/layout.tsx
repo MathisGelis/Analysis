@@ -8,11 +8,8 @@
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/instrument-sans";
 import "@fontsource-variable/jetbrains-mono";
-import "@fontsource-variable/roboto";
-import "@fontsource-variable/roboto-condensed";
 
 import "./globals.css";
-import "./design-unslop.css";
 
 import type { Metadata, Viewport } from "next";
 import { cookies, headers } from "next/headers";
@@ -24,7 +21,7 @@ import { NavProgress } from "@/features/shell/components/NavProgress";
 import { SuiviNavigation } from "@/features/shell/components/SuiviNavigation";
 import { FeedbackProvider } from "@/shared/lib/feedback-context";
 import { ThemeProvider } from "@/features/shell/lib/theme-context";
-import { getServerDesign, getServerTheme, themeBootstrapScript } from "@/features/shell/lib/theme-server";
+import { getServerTheme, themeBootstrapScript } from "@/features/shell/lib/theme-server";
 import { OwnEquipeProvider } from "@/features/equipes/lib/own-equipe-context";
 import { OwnClubProvider } from "@/features/equipes/lib/own-club-context";
 import { getOwnClubIdServer } from "@/features/equipes/lib/own-club";
@@ -62,14 +59,13 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#131413" },
-    { media: "(prefers-color-scheme: light)", color: "#F6F6F5" },
+    { media: "(prefers-color-scheme: dark)", color: "#070A12" },
+    { media: "(prefers-color-scheme: light)", color: "#F4F6FB" },
   ],
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const initialTheme = await getServerTheme();
-  const initialDesign = await getServerDesign();
   // Utilisateur connecte (jeton present et non expire) : la coquille de l'app
   // (barre laterale, recherche, selecteur d'equipe) n'a de sens qu'apres
   // connexion. Sur /login elle affichait "Non connecte" et declenchait des
@@ -101,12 +97,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang="fr" data-theme={initialTheme} data-design={initialDesign} suppressHydrationWarning>
+    <html lang="fr" data-theme={initialTheme} suppressHydrationWarning>
       <head>
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
       </head>
       <body>
-        <ThemeProvider initialTheme={initialTheme} initialDesign={initialDesign}>
+        <ThemeProvider initialTheme={initialTheme}>
           <SessionProvider utilisateur={profil}>
           <OwnClubProvider value={initialClubId}>
             <OwnEquipeProvider
