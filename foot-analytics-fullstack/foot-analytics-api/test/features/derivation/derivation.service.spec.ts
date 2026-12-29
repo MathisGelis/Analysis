@@ -283,6 +283,16 @@ describe("DerivationService - cartons et arbitres", () => {
       expect(await fiche("GARDIEN")).toMatchObject({ poste: "MO", posteSaisi: true });
     });
 
+    it("les matchs recents pesent plus : un ailier devenu lateral cette saison est lateral", async () => {
+      const c = await contexte();
+      const joueur = { nom: "RECYCLE", prenom: "Jo", licence: "LR1" };
+      for (let i = 1; i <= 5; i++) await c.jouer(c.ol, c.s25, `0${i}/12/2025`, { ...joueur, numero: 7 });
+      for (let i = 1; i <= 3; i++) await c.jouer(c.ol, c.s26, `0${i}/09/2026`, { ...joueur, numero: 2 });
+      await svc.recomputeJoueurs();
+      expect((await fiche("RECYCLE")).poste).toBe("DD"); // 8 + 7 + 6 contre 5 + 4 + 3 + 2 + 1
+      expect((await fiche("RECYCLE")).numeroFavori).toBe(7);
+    });
+
     it("la fiche creee sur l'ancien club est reparee au recalcul suivant", async () => {
       const c = await contexte();
       const zibuso = { nom: "ZIBUSO", prenom: "Matteo", licence: "9971972503" };

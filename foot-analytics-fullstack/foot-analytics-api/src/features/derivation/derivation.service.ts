@@ -49,7 +49,7 @@ import { champsFatigue, Effort, RPE_MATCH } from "@/features/joueurs/fatigue";
 import { anneeDebutPourDate, nomSaison } from "@/common/saison-date";
 import { estMatchJoue } from "@/features/matchs/match-joue";
 import { doublonsProgrammes } from "@/features/matchs/programme";
-import { lireNumeros, posteDepuisMatchs, posteDuStaff } from "@/features/matchs/numeros-postes";
+import { lireNumeros, NumeroPorte, posteDepuisMatchs, posteDuStaff } from "@/features/matchs/numeros-postes";
 
 import { compterMotifs, resumeMotifs } from "./motifs";
 import { NOM_ANONYME } from "@/features/conservation/conservation";
@@ -208,6 +208,8 @@ export class DerivationService implements OnApplicationBootstrap {
       cj: number;
       cr: number;
       numeroCounts: Record<number, number>;
+      // Le numero de chaque match, avec sa date : le poste estime favorise les matchs recents.
+      numerosPortes: NumeroPorte[];
       // Plus recent match (en compo) du joueur, pour la formule "decroissance".
       lastMatchDate: Date | null;
       // Nombre de remplacements entrants (entre en cours de match).
@@ -278,6 +280,7 @@ export class DerivationService implements OnApplicationBootstrap {
             cj: 0,
             cr: 0,
             numeroCounts: {},
+            numerosPortes: [],
             lastMatchDate: null,
             subIns: 0,
             efforts: [],
@@ -295,6 +298,7 @@ export class DerivationService implements OnApplicationBootstrap {
         a.minutes += minutesMatch;
         if (matchDate && minutesMatch > 0) a.efforts.push({ date: matchDate, minutes: minutesMatch });
         if (c.numero != null) a.numeroCounts[c.numero] = (a.numeroCounts[c.numero] ?? 0) + 1;
+        a.numerosPortes.push({ numero: c.numero, date: matchDate?.getTime() ?? null });
         if (matchDate && (!a.lastMatchDate || matchDate > a.lastMatchDate)) {
           a.lastMatchDate = matchDate;
         }
@@ -610,12 +614,11 @@ export class DerivationService implements OnApplicationBootstrap {
       const found = (a.licence && idxLic.get(`lic:${a.licence}`)) || idxName.get(nameKey(a.nom, a.prenom, a.clubId));
 
       // Relu a chaque recalcul : fige au premier import, un gardien vu d'abord avec le 15 restait milieu pour toujours.
-      const portes = numeros.map(([n, matchs]) => [+n, matchs] as const);
       const fiche = found || null;
       // Les numeros d'avant comptent aussi : une feuille supprimee ne transforme pas un poste calcule en saisie.
-      const connus = [...portes, ...lireNumeros(fiche?.postes)].map(([n]) => n);
+      const connus = [...numeros.map(([n]) => +n), ...lireNumeros(fiche?.postes).map(([n]) => n)];
       const posteSaisi = posteDuStaff(fiche?.poste, fiche?.posteSaisi, connus);
-      const poste = posteSaisi ? fiche!.poste : posteDepuisMatchs(portes);
+      const poste = posteSaisi ? fiche!.poste : posteDepuisMatchs(a.numerosPortes);
 
       // Parcours : ses matchs, plus ses rattachements a une equipe (un joueur ajoute a l'effectif d'une saison y
       // est present meme sans avoir encore joue). Son club est celui de sa presence la plus RECENTE : un joueur

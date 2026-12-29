@@ -67,15 +67,33 @@ describe("convention numero -> poste", () => {
 });
 
 describe("poste d'apres tous les matchs", () => {
-  it.each<[string, [number, number][], string | null]>([
-    ["le plus joue l'emporte", [[1, 8], [15, 1]], "GB"], // prettier-ignore
-    ["meme si le numero de remplacant est le plus porte", [[14, 9], [8, 2]], "MC"], // prettier-ignore
-    ["les deux axiaux s'additionnent", [[4, 3], [5, 3], [6, 4]], "DC"], // prettier-ignore
-    ["un joueur de champ passe par le 16 n'est pas gardien", [[16, 5], [9, 2]], "AT"], // prettier-ignore
-    ["le 16 seul : gardien remplacant", [[16, 2], [13, 4]], "GB"], // prettier-ignore
-    ["que des numeros de remplacant : on ne sait pas", [[12, 3], [14, 6]], null], // prettier-ignore
+  /** Les numeros portes, du plus ancien match au plus recent. */
+  const matchs = (...numeros: number[]) => numeros.map((numero, i) => ({ numero, date: i }));
+  const fois = (n: number, numero: number) => Array<number>(n).fill(numero);
+
+  it.each<[string, number[], string | null]>([
+    ["le plus joue l'emporte", [...fois(8, 1), 15], "GB"],
+    ["un seul match recent ailleurs ne suffit pas", [...fois(8, 1), 9], "GB"],
+    ["les numeros de remplacant ne comptent jamais", [8, 8, ...fois(9, 14)], "MC"],
+    ["les deux axiaux s'additionnent", [4, 6, 5, 6, 4, 5], "DC"],
+    ["un changement de poste recent finit par l'emporter", [...fois(8, 7), ...fois(5, 2)], "DD"],
+    ["les memes matchs dans l'autre sens : l'ancien poste ne revient pas", [...fois(5, 2), ...fois(8, 7)], "AG"],
+    ["a egalite de matchs, le plus recent", [2, 7], "AG"],
+    ["le 16 est un remplacant comme les autres", [16, 16, 13], null],
+    ["le 16 n'efface pas un vrai poste", [9, ...fois(5, 16)], "AT"],
     ["aucun numero", [], null],
-  ])("%s", (_titre, numeros, attendu) => expect(posteDepuisMatchs(numeros)).toBe(attendu));
+  ])("%s", (_titre, numeros, attendu) => expect(posteDepuisMatchs(matchs(...numeros))).toBe(attendu));
+
+  it("l'ordre de lecture ne compte pas, et un match sans date est le plus ancien", () => {
+    expect(posteDepuisMatchs(matchs(...fois(8, 7), ...fois(5, 2)).reverse())).toBe("DD");
+    expect(
+      posteDepuisMatchs([
+        { numero: 7, date: null },
+        { numero: 2, date: 5 },
+        { numero: null, date: 9 },
+      ]),
+    ).toBe("DD");
+  });
 
   it("relit les numeros de la fiche", () => {
     expect(lireNumeros("1 (8) / 15 (1)")).toEqual([[1, 8], [15, 1]]); // prettier-ignore

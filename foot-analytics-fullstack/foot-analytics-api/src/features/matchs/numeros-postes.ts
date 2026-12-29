@@ -80,20 +80,30 @@ export function posteFiche(numero: number | null | undefined): string | null {
   return p;
 }
 
+/** Un match du joueur : le numero porte et l'instant du match (null : date inconnue). */
+export interface NumeroPorte {
+  numero: number | null | undefined;
+  date: number | null;
+}
+
 /**
- * Poste d'un joueur d'apres tous ses matchs ([numero, nombre de matchs]) : le poste le plus JOUE. Les numeros de remplacant (12 et plus)
- * ne disent rien du poste et ne comptent jamais ; le 16 ne vaut gardien que pour qui n'a porte aucun numero de 1 a 11. Null : on ne sait pas.
+ * Poste estime d'un joueur d'apres les numeros qu'il a portes : le poste le plus joue, les matchs recents pesant plus. Son dernier match
+ * compte 1, puis le poids baisse regulierement jusqu'a 1/n pour le plus ancien (comme features/analyse/compo-numeros.ts). Seuls les
+ * numeros 1 a 11 comptent : 12 et plus, 16 compris, sont des remplacants et ne disent rien du poste. Null : on ne sait pas.
  */
-export function posteDepuisMatchs(numeros: Iterable<readonly [number, number]>): string | null {
-  const lus = [...numeros];
+export function posteDepuisMatchs(matchs: readonly NumeroPorte[]): string | null {
+  const lisibles = matchs
+    .flatMap((m) => {
+      const poste = m.numero != null && m.numero <= 11 ? posteFiche(m.numero) : null;
+      return poste ? [{ poste, date: m.date ?? -Infinity }] : [];
+    })
+    .sort((a, b) => (a.date === b.date ? 0 : b.date - a.date));
+  const n = lisibles.length;
+  // Poids entiers (n, n-1, ... 1) : memes rapports que 1 ... 1/n, sans arrondi.
   const parPoste = new Map<string, number>();
-  for (const [numero, matchs] of lus) {
-    const p = numero <= 11 ? posteFiche(numero) : null;
-    if (p) parPoste.set(p, (parPoste.get(p) ?? 0) + matchs);
-  }
-  const meilleur = [...parPoste].sort((a, b) => b[1] - a[1])[0];
-  if (meilleur) return meilleur[0];
-  return lus.some(([numero]) => numero === 16) ? "GB" : null;
+  lisibles.forEach(({ poste }, rang) => parPoste.set(poste, (parPoste.get(poste) ?? 0) + n - rang));
+  // A egalite, le poste joue le plus recemment (premier entre dans la table).
+  return [...parPoste].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
 /** Les numeros de la fiche ("1 (8) / 15 (1)") relus en [numero, nombre de matchs]. */

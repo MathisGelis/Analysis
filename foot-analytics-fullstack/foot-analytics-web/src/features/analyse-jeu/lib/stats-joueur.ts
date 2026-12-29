@@ -19,7 +19,7 @@ export function famillePoste(poste: string | null | undefined, numero?: number |
     if (p.startsWith("M")) return "milieu";
     if (p.startsWith("A") || p === "BU" || p.startsWith("ATT")) return "attaquant";
   }
-  if (numero === 1 || numero === 16) return "gardien";
+  if (numero === 1) return "gardien";
   if (numero && numero >= 2 && numero <= 5) return "defenseur";
   if (numero === 6 || numero === 8 || numero === 10) return "milieu";
   if (numero === 7 || numero === 9 || numero === 11) return "attaquant";

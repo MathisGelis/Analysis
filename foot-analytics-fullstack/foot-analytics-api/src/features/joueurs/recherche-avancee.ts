@@ -20,7 +20,7 @@ import { normaliser } from "@/common/fuzzy";
 import { parseDateFlexible } from "@/common/dates";
 import type { EvenementMatch } from "@/features/matchs/evenement-match.entity";
 import { minutesJouees } from "@/features/matchs/minutes";
-import { posteDepuisMatchs } from "@/features/matchs/numeros-postes";
+import { NumeroPorte, posteDepuisMatchs } from "@/features/matchs/numeros-postes";
 import { statsDuMatch } from "@/features/matchs/stats-match";
 
 /** Situation du joueur la saison cible (en general la saison actuelle). */
@@ -207,7 +207,7 @@ export function rechercherJoueurs(
     titularisations: number;
     minutes: number;
     buts: number;
-    numeros: Map<number, number>;
+    numeros: NumeroPorte[];
     equipes: Map<string, EquipeRef>;
     derniere: LigneFeuille;
   }
@@ -220,13 +220,13 @@ export function rechercherJoueurs(
     const compo = { minutes: l.minutes, titulaire: l.titulaire, nom: l.nom, prenom: l.prenom ?? "", cote: l.cote };
     const minutes = minutesJouees(compo, evts);
     if (!l.titulaire && minutes === 0) continue; // reste sur le banc : il n'a pas joue
-    const c = cumuls.get(f.id) ?? {
+    const c: Cumul = cumuls.get(f.id) ?? {
       fiche: f,
       matchs: new Set<string>(),
       titularisations: 0,
       minutes: 0,
       buts: 0,
-      numeros: new Map(),
+      numeros: [],
       equipes: new Map(),
       derniere: l,
     };
@@ -235,7 +235,7 @@ export function rechercherJoueurs(
     if (l.titulaire) c.titularisations++;
     c.minutes += minutes;
     c.buts += statsDuMatch(compo, evts).buts;
-    if (typeof l.numero === "number") c.numeros.set(l.numero, (c.numeros.get(l.numero) ?? 0) + 1);
+    c.numeros.push({ numero: l.numero, date: parseDateFlexible(l.date) });
     const e = l.equipeId ? d.equipes.get(l.equipeId) : undefined;
     if (e) c.equipes.set(e.id, e);
     if (instant(l) >= instant(c.derniere)) c.derniere = l;
