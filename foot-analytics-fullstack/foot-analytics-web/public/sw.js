@@ -4,7 +4,7 @@
 // l'application, aucune reponse de l'API, aucune donnee de joueur n'est conservee sur l'appareil (RGPD : un telephone
 // perdu ne contient rien). Sans reseau, une navigation affiche /offline.html ; tout le reste passe par le reseau.
 
-const CACHE = "fa-hors-ligne-v3";
+const CACHE = "fa-hors-ligne-v4";
 const FICHIERS = ["/offline.html", "/icons/icon.svg"];
 
 self.addEventListener("install", (event) => {

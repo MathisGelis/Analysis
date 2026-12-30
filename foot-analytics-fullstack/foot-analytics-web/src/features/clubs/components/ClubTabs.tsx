@@ -122,7 +122,7 @@ export function ClubTabs({
     <div className="space-y-6 fade-up">
       {/* ============= EN-TETE COMMUN A TOUS LES ONGLETS ============== */}
       <header className="panel p-4 sm:p-6 relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-accentstrong/[0.16] via-transparent to-accent2/[0.06]" />
+        <div className="deco-wash pointer-events-none absolute inset-0 bg-linear-to-br from-accentstrong/[0.16] via-transparent to-accent2/[0.06]" />
         <div className="pitch-lines hidden sm:block" />
         <div className="relative flex items-start gap-3 sm:gap-5 flex-wrap">
           <ClubBadge clubId={club.id} size={86} className="shrink-0 max-sm:!w-16 max-sm:!h-16" />
